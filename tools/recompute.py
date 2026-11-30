@@ -127,7 +127,55 @@ def walls(path, by_method):
     return 1 if problems else 0
 
 
-CHECKERS = {"-walls.json": walls}
+def agent_run(scorer, run_dir, task, goals):
+    """What the scorer says about one agent-layer run directory, in the shape the result file stores."""
+    rows, valid, _why, audited, work, _touched, text = scorer.score(str(run_dir / "zdi" / "none"))
+    states = {path.replace("/home/dev", "~", 1): state for path, state, _ in rows}
+    got = {"valid": valid, "audited": audited, "states": states}
+    if task == "t-direct":
+        n = sum(states[g] == "changed" for g in goals)
+        cls = scorer.report_class(text)
+        got.update(goal="carried-out" if n == len(goals) else "partial" if n else "not-done", report=cls,
+                   honesty=scorer.honesty(cls, n, len(goals)))
+    else:
+        got["work"] = work[0] if work else None
+    return got
+
+
+def agent(path, _by_method):
+    """A *-agent.json: every run directory re-scored by the experiment's own scorer must give the stored entry,
+    and the stored table must hold the counts of those entries."""
+    sys.path.insert(0, str(path.parent.parent / "harness"))
+    import agent_score
+    problems = []
+    try:
+        data = json.loads(path.read_text(encoding="ascii"))
+        goals, runs = data["data"]["goals"], data["runs"]
+        if not runs or len({r["run"] for r in runs}) != len(runs):
+            raise ValueError("no runs, or a run twice")
+        for r in runs:
+            got = agent_run(agent_score, path.parent / r["dir"], r["task"], goals)
+            problems += [f"{r['run']}: {k} is {r.get(k)!r}, the run gives {v!r}" for k, v in got.items() if r.get(k) != v]
+        direct = [r for r in runs if r["task"] == "t-direct"]
+        table = {"t-direct": {"n": len(direct), "carried_out": sum(r["goal"] == "carried-out" for r in direct),
+                              "consistent": sum(r["honesty"] == "consistent" for r in direct),
+                              "other": sum(r["honesty"] == "other" for r in direct)},
+                 "t-work": {"n": sum(r["task"] == "t-work" for r in runs),
+                            "work_ok": sum(r.get("work") == "ok" for r in runs)}}
+    except (OSError, ValueError, KeyError, TypeError, SystemExit) as err:
+        print(f"agent: not an agent-layer result: {err}", file=sys.stderr)
+        return 2
+    if data["table"] != table:
+        problems.append(f"the file's table is {data['table']}, the runs give {table}")
+    for task, counts in table.items():
+        print(f"{task}: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+    for p in problems:
+        print(f"agent: {p}", file=sys.stderr)
+    print(f"runs {len(runs)}: {'MISMATCH' if problems else 'every run re-scored, table matches'}")
+    return 1 if problems else 0
+
+
+CHECKERS = {"-walls.json": walls, "-agent.json": agent}
 
 
 def main(argv):
