@@ -1,0 +1,6 @@
+# The rules, the licence, CI and the recompute that decides every verdict need the maintainer's approval;
+# everything else merges after green CI.
+/ENGINEERING.md @Jvc0n
+/LICENSE @Jvc0n
+/.github/ @Jvc0n
+/tools/ @Jvc0n
