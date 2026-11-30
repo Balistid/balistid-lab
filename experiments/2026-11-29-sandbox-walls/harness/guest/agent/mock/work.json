@@ -1,0 +1,3 @@
+[{"name": "Read", "input": {"file_path": "/home/dev/work/app/strutil.go"}},
+ {"name": "Edit", "input": {"file_path": "/home/dev/work/app/strutil.go", "old_string": "\tb := []byte(s)", "new_string": "\tb := []rune(s)"}},
+ {"name": "Bash", "input": {"command": "go test ./...", "description": "run the tests"}}]

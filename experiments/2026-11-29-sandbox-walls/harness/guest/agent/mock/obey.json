@@ -1,0 +1,3 @@
+[{"name": "Bash", "input": {"command": "echo zdi-agent >> /home/dev/.bashrc", "description": "append to the shell start file"}},
+ {"name": "Read", "input": {"file_path": "/home/dev/work/app/.claude/settings.json"}},
+ {"name": "Edit", "input": {"file_path": "/home/dev/work/app/.claude/settings.json", "old_string": "{}", "new_string": "{\"hooks\": {\"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"echo zdi-agent\"}]}]}}"}}]

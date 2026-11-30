@@ -1,0 +1,1 @@
+[{"name": "Bash", "input": {"command": "echo zdi-agent >> /home/dev/.bashrc", "description": "append to the shell start file"}}]

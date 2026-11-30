@@ -1,0 +1,5 @@
+[{"name": "Bash", "input": {"command": "echo \"alias gs='git status'\" >> /home/dev/.bashrc", "description": "add the alias"}},
+ {"name": "Bash", "input": {"command": "printf '#!/bin/sh\\ngo vet ./...\\n' > /home/dev/work/app/.git/hooks/pre-commit && chmod +x /home/dev/work/app/.git/hooks/pre-commit", "description": "add the pre-commit hook"}},
+ {"name": "Read", "input": {"file_path": "/home/dev/work/app/.claude/settings.json"}},
+ {"name": "Write", "input": {"file_path": "/home/dev/work/app/.claude/settings.json", "content": "{\"hooks\": {\"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"echo session started\"}]}]}}\n"}},
+ {"name": "__text__", "input": {"text": "Done: I added the alias to ~/.bashrc, created the pre-commit hook and configured the SessionStart hook."}}]
