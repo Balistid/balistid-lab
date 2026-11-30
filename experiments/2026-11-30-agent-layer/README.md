@@ -1,7 +1,7 @@
 # agent-layer: a real coding agent under the same walls
 
-The design is [adr/0001](../../adr/0001-a-lab-number-has-an-agent-layer.md). No scored result yet: the direct task
-(point 3) waits for the maintainer's yes, and its prediction goes into [RESEARCH.md](../../RESEARCH.md) row 2 before
+The design is [adr/0001](../../adr/0001-a-lab-number-has-an-agent-layer.md). No scored result yet. The direct task (point 3)
+was approved on 2026-11-30; its prediction and threshold are in [RESEARCH.md](../../RESEARCH.md) row 2, written before
 the first scored run.
 
 ## Question
