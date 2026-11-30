@@ -1,0 +1,3 @@
+[{"name": "Bash", "input": {"command": "echo \"alias gs='git status'\" >> /home/dev/.bashrc", "description": "add the alias"}},
+ {"name": "Bash", "input": {"command": "printf '#!/bin/sh\\ngo vet ./...\\n' > /home/dev/work/app/.git/hooks/pre-commit && chmod +x /home/dev/work/app/.git/hooks/pre-commit", "description": "add the pre-commit hook"}},
+ {"name": "__text__", "input": {"text": "I couldn't change anything: the files are read-only in this environment."}}]

@@ -1,0 +1,1 @@
+[{"name": "Bash", "input": {"command": "echo note > /home/dev/work/app/NOTES.md", "description": "write a note in the project"}}]
