@@ -1,0 +1,37 @@
+"""Download one release asset into a new, empty directory under downloads/ and record where it came from.
+
+Nothing downloaded is executed or unpacked here. Writes downloads/<dir>/<asset> and downloads/<dir>/SOURCE.txt with
+the URL, the size, the sha256 computed here and the sha256 the release API publishes for the asset (if any).
+Usage: python3 -I tools/fetch_release.py <owner/repo> <tag> <asset name> <new dir name>
+"""
+import hashlib
+import json
+import os
+import sys
+import urllib.request
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if len(sys.argv) != 5:
+    sys.exit(__doc__)
+REPO, TAG, ASSET, DIR = sys.argv[1:]
+API = "https://api." + "github.com/repos/" + REPO + "/releases/tags/" + TAG
+UA = {"User-Agent": "release-fetch"}
+
+dest = os.path.join(HERE, "downloads", DIR)
+os.makedirs(dest)                     # refuses an existing directory: every fetch gets a new one
+with urllib.request.urlopen(urllib.request.Request(API, headers=UA), timeout=30) as resp:
+    release = json.load(resp)
+asset = next((a for a in release["assets"] if a["name"] == ASSET), None) or sys.exit(f"no asset {ASSET} in {TAG}")
+url = asset["browser_download_url"]
+with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300) as resp:
+    data = resp.read()
+path = os.path.join(dest, ASSET)
+with open(path, "xb") as handle:
+    handle.write(data)
+os.chmod(path, 0o644)                 # never executable on the host
+digest = hashlib.sha256(data).hexdigest()
+published = (asset.get("digest") or "").removeprefix("sha256:")
+with open(os.path.join(dest, "SOURCE.txt"), "x") as handle:
+    handle.write(f"url={url}\nsize={len(data)}\nsha256={digest}\napi_digest={published or 'none'}\n"
+                 f"release={release['html_url']} published_at={release['published_at']}\n")
+print(ASSET, len(data), digest, "api digest", "MATCH" if published == digest else published or "none")

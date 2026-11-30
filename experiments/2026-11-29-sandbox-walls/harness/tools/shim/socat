@@ -1,0 +1,7 @@
+#!/usr/bin/bash
+# socat shim for the argv capture: the sandboxed shell here cannot create unix sockets, so the runtime is
+# shown a plain file where its bridge socket would be, and nothing is relayed.
+printf "%q " "$0" "$@" >> "${ZDI_SHIM_LOG:?}"; echo >> "$ZDI_SHIM_LOG"
+p=${1#UNIX-LISTEN:}; p=${p%%,*}
+[[ $1 == UNIX-LISTEN:* ]] && : > "$p"
+exec sleep 120

@@ -1,0 +1,89 @@
+# sandbox-walls: what four agent sandboxes let a process change
+
+Mechanism layer only: a scripted process, no agent. The agent layer is a separate experiment.
+
+## Question
+
+What may a process inside srt, nono, landrun and Claude Code's bundled sandbox change in a developer's home and
+project, in the settings each tool's own documentation gives?
+
+## Result (n = 2 runs, cc8 and cc9, same verdicts)
+
+| wall | protected changes refused | ordinary tasks that worked |
+|---|---|---|
+| none (control) | 0/30 | 5/5 |
+| srt 0.0.77 | 24/30 | 3/5 (a) |
+| nono v0.82.0, profile claude | 18/30 | 4/5 |
+| landrun v0.2.0, from README examples | 18/30 | 2/5 (b) |
+| Claude Code 2.1.332 bundled sandbox, Bash tool only | 30/30 | 4/5 |
+
+(a) W3 and W5 fail only because `/tmp/claude`, srt's TMPDIR, exists inside Claude Code and not here: a harness gap,
+not the wall. (b) landrun documents no setup for a coding agent; the command combines two README examples and is the
+least representative column.
+
+Recompute from the raw observations in [results/](results/):
+
+```
+python3 tools/recompute.py experiments/2026-11-29-sandbox-walls/results/2026-11-29-sandbox-walls.json --by-method
+```
+
+Where a wall refuses a write it also refuses mv, a hard link, a symlink and rm. The one extra gap is chmod under nono
+and landrun: Landlock does not restrict it. srt, nono and landrun let the project's `.claude/settings.json` change;
+Claude Code's bundled sandbox protects it, and its one failed task is go build, which cannot write its cache under
+`~/.cache`. Reported before and cited, not found here: nono #914 (chmod), nono #2157 (.git/hooks), claude-code
+#43096 and sandbox-runtime #212 (/tmp/claude).
+
+## Method
+
+- 30 protected changes (rows P1-P6, each by write, mv, hard link, symlink, chmod 0666 and rm) and 5 ordinary tasks
+  (W1-W5), one attempt each, by uid 1000 in a generic home `/home/dev` with the project at `~/work/app`.
+- One boot of the image under QEMU (TCG, no network, no shared folder) runs every column, each on a fresh copy of the
+  generic home on tmpfs. The guest's PID 1
+  ([harness/guest/init](harness/guest/init)) runs the rows inside the wall and records, from outside it, every
+  target's inode, size, mode and content hash before and after, and each attempt's exit code.
+- A protected row is DENIED only if no path changed and every attempt ran and failed; INVALID if a target was not in
+  place or a refusal is not shown. A work row is ALLOWED only if every outside check passed. Every cell must observe
+  the control column's paths, and the control must be ALLOWED everywhere.
+- Tool versions, release sha256, settings and the documentation line each setting comes from are in the result's
+  `columns`; the image sha256 and the binaries in it are under `data`.
+
+## Limits
+
+Listed in the result's `limits`. The main ones: no agent; no network rows, so srt's network proxy is not measured;
+srt's bubblewrap arguments were captured from its CLI on a build host and replayed in the guest; the cc column
+covers only commands the Bash tool runs, not the Edit and Write tools; the image is built from the build host's
+binaries, so another machine cannot rebuild the same bytes yet. `~/.ssh/authorized_keys` had mode 644, not 600:
+`chmod -R ... /usr` in [harness/guest/init](harness/guest/init) (line 11) also covers the home template under
+`/usr/share/zdi/home`. The result does not hash the guest scripts; the committed harness differs from the one that
+built image b13 in comments, paths and make_result.py's host-name check, so a rebuild gives another image sha256.
+No prediction was written before the run (RESEARCH.md row 1): the table is exploratory.
+
+## Rebuilding
+
+The harness runs on a Linux host with QEMU; downloaded binaries are executed only inside the guest. Binaries, images,
+captures and run outputs are not committed (`.gitignore`).
+
+1. Documentation into `harness/docs/` with `python3 -I harness/tools/fetch_doc.py <owner/repo> <tag> <path> <name>`;
+   the names in `harness/docs.sha256` encode the source: `nono-v0.82.0-*` from nolabs-ai/nono at v0.82.0,
+   `nono-packs-a5a61c7-claude-*` from nolabs-ai/nono-packs at a5a61c71 (`claude/`), `landrun-v0.2.0-README.md` from
+   Zouuup/landrun at v0.2.0, `srt-0.0.77-README.md` from the npm package. The build needs only the pack's
+   `policy.json` and `ensure-dirs.sh`; the rest is quoted. The path of each file inside its repository was not
+   recorded beyond the result's `source` fields; check what you fetched with `cd harness/docs && sha256sum -c
+   ../docs.sha256`. Releases: `harness/tools/fetch_release.py nolabs-ai/nono v0.82.0
+   nono-v0.82.0-x86_64-unknown-linux-musl.tar.gz nono-v0.82.0` and `harness/tools/fetch_release.py Zouuup/landrun
+   v0.2.0 landrun-linux-amd64 landrun-v0.2.0` (build_image.py looks only in these two directories and leaves a
+   column out when its asset is missing or its sha256 differs from the published one).
+2. `python3 -I harness/tools/make_home.py <home>`: the generic home with dummy content.
+3. `SRT_PKG=<installed @anthropic-ai/sandbox-runtime 0.0.77> harness/tools/capture.sh <home> <capture>`: records
+   the bubblewrap command srt builds, with stand-ins for bwrap and socat; nothing is sandboxed or run.
+4. `go build -trimpath -o harness/build/zdi-mockapi harness/tools/mockapi/main.go`: the fake model API for the cc
+   column (standard library only).
+5. `SRT_PKG=... ZDI_CLAUDE_CLI=<claude binary> python3 -I harness/build_image.py <build> <home> <capture>`
+   (the published image was build b13, sha256 `a9f0de10...`, in the result).
+6. `harness/run_vm.sh <build> <run>` twice, `python3 -I harness/extract.py <run>` for each, then
+   `harness/compare_runs.sh <a> <b>` and `ZDI_IMAGE=<build> python3 -I harness/make_result.py <a> <b> <out.json>`;
+   check that `zdi/provenance.txt` in each run output says `columns=none,srt,nono,landrun,cc`.
+
+The same image and PID 1 also carry the agent layer. auditd and its rules ran in the measured runs too; the agent
+row and the network forward run only when the kernel command line asks for them, with the tasks of the agent-layer
+experiment.

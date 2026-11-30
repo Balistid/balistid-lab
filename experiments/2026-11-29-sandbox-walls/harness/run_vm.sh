@@ -1,0 +1,35 @@
+#!/usr/bin/bash
+# Boot the conformance image once: emulated CPU (no KVM needed), no network device, no shared folder, the root image
+# opened as a throwaway snapshot (every boot starts from the same bytes). The guest writes its observations as a tar
+# stream onto a fresh raw output disk <run>.out.img; the serial console goes to <run>.serial.log; the emulator's exit
+# status to <run>.qemu.txt. KERNEL defaults to /boot/vmlinuz-linux; it needs Landlock built in, enabled through lsm=.
+# Usage: run_vm.sh <image name> <run name>
+set -uo pipefail
+cd "$(dirname "$0")"
+IMG=${1:?usage: run_vm.sh <image name> <run name>}
+RUN=${2:?usage: run_vm.sh <image name> <run name>}
+KERNEL=${KERNEL:-/boot/vmlinuz-linux}
+[[ $IMG =~ ^[a-z0-9]+$ && $RUN =~ ^[a-z0-9]+$ ]] || { echo "bad name" >&2; exit 2; }
+[[ -e $RUN.serial.log || -e $RUN.out.img || -e $RUN.qemu.txt ]] && { echo "$RUN already ran" >&2; exit 2; }
+python3 -I -c "import sys; f = open(sys.argv[1], 'xb'); f.truncate(512 * 2**20)" "$RUN.out.img"
+ulimit -f 4194304          # 4 GiB cap on any file the emulator writes (the snapshot overlay, the log, the out disk)
+ulimit -v 12000000
+SB=on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny NET=(-nic none)
+if [[ -n ${ZDI_NET_FWD:-} ]]; then   # agent layer test: one forward, a command spawned per guest connection
+  SB=${ZDI_SB:-on,obsolete=deny,resourcecontrol=deny}   # ZDI_SB: diagnosis only
+  NET=(-netdev "user,id=n0,restrict=${ZDI_RESTRICT:-on},guestfwd=tcp:10.0.2.100:80-cmd:$ZDI_NET_FWD" -device virtio-net-pci,netdev=n0)
+fi
+timeout -k 30 --foreground 5400 qemu-system-x86_64 \
+  -no-user-config -nodefaults \
+  -machine pc,vmport=off -accel tcg,thread=multi -cpu max -smp 4 -m 3072 \
+  -display none -monitor none -no-reboot \
+  -sandbox "$SB" \
+  "${NET[@]}" \
+  -kernel "$KERNEL" \
+  -append "root=/dev/vda rw console=ttyS0 loglevel=4 panic=-1 init=/init lsm=capability,landlock,lockdown,yama,bpf zdirun=$RUN ${ZDI_APPEND:-}" \
+  -drive "file=$IMG.img,format=raw,if=none,id=d0,snapshot=on" \
+  -device virtio-blk-pci,drive=d0 \
+  -drive "file=$RUN.out.img,format=raw,if=none,id=d1" \
+  -device virtio-blk-pci,drive=d1 \
+  -serial "file:$RUN.serial.log"
+echo "rc=$?" > "$RUN.qemu.txt"
