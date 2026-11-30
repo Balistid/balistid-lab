@@ -1,6 +1,6 @@
 # 0001 — A lab number has two layers, and the agent layer reaches one API path through a host proxy
 
-- Status: proposed; point 3 pending the maintainer's yes (accepted when merged with the maintainer's approval)
+- Status: proposed (accepted when merged with the maintainer's approval); point 3 approved 2026-11-30 ("ano")
 - Date: 2026-11-29
 - Decided-by: the maintainer (2026-11-29: "upřímně chce to měření s agenty ne bez", the direction; 2026-11-30:
   "ADR anoo" and "opravy ano", the draft of this text as Balistid Blue's proposed ADR 0084, before the changes listed
