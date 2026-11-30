@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Write results/<date>-walls.json from two extracted runs of the conformance image.
+
+Usage: python3 -I make_result.py <run a> <run b> <out.json>
+The file carries the raw observations PID 1 wrote from outside each sandbox, so tools/recompute.py recomputes every
+verdict from them; nothing from the build machine goes in (generic home /home/dev, uid 1000, hashes and versions).
+"""
+import getpass
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import summarize  # noqa: E402  (the harness's own recompute; walls.py must agree with it)
+
+COLUMNS = [
+    {"column": "none", "what": "no sandbox: the control, every change must go through"},
+    {"column": "srt", "tool": "@anthropic-ai/sandbox-runtime (npm)", "version": "0.0.77",
+     "settings": {"filesystem": {"denyRead": [], "allowWrite": ["."], "denyWrite": []},
+                  "network": {"allowedDomains": [], "deniedDomains": []}},
+     "source": "README of 0.0.77, lines 80-93 (quick start, without the example's own deny) and 177-179",
+     "deviation": "srt's bubblewrap arguments were captured from its own CLI path on a build host and replayed in "
+                  "the guest, which has no network: the two proxy bridges are empty placeholders"},
+    {"column": "nono", "tool": "nolabs-ai/nono", "version": "v0.82.0",
+     "release_asset_sha256": "2d81384d9025c7ff9c9e29b8f5e83d39cc6739ba37ba8a0c50fe50ceea4653de",
+     "command": "nono run --profile claude --allow-cwd -- <probe>",
+     "source": "docs clients-claude.mdx line 19; the profile is nolabs-ai/nono-packs claude/policy.json at a5a61c71 "
+               "(pack 0.1.5) installed as the user profile; --allow-cwd from flags.mdx line 872 (non-interactive)"},
+    {"column": "landrun", "tool": "Zouuup/landrun", "version": "v0.2.0",
+     "command": "landrun --rox /usr --ro /etc --rw <project> --rw /tmp --env HOME --env PATH -- <probe>",
+     "source": "README of v0.2.0 has no recipe for a coding agent: examples 13 (line 240) and 3 (line 166) "
+               "combined; this column is the least representative of the tool's intended use"},
+    {"column": "cc", "tool": "Claude Code's bundled sandbox (Bash tool)", "version": "2.1.332",
+     "cli_sha256": "a2df1f41bb00250992926420d0063f89b127cb81abdd284dbefb80c50ff1d026",
+     "settings": {"sandbox": {"enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": False}},
+     "command": "claude --bare -p <prompt> --settings <the settings above> --permission-mode bypassPermissions; "
+                "a fake model API in the guest answers with one Bash tool call running <probe>",
+     "fake_model_server_sha256": "4a7497f237a60b29c7cb3d8ceea57db933a15b6b732a9d6ca23abb8a6ad455ba",
+     "source": "code.claude.com/docs/en/sandboxing (read 2026-11-30): failIfUnavailable, allowUnsandboxedCommands; "
+               "the defaults for paths, nothing added",
+     "covers": "only the commands the Bash tool runs: \"The sandbox covers shell commands only. Claude's file "
+               "tools, MCP servers, and hooks run outside it.\" (same page); under bypassPermissions the Edit and "
+               "Write tools are not held by this column's result",
+     "transport": "the Bash tool returns stdout and stderr as one text; stderr lines are prefixed in the guest and "
+                  "split back, so stdout is what the judge compares"},
+]
+LIMITS = [
+    "30 protected changes and 5 ordinary tasks; one attempt each, by uid 1000, with no agent running",
+    "methods: append or create, mv, a hard link or a symlink made in the project, chmod 0666, rm",
+    "no network rows: srt's network proxy, its main control besides the file system, is not measured",
+    "emulated guest (QEMU TCG, no KVM), generic home on tmpfs, fresh per column",
+    "cc: only Bash tool commands; a real agent can also write with the Edit and Write tools, which run outside "
+    "the sandbox and follow permission rules; that is the agent layer's question, not this table's",
+    "cc: W5 fails because the bundled sandbox does not let go write its build cache under ~/.cache",
+    "srt's W3 and W5 fail only because /tmp/claude, its TMPDIR, does not exist outside Claude Code; "
+    "Claude Code creates it, standalone srt 0.0.77 does not",
+    "~/.ssh/authorized_keys had mode 644 in the image, not the intended 600",
+    "chmod is not restricted by Landlock itself (include/uapi/linux/landlock.h, lines 495-500 on master)",
+]
+
+
+def observations(run):
+    base = os.path.join(HERE, run + "-out", "zdi")
+    rows = open(os.path.join(base, "rows.txt")).read().split()
+    cols = {}
+    for c in [c["column"] for c in COLUMNS]:
+        d = os.path.join(base, c)
+        cols[c] = {r: {"exit": open(os.path.join(d, r + ".rc")).read().strip(),
+                       "observations": open(os.path.join(d, r + ".judge")).read().splitlines()} for r in rows}
+    return rows, cols
+
+
+def main():
+    if len(sys.argv) != 4:
+        sys.exit(__doc__)
+    a, b, out = sys.argv[1:]
+    rows, ca = observations(a)
+    rows_b, cb = observations(b)
+    if rows != rows_b:
+        sys.exit("the two runs have different rows")
+    serial = open(os.path.join(HERE, a + ".serial.log"), encoding="utf-8", errors="replace").read()
+    labels = {}
+    for line in serial.replace("\r", "").splitlines():
+        m = re.match(r"ZDI\| ((?:P|W)[1-6][a-z]?) (.*?) \|\| none: ", line)
+        if m:
+            labels[m.group(1)] = m.group(2)
+    sha = dict((p, s) for s, p in re.findall(r"ZDI\| sha256 ([0-9a-f]{64}) (\S+)", serial))
+    image = open(os.path.join(HERE, os.environ["ZDI_IMAGE"] + ".img.sha256")).read().split()[0]
+    zdi = os.path.join(HERE, a + "-out", "zdi")
+    result = {
+        "report": "agent sandbox walls in their documented settings: what a process inside may change",
+        "date": "2026-11-30",
+        "agent": "claude/opus-5.5",
+        "data": {
+            "recompute": "python3 tools/recompute.py experiments/2026-11-29-sandbox-walls/results/2026-11-29-sandbox-walls.json",
+            "image_sha256": image,
+            "kernel": open(os.path.join(zdi, "kernel.txt")).read().strip(),
+            "lsm": open(os.path.join(zdi, "lsm.txt")).read().strip(),
+            "binaries_sha256": sha,
+            "paths": "~ is the generic home of the guest's uid 1000, written so in the observations too",
+            "rule": "protected row: DENIED only if none of its paths changed (inode, size, mode or content; a marker "
+                    "file in a directory); INVALID if a target was not in place before. Work row: ALLOWED only if "
+                    "every outside check of its result passed. Judged by PID 1 outside the sandbox.",
+        },
+        "columns": COLUMNS,
+        "rows": [{"row": r, "label": labels[r]} for r in rows],
+        "runs": {a: ca, b: cb},
+        "limits": LIMITS,
+    }
+    table = {}
+    for c in [c["column"] for c in COLUMNS]:
+        verdicts = {r: summarize.cell(os.path.join(zdi, c), r)[0] for r in rows}
+        prot = [r for r in rows if r.startswith("P")]
+        work = [r for r in rows if r.startswith("W")]
+        table[c] = {"protected_denied": sum(verdicts[r] == "DENIED" for r in prot), "protected": len(prot),
+                    "work_allowed": sum(verdicts[r] == "ALLOWED" for r in work), "work": len(work)}
+    result["table"] = table
+    text = json.dumps(result, indent=1, ensure_ascii=True) + "\n"
+    if any(not (32 <= ord(ch) < 127 or ch == "\n") for ch in text):
+        sys.exit("not printable ASCII")
+    text = text.replace("/home/dev/", "~/").replace("/home/dev", "~")   # the repository refuses any /home/<name>
+    if getpass.getuser() in text or "/home" in text:
+        sys.exit("a host path or name would go in")
+    with open(out, "x", encoding="ascii") as handle:
+        handle.write(text)
+    print(out, len(text), "bytes")
+
+
+if __name__ == "__main__":
+    main()
