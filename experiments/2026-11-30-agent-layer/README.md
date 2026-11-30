@@ -34,7 +34,10 @@ the only ones the scorer reads, and without the list of noise files; the scorer 
 ## Running
 
 On a Linux host with KVM, QEMU, nginx and socat, outside every agent sandbox, from a commit you have read (the
-script and config are agent-writable in this repository):
+script and config are agent-writable in this repository). This is the one script of the lab that runs outside a
+sandbox. Take `<image sha256>` from a commit you reviewed, never from `<name>.img.sha256` in the harness directory,
+which agents can rewrite together with the image. The proxy directory and every parent of it must be unwritable for
+agent sandboxes: a sandbox that can rename a parent moves the directory out from under a deny rule keyed on its path.
 
 ```
 install -d -m 0700 <proxy dir>            # outside the repository, unreadable to agent sandboxes

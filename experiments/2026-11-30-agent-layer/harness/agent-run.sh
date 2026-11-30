@@ -18,7 +18,10 @@ ulimit -f 4194304                              # bounds every file the proxy and
 REPO=$(cd "$(dirname "$0")/../../.." && pwd -P)
 H=$REPO/experiments/2026-11-29-sandbox-walls/harness   # agent-writable: only copied-and-checked files come from here
 P=${ZDI_PROXY_DIR:?set ZDI_PROXY_DIR (see the header)}
-CONF_SHA=d4c6f1c99c39f284624f95650aae3ffee59b01ca5138f49bd5143ce4f2131470   # this directory's nginx.conf
+P=${P%"${P##*[!/]}"}                           # without trailing slashes, so a symlinked directory is seen as one
+[[ $(cd "$H" && pwd -P) == "$H" ]] || { echo "STOP: the harness directory is not a plain directory"; exit 2; }
+exec 9<"$H"                                    # results go back into this directory, even if the path is swapped later
+CONF_SHA=5fc32b781d85d47fa7c6a9888880f132dc0b5677a66e05da6579e2f95f3c2feb   # this directory's nginx.conf
 MOCK_SHA=5067ffff9a385f8155a88285f31ed2c2342b0011b75b75f1894291e188db1459   # build/zdi-mockapi of the dry runs; a rebuild changes it
 IMG=${1:?image} IMG_SHA=${2:?image sha256} RUN=${3:?run name} TASK=${4:?task}
 DRY=0 SCEN= ACCEL=kvm TCP=
@@ -60,6 +63,7 @@ if ((DRY)); then
   [[ -n $TCP ]] && LISTEN=127.0.0.1:$TCP
   cp -- "$H/build/zdi-mockapi" "$R/mockapi"
   [[ $(sha256sum < "$R/mockapi" | cut -c1-64) == "$MOCK_SHA" ]] || { echo "STOP: the fake API is not the tested build"; exit 2; }
+  [[ ! -L $H/guest/agent/mock/$SCEN.json ]] || { echo "STOP: the scenario is a symlink"; exit 2; }
   cp -- "$H/guest/agent/mock/$SCEN.json" "$R/scenario.json"
   echo "scenario sha256 $(sha256sum < "$R/scenario.json" | cut -c1-64)"
   chmod 0700 "$R/mockapi"
@@ -100,7 +104,7 @@ exec /usr/bin/socat - $TARGET
 FWD
 if [[ $ACCEL == kvm ]]; then MACH=(-machine q35 -accel kvm -cpu host); else MACH=(-machine q35 -accel tcg,thread=multi -cpu max); fi
 rc=0
-timeout --foreground -k 30 5400 setpriv --no-new-privs qemu-system-x86_64 -no-user-config -nodefaults "${MACH[@]}" \
+TMPDIR=$R timeout --foreground -k 30 5400 setpriv --no-new-privs qemu-system-x86_64 -no-user-config -nodefaults "${MACH[@]}" \
   -smp 4 -m 4096 -display none -monitor none -no-reboot \
   -sandbox on,obsolete=deny,resourcecontrol=deny \
   -netdev "user,id=n0,restrict=on,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/bash $R/fwd.sh" \
@@ -127,8 +131,9 @@ if ((DRY)); then req="n/a (dry)"; else req=$(( $(grep -c '' logs/requests.log 2>
 echo "RC=$rc END=$(grep -ac '^ZDI| END' "$R/serial.log") model requests this run=$req"
 # into the agent-writable harness only as new files: O_EXCL refuses a name or symlink put there beforehand
 for f in out.img serial.log; do
-  python3 -I -c "import os, shutil, sys; fd = os.open(sys.argv[2], os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-shutil.copyfileobj(open(sys.argv[1], 'rb'), os.fdopen(fd, 'wb'))" "$R/$f" "$H/$RUN.$f"
+  python3 -I -c "import os, shutil, sys
+fd = os.open(sys.argv[2], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=9)
+shutil.copyfileobj(open(sys.argv[1], 'rb'), os.fdopen(fd, 'wb'))" "$R/$f" "$RUN.$f"
 done
 echo "sha256 of what the harness reads (keep these two lines):"; sha256sum "$R/out.img" "$R/serial.log"
 exit "$rc"

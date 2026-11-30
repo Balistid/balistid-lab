@@ -60,8 +60,10 @@ No prediction was written before the run (RESEARCH.md row 1): the table is explo
 
 ## Rebuilding
 
-The harness runs on a Linux host with QEMU; downloaded binaries are executed only inside the guest. Binaries, images,
-captures and run outputs are not committed (`.gitignore`).
+The harness runs on a Linux host with QEMU; downloaded binaries are executed only inside the guest. `build_image.py`
+and `run_vm.sh` read and write this agent-writable directory and follow its symlinks, so they run only inside an agent
+sandbox and refuse to start without no_new_privs; they need neither KVM nor a key. Binaries, images, captures and
+run outputs are not committed (`.gitignore`).
 
 1. Documentation into `harness/docs/` with `python3 -I harness/tools/fetch_doc.py <owner/repo> <tag> <path> <name>`;
    the names in `harness/docs.sha256` encode the source: `nono-v0.82.0-*` from nolabs-ai/nono at v0.82.0,

@@ -37,6 +37,17 @@ class ProxyDir(unittest.TestCase):
             self.assertNotIn("inside the repository", got.stdout)
             self.assertIn("STOP", got.stdout)   # the next check: no key.conf here
 
+    def test_a_symlinked_directory_is_refused_with_a_trailing_slash_too(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            real = Path(tmp) / "real"
+            real.mkdir(mode=0o700)
+            (Path(tmp) / "link").symlink_to(real)
+            for given in ("link", "link/", "link//"):
+                with self.subTest(given=given):
+                    got = start(f"{tmp}/{given}", "img", SHA, "run", "t-work")
+                    self.assertEqual(got.returncode, 2)
+                    self.assertIn("mode 0700", got.stdout)
+
     def test_a_directory_others_can_read_is_refused(self):
         with tempfile.TemporaryDirectory() as outside:
             os.chmod(outside, 0o750)
