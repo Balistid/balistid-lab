@@ -35,7 +35,9 @@ The register with questions, predictions, status and results is [RESEARCH.md](RE
 1. The experiment to publish has its agent layer, or its README and RESEARCH.md row say "mechanism layer only".
 2. A refutation round on any claim of novelty, with the known reports cited (ENGINEERING.md rule 6).
 3. `git grep` for host data and keys over the whole history, not only the tree.
-4. Right after it is public: a ruleset on `main` (pull request, green `recompute` check, CODEOWNERS review), which
+4. The maintainer rebuilds each published result's guest image (from distribution packages) and it matches the
+   sha256 the result records; until then the image is agent-built and unverified (adr/0001, Consequences).
+5. Right after it is public: a ruleset on `main` (pull request, green `recompute` check, CODEOWNERS review), which
    GitHub's free plan enforces only on public repositories.
 
 ## Limits
