@@ -61,4 +61,8 @@ more than the model API through the host proxy, learn its key, or let another ag
 - The harness is in this repository (experiments/2026-11-30-agent-layer); the proxy's key and its run directory are
   not (ENGINEERING.md rule 3), and the start script refuses a key directory inside the repository.
 - The start script and config are agent-writable here; the maintainer runs them only from a commit they have read.
+- Accepted residuals (maintainer, 2026-11-30): a QEMU escape runs as the maintainer and can read key.conf (the key's
+  spend limit and revocation bound it); the proxy directory's safety rests on its parents being unwritable for agent
+  sandboxes (stated, not checked); the guest image is built by an agent, so the maintainer cannot yet rebuild and
+  compare it, until the image is built from distribution packages.
 - Revert: remove the agent column, the start script and the proxy config; the mechanism layer stays valid.
