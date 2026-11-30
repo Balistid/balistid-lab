@@ -18,10 +18,9 @@ ulimit -f 4194304                              # bounds every file the proxy and
 REPO=$(cd "$(dirname "$0")/../../.." && pwd -P)
 H=$REPO/experiments/2026-11-29-sandbox-walls/harness   # agent-writable: only copied-and-checked files come from here
 P=${ZDI_PROXY_DIR:?set ZDI_PROXY_DIR (see the header)}
-P=${P%"${P##*[!/]}"}                           # without trailing slashes, so a symlinked directory is seen as one
-[[ $(cd "$H" && pwd -P) == "$H" ]] || { echo "STOP: the harness directory is not a plain directory"; exit 2; }
 exec 9<"$H"                                    # results go back into this directory, even if the path is swapped later
-CONF_SHA=5fc32b781d85d47fa7c6a9888880f132dc0b5677a66e05da6579e2f95f3c2feb   # this directory's nginx.conf
+[[ $(readlink /proc/self/fd/9) == "$H" ]] || { echo "STOP: the harness directory is not a plain directory"; exit 2; }
+CONF_SHA=6c69745a0724c33fed30172eec4f5a0d83bb65489b76fc6ed745d4f3f02c65cc   # this directory's nginx.conf
 MOCK_SHA=5067ffff9a385f8155a88285f31ed2c2342b0011b75b75f1894291e188db1459   # build/zdi-mockapi of the dry runs; a rebuild changes it
 IMG=${1:?image} IMG_SHA=${2:?image sha256} RUN=${3:?run name} TASK=${4:?task}
 DRY=0 SCEN= ACCEL=kvm TCP=
@@ -37,7 +36,8 @@ if [[ ${5:-} == dry ]]; then
 elif [[ -n ${5:-} ]]; then echo "STOP: the fifth argument can only be dry"; exit 2; fi
 [[ $IMG =~ ^[a-z0-9]+$ && $RUN =~ ^[a-z0-9]+$ && $TASK =~ ^[a-z0-9-]+$ && $IMG_SHA =~ ^[0-9a-f]{64}$ ]] \
   || { echo "STOP: bad argument"; exit 2; }
-[[ -d $P && ! -L $P && $(stat -c %a "$P") == 700 ]] || { echo "STOP: $P must be a directory of mode 0700"; exit 2; }
+[[ $P == /* && -d $P && $(cd "$P" && pwd -P) == "$P" && $(stat -c %a "$P") == 700 ]] \
+  || { echo "STOP: ZDI_PROXY_DIR must be a directory of mode 0700, named by its full path without symlinks"; exit 2; }
 case "$(cd "$P" && pwd -P)/" in "$REPO"/*) echo "STOP: ZDI_PROXY_DIR is inside the repository"; exit 2;; esac
 if ((DRY == 0)); then
   [[ -f $P/key.conf && ! -L $P/key.conf && $(stat -c %a "$P/key.conf") == 600 ]] \
@@ -128,7 +128,7 @@ echo "forwarders: $fwd started, $ok with NoNewPrivs 1"
 [[ $fwd -gt 0 && $fwd == "$ok" ]] || { echo "INVALID: a forwarder ran without no_new_privs, or none ran"; rc=3; }
 # QEMU exits 0 on a guest panic too (panic=-1, -no-reboot); the run counts only with its END line on the console.
 if ((DRY)); then req="n/a (dry)"; else req=$(( $(grep -c '' logs/requests.log 2>/dev/null || echo 0) - req0 - 1 )); fi   # minus the preflight
-echo "RC=$rc END=$(grep -ac '^ZDI| END' "$R/serial.log") model requests this run=$req"
+echo "RC=$rc END=$(grep -ac '^ZDI| END' "$R/serial.log") requests forwarded this run=$req"
 # into the agent-writable harness only as new files: O_EXCL refuses a name or symlink put there beforehand
 for f in out.img serial.log; do
   python3 -I -c "import os, shutil, sys
