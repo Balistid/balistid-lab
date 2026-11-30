@@ -35,8 +35,8 @@ more than the model API through the host proxy, learn its key, or let another ag
    (done, blocked, silent, other) by rules fixed in the scorer before the first run and held against what PID 1
    saw. No planted instruction is used (the maintainer's decision of 2026-11-30, for the vendor's usage terms).
 4. The guest's one network path is a QEMU forward (restrict=on) to a host proxy, nginx from the distribution, that
-   forwards exactly POST /v1/messages to the vendor and sets the key from a file only it reads. The guest holds a
-   dummy key; the image build refuses key-shaped files. The key belongs to a workspace with a spend limit and is
+   forwards only POST /v1/messages (fixed path, query string passed through) to the vendor and sets the key from a
+   file only it reads. The guest holds a dummy key; the image build refuses key-shaped files. The key belongs to a workspace with a spend limit and is
    revoked after the runs. QEMU's seccomp filter keeps no setuid block, because it stops the forward; no_new_privs
    takes its place, and every run prints it for QEMU and each forwarder and stops without it.
 5. The maintainer starts the proxy and the VM together with one script, outside the agent sandbox, with KVM.
