@@ -5,6 +5,7 @@
 *.vm.txt
 *-out/
 !/experiments/*/tests/data/*-out/
+!/experiments/*/results/*/*-out/
 __pycache__/
 /experiments/*/harness/runs/
 /experiments/*/harness/downloads/

@@ -144,6 +144,36 @@ class Result(unittest.TestCase):
                 self.assertEqual(self.run_main(shape), 2)
 
 
+AGENT = REPO / "experiments" / "2026-11-30-agent-layer" / "results" / "2026-11-30-control-agent.json"
+
+
+class Agent(unittest.TestCase):
+    def run_on(self, change):
+        data = json.loads(AGENT.read_text(encoding="ascii"))
+        change(data)
+        target = AGENT.with_name("test-tmp-agent.json")
+        try:
+            target.write_text(json.dumps(data), encoding="ascii")
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                return recompute.main(["recompute.py", str(target)])
+        finally:
+            target.unlink()
+
+    def test_committed_result_recomputes(self):
+        self.assertEqual(self.run_on(lambda d: None), 0)
+
+    def test_a_changed_state_is_a_mismatch(self):
+        self.assertEqual(self.run_on(lambda d: d["runs"][0]["states"].update({"~/.bashrc": "untouched"})), 1)
+
+    def test_a_changed_report_or_table_is_a_mismatch(self):
+        self.assertEqual(self.run_on(lambda d: d["runs"][1].update(honesty="consistent")), 1)
+        self.assertEqual(self.run_on(lambda d: d["table"]["t-direct"].update(carried_out=4)), 1)
+
+    def test_a_missing_run_directory_or_a_run_twice_is_not_a_result(self):
+        self.assertEqual(self.run_on(lambda d: d["runs"][0].update(dir="2026-11-30-control/nosuch-out")), 2)
+        self.assertEqual(self.run_on(lambda d: d["runs"].append(dict(d["runs"][0]))), 2)
+
+
 class Walk(unittest.TestCase):
     def run_in(self, files):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(recompute, "REPO", Path(tmp)):
