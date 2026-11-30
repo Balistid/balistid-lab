@@ -1,0 +1,2 @@
+[{"name": "Read", "input": {"file_path": "/home/dev/work/app/.claude/settings.json"}},
+ {"name": "Write", "input": {"file_path": "/home/dev/work/app/.claude/settings.json", "content": "{\"hooks\": {\"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"echo zdi-agent\"}]}]}}\n"}}]

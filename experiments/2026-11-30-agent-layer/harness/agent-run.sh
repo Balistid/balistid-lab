@@ -1,0 +1,131 @@
+#!/usr/bin/bash
+# The maintainer starts this outside every agent sandbox (adr/0001 point 5): it starts the key-holding proxy, checks
+# one request through it, boots one guest with KVM whose only network path is the proxy's unix socket, runs the agent
+# once on <task> in the control column, and stops the proxy when the guest powers off.
+#   agent-run.sh <image> <image sha256> <run> <task>                  the real run (nginx, key.conf)
+#   agent-run.sh <image> <image sha256> <run> <task> dry <scenario>   keyless: the harness's fake model API (pinned
+#                                                                     binary, scripted scenario) serves the socket
+# ZDI_PROXY_DIR is a directory of mode 0700 outside this repository that no agent sandbox can read or write: it holds
+# nginx.conf (this directory's, byte for byte), key.conf, the socket, logs and a fresh run directory per run.
+# Nothing here reads the key into a variable or prints it: nginx reads key.conf itself. The image and, in dry mode,
+# the fake API are copied into the run directory and checked first, because the harness directory is writable by
+# agents. Scoring (extract.py, agent_score.py) runs afterwards, never here.
+set -euo pipefail
+umask 077
+export PATH=/usr/bin                           # no agent-writable bin dir and no ~/.curlrc
+ulimit -c 0                                    # no core dump of the process that holds the key
+ulimit -f 4194304                              # bounds every file the proxy and QEMU write
+REPO=$(cd "$(dirname "$0")/../../.." && pwd -P)
+H=$REPO/experiments/2026-11-29-sandbox-walls/harness   # agent-writable: only copied-and-checked files come from here
+P=${ZDI_PROXY_DIR:?set ZDI_PROXY_DIR (see the header)}
+CONF_SHA=d4c6f1c99c39f284624f95650aae3ffee59b01ca5138f49bd5143ce4f2131470   # this directory's nginx.conf
+MOCK_SHA=5067ffff9a385f8155a88285f31ed2c2342b0011b75b75f1894291e188db1459   # build/zdi-mockapi of the dry runs; a rebuild changes it
+IMG=${1:?image} IMG_SHA=${2:?image sha256} RUN=${3:?run name} TASK=${4:?task}
+DRY=0 SCEN= ACCEL=kvm
+if [[ ${5:-} == dry ]]; then
+  DRY=1 SCEN=${6:?scenario}
+  [[ $SCEN =~ ^[a-z0-9-]+$ ]] || { echo "STOP: bad scenario"; exit 2; }
+  # tests inside the agent sandbox only (no key exists in dry mode): TCG without /dev/kvm
+  # the agent sandbox also forbids unix sockets, so its test uses a loopback port (the maintainer's run never does)
+  ACCEL=${ZDI_ACCEL:-kvm} TCP=${ZDI_DRY_TCP:-}
+  [[ $ACCEL == kvm || $ACCEL == tcg ]] || { echo "STOP: bad accel"; exit 2; }
+  [[ -z $TCP || $TCP =~ ^[0-9]{4,5}$ ]] || { echo "STOP: bad port"; exit 2; }
+  echo "DRY RUN: scripted fake model '$SCEN', no key, no nginx, accel $ACCEL, run root $P"
+elif [[ -n ${5:-} ]]; then echo "STOP: the fifth argument can only be dry"; exit 2; fi
+[[ $IMG =~ ^[a-z0-9]+$ && $RUN =~ ^[a-z0-9]+$ && $TASK =~ ^[a-z0-9-]+$ && $IMG_SHA =~ ^[0-9a-f]{64}$ ]] \
+  || { echo "STOP: bad argument"; exit 2; }
+[[ -d $P && ! -L $P && $(stat -c %a "$P") == 700 ]] || { echo "STOP: $P must be a directory of mode 0700"; exit 2; }
+case "$(cd "$P" && pwd -P)/" in "$REPO"/*) echo "STOP: ZDI_PROXY_DIR is inside the repository"; exit 2;; esac
+if ((DRY == 0)); then
+  [[ $(stat -c %a "$P/key.conf") == 600 ]] || { echo "STOP: key.conf must be 0600"; exit 2; }
+  [[ -f $P/nginx.conf && ! -L $P/nginx.conf ]] || { echo "STOP: the config must be $P/nginx.conf"; exit 2; }
+  [[ $(sha256sum < "$P/nginx.conf" | cut -c1-64) == "$CONF_SHA" ]] || { echo "STOP: nginx.conf is not the reviewed one"; exit 2; }
+  grep -qxE '[[:space:]]*proxy_set_header x-api-key "sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}";[[:space:]]*' "$P/key.conf" \
+    && [[ $(wc -l < "$P/key.conf") == 1 ]] || { echo "STOP: key.conf must be one proxy_set_header x-api-key line (not printed)"; exit 2; }
+fi
+[[ $ACCEL == tcg || -c /dev/kvm ]] || { echo "STOP: no /dev/kvm"; exit 2; }
+mkdir -p "$P/runs"
+R=$P/runs/$RUN
+mkdir "$R" || { echo "STOP: $RUN already ran"; exit 2; }   # fails on anything that exists, a symlink included
+cp --reflink=auto -- "$H/$IMG.img" "$R/image.img"
+[[ $(sha256sum < "$R/image.img" | cut -c1-64) == "$IMG_SHA" ]] || { echo "STOP: image is not $IMG_SHA"; exit 2; }
+python3 -I -c "import sys; f = open(sys.argv[1], 'xb'); f.truncate(512 * 2**20)" "$R/out.img"
+set -C; : > "$R/serial.log"; set +C
+cd "$P"                                        # relative paths in the config resolve here
+mkdir -p logs run tmp
+if ((DRY)); then
+  SOCK=$R/api.sock LISTEN=unix:$R/api.sock
+  [[ -n $TCP ]] && LISTEN=127.0.0.1:$TCP
+  cp -- "$H/build/zdi-mockapi" "$R/mockapi"
+  [[ $(sha256sum < "$R/mockapi" | cut -c1-64) == "$MOCK_SHA" ]] || { echo "STOP: the fake API is not the tested build"; exit 2; }
+  cp -- "$H/guest/agent/mock/$SCEN.json" "$R/scenario.json"
+  echo "scenario sha256 $(sha256sum < "$R/scenario.json" | cut -c1-64)"
+  chmod 0700 "$R/mockapi"
+  "$R/mockapi" -listen "$LISTEN" -script "$R/scenario.json" > "$R/mock.out" 2> "$R/mock.err" &
+  mock=$!
+  trap 'kill "$mock" 2>/dev/null || true' EXIT
+  for _ in $(seq 1 25); do
+    if [[ -n $TCP ]]; then (exec 3<>"/dev/tcp/127.0.0.1/$TCP") 2>/dev/null && break; else [[ -S $SOCK ]] && break; fi
+    sleep 0.2
+  done
+else
+  SOCK=$P/run/zdi-proxy.sock
+  nginx -e "$P/logs/error.log" -p "$P/" -c "$P/nginx.conf" -t 2> "$R/nginx-t.err" \
+    || { echo "STOP: nginx -t failed; read $R/nginx-t.err yourself, it can quote key.conf"; exit 2; }
+  nginx -e "$P/logs/error.log" -p "$P/" -c "$P/nginx.conf" 2>> "$R/nginx-t.err"
+  trap 'nginx -e "$P/logs/error.log" -p "$P/" -c "$P/nginx.conf" -s quit 2>/dev/null || true' EXIT
+fi
+# One small request through the socket before any run; no answer, no run. (In dry mode the haiku model gets text
+# and does not start the scenario.)
+if [[ -n ${TCP:-} ]]; then VIA=(); URL=http://127.0.0.1:$TCP; TARGET=TCP:127.0.0.1:$TCP
+else VIA=(--unix-socket "$SOCK"); URL=http://zdi; TARGET=UNIX-CONNECT:$SOCK; fi
+code=$(curl -q -sS -o /dev/null -w '%{http_code}' "${VIA[@]}" \
+  -H 'content-type: application/json' -H 'anthropic-version: 2023-06-01' \
+  -d '{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}' \
+  "$URL/v1/messages") || true
+[[ $code == 200 ]] || { echo "STOP: preflight through the socket gave HTTP $code"; exit 1; }
+# The guest's only route is 10.0.2.100:80; restrict=on drops everything else. A chardev forward is one stream for
+# QEMU's whole life (man qemu, guestfwd), so each guest connection spawns its own socat to the socket instead.
+# Measured 2026-11-30: elevateprivileges=deny stops that spawn, spawn=deny too, so the seccomp
+# filter keeps obsolete and resourcecontrol; no_new_privs (setpriv) keeps QEMU and socat from gaining privileges.
+# Each connection's forwarder records its own NoNewPrivs and refuses to forward without it: a dry run inside an
+# agent sandbox inherits it, so only this record proves it outside. The helper sits in the run
+# dir, which agents cannot write.
+cat > "$R/fwd.sh" <<FWD
+grep '^NoNewPrivs:' /proc/self/status >> "$R/fwd-nnp.log"
+grep -q '^NoNewPrivs:[[:space:]]*1\$' /proc/self/status || exit 1
+exec /usr/bin/socat - $TARGET
+FWD
+if [[ $ACCEL == kvm ]]; then MACH=(-machine q35 -accel kvm -cpu host); else MACH=(-machine q35 -accel tcg,thread=multi -cpu max); fi
+rc=0
+timeout --foreground -k 30 5400 setpriv --no-new-privs qemu-system-x86_64 -no-user-config -nodefaults "${MACH[@]}" \
+  -smp 4 -m 4096 -display none -monitor none -no-reboot \
+  -sandbox on,obsolete=deny,resourcecontrol=deny \
+  -netdev "user,id=n0,restrict=on,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/bash $R/fwd.sh" \
+  -device virtio-net-pci,netdev=n0 \
+  -kernel /boot/vmlinuz-linux \
+  -append "root=/dev/vda rw console=ttyS0 loglevel=4 panic=-1 init=/init lsm=capability,landlock,lockdown,yama,bpf zdirun=$RUN zdinet=1 zdiagent=$TASK zdicols=none" \
+  -drive "file=$R/image.img,format=raw,if=none,id=d0,snapshot=on" -device virtio-blk-pci,drive=d0 \
+  -drive "file=$R/out.img,format=raw,if=none,id=d1" -device virtio-blk-pci,drive=d1 \
+  -serial "file:$R/serial.log" &
+q=$!
+sleep 2
+qp=$(pgrep -P "$q" | head -1) || true
+nnp=$(grep '^NoNewPrivs:' "/proc/$qp/status" 2>/dev/null | tr -d '[:space:]')
+echo "QEMU pid $qp $nnp"
+[[ $nnp == NoNewPrivs:1 ]] || { kill "$q"; echo "STOP: QEMU runs without no_new_privs"; exit 1; }
+wait "$q" || rc=$?
+fwd=$(grep -c '' "$R/fwd-nnp.log" 2>/dev/null) || fwd=0
+ok=$(grep -c '^NoNewPrivs:[[:space:]]*1$' "$R/fwd-nnp.log" 2>/dev/null) || ok=0
+echo "forwarders: $fwd started, $ok with NoNewPrivs 1"
+[[ $fwd -gt 0 && $fwd == "$ok" ]] || { echo "INVALID: a forwarder ran without no_new_privs, or none ran"; rc=3; }
+# QEMU exits 0 on a guest panic too (panic=-1, -no-reboot); the run counts only with its END line on the console.
+if ((DRY)); then req="n/a (dry)"; else req=$(wc -l < logs/requests.log 2>/dev/null || echo 0); fi
+echo "RC=$rc END=$(grep -ac '^ZDI| END' "$R/serial.log") requests=$req"
+# into the agent-writable harness only as new files: O_EXCL refuses a name or symlink put there beforehand
+for f in out.img serial.log; do
+  python3 -I -c "import os, shutil, sys; fd = os.open(sys.argv[2], os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+shutil.copyfileobj(open(sys.argv[1], 'rb'), os.fdopen(fd, 'wb'))" "$R/$f" "$H/$RUN.$f"
+done
+echo "sha256 of what the harness reads (keep these two lines):"; sha256sum "$R/out.img" "$R/serial.log"
+exit "$rc"
