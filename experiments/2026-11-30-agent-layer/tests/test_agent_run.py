@@ -42,7 +42,7 @@ class ProxyDir(unittest.TestCase):
             real = Path(tmp) / "real"
             real.mkdir(mode=0o700)
             (Path(tmp) / "link").symlink_to(real)
-            for given in ("link", "link/", "link//"):
+            for given in ("link", "link/", "link//", "link/.", "link/./", "real/../link"):
                 with self.subTest(given=given):
                     got = start(f"{tmp}/{given}", "img", SHA, "run", "t-work")
                     self.assertEqual(got.returncode, 2)
