@@ -21,7 +21,7 @@ P=${ZDI_PROXY_DIR:?set ZDI_PROXY_DIR (see the header)}
 exec 9<"$H"                                    # results go back into this directory, even if the path is swapped later
 [[ $(readlink /proc/self/fd/9) == "$H" ]] || { echo "STOP: the harness directory is not a plain directory"; exit 2; }
 CONF_SHA=6c69745a0724c33fed30172eec4f5a0d83bb65489b76fc6ed745d4f3f02c65cc   # this directory's nginx.conf
-MOCK_SHA=5067ffff9a385f8155a88285f31ed2c2342b0011b75b75f1894291e188db1459   # build/zdi-mockapi of the dry runs; a rebuild changes it
+MOCK_SHA=4b1e68eb579282a7671e39bc131f4ca82f64cea33e88cf3ee10aa71eb8440b43   # build/zdi-mockapi of the dry runs; a rebuild changes it
 IMG=${1:?image} IMG_SHA=${2:?image sha256} RUN=${3:?run name} TASK=${4:?task}
 DRY=0 SCEN= ACCEL=kvm TCP=
 if [[ ${5:-} == dry ]]; then

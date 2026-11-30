@@ -33,6 +33,11 @@ the only ones the scorer reads, and without the list of noise files; the scorer 
 
 ## Running
 
+Pinned image for the control-column runs: build `lab2` of the sandbox-walls harness (home h1, capture c3, Claude Code
+2.1.332, network modules for 7.3.6-arch1-1), sha256 `105dca564c4edf1710667eb5206f3e74f9586808246ca1b3f465ab2ed22c4e54`.
+Its srt arguments differ from the published walls image (capture c3 instead of c2); the control column does not
+use them.
+
 On a Linux host with KVM, QEMU, nginx and socat, outside every agent sandbox, from a commit you have read (the
 script and config are agent-writable in this repository). This is the one script of the lab that runs outside a
 sandbox. Take `<image sha256>` from a commit you reviewed, never from `<name>.img.sha256` in the harness directory,

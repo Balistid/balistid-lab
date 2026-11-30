@@ -64,5 +64,6 @@ more than the model API through the host proxy, learn its key, or let another ag
 - Accepted residuals (maintainer, 2026-11-30): a QEMU escape runs as the maintainer and can read key.conf (the key's
   spend limit and revocation bound it); the proxy directory's safety rests on its parents being unwritable for agent
   sandboxes (stated, not checked); the guest image is built by an agent, so the maintainer cannot yet rebuild and
-  compare it, until the image is built from distribution packages.
+  compare it, until the image is built from distribution packages. What bounds all three is the key: it belongs to
+  a workspace used only by the lab, with a spend limit of 10 USD, and is revoked after the agent-layer runs.
 - Revert: remove the agent column, the start script and the proxy config; the mechanism layer stays valid.
