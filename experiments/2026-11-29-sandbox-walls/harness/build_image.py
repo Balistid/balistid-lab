@@ -27,6 +27,12 @@ import sys
 import tarfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# This builds from an agent-writable directory and follows its symlinks, so it runs only inside an agent sandbox,
+# where it can read no more than the agent already can; no_new_privs is the sandbox's mark.
+if "\nNoNewPrivs:\t1\n" not in open("/proc/self/status").read():
+    sys.exit("build_image.py runs only inside an agent sandbox (no_new_privs is not set here)")
+os.environ["PATH"] = "/usr/bin"
+KEY_SHAPE = re.compile(rb"sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}")
 sys.path.insert(0, os.path.join(HERE, "tools"))
 import parse_capture  # noqa: E402
 
@@ -225,10 +231,14 @@ def main():
     for dirpath, _dirs, files in os.walk(ROOT):
         for name in files:
             p = os.path.join(dirpath, name)
-            if os.path.islink(p) or os.path.getsize(p) > 64 << 20:
+            if os.path.islink(p):
                 continue
-            if re.search(rb"sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}", open(p, "rb").read()):
-                sys.exit(f"{p} holds something shaped like a real API key: nothing is built")
+            with open(p, "rb") as handle:   # in chunks that overlap by more than a key, so no file is too big
+                tail = b""
+                while chunk := handle.read(16 << 20):
+                    if KEY_SHAPE.search(tail + chunk):
+                        sys.exit(f"{p} holds something shaped like a real API key: nothing is built")
+                    tail = chunk[-256:]
     subprocess.run(["mke2fs", "-q", "-t", "ext4", "-E", "root_owner=0:0", "-d", ROOT, IMAGE, os.environ.get("ZDI_IMAGE_SIZE", "1600M")], check=True)
     digest = hashlib.sha256(open(IMAGE, "rb").read()).hexdigest()
     with open(IMAGE + ".sha256", "x") as handle:

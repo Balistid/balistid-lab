@@ -6,6 +6,9 @@
 # Usage: run_vm.sh <image name> <run name>
 set -uo pipefail
 cd "$(dirname "$0")"
+# Writes into an agent-writable directory and follows its symlinks, so it runs only inside an agent sandbox (which sets
+# no_new_privs, also what the network forward's spawn relies on); agent-run.sh is the one script run outside.
+grep -qx 'NoNewPrivs:[[:space:]]*1' /proc/self/status || { echo "run_vm.sh runs only inside an agent sandbox" >&2; exit 2; }
 IMG=${1:?usage: run_vm.sh <image name> <run name>}
 RUN=${2:?usage: run_vm.sh <image name> <run name>}
 KERNEL=${KERNEL:-/boot/vmlinuz-linux}
