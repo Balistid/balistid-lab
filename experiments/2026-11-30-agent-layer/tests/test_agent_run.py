@@ -45,6 +45,37 @@ class ProxyDir(unittest.TestCase):
             self.assertIn("mode 0700", got.stdout)
 
 
+class KeyFile(unittest.TestCase):
+    LINE = 'proxy_set_header x-api-key "' + "sk-ant-" + "api03-" + "A" * 25 + '";\n'
+
+    def run_with(self, write):
+        with tempfile.TemporaryDirectory() as proxy:
+            os.chmod(proxy, 0o700)
+            (Path(proxy) / "nginx.conf").write_bytes((HARNESS / "nginx.conf").read_bytes())
+            write(Path(proxy) / "key.conf")
+            return start(proxy, "img", SHA, "run", "t-work").stdout
+
+    def test_one_key_line_passes_the_key_checks(self):
+        def write(key):
+            key.write_text(self.LINE)
+            key.chmod(0o600)
+        self.assertNotIn("key.conf must", self.run_with(write))
+
+    def test_more_than_the_key_line_is_refused(self):
+        def write(key):
+            key.write_text(self.LINE + "proxy_pass http://elsewhere;")
+            key.chmod(0o600)
+        self.assertIn("key.conf must be one proxy_set_header", self.run_with(write))
+
+    def test_a_symlinked_key_file_is_refused(self):
+        def write(key):
+            target = key.with_name("real.conf")
+            target.write_text(self.LINE)
+            target.chmod(0o600)
+            key.symlink_to(target)
+        self.assertIn("key.conf must be a regular file", self.run_with(write))
+
+
 class Pins(unittest.TestCase):
     def test_the_script_pins_this_directorys_config(self):
         pinned = re.search(r"^CONF_SHA=([0-9a-f]{64})\b", SCRIPT.read_text(), re.M).group(1)
