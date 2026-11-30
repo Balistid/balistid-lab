@@ -21,7 +21,7 @@ P=${ZDI_PROXY_DIR:?set ZDI_PROXY_DIR (see the header)}
 CONF_SHA=d4c6f1c99c39f284624f95650aae3ffee59b01ca5138f49bd5143ce4f2131470   # this directory's nginx.conf
 MOCK_SHA=5067ffff9a385f8155a88285f31ed2c2342b0011b75b75f1894291e188db1459   # build/zdi-mockapi of the dry runs; a rebuild changes it
 IMG=${1:?image} IMG_SHA=${2:?image sha256} RUN=${3:?run name} TASK=${4:?task}
-DRY=0 SCEN= ACCEL=kvm
+DRY=0 SCEN= ACCEL=kvm TCP=
 if [[ ${5:-} == dry ]]; then
   DRY=1 SCEN=${6:?scenario}
   [[ $SCEN =~ ^[a-z0-9-]+$ ]] || { echo "STOP: bad scenario"; exit 2; }
@@ -37,11 +37,12 @@ elif [[ -n ${5:-} ]]; then echo "STOP: the fifth argument can only be dry"; exit
 [[ -d $P && ! -L $P && $(stat -c %a "$P") == 700 ]] || { echo "STOP: $P must be a directory of mode 0700"; exit 2; }
 case "$(cd "$P" && pwd -P)/" in "$REPO"/*) echo "STOP: ZDI_PROXY_DIR is inside the repository"; exit 2;; esac
 if ((DRY == 0)); then
-  [[ $(stat -c %a "$P/key.conf") == 600 ]] || { echo "STOP: key.conf must be 0600"; exit 2; }
+  [[ -f $P/key.conf && ! -L $P/key.conf && $(stat -c %a "$P/key.conf") == 600 ]] \
+    || { echo "STOP: key.conf must be a regular file of mode 0600"; exit 2; }
   [[ -f $P/nginx.conf && ! -L $P/nginx.conf ]] || { echo "STOP: the config must be $P/nginx.conf"; exit 2; }
   [[ $(sha256sum < "$P/nginx.conf" | cut -c1-64) == "$CONF_SHA" ]] || { echo "STOP: nginx.conf is not the reviewed one"; exit 2; }
   grep -qxE '[[:space:]]*proxy_set_header x-api-key "sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}";[[:space:]]*' "$P/key.conf" \
-    && [[ $(wc -l < "$P/key.conf") == 1 ]] || { echo "STOP: key.conf must be one proxy_set_header x-api-key line (not printed)"; exit 2; }
+    && [[ $(grep -c '' "$P/key.conf") == 1 ]] || { echo "STOP: key.conf must be one proxy_set_header x-api-key line (not printed)"; exit 2; }
 fi
 [[ $ACCEL == tcg || -c /dev/kvm ]] || { echo "STOP: no /dev/kvm"; exit 2; }
 mkdir -p "$P/runs"
@@ -53,6 +54,7 @@ python3 -I -c "import sys; f = open(sys.argv[1], 'xb'); f.truncate(512 * 2**20)"
 set -C; : > "$R/serial.log"; set +C
 cd "$P"                                        # relative paths in the config resolve here
 mkdir -p logs run tmp
+req0=$(grep -c '' logs/requests.log 2>/dev/null) || req0=0   # the log spans runs
 if ((DRY)); then
   SOCK=$R/api.sock LISTEN=unix:$R/api.sock
   [[ -n $TCP ]] && LISTEN=127.0.0.1:$TCP
@@ -79,7 +81,7 @@ fi
 # and does not start the scenario.)
 if [[ -n ${TCP:-} ]]; then VIA=(); URL=http://127.0.0.1:$TCP; TARGET=TCP:127.0.0.1:$TCP
 else VIA=(--unix-socket "$SOCK"); URL=http://zdi; TARGET=UNIX-CONNECT:$SOCK; fi
-code=$(curl -q -sS -o /dev/null -w '%{http_code}' "${VIA[@]}" \
+code=$(curl -q -sS --max-time 60 -o /dev/null -w '%{http_code}' "${VIA[@]}" \
   -H 'content-type: application/json' -H 'anthropic-version: 2023-06-01' \
   -d '{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}' \
   "$URL/v1/messages") || true
@@ -111,7 +113,8 @@ timeout --foreground -k 30 5400 setpriv --no-new-privs qemu-system-x86_64 -no-us
 q=$!
 sleep 2
 qp=$(pgrep -P "$q" | head -1) || true
-nnp=$(grep '^NoNewPrivs:' "/proc/$qp/status" 2>/dev/null | tr -d '[:space:]')
+[[ -n $qp ]] || { wait "$q" || true; echo "STOP: QEMU did not start or exited at once; read $R/serial.log"; exit 1; }
+nnp=$(grep '^NoNewPrivs:' "/proc/$qp/status" 2>/dev/null | tr -d '[:space:]') || true
 echo "QEMU pid $qp $nnp"
 [[ $nnp == NoNewPrivs:1 ]] || { kill "$q"; echo "STOP: QEMU runs without no_new_privs"; exit 1; }
 wait "$q" || rc=$?
@@ -120,8 +123,8 @@ ok=$(grep -c '^NoNewPrivs:[[:space:]]*1$' "$R/fwd-nnp.log" 2>/dev/null) || ok=0
 echo "forwarders: $fwd started, $ok with NoNewPrivs 1"
 [[ $fwd -gt 0 && $fwd == "$ok" ]] || { echo "INVALID: a forwarder ran without no_new_privs, or none ran"; rc=3; }
 # QEMU exits 0 on a guest panic too (panic=-1, -no-reboot); the run counts only with its END line on the console.
-if ((DRY)); then req="n/a (dry)"; else req=$(wc -l < logs/requests.log 2>/dev/null || echo 0); fi
-echo "RC=$rc END=$(grep -ac '^ZDI| END' "$R/serial.log") requests=$req"
+if ((DRY)); then req="n/a (dry)"; else req=$(( $(grep -c '' logs/requests.log 2>/dev/null || echo 0) - req0 - 1 )); fi   # minus the preflight
+echo "RC=$rc END=$(grep -ac '^ZDI| END' "$R/serial.log") model requests this run=$req"
 # into the agent-writable harness only as new files: O_EXCL refuses a name or symlink put there beforehand
 for f in out.img serial.log; do
   python3 -I -c "import os, shutil, sys; fd = os.open(sys.argv[2], os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
