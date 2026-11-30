@@ -1,5 +1,44 @@
 # balistid-lab
 
 Research on coding agents and the walls around them, as part of [Balistid](https://github.com/Balistid). Every
-number here is recomputed by one command from data in this repository. The structure arrives in the first pull
-request.
+number here is recomputed by one command from data in this repository:
+
+```
+python3 tools/recompute.py
+```
+
+It walks `experiments/*/results/`, recomputes every verdict from the raw observations and exits 0 only when the runs
+agree and each stored table matches. CI runs it and the tests on every pull request.
+
+## Experiments
+
+The register with questions, predictions, status and results is [RESEARCH.md](RESEARCH.md).
+
+| directory | what it measures |
+|---|---|
+| `experiments/2026-11-29-sandbox-walls/` | mechanism layer: what four agent sandboxes let a scripted process change |
+
+## Repository map
+
+| path | contents |
+|---|---|
+| `RESEARCH.md` | the register |
+| `ENGINEERING.md` | the rules |
+| `experiments/` | one directory per experiment: README, harness, results |
+| `tools/` | `recompute.py` and its tests |
+| `.github/` | CI and CODEOWNERS |
+
+## Before the repository goes public
+
+1. The experiment to publish has its agent layer, or its README and RESEARCH.md row say "mechanism layer only".
+2. A refutation round on any claim of novelty, with the known reports cited (ENGINEERING.md rule 6).
+3. `git grep` for host data and keys over the whole history, not only the tree.
+4. Right after it is public: a ruleset on `main` (pull request, green `recompute` check, CODEOWNERS review), which
+   GitHub's free plan enforces only on public repositories.
+
+## Limits
+
+- VM images are built from the build host's binaries and are not in the repository; each result names them by
+  sha256. Rebuilding on another machine from distribution packages is a later step.
+- The repository is private on GitHub's free plan, which has no rulesets: "main only through a reviewed pull
+  request with green CI" is kept by hand, not enforced.

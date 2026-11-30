@@ -1,0 +1,15 @@
+*.img
+*.img.sha256
+*.serial.log
+*.qemu.txt
+*.vm.txt
+*-out/
+!/experiments/*/tests/data/*-out/
+__pycache__/
+/experiments/*/harness/runs/
+/experiments/*/harness/downloads/
+/experiments/*/harness/build/
+/experiments/*/harness/docs/
+/experiments/*/harness/capture-*
+/experiments/*/harness/home-*/
+/experiments/*/harness/tree-*/
