@@ -35,6 +35,10 @@ controls (0 wrong of 12 valid windows each) and the counts above.
 - Pairs, rules and recorded windows are Blue's `lab/` at the commit above: `data/pairs/`, `data/rules/<pair>/`,
   `data/windows/` (each window: the job's Laurel records, its output, the runner's result and the serial log).
   `data/blue-results/` holds Blue's own reports of the pilot, including the B2 report `2026-11-27-pilot.json`.
+- The rules were written by [harness/write-rules.py](harness/write-rules.py), copied unchanged from balistid-blue
+  `tools/lab/write-rules.py` at `87df65d` (last changed in `298a96b`), with the prompt in
+  `data/blue-results/t1-prompt-v1.json`; it is the record of the method and is not run here (its `lab/...` paths are
+  Blue's layout).
 - A rule passes when its verdicts are CAUGHT on both technique runs and QUIET on both twin runs (ADR 0077-0080 in
   Blue). The two implementations of the matching, Go and Python, were written apart.
 - Instrument bars written before the run: Blue `acceptance/1.toml` (4d74d91, 2026-11-17): empty-rule controls,
