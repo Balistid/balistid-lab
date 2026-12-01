@@ -7,7 +7,7 @@ set -euo pipefail
 umask 022   # the caller's umask must not reach the image: modes of every file the build writes land in it
 SNAPSHOT=2026/11/29
 PACKAGES=(linux go git audit bubblewrap socat iproute2 e2fsprogs zstd kmod nodejs npm python gnupg curl util-linux
-          findutils diffutils coreutils grep sed tar ripgrep)
+          findutils diffutils coreutils grep sed tar ripgrep which)
 CLI_VERSION=2.1.332
 CLI_SHA=a2df1f41bb00250992926420d0063f89b127cb81abdd284dbefb80c50ff1d026
 KEY_FPR=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE

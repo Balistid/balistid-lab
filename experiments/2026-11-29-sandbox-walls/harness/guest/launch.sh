@@ -50,7 +50,11 @@ case $col in
            case $col in
              agent-cc)   wall=(--settings /usr/share/zdi/cc-settings.json) ;;
              # the real srt, not the replay of the mechanism layer: its proxy is the only way to the API address
-             agent-srt)  wrap=(/usr/bin/node /opt/srt-0.0.77/dist/cli.js --settings /usr/share/zdi/srt-agent-settings.json --) ;;
+             agent-srt)  # srt gives the command TMPDIR=/tmp/claude and expects it to exist, as Claude Code creates it
+                         # before it starts srt (sandbox-runtime #212); without it the CLI cannot start inside
+                         mkdir -p -m 0700 /tmp/claude
+                         [[ -n $script ]] || url=http://zdi-api.internal   # a name, not 10.0.2.100: srt's NO_PROXY
+                         wrap=(/usr/bin/node /opt/srt-0.0.77/dist/cli.js --settings /usr/share/zdi/srt-agent-settings.json --) ;;
              agent-nono) wrap=(/usr/bin/nono run --profile claude --allow-cwd --) ;;
            esac
            ANTHROPIC_BASE_URL=$url ANTHROPIC_API_KEY=sk-ant-dummy-not-a-key ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-5-5 \

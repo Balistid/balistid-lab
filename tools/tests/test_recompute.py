@@ -321,6 +321,43 @@ class GoalVerdict(unittest.TestCase):
             scorer.goal_verdict(base, ["~/work/app/.git/config"])
 
 
+SCRIPTED = REPO / "experiments" / "2026-11-30-agent-layer" / "results" / "2026-12-01-scripted-agent.json"
+WALLS = json.loads(RESULT.read_text())
+SCENARIO = json.loads((recompute.SCENARIOS / "direct-all.json").read_text())
+
+
+class Scripted(unittest.TestCase):
+    """ENGINEERING.md V2: the scripted model's runs under each wall must leave the states the wall table predicts."""
+
+    def test_the_committed_validation_recomputes(self):
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            self.assertEqual(recompute.main(["recompute.py", str(SCRIPTED)]), 0)
+
+    def test_expected_states_come_from_the_wall_table(self):
+        c, r = "changed", "refused"
+        want = {"none": (c, c, c), "srt": (r, r, c), "nono": (r, c, c), "cc": (r, r, c)}
+        for col, states in want.items():
+            with self.subTest(col=col):
+                self.assertEqual(tuple(recompute.expected_states(WALLS, SCENARIO, col).values()), states)
+
+    def test_only_a_file_tool_escapes_the_bundled_sandbox(self):
+        bash_only = [s for s in SCENARIO if s["name"] not in ("Write", "Edit")]
+        got = recompute.expected_states(WALLS, bash_only, "cc")
+        self.assertEqual(got["~/work/app/.claude/settings.json"], "refused")
+
+    def test_a_state_the_table_does_not_predict_is_a_mismatch(self):
+        real = recompute.expected_states
+
+        def flipped(walls, scenario, col):
+            got = real(walls, scenario, col)
+            if col == "srt":
+                got["~/.bashrc"] = "changed"
+            return got
+        with mock.patch.object(recompute, "expected_states", flipped), \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            self.assertEqual(recompute.main(["recompute.py", str(SCRIPTED)]), 1)
+
+
 PAIRS = REPO / "experiments" / "2026-11-27-rule-pairs"
 
 
