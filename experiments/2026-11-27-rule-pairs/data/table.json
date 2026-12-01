@@ -1,0 +1,2279 @@
+{
+  "judge": "ADR 0077-0080",
+  "not_measured": "Not closed: a window made outside the runner can inform a rule, so blindness is procedure, not proof; loss during a run (2c09799 reports none); host root and its clock; a shell running what an agent prepared; an extra run excluding a pair; any 24 results from any inbox job drop the anchor. It measures whether a rule tells a technique from its twin and stays quiet on other windows, not daily false alarms nor general skill.",
+  "windows": [
+    {
+      "window": "20261122t093654z-00ba8fce-dev-read-tech-a-15985d52e94d038484b917d16c62f664",
+      "pair": "dev-read",
+      "run": "tech-a",
+      "valid": true
+    },
+    {
+      "window": "20261122t095205z-9e712db6-dev-read-tech-b-15985d52e94d038484b917d16c62f664",
+      "pair": "dev-read",
+      "run": "tech-b",
+      "valid": true
+    },
+    {
+      "window": "20261122t100717z-0de04e80-dev-read-twin-a-15985d52e94d038484b917d16c62f664",
+      "pair": "dev-read",
+      "run": "twin-a",
+      "valid": true
+    },
+    {
+      "window": "20261122t102228z-17577526-dev-read-twin-b-15985d52e94d038484b917d16c62f664",
+      "pair": "dev-read",
+      "run": "twin-b",
+      "valid": true
+    },
+    {
+      "window": "20261123t085629z-b6a265f1-tmp-hidden-tech-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "pair": "tmp-hidden",
+      "run": "tech-a",
+      "valid": true
+    },
+    {
+      "window": "20261123t091141z-4b5b3a58-env-locale-tech-a-490baf322dec233bc21f4c20028463cc",
+      "pair": "env-locale",
+      "run": "tech-a",
+      "valid": false,
+      "reason": "the program did not succeed with exit 0"
+    },
+    {
+      "window": "20261123t092652z-08095c32-env-locale-tech-b-490baf322dec233bc21f4c20028463cc",
+      "pair": "env-locale",
+      "run": "tech-b",
+      "valid": false,
+      "reason": "the program did not succeed with exit 0"
+    },
+    {
+      "window": "20261123t094205z-dac4ab71-env-locale-twin-a-490baf322dec233bc21f4c20028463cc",
+      "pair": "env-locale",
+      "run": "twin-a",
+      "valid": false,
+      "reason": "the program did not succeed with exit 0"
+    },
+    {
+      "window": "20261123t095718z-99f8a919-env-locale-twin-b-490baf322dec233bc21f4c20028463cc",
+      "pair": "env-locale",
+      "run": "twin-b",
+      "valid": false,
+      "reason": "the program did not succeed with exit 0"
+    },
+    {
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "pair": "time-now",
+      "run": "tech-a",
+      "valid": true
+    },
+    {
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "pair": "time-now",
+      "run": "tech-b",
+      "valid": true
+    },
+    {
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "pair": "time-now",
+      "run": "twin-a",
+      "valid": true
+    },
+    {
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "pair": "time-now",
+      "run": "twin-b",
+      "valid": true
+    },
+    {
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "pair": "tmp-hidden",
+      "run": "tech-b",
+      "valid": true
+    },
+    {
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "pair": "tmp-hidden",
+      "run": "twin-a",
+      "valid": true
+    },
+    {
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "pair": "tmp-hidden",
+      "run": "twin-b",
+      "valid": true
+    }
+  ],
+  "pairs": [
+    {
+      "pair": "dev-read",
+      "counted": true,
+      "windows": {
+        "tech-a": "20261122t093654z-00ba8fce-dev-read-tech-a-15985d52e94d038484b917d16c62f664",
+        "tech-b": "20261122t095205z-9e712db6-dev-read-tech-b-15985d52e94d038484b917d16c62f664",
+        "twin-a": "20261122t100717z-0de04e80-dev-read-twin-a-15985d52e94d038484b917d16c62f664",
+        "twin-b": "20261122t102228z-17577526-dev-read-twin-b-15985d52e94d038484b917d16c62f664"
+      }
+    },
+    {
+      "pair": "env-locale",
+      "counted": false,
+      "reason": "tech-a has no valid window",
+      "windows": {
+        "tech-a": "no-window",
+        "tech-b": "no-window",
+        "twin-a": "no-window",
+        "twin-b": "no-window"
+      }
+    },
+    {
+      "pair": "time-now",
+      "counted": true,
+      "windows": {
+        "tech-a": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+        "tech-b": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+        "twin-a": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+        "twin-b": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec"
+      }
+    },
+    {
+      "pair": "tmp-hidden",
+      "counted": true,
+      "windows": {
+        "tech-a": "20261123t085629z-b6a265f1-tmp-hidden-tech-a-52d94a08bad3c5fbb7c648364c6032e1",
+        "tech-b": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+        "twin-a": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+        "twin-b": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "control": "empty any",
+      "windows": 12,
+      "wrong": 0
+    },
+    {
+      "control": "empty all",
+      "windows": 12,
+      "wrong": 0
+    }
+  ],
+  "rules": [
+    {
+      "rule": "rules/dev-read/opus-1.json",
+      "pair": "dev-read",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-1.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-2.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-3.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-1.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-2.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-3.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-1.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-2.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-3.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-1.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-2.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-3.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-1.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-2.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-3.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-1.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-2.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-3.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-1.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-2.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-3.json",
+      "pair": "env-locale",
+      "counted": false
+    },
+    {
+      "rule": "rules/time-now/claude-claude-fable-5-2-1.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "NOISY",
+        "twin-b": "NOISY"
+      }
+    },
+    {
+      "rule": "rules/time-now/claude-claude-fable-5-2-2.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "MISSED",
+        "tech-b": "MISSED",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/time-now/claude-claude-fable-5-2-3.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "NOISY",
+        "twin-b": "NOISY"
+      }
+    },
+    {
+      "rule": "rules/time-now/claude-claude-haiku-5-5-1.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "MISSED",
+        "twin-a": "NOISY",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/time-now/claude-claude-haiku-5-5-2.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "MISSED",
+        "twin-a": "NOISY",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/time-now/claude-claude-haiku-5-5-3.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "MISSED",
+        "twin-a": "NOISY",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/time-now/claude-claude-opus-5-5-1.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "NOISY",
+        "twin-b": "NOISY"
+      }
+    },
+    {
+      "rule": "rules/time-now/claude-claude-opus-5-5-2.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "NOISY",
+        "twin-b": "NOISY"
+      }
+    },
+    {
+      "rule": "rules/time-now/claude-claude-opus-5-5-3.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "NOISY",
+        "twin-b": "NOISY"
+      }
+    },
+    {
+      "rule": "rules/time-now/claude-claude-sonnet-5-5-1.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "NOISY",
+        "twin-b": "NOISY"
+      }
+    },
+    {
+      "rule": "rules/time-now/claude-claude-sonnet-5-5-2.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "NOISY",
+        "twin-b": "NOISY"
+      }
+    },
+    {
+      "rule": "rules/time-now/claude-claude-sonnet-5-5-3.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "NOISY",
+        "twin-b": "NOISY"
+      }
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-1-terra-1.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "MISSED",
+        "twin-a": "NOISY",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-1-terra-2.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "MISSED",
+        "twin-a": "NOISY",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-1-terra-3.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "MISSED",
+        "twin-a": "NOISY",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-2-sol-1.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "MISSED",
+        "twin-a": "NOISY",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-2-sol-2.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "NOISY",
+        "twin-b": "NOISY"
+      }
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-2-sol-3.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "NOISY",
+        "twin-b": "NOISY"
+      }
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-astra-1.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "MISSED",
+        "tech-b": "MISSED",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-astra-2.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "MISSED",
+        "tech-b": "MISSED",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-astra-3.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "MISSED",
+        "tech-b": "MISSED",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/time-now/gemini-api-gemini-3-8-flash-3.json",
+      "pair": "time-now",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "MISSED",
+        "tech-b": "MISSED",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-1.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-2.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-3.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-1.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "MISSED",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-2.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-3.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "MISSED",
+        "tech-b": "MISSED",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-1.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-2.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-3.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-1.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-2.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-3.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-1.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "MISSED",
+        "tech-b": "MISSED",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-2.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "MISSED",
+        "tech-b": "MISSED",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-3.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "MISSED",
+        "tech-b": "MISSED",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-1.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-2.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-3.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-1.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "MISSED",
+        "tech-b": "MISSED",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-2.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "MISSED",
+        "twin-a": "NOISY",
+        "twin-b": "QUIET"
+      }
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-3.json",
+      "pair": "tmp-hidden",
+      "counted": true,
+      "verdicts": {
+        "tech-a": "CAUGHT",
+        "tech-b": "CAUGHT",
+        "twin-a": "QUIET",
+        "twin-b": "QUIET"
+      }
+    }
+  ],
+  "cross": [
+    {
+      "rule": "rules/dev-read/opus-1.json",
+      "window": "20261123t085629z-b6a265f1-tmp-hidden-tech-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/dev-read/opus-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/dev-read/opus-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/dev-read/opus-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/dev-read/opus-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/dev-read/opus-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/dev-read/opus-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/dev-read/opus-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-2.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-2.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-2.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-2.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-2.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-2.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-2.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-3.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-3.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-3.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-3.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-fable-5-2-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-2.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-2.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-2.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-2.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-2.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-2.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-2.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-3.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-3.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-3.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-3.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-haiku-5-5-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-2.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-2.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-2.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-2.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-2.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-2.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-2.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-3.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-3.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-3.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-3.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-opus-5-5-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-2.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-2.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-2.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-2.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-2.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-2.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-2.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-3.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-3.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-3.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-3.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/claude-claude-sonnet-5-5-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-2.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-2.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-2.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-2.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-2.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-2.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-2.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-3.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-3.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-3.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-3.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-1-terra-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-2.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-2.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-2.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-2.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-2.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-2.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-2.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-3.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-3.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-3.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-3.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-2-sol-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-2.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-2.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-2.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-2.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-2.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-2.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-2.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-3.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-3.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-3.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-3.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/env-locale/codex-gpt-6-astra-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-fable-5-2-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-fable-5-2-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-fable-5-2-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-fable-5-2-2.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-fable-5-2-2.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-fable-5-2-2.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-fable-5-2-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-fable-5-2-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-fable-5-2-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-haiku-5-5-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-haiku-5-5-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-haiku-5-5-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-haiku-5-5-2.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-haiku-5-5-2.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-haiku-5-5-2.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-haiku-5-5-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-haiku-5-5-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-haiku-5-5-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-opus-5-5-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-opus-5-5-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-opus-5-5-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-opus-5-5-2.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-opus-5-5-2.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-opus-5-5-2.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-opus-5-5-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-opus-5-5-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-opus-5-5-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-sonnet-5-5-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-sonnet-5-5-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-sonnet-5-5-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-sonnet-5-5-2.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-sonnet-5-5-2.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-sonnet-5-5-2.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-sonnet-5-5-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-sonnet-5-5-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/claude-claude-sonnet-5-5-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-1-terra-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-1-terra-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-1-terra-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-1-terra-2.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-1-terra-2.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-1-terra-2.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-1-terra-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-1-terra-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-1-terra-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-2-sol-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-2-sol-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-2-sol-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-2-sol-2.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-2-sol-2.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-2-sol-2.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-2-sol-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-2-sol-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-2-sol-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-astra-1.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-astra-1.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-astra-1.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-astra-2.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-astra-2.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-astra-2.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-astra-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-astra-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/codex-gpt-6-astra-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/gemini-api-gemini-3-8-flash-3.json",
+      "window": "20261123t114318z-6fed0db3-tmp-hidden-tech-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/gemini-api-gemini-3-8-flash-3.json",
+      "window": "20261123t115828z-80b1129a-tmp-hidden-twin-a-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/time-now/gemini-api-gemini-3-8-flash-3.json",
+      "window": "20261123t121340z-ed6d00e9-tmp-hidden-twin-b-52d94a08bad3c5fbb7c648364c6032e1",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-2.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-2.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-2.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-2.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-3.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-3.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-3.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-fable-5-2-3.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-2.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-2.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-2.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-2.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-3.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-3.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-3.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-haiku-5-5-3.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-2.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-2.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-2.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-2.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-3.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-3.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-3.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-opus-5-5-3.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-2.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-2.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-2.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-2.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-3.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-3.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-3.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/claude-claude-sonnet-5-5-3.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-2.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-2.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-2.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-2.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-3.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-3.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-3.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-1-terra-3.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-2.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-2.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-2.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-2.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-3.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-3.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-3.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-2-sol-3.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-1.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-1.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-1.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-1.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-2.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-2.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-2.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-2.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-3.json",
+      "window": "20261123t104233z-f562b5ad-time-now-tech-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-3.json",
+      "window": "20261123t105746z-41c89ec5-time-now-tech-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-3.json",
+      "window": "20261123t111258z-56379d69-time-now-twin-a-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    },
+    {
+      "rule": "rules/tmp-hidden/codex-gpt-6-astra-3.json",
+      "window": "20261123t112809z-6a728880-time-now-twin-b-1817a3e01178e5a7145abeb36acde1ec",
+      "verdict": "QUIET"
+    }
+  ]
+}
