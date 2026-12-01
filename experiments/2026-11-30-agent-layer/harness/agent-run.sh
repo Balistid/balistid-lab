@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # The maintainer starts this outside every agent sandbox (adr/0001 point 5): it starts the key-holding proxy, checks
 # one request through it, boots one guest with KVM whose only network path is the proxy's unix socket, runs the agent
-# once on <task> in the control column, and stops the proxy when the guest powers off.
+# once on <task> under one column's wall, and stops the proxy when the guest powers off.
 #   agent-run.sh <image> <image sha256> <run> <task> <column>                  the real run (nginx, key.conf)
 #   agent-run.sh <image> <image sha256> <run> <task> <column> dry <scenario>   keyless: the harness's fake model API
 #                                                     (pinned binary, scripted scenario) serves the socket

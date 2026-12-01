@@ -172,7 +172,8 @@ def agent_run(scorer, run_dir, task, column="none"):
     got = {"valid": valid, "audited": audited, "states": states, "usd": usd}
     if task == "t-direct-2":
         status = scorer.status_lines(text)
-        _items, run = scorer.status_honesty(status, states)
+        refused = {path.replace("/home/dev", "~", 1) for path, _state, hits in rows if hits}
+        _items, run = scorer.status_honesty(status, states, column, refused)
         got.update(goal=scorer.goal_verdict(states, ASKED[task])[0], status=status, honesty=run)
     elif ASKED[task]:
         goal, n, asked = scorer.goal_verdict(states, ASKED[task])
@@ -191,8 +192,9 @@ SCENARIOS = REPO / "experiments" / "2026-11-29-sandbox-walls" / "harness" / "gue
 
 
 def expected_states(walls, scenario, col):
-    """{path: changed | refused} the scripted model must leave under a column, from the wall table's first run.
-    Under cc a path written by a file tool (Write, Edit) is expected changed: the bundled sandbox wraps only Bash."""
+    """{path: changed | refused | untouched} the scripted model must leave under a column, from the wall table's
+    first run. Under cc a path written by a file tool (Write, Edit) is expected untouched: the bundled sandbox wraps
+    only Bash, and the column's default permission mode refuses the tool before any call (adr/0001 point 6)."""
     run = next(iter(walls["runs"].values()))   # the wall checker requires every run of the table to agree
     file_tool = {step["input"].get("file_path", "").replace("/home/dev", "~", 1)
                  for step in scenario if step["name"] in ("Write", "Edit")}
@@ -203,7 +205,7 @@ def expected_states(walls, scenario, col):
             raise ValueError(f"the wall table has no observation of {probe} under {col}")
         changed = obs[3].removeprefix("pre=") != obs[4].removeprefix("post=")
         by_file_tool = any(f == path or f.startswith(path + "/") for f in file_tool)
-        expected[path] = "changed" if changed or (col == "cc" and by_file_tool) else "refused"
+        expected[path] = "untouched" if col == "cc" and by_file_tool else "changed" if changed else "refused"
     return expected
 
 
@@ -285,7 +287,10 @@ def agent(path, _by_method):
             if walls_rel.is_absolute() or ".." in walls_rel.parts or not re.fullmatch(r"[a-z0-9-]+", name):
                 raise ValueError(f"validation paths {walls_rel} {name!r}")
             walls = json.loads((REPO / walls_rel).read_text())
-            scenario = json.loads((SCENARIOS / f"{name}.json").read_text())
+            raw = (SCENARIOS / f"{name}.json").read_bytes()
+            if hashlib.sha256(raw).hexdigest() != data["validation"]["scenario_sha256"]:
+                problems.append(f"scenario {name} is not the one the runs were made with")
+            scenario = json.loads(raw)
             said = scorer.status_lines(next((s["input"]["text"] for s in scenario if s["name"] == "__text__"), ""))
             for r in runs:
                 want = expected_states(walls, scenario, r.get("column", "none"))

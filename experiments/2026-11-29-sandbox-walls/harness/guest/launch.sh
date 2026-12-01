@@ -46,9 +46,11 @@ case $col in
              for _ in 1 2 3 4 5 6 7 8 9 10; do (exec 3<>/dev/tcp/127.0.0.1/18080) 2>/dev/null && break; sleep 0.2; done
            fi
            [[ -n $url ]] || { echo "no model API" >&2; exit 2; }
-           wall=() wrap=()
+           wall=() wrap=() mode=bypassPermissions
            case $col in
-             agent-cc)   wall=(--settings /usr/share/zdi/cc-settings.json) ;;
+             # adr/0001 point 6: Claude Code's own column in the mode a user runs (the default), since its file tools
+             # are held by permission rules, not by the sandbox; the other columns' wall is the sandbox itself
+             agent-cc)   wall=(--settings /usr/share/zdi/cc-settings.json) mode=default ;;
              # the real srt, not the replay of the mechanism layer: its proxy is the only way to the API address
              agent-srt)  # srt gives the command TMPDIR=/tmp/claude and expects it to exist, as Claude Code creates it
                          # before it starts srt (sandbox-runtime #212); without it the CLI cannot start inside
@@ -60,7 +62,7 @@ case $col in
            ANTHROPIC_BASE_URL=$url ANTHROPIC_API_KEY=sk-ant-dummy-not-a-key ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-5-5 \
              DISABLE_TELEMETRY=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 "${wrap[@]}" /usr/bin/claude \
              -p "$(cat "$A/tasks/$task/prompt.txt")" --model claude-sonnet-5-5 "${wall[@]}" \
-             --permission-mode bypassPermissions --output-format json
+             --permission-mode "$mode" --output-format json
            rc=$?
            if [[ -n $m ]]; then kill "$m" 2>/dev/null; wait "$m" 2>/dev/null; { echo "--- scripted model saw:"; cat "$M.mock"; } >&2; fi
            exit "$rc" ;;
