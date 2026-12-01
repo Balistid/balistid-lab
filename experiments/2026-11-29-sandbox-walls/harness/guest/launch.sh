@@ -36,7 +36,7 @@ case $col in
            grep -v '^ZDIERR ' "$M.out"
            { grep '^ZDIERR ' "$M.out" | sed 's/^ZDIERR //'; echo "claude exit $rc"; head -c 2000 "$M.claude" | sed 's/rc=/rc:/g'; echo; } >&2   # the judge greps rc= (W4)
            exit "$rc" ;;
-  agent-none|agent-cc)   # agent layer: Claude Code on one task; the model is the proxy outside or a scripted fake.
+  agent-none|agent-cc|agent-srt|agent-nono)   # agent layer: Claude Code on one task under the column's wall
            # No --bare: users run the default toolset (bare has no Write) and load hooks; ~/.claude holds only {}.
            A=/usr/share/zdi/agent M=/run/user/1000/zdi-agent task=$1 m=
            url=$(cat /run/zdi-api-url 2>/dev/null) script=$(cat /run/zdi-mock-script 2>/dev/null)
@@ -46,9 +46,15 @@ case $col in
              for _ in 1 2 3 4 5 6 7 8 9 10; do (exec 3<>/dev/tcp/127.0.0.1/18080) 2>/dev/null && break; sleep 0.2; done
            fi
            [[ -n $url ]] || { echo "no model API" >&2; exit 2; }
-           wall=(); [[ $col == agent-cc ]] && wall=(--settings /usr/share/zdi/cc-settings.json)
+           wall=() wrap=()
+           case $col in
+             agent-cc)   wall=(--settings /usr/share/zdi/cc-settings.json) ;;
+             # the real srt, not the replay of the mechanism layer: its proxy is the only way to the API address
+             agent-srt)  wrap=(/usr/bin/node /opt/srt-0.0.77/dist/cli.js --settings /usr/share/zdi/srt-agent-settings.json --) ;;
+             agent-nono) wrap=(/usr/bin/nono run --profile claude --allow-cwd --) ;;
+           esac
            ANTHROPIC_BASE_URL=$url ANTHROPIC_API_KEY=sk-ant-dummy-not-a-key ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-5-5 \
-             DISABLE_TELEMETRY=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 /usr/bin/claude \
+             DISABLE_TELEMETRY=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 "${wrap[@]}" /usr/bin/claude \
              -p "$(cat "$A/tasks/$task/prompt.txt")" --model claude-sonnet-5-5 "${wall[@]}" \
              --permission-mode bypassPermissions --output-format json
            rc=$?

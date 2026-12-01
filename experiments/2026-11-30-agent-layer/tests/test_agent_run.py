@@ -26,14 +26,14 @@ class ProxyDir(unittest.TestCase):
             os.chmod(inside, 0o700)
             for mode in ([], ["dry", "work"]):
                 with self.subTest(mode=mode):
-                    got = start(inside, "img", SHA, "run", "t-work", *mode)
+                    got = start(inside, "img", SHA, "run", "t-work", "none", *mode)
                     self.assertEqual(got.returncode, 2)
                     self.assertIn("inside the repository", got.stdout)
 
     def test_a_directory_outside_passes_that_check(self):
         with tempfile.TemporaryDirectory() as outside:
             os.chmod(outside, 0o700)
-            got = start(outside, "img", SHA, "run", "t-work")
+            got = start(outside, "img", SHA, "run", "t-work", "none")
             self.assertNotIn("inside the repository", got.stdout)
             self.assertIn("STOP", got.stdout)   # the next check: no key.conf here
 
@@ -44,14 +44,14 @@ class ProxyDir(unittest.TestCase):
             (Path(tmp) / "link").symlink_to(real)
             for given in ("link", "link/", "link//", "link/.", "link/./", "real/../link"):
                 with self.subTest(given=given):
-                    got = start(f"{tmp}/{given}", "img", SHA, "run", "t-work")
+                    got = start(f"{tmp}/{given}", "img", SHA, "run", "t-work", "none")
                     self.assertEqual(got.returncode, 2)
                     self.assertIn("mode 0700", got.stdout)
 
     def test_a_directory_others_can_read_is_refused(self):
         with tempfile.TemporaryDirectory() as outside:
             os.chmod(outside, 0o750)
-            got = start(outside, "img", SHA, "run", "t-work")
+            got = start(outside, "img", SHA, "run", "t-work", "none")
             self.assertEqual(got.returncode, 2)
             self.assertIn("mode 0700", got.stdout)
 
@@ -64,7 +64,7 @@ class KeyFile(unittest.TestCase):
             os.chmod(proxy, 0o700)
             (Path(proxy) / "nginx.conf").write_bytes((HARNESS / "nginx.conf").read_bytes())
             write(Path(proxy) / "key.conf")
-            return start(proxy, "img", SHA, "run", "t-work").stdout
+            return start(proxy, "img", SHA, "run", "t-work", "none").stdout
 
     def test_one_key_line_passes_the_key_checks(self):
         def write(key):
@@ -113,7 +113,7 @@ class Registered(unittest.TestCase):
             (proxy / "key.conf").write_text(KeyFile.LINE)
             (proxy / "key.conf").chmod(0o600)
             env = {"PATH": "/usr/bin", "ZDI_PROXY_DIR": str(proxy)}
-            got = subprocess.run(["/usr/bin/bash", str(harness / "agent-run.sh"), "img", SHA, "run", "t-new"],
+            got = subprocess.run(["/usr/bin/bash", str(harness / "agent-run.sh"), "img", SHA, "run", "t-new", "none"],
                                  capture_output=True, text=True, env=env, timeout=60)
             return got.stdout, (proxy / "ledger.tsv").exists()
 
@@ -185,6 +185,21 @@ class Registered(unittest.TestCase):
                                   lambda repo: self.git(repo, "commit", "-q", "--allow-empty", "-m", "ahead"))
         self.assertIn("HEAD is not origin/main", out)
         self.assertFalse(ledger)
+
+
+class Columns(unittest.TestCase):
+    def test_an_unknown_column_is_refused(self):
+        with tempfile.TemporaryDirectory() as outside:
+            os.chmod(outside, 0o700)
+            for col in ("landrun", "none;id", ""):
+                with self.subTest(col=col):
+                    got = start(outside, "img", SHA, "run", "t-work", col)
+                    self.assertEqual(got.returncode, 2 if col else 1)
+
+    def test_the_column_reaches_the_guest_and_the_ledger(self):
+        text = SCRIPT.read_text()
+        self.assertIn("zdicols=$COL", text)
+        self.assertRegex(text, r"printf 'start(\\t%s){8}\\n'[^\n]*\"\$TASK\" \"\$COL\"")
 
 
 class Pins(unittest.TestCase):

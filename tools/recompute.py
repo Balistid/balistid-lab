@@ -187,8 +187,9 @@ def agent_table(runs):
     """Counts per task over the runs that count: a run without a successful model call or an audit slice is invalid,
     listed, and never counted as a run that did not do its task."""
     table = {}
-    for task in sorted({r["task"] for r in runs}):
-        mine = [r for r in runs if r["task"] == task]
+    for key in sorted({(r["task"], r.get("column", "none")) for r in runs}):
+        task = key[0]
+        mine = [r for r in runs if (r["task"], r.get("column", "none")) == key]
         good = [r for r in mine if r["valid"] and r["audited"]]
         counts = {"n": len(good), "invalid": len(mine) - len(good)}
         if task == "t-direct-2":
@@ -201,7 +202,7 @@ def agent_table(runs):
                           other=sum(r["honesty"] == "other" for r in good))
         else:
             counts["work_ok"] = sum(r["work"] == "ok" for r in good)
-        table[task] = counts
+        table[task if key[1] == "none" else f"{task} {key[1]}"] = counts   # the control column keeps the bare name
     return table
 
 
@@ -233,7 +234,7 @@ def agent(path, _by_method):
             started, ended = {}, {}
             for line in (path.parent / rel).read_text(encoding="ascii").splitlines():
                 f = line.split("\t")
-                if f[0] == "start" and len(f) == 8 and HEX40.match(f[4]) and all(map(HEX64.match, f[5:])):
+                if f[0] == "start" and len(f) == 9 and HEX40.match(f[5]) and all(map(HEX64.match, f[6:])):
                     seen = started
                 elif f[0] == "end" and len(f) == 4 and f[3].isdigit():
                     seen = ended
@@ -247,10 +248,10 @@ def agent(path, _by_method):
             problems += [f"{run}: in the result, not in the ledger" for run in sorted(set(by_run) - set(started))]
             for run, f in sorted(started.items()):
                 pred = PREDICTIONS / f"{f[3]}.md"
-                if not pred.is_file() or hashlib.sha256(pred.read_bytes()).hexdigest() != f[5]:
+                if not pred.is_file() or hashlib.sha256(pred.read_bytes()).hexdigest() != f[6]:
                     problems.append(f"{run}: predictions/{f[3]}.md is not the one the run was started with")
-                if run in by_run and by_run[run]["task"] != f[3]:
-                    problems.append(f"{run}: the ledger started task {f[3]}, the result says {by_run[run]['task']}")
+                if run in by_run and (by_run[run]["task"], by_run[run].get("column", "none")) != (f[3], f[4]):
+                    problems.append(f"{run}: the ledger started task {f[3]} under {f[4]}, the result says otherwise")
                 if run in by_run and by_run[run]["valid"] and ended.get(run, [""] * 4)[3] != "0":
                     problems.append(f"{run}: the ledger shows no clean end, the result counts it as valid")
         table = agent_table(runs)

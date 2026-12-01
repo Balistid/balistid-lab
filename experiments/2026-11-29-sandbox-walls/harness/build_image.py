@@ -171,8 +171,23 @@ def main():
     for dirpath, _dirs, files in os.walk(os.path.join(ROOT, "usr/share/zdi/home")):
         for name in files:
             no_private("generic home file " + name, open(os.path.join(dirpath, name), errors="replace").read())
-    write("opt/srt-0.0.77/vendor/seccomp/x64/apply-seccomp",
-          open(os.path.join(SRT, "vendor/seccomp/x64/apply-seccomp"), "rb").read(), 0o755)
+    # The whole package: the mechanism layer uses only its seccomp helper and replays the captured arguments; the
+    # agent layer's srt column runs the real srt (its proxy is the agent's only way to the API, see launch.sh).
+    shutil.copytree(SRT, os.path.join(ROOT, SRT_GUEST.lstrip("/")), symlinks=True,
+                    ignore=shutil.ignore_patterns("node_modules"))
+    os.chmod(os.path.join(ROOT, SRT_GUEST.lstrip("/"), "vendor/seccomp/x64/apply-seccomp"), 0o755)
+    top = os.path.dirname(os.path.dirname(SRT))   # node_modules holding @anthropic-ai/sandbox-runtime
+    for dep in sorted(json.load(open(os.path.join(SRT, "package.json")))["dependencies"]):
+        src = next((d for d in (os.path.join(SRT, "node_modules", dep), os.path.join(top, dep)) if os.path.isdir(d)),
+                   None) or sys.exit(f"srt dependency missing: {dep}")
+        shutil.copytree(src, os.path.join(ROOT, SRT_GUEST.lstrip("/"), "node_modules", dep), symlinks=True)
+    write("usr/bin/node", open("/usr/bin/node", "rb").read(), 0o755)   # the distribution's node, never a user's
+    for lib in libs_of("/usr/bin/node"):
+        with_libs(lib, seen)
+    with_libs("/usr/bin/rg", seen)   # srt scans for its mandatory deny paths with ripgrep
+    settings = json.load(open(os.path.join(HERE, "capture-" + CAPTURE, "config.json")))
+    settings["network"]["allowedDomains"] = ["10.0.2.100"]   # the proxy's address; nothing else in the guest
+    write("usr/share/zdi/srt-agent-settings.json", json.dumps(settings, indent=1, sort_keys=True) + "\n")
     args, placeholders, nops = srt_args()
     write("usr/share/zdi/srt.args", args)
     write("usr/share/zdi/srt-placeholders.txt", "".join(p + "\n" for p in placeholders))
