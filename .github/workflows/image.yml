@@ -9,6 +9,8 @@ on:
       - "experiments/2026-11-29-sandbox-walls/harness/**"
       - ".github/workflows/image.yml"
   workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"   # weekly: a changed upstream input fails against expected.sha256
 
 permissions:
   contents: read
@@ -55,6 +57,7 @@ jobs:
 
   same:
     needs: [build-a, build-b]
+    if: always()   # a skipped job counts as passed; this one must fail when a build failed
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
