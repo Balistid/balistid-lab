@@ -51,14 +51,19 @@ fi
 # the kernel of the 2026-11-29 Arch archive snapshot (linux 7.3.6-arch1-1), as harness/repro/build.sh prints it
 KERNEL=/usr/lib/modules/7.3.6-arch1-1/vmlinuz
 KERNEL_SHA=a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a
-[[ -f $KERNEL && $(sha256sum < "$KERNEL" | cut -c1-64) == "$KERNEL_SHA" ]] \
-  || { echo "STOP: $KERNEL is missing or not the snapshot's kernel $KERNEL_SHA (after a host upgrade: install linux 7.3.6-arch1-1 from the 2026-11-29 archive)"; exit 2; }
+KEPT=$P/vmlinuz-$KERNEL_SHA   # a checked copy in the key directory, which agents cannot write; survives host upgrades
+if [[ ! -f $KEPT ]]; then
+  [[ -f $KERNEL && $(sha256sum < "$KERNEL" | cut -c1-64) == "$KERNEL_SHA" ]] \
+    || { echo "STOP: no kept kernel and $KERNEL is missing or not the snapshot's kernel $KERNEL_SHA"; exit 2; }
+  cp -- "$KERNEL" "$KEPT.new" && mv -- "$KEPT.new" "$KEPT"
+fi
+[[ ! -L $KEPT && $(sha256sum < "$KEPT" | cut -c1-64) == "$KERNEL_SHA" ]] || { echo "STOP: $KEPT is not the snapshot's kernel"; exit 2; }
 mkdir -p "$P/runs"
 R=$P/runs/$RUN
 mkdir "$R" || { echo "STOP: $RUN already ran"; exit 2; }   # fails on anything that exists, a symlink included
 cp --reflink=auto -- "$H/$IMG.img" "$R/image.img"
 [[ $(sha256sum < "$R/image.img" | cut -c1-64) == "$IMG_SHA" ]] || { echo "STOP: image is not $IMG_SHA"; exit 2; }
-cp -- "$KERNEL" "$R/vmlinuz"
+cp -- "$KEPT" "$R/vmlinuz"
 [[ $(sha256sum < "$R/vmlinuz" | cut -c1-64) == "$KERNEL_SHA" ]] || { echo "STOP: the kernel changed while it was copied"; exit 2; }
 echo "kernel sha256 $KERNEL_SHA"
 python3 -I -c "import sys; f = open(sys.argv[1], 'xb'); f.truncate(512 * 2**20)" "$R/out.img"

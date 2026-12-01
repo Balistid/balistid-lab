@@ -36,10 +36,11 @@ KEY_SHAPE = re.compile(rb"sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}")
 # srt names its bridge sockets with 16 random hex digits; in the guest they are empty placeholders, so a fixed name
 # keeps two captures of the same settings byte-identical.
 SRT_SOCKET = re.compile(r"(/tmp/claude-(?:http|socks)-)[0-9a-f]{16}\.sock")
-# Same bytes from the same inputs: fixed atime and mtime for every inode (ctime and the superblock times through
-# mke2fs, which takes them from SOURCE_DATE_EPOCH and E2FSPROGS_FAKE_TIME), fixed UUID and directory hash seed,
+# Same bytes from the same inputs: every inode's atime and mtime set to EPOCH (also for files older than it), and
+# mke2fs given SOURCE_DATE_EPOCH, which clamps ctime and the superblock times (measured with e2fsprogs 1.47.4:
+# E2FSPROGS_FAKE_TIME adds nothing), fixed UUID and directory hash seed,
 # fixed umask. The builder's uid and gid still land in the image, so repro/build.sh builds as 1000:1000.
-EPOCH = int(os.environ.get("SOURCE_DATE_EPOCH", "1796083200"))
+EPOCH = 1796083200   # 2026-12-01 00:00 UTC
 FS_UUID = "5a1d0b11-0000-4000-8000-000000000001"
 os.umask(0o022)
 sys.path.insert(0, os.path.join(HERE, "tools"))
@@ -255,7 +256,7 @@ def main():
     os.utime(ROOT, (EPOCH, EPOCH))
     subprocess.run(["mke2fs", "-q", "-t", "ext4", "-U", FS_UUID, "-E", f"root_owner=0:0,hash_seed={FS_UUID}",
                     "-d", ROOT, IMAGE, os.environ.get("ZDI_IMAGE_SIZE", "1600M")], check=True,
-                   env={**os.environ, "E2FSPROGS_FAKE_TIME": str(EPOCH), "SOURCE_DATE_EPOCH": str(EPOCH)})
+                   env={**os.environ, "SOURCE_DATE_EPOCH": str(EPOCH)})
     digest = hashlib.sha256(open(IMAGE, "rb").read()).hexdigest()
     with open(IMAGE + ".sha256", "x") as handle:
         handle.write(digest + "\n")

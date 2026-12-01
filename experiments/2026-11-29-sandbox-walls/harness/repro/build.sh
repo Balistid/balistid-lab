@@ -24,9 +24,14 @@ if [[ ${1:-} != inner ]]; then
   useradd --uid 1000 --gid 1000 --no-create-home --home-dir /work/home builder
   umask "${BUILD_UMASK:-022}"   # the second CI build varies the outer umask, TZ and LANG; the image must not change
   mkdir -p /work/home
-  cp -r /src/experiments/2026-11-29-sandbox-walls/harness "$H"
+  # only tracked files: an untracked or ignored file in the checkout must not reach the image
+  git -c safe.directory='*' -C /src ls-files -z -- experiments/2026-11-29-sandbox-walls/harness \
+    | tar -C /src --null -T - -cf - | tar -C /work -xf - \
+    || { echo "image: mount a full git checkout (not a worktree) at /src" >&2; exit 1; }
+  mv /work/experiments/2026-11-29-sandbox-walls/harness "$H"
   chown -R builder: /work
-  exec runuser -u builder -- /usr/bin/env -i HOME=/work/home PATH=/usr/bin SOURCE_DATE_EPOCH=1796083200 \
+  exec setpriv --reuid=1000 --regid=1000 --clear-groups --no-new-privs \
+    /usr/bin/env -i HOME=/work/home PATH=/usr/bin SOURCE_DATE_EPOCH=1796083200 \
     TZ="${TZ:-UTC}" LANG="${LANG:-C}" \
     GOTOOLCHAIN=local GOFLAGS=-mod=readonly CGO_ENABLED=0 /usr/bin/bash "$H/repro/build.sh" inner
 fi
@@ -35,7 +40,9 @@ cd "$H"
 mkdir -p docs downloads build
 python3 -I tools/fetch_doc.py nolabs-ai/nono-packs a5a61c71 claude/policy.json nono-packs-a5a61c7-claude-policy.json
 python3 -I tools/fetch_doc.py nolabs-ai/nono-packs a5a61c71 claude/bin/ensure-dirs.sh nono-packs-a5a61c7-claude-ensure-dirs.sh.txt
-(cd docs && grep -E ' nono-packs-a5a61c7-claude-(policy\.json|ensure-dirs\.sh\.txt)$' ../docs.sha256 | sha256sum -c -)
+pack=$(grep -E ' nono-packs-a5a61c7-claude-(policy\.json|ensure-dirs\.sh\.txt)$' docs.sha256)
+[[ $(grep -c . <<< "$pack") == 2 ]] || { echo "image: docs.sha256 must pin both pack files" >&2; exit 1; }
+(cd docs && sha256sum -c - <<< "$pack")
 python3 -I tools/fetch_release.py nolabs-ai/nono v0.82.0 nono-v0.82.0-x86_64-unknown-linux-musl.tar.gz nono-v0.82.0
 python3 -I tools/fetch_release.py Zouuup/landrun v0.2.0 landrun-linux-amd64 landrun-v0.2.0
 

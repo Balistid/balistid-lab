@@ -104,6 +104,8 @@ class Pins(unittest.TestCase):
                 self.assertEqual(re.findall(r"-kernel (\S+)", text), [boots])
                 checked = text.index(f"sha256sum < {boots}")
                 self.assertLess(checked, text.index("qemu-system-x86_64"))
+                # after the check the copy is only booted, never written again
+                self.assertEqual(text[checked:].count(boots), 2)
 
     def test_the_config_forwards_one_path_and_sets_the_key_from_outside(self):
         conf = (HARNESS / "nginx.conf").read_text()
