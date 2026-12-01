@@ -584,6 +584,16 @@ class VerifiedImage(unittest.TestCase):
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 self.assertEqual(recompute.main(["recompute.py", str(target)]), 1)
 
+
+class PathsByTools(unittest.TestCase):
+    """Refutation note 1: the table prints each path's rows per column, cc labelled Bash tool only, adding up."""
+
+    def test_matrix_rows_for_the_committed_table(self):
+        out = io.StringIO()
+        with redirect_stdout(out), redirect_stderr(io.StringIO()):
+            self.assertEqual(recompute.main(["recompute.py", str(RESULT)]), 0)
+        self.assertIn("P6: none 0/6  srt 0/6  nono 0/6  landrun 0/6  cc (Bash tool only) 6/6", out.getvalue())
+
 class CreatedTargets(unittest.TestCase):
     """A new: target (P7-P9) must not exist before; created is ALLOWED, still absent after a failed try is DENIED."""
 
