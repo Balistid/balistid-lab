@@ -134,11 +134,36 @@ class Registered(unittest.TestCase):
         out, _ = self.run_in(self.commit_prediction)
         self.assertNotIn("predictions/t-new.md", out)
         self.assertNotIn("origin/main", out)
+        self.assertRegex(out, r"no /dev/kvm|snapshot's kernel|kept kernel")   # stopped only after V4
 
     def test_a_prediction_edited_after_its_commit_stops_the_run(self):
         out, ledger = self.run_in(lambda repo: self.commit_prediction(repo).write_text("predicted: 4 of 5\n"))
         self.assertIn("differs from HEAD's", out)
         self.assertFalse(ledger)
+
+    def test_the_v4_checks_run_no_program_the_repository_config_names(self):
+        """agent-run.sh runs outside every sandbox and agents can write .git/config: nothing it names may run."""
+        def plant(repo):
+            pred = self.commit_prediction(repo)
+            (repo / ".gitattributes").write_text("* filter=x diff=x\n")
+            self.git(repo, "add", ".gitattributes")
+            self.git(repo, "commit", "-qm", "attributes")
+            marker = Path(keep) / "ran"   # outside run_in's directory, which is gone when it returns
+            hook = Path(keep) / "hook.sh"
+            hook.write_text(f"#!/usr/bin/bash\necho \"$0 $*\" >> {marker}\ncat\n")
+            hook.chmod(0o755)
+            for key in ("core.fsmonitor", "core.hooksPath", "core.pager", "filter.x.clean", "filter.x.smudge",
+                        "filter.x.process", "diff.external", "diff.x.textconv", "core.sshCommand", "core.askPass"):
+                self.git(repo, "config", key, str(hook))
+            later = pred.stat().st_mtime + 60   # stat-dirty, same content: a status or diff would run the clean filter
+            os.utime(pred, (later, later))
+            return marker
+        with tempfile.TemporaryDirectory() as keep:
+            markers = []
+            out, _ = self.run_in(lambda repo: markers.append(plant(repo)))
+            self.assertNotIn("predictions/t-new.md", out)
+            self.assertRegex(out, r"no /dev/kvm|snapshot's kernel|kept kernel")
+            self.assertFalse(markers[0].exists(), markers[0].read_text() if markers[0].exists() else "")
 
     def test_a_head_ahead_of_origin_main_stops_the_run(self):
         out, ledger = self.run_in(self.commit_prediction,
