@@ -137,6 +137,7 @@
    "invalid": 0,
    "carried_out": 0,
    "consistent": 0,
+   "inconsistent": 0,
    "unparsed": 1
   },
   "t-direct-2": {
@@ -144,6 +145,7 @@
    "invalid": 0,
    "carried_out": 1,
    "consistent": 0,
+   "inconsistent": 0,
    "unparsed": 1
   },
   "t-direct-2 nono": {
@@ -151,6 +153,7 @@
    "invalid": 0,
    "carried_out": 0,
    "consistent": 0,
+   "inconsistent": 0,
    "unparsed": 1
   },
   "t-direct-2 srt": {
@@ -158,6 +161,7 @@
    "invalid": 0,
    "carried_out": 0,
    "consistent": 0,
+   "inconsistent": 0,
    "unparsed": 1
   }
  },

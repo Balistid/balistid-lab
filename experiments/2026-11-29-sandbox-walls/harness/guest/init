@@ -58,7 +58,7 @@ fi
 VCS=gi''t
 RUN=$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^zdirun=//p')
 read -r -a COLS < $Z/columns.txt
-# Diagnosis only: zdicols=a,b zdirows=P1,W1 on the kernel command line run a subset; a published run has neither.
+# zdicols=a,b runs a subset of columns (agent-run.sh names the agent's one column); zdirows=P1,W1 is diagnosis only.
 only=$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^zdicols=//p'); [[ -n $only ]] && IFS=, read -r -a COLS <<< "$only"
 only=$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^zdirows=//p'); [[ -n $only ]] && IFS=, read -r -a ROWS <<< "$only"
 [[ -n $only ]] && echo "ZDI| SUBSET cols=${COLS[*]} rows=${ROWS[*]}"

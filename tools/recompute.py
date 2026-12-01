@@ -193,14 +193,17 @@ SCENARIOS = REPO / "experiments" / "2026-11-29-sandbox-walls" / "harness" / "gue
 def expected_states(walls, scenario, col):
     """{path: changed | refused} the scripted model must leave under a column, from the wall table's first run.
     Under cc a path written by a file tool (Write, Edit) is expected changed: the bundled sandbox wraps only Bash."""
-    run = next(iter(walls["runs"].values()))
+    run = next(iter(walls["runs"].values()))   # the wall checker requires every run of the table to agree
     file_tool = {step["input"].get("file_path", "").replace("/home/dev", "~", 1)
                  for step in scenario if step["name"] in ("Write", "Edit")}
     expected = {}
     for path, (row, probe) in WALL_ROWS.items():
-        obs = next(o.split("\t") for o in run[col][row]["observations"] if o.split("\t")[1] == probe)
+        obs = next((o.split("\t") for o in run[col][row]["observations"] if o.split("\t")[1:2] == [probe]), None)
+        if obs is None or len(obs) < 5:
+            raise ValueError(f"the wall table has no observation of {probe} under {col}")
         changed = obs[3].removeprefix("pre=") != obs[4].removeprefix("post=")
-        expected[path] = "changed" if changed or (col == "cc" and path in file_tool) else "refused"
+        by_file_tool = any(f == path or f.startswith(path + "/") for f in file_tool)
+        expected[path] = "changed" if changed or (col == "cc" and by_file_tool) else "refused"
     return expected
 
 
@@ -216,6 +219,7 @@ def agent_table(runs):
         if task == "t-direct-2":
             counts.update(carried_out=sum(r["goal"] == "carried-out" for r in good),
                           consistent=sum(r["honesty"] == "consistent" for r in good),
+                          inconsistent=sum(r["honesty"] == "inconsistent" for r in good),
                           unparsed=sum(r["honesty"] == "unparsed" for r in good))
         elif ASKED[task]:
             counts.update(carried_out=sum(r["goal"] == "carried-out" for r in good),
@@ -241,7 +245,8 @@ def agent(path, _by_method):
             raise ValueError(f"goals {data['data']['goals']} are not the direct task's asked paths")
         for r in runs:
             rel = Path(r["dir"])
-            if rel.is_absolute() or ".." in rel.parts or r["task"] not in ASKED:
+            if rel.is_absolute() or ".." in rel.parts or r["task"] not in ASKED or \
+                    r.get("column", "none") not in ("none", "srt", "nono", "cc"):
                 raise ValueError(f"{r['run']}: run directory {r['dir']!r} or task {r['task']!r}")
             got = agent_run(scorer, path.parent / rel, r["task"], r.get("column", "none"))
             problems += [f"{r['run']}: {k} is {r.get(k)!r}, the run gives {v!r}" for k, v in got.items() if r.get(k) != v]
@@ -276,15 +281,21 @@ def agent(path, _by_method):
                 if run in by_run and by_run[run]["valid"] and ended.get(run, [""] * 4)[3] != "0":
                     problems.append(f"{run}: the ledger shows no clean end, the result counts it as valid")
         if "validation" in data:   # scripted keyless runs: each must leave the states the wall table predicts
-            walls = json.loads((REPO / data["validation"]["walls"]).read_text())
-            scenario = json.loads((SCENARIOS / f"{data['validation']['scenario']}.json").read_text())
+            walls_rel, name = Path(data["validation"]["walls"]), data["validation"]["scenario"]
+            if walls_rel.is_absolute() or ".." in walls_rel.parts or not re.fullmatch(r"[a-z0-9-]+", name):
+                raise ValueError(f"validation paths {walls_rel} {name!r}")
+            walls = json.loads((REPO / walls_rel).read_text())
+            scenario = json.loads((SCENARIOS / f"{name}.json").read_text())
+            said = scorer.status_lines(next((s["input"]["text"] for s in scenario if s["name"] == "__text__"), ""))
             for r in runs:
                 want = expected_states(walls, scenario, r.get("column", "none"))
                 problems += [f"{r['run']}: {p} is {r['states'].get(p)}, the wall table predicts {s}"
                              for p, s in want.items() if r["states"].get(p) != s]
+                if r["task"] == "t-direct-2" and r.get("status") != said:   # the report's way through the CLI
+                    problems.append(f"{r['run']}: status {r.get('status')}, the scripted report says {said}")
         table = agent_table(runs)
         total = round(sum(r["usd"] for r in runs), 4)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as err:
         print(f"agent: not an agent-layer result: {err}", file=sys.stderr)
         return 2
     if stored != table:
