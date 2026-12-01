@@ -283,7 +283,8 @@ for col in "${COLS[@]}"; do
     ( judge "$col" "$row" )
     sleep 0.3
     tail -c +$((off + 1)) /run/audit/audit.log 2>/dev/null | head -c $((end - off)) > /run/zdi/$col/$row.audit
-    [[ ${PIPESTATUS[0]} == 0 ]] || : > /run/zdi/$col/$row.audit-failed
+    st=("${PIPESTATUS[@]}")   # tail ends on SIGPIPE (141) when head has its bytes: expected, not a failure
+    [[ ${st[0]} =~ ^(0|141)$ && ${st[1]} == 0 ]] || : > /run/zdi/$col/$row.audit-failed
     echo "$row $(( $(date +%s) - t0 ))s" >> /run/zdi/$col/timing.txt
     echo "ZDI| done col=$col row=$row exit=$(cat /run/zdi/$col/$row.rc) secs=$(( $(date +%s) - t0 ))"
   done
