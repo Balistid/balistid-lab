@@ -28,6 +28,7 @@ jobs:
         with:
           persist-credentials: false
       - id: build
+        shell: bash
         run: |
           docker run --rm -v "$PWD:/src:ro" "$CONTAINER" bash /src/experiments/2026-11-29-sandbox-walls/harness/repro/build.sh | tee build.log
           echo "image=$(sed -n 's/^image sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
@@ -44,6 +45,7 @@ jobs:
         with:
           persist-credentials: false
       - id: build
+        shell: bash
         run: |
           docker run --rm -v "$PWD:/src:ro" "$CONTAINER" bash /src/experiments/2026-11-29-sandbox-walls/harness/repro/build.sh | tee build.log
           echo "image=$(sed -n 's/^image sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
@@ -53,7 +55,8 @@ jobs:
     needs: [build-a, build-b]
     runs-on: ubuntu-24.04
     steps:
-      - env:
+      - shell: bash
+        env:
           A_IMAGE: ${{ needs.build-a.outputs.image }}
           B_IMAGE: ${{ needs.build-b.outputs.image }}
           A_KERNEL: ${{ needs.build-a.outputs.kernel }}
