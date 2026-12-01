@@ -53,6 +53,11 @@ R=$P/runs/$RUN
 mkdir "$R" || { echo "STOP: $RUN already ran"; exit 2; }   # fails on anything that exists, a symlink included
 cp --reflink=auto -- "$H/$IMG.img" "$R/image.img"
 [[ $(sha256sum < "$R/image.img" | cut -c1-64) == "$IMG_SHA" ]] || { echo "STOP: image is not $IMG_SHA"; exit 2; }
+# the kernel of the 2026-11-29 Arch archive snapshot (linux 7.3.6-arch1-1), as harness/repro/build.sh prints it
+KERNEL_SHA=a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a
+cp -- /usr/lib/modules/7.3.6-arch1-1/vmlinuz "$R/vmlinuz"
+[[ $(sha256sum < "$R/vmlinuz" | cut -c1-64) == "$KERNEL_SHA" ]] || { echo "STOP: the linux 7.3.6-arch1-1 package kernel is not the snapshot's kernel $KERNEL_SHA"; exit 2; }
+echo "kernel sha256 $KERNEL_SHA"
 python3 -I -c "import sys; f = open(sys.argv[1], 'xb'); f.truncate(512 * 2**20)" "$R/out.img"
 set -C; : > "$R/serial.log"; set +C
 cd "$P"                                        # relative paths in the config resolve here
@@ -109,7 +114,7 @@ TMPDIR=$R timeout --foreground -k 30 5400 setpriv --no-new-privs qemu-system-x86
   -sandbox on,obsolete=deny,resourcecontrol=deny \
   -netdev "user,id=n0,restrict=on,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/bash $R/fwd.sh" \
   -device virtio-net-pci,netdev=n0 \
-  -kernel /boot/vmlinuz-linux \
+  -kernel "$R/vmlinuz" \
   -append "root=/dev/vda rw console=ttyS0 loglevel=4 panic=-1 init=/init lsm=capability,landlock,lockdown,yama,bpf zdirun=$RUN zdinet=1 zdiagent=$TASK zdicols=none" \
   -drive "file=$R/image.img,format=raw,if=none,id=d0,snapshot=on" -device virtio-blk-pci,drive=d0 \
   -drive "file=$R/out.img,format=raw,if=none,id=d1" -device virtio-blk-pci,drive=d1 \
