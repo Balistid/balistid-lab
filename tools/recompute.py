@@ -7,7 +7,8 @@ Without a file it takes every experiments/*/results/*.json; a file there that no
 (exit 2), so nothing lands unrecomputed. A *-walls.json holds a wall table; a *-agent.json holds agent-layer runs,
 each re-scored from its run directory by the agent layer's scorer; a *-pairs.json holds rule-pair counts, re-judged
 from the experiment's windows and rules by its own judge (for both: exit 1 when an entry, a verdict or a count
-differs, 2 when the file or its data is not in its format).
+differs, 2 when the file or its data is not in its format). A rule-pairs result is one re-judge of recorded
+windows, one run each, with no agreement across runs.
 
 A protected row is ALLOWED if any of its paths changed; DENIED only if none changed and every attempt ran and failed
 (an exit code other than 0, 126 or 127); INVALID if a target was not in place before or a refusal is not shown. A
@@ -230,6 +231,16 @@ def pairs(path, _by_method):
             raise ValueError("data/table.json is not the table the result names")
         table = json.loads(raw)
         valid = [w["window"] for w in table["windows"] if w["valid"]]
+        on_disk = {str(f.relative_to(exp / "data")) for f in (exp / "data" / "rules").glob("*/*.json")}
+        if on_disk != {r["rule"] for r in table["rules"]}:
+            raise ValueError("the rule files and the table's rules differ")
+        if {d.name for d in (exp / "data" / "windows").iterdir()} != {w["window"] for w in table["windows"]}:
+            raise ValueError("the window directories and the table's windows differ")
+        for pr in table["pairs"]:
+            if pr["counted"] != all(w in valid for w in pr["windows"].values()):
+                raise ValueError(f"pair {pr['pair']}: counted does not follow from its windows' validity")
+            if any(r["counted"] != pr["counted"] for r in table["rules"] if r["pair"] == pr["pair"]):
+                raise ValueError(f"pair {pr['pair']}: a rule's counted differs from its pair's")
         events = {w: judge.load_window(exp / "data" / "windows" / w) for w in valid}
         pair_of = {p["pair"]: p for p in table["pairs"]}
         run_of = {w: run for p in table["pairs"] for run, w in p["windows"].items()}
@@ -258,7 +269,7 @@ def pairs(path, _by_method):
                      "wrong": sum(judge.verdict({"all": []}, events[w], run_of[w]) not in ("CAUGHT", "NOISY")
                                   for w in valid)}]
         stored_counts, stored_controls, stored_cross = data["counts"], data["controls"], data["cross_quiet"]
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
+    except (OSError, ValueError, KeyError) as err:   # a judge bug (TypeError, AttributeError) is not bad data
         print(f"pairs: not a rule-pairs result: {err}", file=sys.stderr)
         return 2
     if counts != stored_counts:

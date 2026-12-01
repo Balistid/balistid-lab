@@ -278,10 +278,38 @@ class Pairs(unittest.TestCase):
             self.edit_json(rules[0], lambda d: d.update(rule={"all": []}))
         self.assertEqual(self.run_on(change), 1)
 
+    def test_a_changed_control_or_window_is_a_mismatch(self):
+        self.assertEqual(self.run_on(lambda exp, t: self.edit_json(t, lambda d: d["controls"][0].update(wrong=1))), 1)
+
+        def change_the_recorded_flag(exp, target):
+            table = json.loads((exp / "data" / "table.json").read_text())
+            pair = next(p for p in table["pairs"] if p["pair"] == "tmp-hidden")
+            laurel = exp / "data" / "windows" / pair["windows"]["tech-a"] / "job-laurel.txt"
+            laurel.write_bytes(laurel.read_bytes().replace(b"almost-all", b"almost-alx"))
+        self.assertEqual(self.run_on(change_the_recorded_flag), 1)
+
     def test_not_a_result(self):
-        self.assertEqual(self.run_on(lambda exp, t: (exp / "data" / "table.json").write_text("{}")), 2)
-        self.assertEqual(self.run_on(lambda exp, t: shutil.rmtree(sorted((exp / "data" / "windows").iterdir())[0])), 2)
-        self.assertEqual(self.run_on(lambda exp, t: self.edit_json(t, lambda d: d.pop("counts"))), 2)
+        def window(exp, run="tech-a"):
+            table = json.loads((exp / "data" / "table.json").read_text())
+            return exp / "data" / "windows" / next(p for p in table["pairs"] if p["pair"] == "time-now")["windows"][run]
+
+        def unpin(exp, target):
+            self.edit_json(exp / "data" / "table.json", lambda d: d["controls"][0].update(windows=11))
+
+        def bad_rule(exp, target):
+            rule = sorted((exp / "data" / "rules" / "tmp-hidden").glob("*.json"))[0]
+            self.edit_json(rule, lambda d: d.update(rule={"any": [{"field": ["SYSCALL"], "op": "equals", "value": 1}]}))
+        cases = (lambda exp, t: (exp / "data" / "table.json").write_text("{}"),
+                 unpin,
+                 lambda exp, t: shutil.rmtree(window(exp)),
+                 lambda exp, t: (window(exp) / "job-laurel.txt").write_bytes(b""),
+                 lambda exp, t: (exp / "data" / "rules" / "tmp-hidden" / "extra-1.json").write_text("{}"),
+                 self.table_edit(lambda d: next(r for r in d["rules"] if r["pair"] == "time-now").update(counted=False)),
+                 bad_rule,
+                 lambda exp, t: self.edit_json(t, lambda d: d.pop("counts")))
+        for i, change in enumerate(cases):
+            with self.subTest(case=i):
+                self.assertEqual(self.run_on(change), 2)
 
 
 class Walk(unittest.TestCase):
