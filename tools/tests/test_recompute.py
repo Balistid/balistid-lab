@@ -571,7 +571,6 @@ class Walk(unittest.TestCase):
 
 
 
-
 class VerifiedImage(unittest.TestCase):
     """F11: a walls result that is not labelled exploratory needs an image listed in repro/verified.txt."""
 

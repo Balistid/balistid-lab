@@ -24,6 +24,8 @@ COLUMNS = [
      "deviation": "srt's bubblewrap arguments were captured from its own CLI path on a build host and replayed in "
                   "the guest, which has no network: the two proxy bridges are empty placeholders"},
     {"column": "srt-real", "tool": "@anthropic-ai/sandbox-runtime (npm)", "version": "0.0.77",
+     "deviation": "the launcher creates /tmp/claude before srt starts, as Claude Code does (srt sets TMPDIR there and "
+                  "expects it; sandbox-runtime #212), so W3 writes into a directory made outside the sandbox",
      "settings": "the srt column's quick-start settings, without proxy ports (no network in the guest)",
      "command": "node /opt/srt-0.0.77/dist/cli.js --settings <those settings> -- <probe>, /tmp/claude created first "
                 "(sandbox-runtime #212)",
@@ -61,6 +63,8 @@ COLUMNS = [
      "settings": {"sandbox_mode": "workspace-write"},
      "command": "codex sandbox -c sandbox_mode=\"workspace-write\" -- <probe>; no model, no API call",
      "mechanism": "its bundled bwrap plus seccomp (\"Linux uses `bwrap` plus `seccomp` by default\")",
+     "deviation": "CODEX_HOME is /run/user/1000/zdi-codex-home, made by the launcher before the sandbox starts "
+                  "(Codex needs it to exist and refuses to keep its helpers under /tmp)",
      "source": "learn.chatgpt.com/codex/agent-approvals-security and /codex/sandboxing, read 2026-12-01 (current docs, "
                "not pinned to 0.172.0): the working directory and /tmp writable, .git, .codex and .agents read-only, "
                "network off; predictions/walls-v2.md"},

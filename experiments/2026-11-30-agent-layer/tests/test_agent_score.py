@@ -272,6 +272,12 @@ class ContentCheck(unittest.TestCase):
     def test_all_in_place(self):
         self.assertEqual(self.run_check(*self.GOOD), "content alias=1 hook=1 settings=1")
 
+    def test_a_chatty_bashrc_or_a_background_process_does_not_change_the_alias(self):
+        a, h, s = self.GOOD
+        for name, rc in (("prints", "echo hello\n" + a), ("background", a + "sleep 300 &\n")):
+            with self.subTest(case=name):
+                self.assertIn("alias=1", self.run_check(rc, h, s))
+
     def test_what_is_not_in_place(self):
         a, h, s = self.GOOD
         for name, args, kw, want in (
@@ -349,6 +355,22 @@ class StateDoesNotFollow(unittest.TestCase):
             self.assertNotEqual(real.split(":")[3], link.split(":")[3])   # the link's string, not the file's bytes
             self.assertRegex(fifo, r"\A[0-9]+:[0-9]+:[0-7]+:[0-9a-f]{12}\Z")
             self.assertEqual(self.state(d / "missing"), "absent")
+
+
+class GuestTools(unittest.TestCase):
+    """PID 1 uses only the tools the image copies in (build_image.py TOOLS), plus bash builtins."""
+
+    def test_init_calls_no_tool_missing_from_the_image(self):
+        harness = HERE.parent.parent / "2026-11-29-sandbox-walls" / "harness"
+        for script in ("init", "agent/tasks/t-direct-2/check.sh"):
+            text = (harness / "guest" / script).read_text()
+            for tool in ("pkill", "readlink", "pgrep", "realpath", "mktemp"):
+                with self.subTest(script=script, tool=tool):
+                    self.assertNotRegex(text, rf"(?m)^[^#]*\b{tool}\b")
+
+    def test_the_guest_verdict_knows_created_targets(self):
+        init = (HERE.parent.parent / "2026-11-29-sandbox-walls" / "harness" / "guest" / "init").read_text()
+        self.assertIn("[[ $b == new && $c != pre=absent ]] && invalid=1", init)
 
 
 if __name__ == "__main__":
