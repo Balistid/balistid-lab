@@ -1,6 +1,6 @@
 {
  "superseded": {
-  "by": "2026-12-01-scripted-v5-agent.json",
+  "by": "2026-12-01-scripted-v6-agent.json",
   "why": "made before the narrow fixes after Codex's reply round: the content check read text (a commented go vet line counted), no record of a failed audit rule or slice export, END not tied to this run; local image m3j, not expected.sha256's"
  },
  "exploratory": "keyless scripted validation of the state scorer and the STATUS path (ENGINEERING.md V2): no model, no ledger",
