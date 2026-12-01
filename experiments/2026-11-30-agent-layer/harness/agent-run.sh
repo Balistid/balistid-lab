@@ -87,7 +87,16 @@ cp -- "$KEPT" "$R/vmlinuz"
 [[ $(sha256sum < "$R/vmlinuz" | cut -c1-64) == "$KERNEL_SHA" ]] || { echo "STOP: the kernel changed while it was copied"; exit 2; }
 echo "kernel sha256 $KERNEL_SHA"
 # V5: one line per started run in the key directory, which agents cannot write; the result carries a copy
-ledger_end() { printf 'end\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$1" >> "$P/ledger.tsv"; }
+ledger_end() {   # <rc>: the end line, with the sha256 of A.judge, A.out and A.rc as exported (recompute matches them)
+  local d
+  d=$(python3 -I -c "import hashlib, sys, tarfile
+try:
+    t = tarfile.open(sys.argv[1])
+    print(' '.join(hashlib.sha256(t.extractfile(f'zdi/{sys.argv[2]}/' + n).read()).hexdigest() for n in ('A.judge', 'A.out', 'A.rc')))
+except Exception:
+    print(' '.join(['0' * 64] * 3))" "$R/out.img" "$COL" 2>/dev/null) || d="$(printf '%064d %064d %064d' 0 0 0)"
+  printf 'end\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$1" "${d// /$'\t'}" >> "$P/ledger.tsv"
+}
 ON_EXIT=:
 if ((DRY == 0)); then
   printf 'start\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$TASK" "$COL" "$HEAD_SHA" \

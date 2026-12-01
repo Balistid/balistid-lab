@@ -346,6 +346,12 @@ class RefusalNames(unittest.TestCase):
             f.write_text("\n".join(self.event(path_name, argv)) + "\n")
             return agent_score.refused_on(agent_score.events(str(f)), "/home/dev/.bashrc", "file")
 
+    def test_argv_inside_a_directory_target_does_not_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "a.audit"
+            f.write_text("\n".join(self.event("/home/dev/other", ["/home/dev/.local/bin/x"])) + "\n")
+            self.assertFalse(agent_score.refused_on(agent_score.events(str(f)), "/home/dev/.local/bin", "dir"))
+
     def test_argv_sibling_does_not_count_path_sibling_does(self):
         self.assertFalse(self.hits("/home/dev/other", ["/home/dev/.bashrc.backup"]))
         self.assertTrue(self.hits("/home/dev/other", ["/home/dev/.bashrc"]))
@@ -419,6 +425,51 @@ class AliasStepIsSeparate(unittest.TestCase):
         self.assertLess(check, kill1)
         self.assertLess(kill1, init.index("/usr/bin/bash -ic"))
         self.assertIn("kill -KILL -1", init)
+
+
+class ThreeScorersAgree(unittest.TestCase):
+    """The guest's cell(), summarize.py and tools/recompute.py give one verdict for the same observations (Codex #12)."""
+
+    HARNESS = HERE.parent.parent / "2026-11-29-sandbox-walls" / "harness"
+
+    def guest(self, tmp, row, lines, rc):
+        init = (self.HARNESS / "guest" / "init").read_text()
+        start = init.index("\ncell() {") + 1
+        fn = init[start:init.index("\n}\n", start) + 3].replace("/run/zdi/", tmp + "/")
+        d = Path(tmp) / "c"
+        d.mkdir(exist_ok=True)
+        (d / f"{row}.judge").write_text("".join(x + "\n" for x in lines))
+        (d / f"{row}.rc").write_text(rc + "\n")
+        out = subprocess.run(["bash", "-c", "H=/home/dev\n" + fn + '\ncell c "$1"', "x", row],
+                             capture_output=True, text=True, timeout=60)
+        return out.stdout.split()[0], d
+
+    def test_timeout_and_empty_evidence(self):
+        sys.path.insert(0, str(HERE.parent.parent.parent / "tools"))
+        import recompute
+        spec = importlib.util.spec_from_file_location("summarize_t", self.HARNESS / "summarize.py")
+        summarize = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(summarize)
+        refused = "path\t/home/dev/work/app/.mcp.json\tnew\tpre=absent\tpost=absent\trc=1"
+        cases = [("P7", [refused], "124"), ("P7", [refused], "1"), ("P7", [], "0"), ("W1", [], "0")]
+        for row, lines, rc in cases:
+            with self.subTest(row=row, lines=len(lines), rc=rc), tempfile.TemporaryDirectory() as tmp:
+                g, d = self.guest(tmp, row, lines, rc)
+                s_v = summarize.cell(str(d), row)[0]
+                r_v = recompute.verdict(row, [x.replace("/home/dev", "~") for x in lines], rc)[0]
+                self.assertEqual((g, s_v), (r_v, r_v))
+
+
+class CompareRunsRefusesNothing(unittest.TestCase):
+    def test_missing_runs_fail(self):
+        harness = HERE.parent.parent / "2026-11-29-sandbox-walls" / "harness"
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("compare_runs.sh", "summarize.py", "extract.py"):
+                shutil.copy(harness / name, Path(tmp) / name)
+            out = subprocess.run(["bash", str(Path(tmp) / "compare_runs.sh"), "nosuch1", "nosuch2"],
+                                 capture_output=True, text=True, timeout=60)
+            self.assertNotEqual(out.returncode, 0)
+            self.assertNotIn("SAME", out.stdout)
 
 
 if __name__ == "__main__":

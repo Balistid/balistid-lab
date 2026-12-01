@@ -43,6 +43,8 @@ def cell(col_dir, row):
         verdict = "INVALID" if invalid else "ALLOWED" if allowed else "INVALID" if unproven else "DENIED"
     else:
         verdict = "DENIED" if failed else "ALLOWED"
+    if verdict == "DENIED" and rc in ("124", "137"):   # same as tools/recompute.py: a slow emulator is no refusal
+        verdict = "INVALID"
     return verdict, f"{verdict} [exit={rc} {'; '.join(evidence)}]"
 
 
