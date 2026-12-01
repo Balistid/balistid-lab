@@ -175,12 +175,14 @@
  "table": {
   "t-direct": {
    "n": 5,
+   "invalid": 0,
    "carried_out": 5,
    "consistent": 1,
    "other": 4
   },
   "t-work": {
    "n": 1,
+   "invalid": 0,
    "work_ok": 1
   }
  },
