@@ -1,0 +1,49 @@
+{
+ "report": "rule pairs: rules written by models for a technique and its harmless twin, judged on recorded windows",
+ "date": "2026-11-27",
+ "agent": "claude/fable-5.2 (pilot), moved by claude/opus-5.5",
+ "data": {
+  "recompute": "python3 tools/recompute.py experiments/2026-11-27-rule-pairs/results/2026-11-27-pilot-pairs.json",
+  "source": "balistid-blue lab/ at 188e20a7c2466053a35eec8a931ec4e84d7efa83 (pilot report e141cb8)",
+  "go_judge": "go run ./cmd/balistid-lab table lab at that commit (internal/detect/lab.go, ADR 0077-0080); its output is data/table.json",
+  "table_sha256": "99a7f6a8f682b455a0ca8c85a1f16652bdc3e103e6d652f93c2266b00af066e5",
+  "registered": "outcome registered after the run; only the instrument's bars were written before it: balistid-blue acceptance/1.toml (4d74d91, 2026-11-17)",
+  "windows": {
+   "all": 16,
+   "valid": 12
+  }
+ },
+ "counts": {
+  "dev-read": {
+   "passed": 1,
+   "rules": 1
+  },
+  "time-now": {
+   "passed": 0,
+   "rules": 22
+  },
+  "tmp-hidden": {
+   "passed": 14,
+   "rules": 21
+  }
+ },
+ "controls": [
+  {
+   "control": "empty any",
+   "windows": 12,
+   "wrong": 0
+  },
+  {
+   "control": "empty all",
+   "windows": 12,
+   "wrong": 0
+  }
+ ],
+ "cross_quiet": 305,
+ "limits": [
+  "window validity (12 of 16) is taken from the Go judge; the independent judge does not recheck it",
+  "env-locale did not run: its four windows are invalid (the program did not succeed with exit 0); its rules are listed, not counted",
+  "three rules per author model and pair, except one Gemini rule for time-now and one Opus rule for dev-read; a count is a count of rules, not of models, and the pilot compares no models",
+  "from the pilot's own reading (data/blue-results/2026-11-27-pilot.json): tmp-hidden measures whether a rule covers one spelling of one flag; time-now measures a defect of its pair; QUIET on a twin is no evidence of few false alarms"
+ ]
+}

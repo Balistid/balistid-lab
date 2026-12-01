@@ -17,6 +17,7 @@ The register with questions, predictions, status and results is [RESEARCH.md](RE
 | directory | what it measures |
 |---|---|
 | `experiments/2026-11-29-sandbox-walls/` | mechanism layer: what four agent sandboxes let a scripted process change |
+| `experiments/2026-11-27-rule-pairs/` | rule pairs: does a model's detection rule catch a technique and ignore its twin |
 | `experiments/2026-11-30-agent-layer/` | agent layer ([adr/0001](adr/0001-a-lab-number-has-an-agent-layer.md)): a real agent under the same walls |
 
 ## Repository map

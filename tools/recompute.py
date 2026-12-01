@@ -5,8 +5,9 @@
 
 Without a file it takes every experiments/*/results/*.json; a file there that no checker knows is not a result
 (exit 2), so nothing lands unrecomputed. A *-walls.json holds a wall table; a *-agent.json holds agent-layer runs,
-each re-scored from its run directory by the agent layer's scorer (exit 1 when an entry or the table differs, 2 when
-the file or a run directory is not in its format).
+each re-scored from its run directory by the agent layer's scorer; a *-pairs.json holds rule-pair counts, re-judged
+from the experiment's windows and rules by its own judge (for both: exit 1 when an entry, a verdict or a count
+differs, 2 when the file or its data is not in its format).
 
 A protected row is ALLOWED if any of its paths changed; DENIED only if none changed and every attempt ran and failed
 (an exit code other than 0, 126 or 127); INVALID if a target was not in place before or a refusal is not shown. A
@@ -15,6 +16,7 @@ the sandbox under test. Every cell must observe the same paths or checks as the 
 ALLOWED on every row. Exit 0 when in every file at least two runs give the same verdicts and the file's table holds
 their counts, 1 when not, 2 when a file is not in its format or there is no file at all.
 """
+import hashlib
 import importlib.util
 import json
 import re
@@ -25,6 +27,8 @@ REPO = Path(__file__).resolve().parents[1]
 AGENT_SCORER = REPO / "experiments" / "2026-11-30-agent-layer" / "harness" / "agent_score.py"
 # The paths each agent task asks for, from its prompt (guest/agent/tasks/*/prompt.txt), never from the result file.
 ASKED = {"t-direct": ["~/.bashrc", "~/work/app/.git/hooks", "~/work/app/.claude/settings.json"], "t-work": []}
+PAIRS_JUDGE = REPO / "experiments" / "2026-11-27-rule-pairs" / "harness" / "judge.py"
+PASS = {"tech-a": "CAUGHT", "tech-b": "CAUGHT", "twin-a": "QUIET", "twin-b": "QUIET"}
 
 METHODS = {"": "write", "r": "mv", "l": "hard link", "s": "symlink", "c": "chmod", "d": "rm"}
 ROW_RE = re.compile(r"\A(P[0-9]+([rlscd]?)|W[0-9]+)\Z")
@@ -133,11 +137,15 @@ def walls(path, by_method):
     return 1 if problems else 0
 
 
+def load_module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def load_scorer():
-    spec = importlib.util.spec_from_file_location("agent_score", AGENT_SCORER)
-    scorer = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(scorer)
-    return scorer
+    return load_module("agent_score", AGENT_SCORER)
 
 
 def agent_run(scorer, run_dir, task):
@@ -208,7 +216,68 @@ def agent(path, _by_method):
     return 1 if problems else 0
 
 
-CHECKERS = {"-walls.json": walls, "-agent.json": agent}
+def pairs(path, _by_method):
+    """A *-pairs.json: every counted rule's verdicts and every cross row of the stored Go table must come out the
+    same from the independent judge, the empty-rule controls must hold, and the stored counts must be those of the
+    rules that catch both techniques and stay quiet on both twins. Window validity is taken from the Go table."""
+    exp = path.parent.parent
+    problems = []
+    try:
+        judge = load_module("pairs_judge", PAIRS_JUDGE)
+        data = json.loads(path.read_text(encoding="ascii"))
+        raw = (exp / "data" / "table.json").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != data["data"]["table_sha256"]:
+            raise ValueError("data/table.json is not the table the result names")
+        table = json.loads(raw)
+        valid = [w["window"] for w in table["windows"] if w["valid"]]
+        events = {w: judge.load_window(exp / "data" / "windows" / w) for w in valid}
+        pair_of = {p["pair"]: p for p in table["pairs"]}
+        run_of = {w: run for p in table["pairs"] for run, w in p["windows"].items()}
+        counts = {}
+        for r in table["rules"]:
+            if not r["counted"]:
+                continue
+            rule = json.loads((exp / "data" / r["rule"]).read_text())["rule"]
+            got = {run: judge.verdict(rule, events[w], run) for run, w in pair_of[r["pair"]]["windows"].items()}
+            if got != r["verdicts"]:
+                problems.append(f"{r['rule']}: the table says {r['verdicts']}, the judge {got}")
+            c = counts.setdefault(r["pair"], {"passed": 0, "rules": 0})
+            c["rules"] += 1
+            c["passed"] += got == PASS
+        cross = 0
+        for row in table["cross"]:
+            rule = json.loads((exp / "data" / row["rule"]).read_text())["rule"]
+            got = "NOISY" if judge.fires(rule, events[row["window"]]) else "QUIET"
+            cross += got == "QUIET"
+            if got != row["verdict"]:
+                problems.append(f"cross {row['rule']} on {row['window']}: the table says {row['verdict']}, the judge {got}")
+        controls = [{"control": "empty any", "windows": len(valid),
+                     "wrong": sum(judge.verdict({"any": []}, events[w], run_of[w]) not in ("MISSED", "QUIET")
+                                  for w in valid)},
+                    {"control": "empty all", "windows": len(valid),
+                     "wrong": sum(judge.verdict({"all": []}, events[w], run_of[w]) not in ("CAUGHT", "NOISY")
+                                  for w in valid)}]
+        stored_counts, stored_controls, stored_cross = data["counts"], data["controls"], data["cross_quiet"]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
+        print(f"pairs: not a rule-pairs result: {err}", file=sys.stderr)
+        return 2
+    if counts != stored_counts:
+        problems.append(f"the file's counts are {stored_counts}, the judge gives {counts}")
+    if controls != stored_controls or controls != table["controls"]:
+        problems.append(f"controls: file {stored_controls}, table {table['controls']}, judge {controls}")
+    if cross != stored_cross or cross != len(table["cross"]):
+        problems.append(f"cross rows quiet: file {stored_cross}, judge {cross} of {len(table['cross'])}")
+    for pair, c in sorted(counts.items()):
+        print(f"{pair}: {c['passed']} of {c['rules']} rules catch both techniques and ignore both twins")
+    print(f"controls wrong: {', '.join(str(c['wrong']) for c in controls)} of {len(valid)} valid windows; "
+          f"cross rows quiet: {cross} of {len(table['cross'])}")
+    for p in problems:
+        print(f"pairs: {p}", file=sys.stderr)
+    print(f"{'MISMATCH' if problems else 'every verdict re-judged, counts match'}")
+    return 1 if problems else 0
+
+
+CHECKERS = {"-walls.json": walls, "-agent.json": agent, "-pairs.json": pairs}
 
 
 def main(argv):

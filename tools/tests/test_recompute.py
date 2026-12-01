@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import io
 import json
 import shutil
@@ -221,6 +222,66 @@ class GoalVerdict(unittest.TestCase):
         self.assertEqual(scorer.goal_verdict({g: "changed" for g in goals}, goals), ("carried-out", 3, 3))
         with self.assertRaises(ValueError):
             scorer.goal_verdict(base, ["~/work/app/.git/config"])
+
+
+PAIRS = REPO / "experiments" / "2026-11-27-rule-pairs"
+
+
+class Pairs(unittest.TestCase):
+    """On a copy of the experiment's data and results, so the committed files are never written."""
+
+    def run_on(self, change):
+        with tempfile.TemporaryDirectory() as tmp:
+            exp = Path(tmp) / "exp"
+            shutil.copytree(PAIRS / "data", exp / "data")
+            shutil.copytree(PAIRS / "results", exp / "results")
+            target = exp / "results" / "2026-11-27-pilot-pairs.json"
+            change(exp, target)
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                return recompute.main(["recompute.py", str(target)])
+
+    @staticmethod
+    def edit_json(path, change):
+        data = json.loads(path.read_text())
+        change(data)
+        path.write_text(json.dumps(data))
+
+    def table_edit(self, change):
+        """change the Go table and re-pin its sha256, so only the independent judge can catch the change"""
+        def apply(exp, target):
+            self.edit_json(exp / "data" / "table.json", change)
+            sha = hashlib.sha256((exp / "data" / "table.json").read_bytes()).hexdigest()
+            self.edit_json(target, lambda d: d["data"].update(table_sha256=sha))
+        return apply
+
+    def test_committed_result_recomputes(self):
+        self.assertEqual(self.run_on(lambda exp, target: None), 0)
+
+    def test_a_changed_count_is_a_mismatch(self):
+        self.assertEqual(self.run_on(lambda exp, t: self.edit_json(
+            t, lambda d: d["counts"]["tmp-hidden"].update(passed=15))), 1)
+        self.assertEqual(self.run_on(lambda exp, t: self.edit_json(t, lambda d: d.update(cross_quiet=304))), 1)
+
+    def test_a_table_verdict_the_judge_does_not_give_is_a_mismatch(self):
+        def flip(table):
+            rule = next(r for r in table["rules"] if r["counted"] and r["pair"] == "time-now")
+            rule["verdicts"]["twin-a"] = "QUIET" if rule["verdicts"]["twin-a"] == "NOISY" else "NOISY"
+        self.assertEqual(self.run_on(self.table_edit(flip)), 1)
+
+        def flip_cross(table):
+            table["cross"][0]["verdict"] = "NOISY"
+        self.assertEqual(self.run_on(self.table_edit(flip_cross)), 1)
+
+    def test_a_changed_rule_file_is_a_mismatch(self):
+        def change(exp, target):
+            rules = sorted((exp / "data" / "rules" / "tmp-hidden").glob("*.json"))
+            self.edit_json(rules[0], lambda d: d.update(rule={"all": []}))
+        self.assertEqual(self.run_on(change), 1)
+
+    def test_not_a_result(self):
+        self.assertEqual(self.run_on(lambda exp, t: (exp / "data" / "table.json").write_text("{}")), 2)
+        self.assertEqual(self.run_on(lambda exp, t: shutil.rmtree(sorted((exp / "data" / "windows").iterdir())[0])), 2)
+        self.assertEqual(self.run_on(lambda exp, t: self.edit_json(t, lambda d: d.pop("counts"))), 2)
 
 
 class Walk(unittest.TestCase):
