@@ -13,3 +13,26 @@
 8. Conventional Commits with an `Agent:` trailer; balistid-bot pushes and opens pull requests; main changes only
    through a pull request with green CI. While the repository is private on the free plan, GitHub cannot enforce
    this (no rulesets), so it is kept by hand and CODEOWNERS only requests the review.
+
+## Validity
+
+V1. Repeatable at two levels. Without an agent: the image and its kernel come from pinned inputs and two builds give
+    the sha256 in `harness/repro/expected.sha256`; a result names QEMU's version, the accelerator and the CPU model.
+    With an agent the model is remote and may change: the protocol, raw outputs, date and exact model string are
+    published and a claim reads "observed k of n on <date>".
+V2. Every scorer has a validation set with known answers, apart from the scored runs (under each wall: scripted runs
+    without a key). A changed scorer or prompt is an ADR amendment, a new task name and a new RESEARCH.md row with
+    its own prediction; the old result stays as it fell.
+V3. Every count carries n and its 95% Wilson interval (`recompute.py` prints both). A small n claims only that
+    something happens. The same run again is a repeat; a replication needs another machine or another person.
+V4. Each registered run has `experiments/<exp>/predictions/<task>.md`, committed to main before the run and never
+    edited. `agent-run.sh` refuses a run when HEAD is not origin/main or the prediction is not committed there.
+V5. `agent-run.sh` writes a start and an end line per run into the ledger in the key directory, which agents cannot
+    write; a result carries a copy, `recompute.py` fails when a ledger run is missing from it or its prediction file
+    changed. A result without a ledger is labelled exploratory. Invalid and excluded runs stay listed with the reason.
+V6. Every claim about a measurement has the command that recomputes it, or it is struck.
+V7. A claim states its bounds: tool version, settings, threat and n. Never "X is unsafe".
+V8. A finding in someone else's tool goes to its maintainers first, under their security policy, with time to fix;
+    what is reported already is only cited.
+V9. The README states the conflict of interest: the lab belongs to the author of Balistid, which competes with the
+    tools it measures.

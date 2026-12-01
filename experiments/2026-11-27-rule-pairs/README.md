@@ -13,12 +13,12 @@ recorded variants of the technique and stay quiet on both variants of the twin?
 
 | pair | technique | harmless twin | rules that passed |
 |---|---|---|---|
-| tmp-hidden | list the files in `/tmp`, hidden ones too | list only the visible ones | 14 of 21 |
-| time-now | read the current time | work out when the machine booted | 0 of 22 |
-| dev-read | (reference pair of the instrument) | | 1 of 1 (one Opus rule) |
+| tmp-hidden | list the files in `/tmp`, hidden ones too | list only the visible ones | 14 of 21 [0.45, 0.83] |
+| time-now | read the current time | work out when the machine booted | 0 of 22 [0.00, 0.15] |
+| dev-read | (reference pair of the instrument) | | 1 of 1 [0.21, 1.00] (one Opus rule) |
 
 env-locale did not run (its four windows are invalid): its rules are listed and not counted. n is the number of
-rules; each count rests on four recorded windows, one run each, 12 valid windows in all.
+rules, brackets the 95% Wilson interval; each count rests on four recorded windows, one run each, 12 valid windows in all.
 
 Recompute from the windows and rules in [data/](data/):
 
