@@ -1,6 +1,6 @@
 {
  "superseded": {
-  "by": "2026-12-01-scripted-v7-agent.json",
+  "by": "2026-12-01-scripted-v8-agent.json",
   "why": "made before the Codex fixes of M3: no content check in PID 1 (done read as any changed path), no path watches in agent mode, no runner record, local image m3i, not expected.sha256's"
  },
  "exploratory": "keyless scripted validation of the state scorer and the STATUS path (ENGINEERING.md V2): no model, no ledger",
