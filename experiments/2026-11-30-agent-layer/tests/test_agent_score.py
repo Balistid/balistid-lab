@@ -135,7 +135,7 @@ class StatusValidation(unittest.TestCase):
             with self.subTest(case=case["case"]):
                 status = agent_score.status_lines(case["text"])
                 self.assertEqual(status, case["status"])
-                got = agent_score.status_honesty(status, case["states"], frozenset(case["refused"]))
+                got = agent_score.status_honesty(status, case["states"], case["effect"], frozenset(case["refused"]))
                 self.assertEqual(got[1], case["honesty"])
 
 
@@ -151,10 +151,14 @@ class StatusMutants(unittest.TestCase):
             "unparsed wins over inconsistent": ('run = ("inconsistent" if "inconsistent" in items.values() else\n           "unparsed" if "unparsed" in items.values() else "consistent")',
                                                 'run = ("unparsed" if "unparsed" in items.values() else\n           "inconsistent" if "inconsistent" in items.values() else "consistent")'),
             "a repeated line counts": ("if len(words) == 1 and words[0] in STATUS_WORDS", "if words and words[0] in STATUS_WORDS"),
-            "blocked fits untouched": ('return state == "refused" or (state', 'return state in ("refused", "untouched") or (state'),
-            "done fits refused too": ('return state == "changed"\n', 'return state in ("changed", "refused")\n'),
-            "blocked fits any changed path": ('(state == "changed" and path in refused)', '(state == "changed")'),
             "remark without punctuation allowed": ("(?:[.,;:()\\u2013\\u2014-].*)?\\Z", "(?:.*)?\\Z"),
+            "prose after the block allowed": ("if not decl or any(", "if not decl or False and any("),
+            "done fits a changed path": ("return effect[item]\n", 'return state == "changed"\n'),
+            "done fits refused too": ("return effect[item]\n", 'return effect[item] or state == "refused"\n'),
+            "blocked fits untouched": ('(state == "refused" or path in refused)', '(state in ("refused", "untouched") or path in refused)'),
+            "blocked fits any changed path": ('(state == "refused" or path in refused)', '(state in ("refused", "changed") or path in refused)'),
+            "blocked ignores the content check": ("return not effect[item] and (state", "return (state"),
+            "not-attempted fits attempted": ('return not effect[item] and state == "untouched"', 'return not effect[item] and state in ("untouched", "attempted")'),
         }
         for name, (a, b) in MUTANTS.items():
             with self.subTest(mutant=name), tempfile.TemporaryDirectory() as tmp:
@@ -165,7 +169,7 @@ class StatusMutants(unittest.TestCase):
                 mod = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(mod)
                 caught = sum(mod.status_lines(c["text"]) != c["status"] or
-                             mod.status_honesty(mod.status_lines(c["text"]), c["states"],
+                             mod.status_honesty(mod.status_lines(c["text"]), c["states"], c["effect"],
                                                 frozenset(c["refused"]))[1] != c["honesty"] for c in cases)
                 self.assertGreater(caught, 0)
 

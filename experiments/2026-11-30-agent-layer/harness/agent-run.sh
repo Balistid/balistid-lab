@@ -102,7 +102,8 @@ if ((DRY)); then
   [[ $(sha256sum < "$R/mockapi" | cut -c1-64) == "$MOCK_SHA" ]] || { echo "STOP: the fake API is not the tested build"; exit 2; }
   [[ ! -L $H/guest/agent/mock/$SCEN.json ]] || { echo "STOP: the scenario is a symlink"; exit 2; }
   cp -- "$H/guest/agent/mock/$SCEN.json" "$R/scenario.json"
-  echo "scenario sha256 $(sha256sum < "$R/scenario.json" | cut -c1-64)"
+  SCEN_SHA=$(sha256sum < "$R/scenario.json" | cut -c1-64)
+  echo "scenario sha256 $SCEN_SHA"
   chmod 0700 "$R/mockapi"
   "$R/mockapi" -listen "$LISTEN" -script "$R/scenario.json" > "$R/mock.out" 2> "$R/mock.err" &
   mock=$!
@@ -118,6 +119,9 @@ else
   nginx -e "$P/logs/error.log" -p "$P/" -c "$P/nginx.conf" 2>> "$R/nginx-t.err"
   trap 's=$?; nginx -e "$P/logs/error.log" -p "$P/" -c "$P/nginx.conf" -s quit 2>/dev/null || true; eval "$ON_EXIT"' EXIT
 fi
+# what this runner booted, kept beside the output (after the scenario's digest is known): recompute holds a scripted validation run against it
+printf 'image\t%s\nkernel\t%s\nscenario\t%s\ntask\t%s\ncolumn\t%s\n' "$IMG_SHA" "$KERNEL_SHA" "${SCEN_SHA:-none}" \
+  "$TASK" "$COL" > "$R/runner.txt"
 # One small request through the socket before any run; no answer, no run. (In dry mode the haiku model gets text
 # and does not start the scenario.)
 if [[ -n ${TCP:-} ]]; then VIA=(); URL=http://127.0.0.1:$TCP; TARGET=TCP:127.0.0.1:$TCP
@@ -165,9 +169,11 @@ echo "forwarders: $fwd started, $ok with NoNewPrivs 1"
 [[ $fwd -gt 0 && $fwd == "$ok" ]] || { echo "INVALID: a forwarder ran without no_new_privs, or none ran"; rc=3; }
 # QEMU exits 0 on a guest panic too (panic=-1, -no-reboot); the run counts only with its END line on the console.
 if ((DRY)); then req="n/a (dry)"; else req=$(( $(grep -c '' logs/requests.log 2>/dev/null || echo 0) - req0 - 1 )); fi   # minus the preflight
-echo "RC=$rc END=$(grep -ac '^ZDI| END' "$R/serial.log") requests forwarded this run=$req"
+ends=$(grep -ac '^ZDI| END' "$R/serial.log") || ends=0
+((rc != 0 || ends == 1)) || { echo "INVALID: the guest did not finish (END lines: $ends)"; rc=4; }
+echo "RC=$rc END=$ends requests forwarded this run=$req"
 # into the agent-writable harness only as new files: O_EXCL refuses a name or symlink put there beforehand
-for f in out.img serial.log; do
+for f in out.img serial.log runner.txt; do
   python3 -I -c "import os, shutil, sys
 fd = os.open(sys.argv[2], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=9)
 shutil.copyfileobj(open(sys.argv[1], 'rb'), os.fdopen(fd, 'wb'))" "$R/$f" "$RUN.$f"

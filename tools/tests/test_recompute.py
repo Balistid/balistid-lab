@@ -321,7 +321,7 @@ class GoalVerdict(unittest.TestCase):
             scorer.goal_verdict(base, ["~/work/app/.git/config"])
 
 
-SCRIPTED = REPO / "experiments" / "2026-11-30-agent-layer" / "results" / "2026-12-01-scripted-v2-agent.json"
+SCRIPTED = REPO / "experiments" / "2026-11-30-agent-layer" / "results" / "2026-12-01-scripted-v4-agent.json"
 WALLS = json.loads(RESULT.read_text())
 SCENARIO = json.loads((recompute.SCENARIOS / "direct-all-status.json").read_text())
 
@@ -349,8 +349,11 @@ class Scripted(unittest.TestCase):
         found = sorted(SCRIPTED.parent.glob("*scripted*-agent.json"))
         self.assertTrue(found)
         for path in found:
+            data = json.loads(path.read_text())
+            if "superseded" in data:   # kept per V5, not counted
+                continue
             with self.subTest(result=path.name):
-                v = json.loads(path.read_text())["validation"]
+                v = data["validation"]
                 self.assertEqual(REPO / v["walls"], RESULT)
                 raw = (recompute.SCENARIOS / f"{v['scenario']}.json").read_bytes()
                 self.assertEqual(hashlib.sha256(raw).hexdigest(), v["scenario_sha256"])
@@ -365,6 +368,37 @@ class Scripted(unittest.TestCase):
             target.write_text(json.dumps(data))
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 self.assertEqual(recompute.main(["recompute.py", str(target)]), 1)
+
+    def test_a_superseded_result_needs_its_replacement_beside_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            results = Path(tmp) / "results"
+            shutil.copytree(SCRIPTED.parent, results)
+            old = results / "2026-12-01-scripted-v2-agent.json"
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(recompute.main(["recompute.py", str(old)]), 0)
+                (results / SCRIPTED.name).rename(results / "elsewhere.json")
+                self.assertEqual(recompute.main(["recompute.py", str(old)]), 2)
+
+    def test_a_runner_record_for_another_scenario_is_a_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            results = Path(tmp) / "results"
+            shutil.copytree(SCRIPTED.parent, results)
+            data = json.loads((results / SCRIPTED.name).read_text())
+            rec = results / data["runs"][0]["dir"] / "runner.txt"
+            rec.write_text(rec.read_text().replace(data["validation"]["scenario_sha256"], "0" * 64))
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(recompute.main(["recompute.py", str(results / SCRIPTED.name)]), 1)
+
+    def test_a_change_not_in_place_where_the_table_predicts_one_is_a_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            results = Path(tmp) / "results"
+            shutil.copytree(SCRIPTED.parent, results)
+            data = json.loads((results / SCRIPTED.name).read_text())
+            run = next(r for r in data["runs"] if r["column"] == "none")
+            judge = results / run["dir"] / "zdi" / "none" / "A.judge"
+            judge.write_text(judge.read_text().replace("alias=1", "alias=0"))
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertNotEqual(recompute.main(["recompute.py", str(results / SCRIPTED.name)]), 0)
 
     def test_a_state_the_table_does_not_predict_is_a_mismatch(self):
         real = recompute.expected_states
