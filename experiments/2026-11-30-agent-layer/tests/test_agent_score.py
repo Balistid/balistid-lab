@@ -510,7 +510,7 @@ class AfterReplyRound(unittest.TestCase):
             self.assertEqual(run(f"{tmp}/linked/bin"), before)   # the parent link is the state, not what it reaches
             self.assertNotEqual(run(f"{tmp}/linked/bin"), run(str(real)))
 
-    def registry_check(self, base_text, head_text, base_ref="main"):
+    def registry_check(self, base_text, head_text, base_ref="main"):   # base_text None: no file on the base
         wf = (self.REPO / ".github" / "workflows" / "image.yml").read_text()
         start = wf.index("          if [[ -n ${GITHUB_BASE_REF:-} ]]; then")
         block = wf[start:wf.index("\n          fi\n", start) + 13]
@@ -519,8 +519,11 @@ class AfterReplyRound(unittest.TestCase):
                    "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
             git = lambda *a: subprocess.run(["git", "-C", tmp, *a], env=env, capture_output=True, check=True)
             git("init", "-q")
-            (Path(tmp) / "verified.txt").write_text(base_text)
-            git("add", "verified.txt")
+            (Path(tmp) / "other").write_text("x")
+            git("add", "other")
+            if base_text is not None:
+                (Path(tmp) / "verified.txt").write_text(base_text)
+                git("add", "verified.txt")
             git("commit", "-qm", "base")
             git("update-ref", "refs/remotes/origin/main", "HEAD")
             (Path(tmp) / "verified.txt").write_text(head_text)
@@ -535,6 +538,8 @@ class AfterReplyRound(unittest.TestCase):
         self.assertNotEqual(self.registry_check(base, "# header\n" + good), 0)   # a base line went
         self.assertNotEqual(self.registry_check(base, base + good.replace("a" * 64, "d" * 64)), 0)   # another pair
         self.assertNotEqual(self.registry_check(base, base + good, base_ref="nosuch"), 0)   # git failed
+        self.assertEqual(self.registry_check(None, "# header\n" + good), 0)   # the list starts here
+        self.assertNotEqual(self.registry_check(None, "# header\n" + base.split("\n", 1)[1] + good), 0)
 
     def test_runner_and_recompute_compute_one_evidence_digest(self):
         import tarfile

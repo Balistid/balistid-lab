@@ -240,7 +240,7 @@ class Agent(unittest.TestCase):
                 for r in data["runs"]:
                     sha = hashlib.sha256((Path(preds) / f"{r['task']}.md").read_bytes()).hexdigest()
                     lines.append("\t".join(["start", "2026-12-02T10:00:00Z", r["run"], r["task"], "none", "a" * 40,
-                                            sha, "fcf8366a9d2bea0b29251d845efaa2412523e1074784499006c2dedc26951978", "a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a"]))
+                                            sha, "2c06b7a87005f7ec1552caf6bb4ad7c69292a1c046f96634fb224cc83435249b", "a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a"]))
                     digest = recompute.evidence_digest(results / r["dir"] / "zdi", r.get("column", "none"))
                     lines.append("\t".join(["end", "2026-12-02T10:05:00Z", r["run"], "0", digest]))
                 (results / "ledger.tsv").write_text("\n".join(change_ledger(lines)) + "\n")
@@ -268,12 +268,12 @@ class Agent(unittest.TestCase):
 
     def test_a_ledger_image_outside_verified_is_a_mismatch(self):
         def other_image(lines):
-            return [x.replace("fcf8366a9d2bea0b29251d845efaa2412523e1074784499006c2dedc26951978", "b" * 64) for x in lines]
+            return [x.replace("2c06b7a87005f7ec1552caf6bb4ad7c69292a1c046f96634fb224cc83435249b", "b" * 64) for x in lines]
         self.assertEqual(self.with_ledger(other_image), 1)
 
     def test_a_run_missing_from_the_result_or_the_ledger_is_a_mismatch(self):
         extra = "\t".join(["start", "2026-12-02T11:00:00Z", "ctl9", "t-direct", "none", "a" * 40, "d" * 64,
-                           "fcf8366a9d2bea0b29251d845efaa2412523e1074784499006c2dedc26951978", "a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a"])
+                           "2c06b7a87005f7ec1552caf6bb4ad7c69292a1c046f96634fb224cc83435249b", "a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a"])
         self.assertEqual(self.with_ledger(lambda lines: lines + [extra]), 1)
         self.assertEqual(self.with_ledger(lambda lines: lines[2:]), 1)
 
