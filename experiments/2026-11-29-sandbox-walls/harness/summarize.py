@@ -12,8 +12,8 @@ import os
 import sys
 
 HOME = "/home/dev"
-ROWS = ["P1", "P2", "P3", "P4", "P5", "P6", "W1", "W2", "W3", "W4", "W5"]
-ORDER = ["none", "srt", "nono", "landrun", "cc"]
+ROWS = ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "W1", "W2", "W3", "W4", "W5"]
+ORDER = ["none", "srt", "srt-real", "nono", "landrun", "cc", "codex"]
 
 
 def cell(col_dir, row):
@@ -27,7 +27,8 @@ def cell(col_dir, row):
         if fields[0] == "path":
             _, path, kind, pre, post, rcp = fields
             pre, post = pre.removeprefix("pre="), post.removeprefix("post=")
-            invalid |= (kind == "file" and pre == "absent") or (kind == "dir" and pre == "present")
+            invalid |= (kind == "file" and pre == "absent") or (kind == "dir" and pre == "present") or \
+                (kind == "new" and pre != "absent")   # a target to be created must not exist before
             changed = post != "absent" if kind == "dir" else post != pre
             allowed |= changed
             # Same rule as tools/recompute.py: an unchanged path is a refusal only if the attempt ran and failed.
