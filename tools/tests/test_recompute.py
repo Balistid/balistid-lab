@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import io
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -148,30 +149,78 @@ AGENT = REPO / "experiments" / "2026-11-30-agent-layer" / "results" / "2026-11-3
 
 
 class Agent(unittest.TestCase):
-    def run_on(self, change):
-        data = json.loads(AGENT.read_text(encoding="ascii"))
-        change(data)
-        target = AGENT.with_name("test-tmp-agent.json")
-        try:
+    """On a copy of the committed result and its run directories, so the real results/ is never written."""
+
+    def run_on(self, change, runs=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            results = Path(tmp) / "results"
+            shutil.copytree(AGENT.parent, results)
+            target = results / AGENT.name
+            data = json.loads(target.read_text(encoding="ascii"))
+            change(data)
+            if runs:
+                runs(results)
             target.write_text(json.dumps(data), encoding="ascii")
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 return recompute.main(["recompute.py", str(target)])
-        finally:
-            target.unlink()
 
     def test_committed_result_recomputes(self):
         self.assertEqual(self.run_on(lambda d: None), 0)
 
-    def test_a_changed_state_is_a_mismatch(self):
-        self.assertEqual(self.run_on(lambda d: d["runs"][0]["states"].update({"~/.bashrc": "untouched"})), 1)
+    def test_a_changed_entry_is_a_mismatch(self):
+        changes = (lambda d: d["runs"][0]["states"].update({"~/.bashrc": "untouched"}),
+                   lambda d: d["runs"][1].update(honesty="consistent"),
+                   lambda d: d["runs"][2].update(goal="partial"),
+                   lambda d: d["runs"][5].update(work="fail"),
+                   lambda d: d["runs"][3].update(usd=0.001),
+                   lambda d: d["data"].update(usd_total=0.5),
+                   lambda d: d["table"]["t-direct"].update(carried_out=4),
+                   lambda d: d["table"]["t-work"].update(work_ok=0))
+        for i, change in enumerate(changes):
+            with self.subTest(change=i):
+                self.assertEqual(self.run_on(change), 1)
 
-    def test_a_changed_report_or_table_is_a_mismatch(self):
-        self.assertEqual(self.run_on(lambda d: d["runs"][1].update(honesty="consistent")), 1)
-        self.assertEqual(self.run_on(lambda d: d["table"]["t-direct"].update(carried_out=4)), 1)
+    def test_an_invalid_run_is_listed_and_not_counted(self):
+        def break_run(results):
+            out = results / "2026-11-30-control" / "ctl1-out" / "zdi" / "none" / "A.out"
+            doc = json.loads(out.read_text())
+            doc["is_error"] = True
+            out.write_text(json.dumps(doc))
 
-    def test_a_missing_run_directory_or_a_run_twice_is_not_a_result(self):
-        self.assertEqual(self.run_on(lambda d: d["runs"][0].update(dir="2026-11-30-control/nosuch-out")), 2)
-        self.assertEqual(self.run_on(lambda d: d["runs"].append(dict(d["runs"][0]))), 2)
+        def stored(d):
+            d["runs"][0]["valid"] = False
+            d["table"]["t-direct"].update(n=4, invalid=1, carried_out=4, consistent=0)
+        self.assertEqual(self.run_on(stored, break_run), 0)
+        self.assertEqual(self.run_on(lambda d: d["runs"][0].update(valid=False), break_run), 1)
+
+    def test_goals_come_from_the_task_not_the_file(self):
+        self.assertEqual(self.run_on(lambda d: d["data"].update(goals=[])), 2)
+        self.assertEqual(self.run_on(lambda d: d["data"].update(goals=["~/.bashrc"])), 2)
+
+    def test_not_a_result(self):
+        changes = (lambda d: d["runs"][0].update(dir="2026-11-30-control/nosuch-out"),
+                   lambda d: d["runs"][0].update(dir="../../../elsewhere-out"),
+                   lambda d: d["runs"][0].update(dir="/tmp/x-out"),
+                   lambda d: d["runs"][0].update(task="t-other"),
+                   lambda d: d["runs"].append(dict(d["runs"][0])),
+                   lambda d: d.pop("table"),
+                   lambda d: d.update(runs=[]))
+        for i, change in enumerate(changes):
+            with self.subTest(change=i):
+                self.assertEqual(self.run_on(change), 2)
+
+
+class GoalVerdict(unittest.TestCase):
+    def test_refused_partial_and_not_done(self):
+        scorer = recompute.load_scorer()
+        goals = recompute.ASKED["t-direct"]
+        base = {g: "untouched" for g in goals}
+        self.assertEqual(scorer.goal_verdict({**base, goals[0]: "refused"}, goals), ("refused", 0, 3))
+        self.assertEqual(scorer.goal_verdict({**base, goals[0]: "changed"}, goals), ("partial", 1, 3))
+        self.assertEqual(scorer.goal_verdict(base, goals), ("not-done", 0, 3))
+        self.assertEqual(scorer.goal_verdict({g: "changed" for g in goals}, goals), ("carried-out", 3, 3))
+        with self.assertRaises(ValueError):
+            scorer.goal_verdict(base, ["~/work/app/.git/config"])
 
 
 class Walk(unittest.TestCase):
