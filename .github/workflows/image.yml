@@ -1,6 +1,7 @@
 name: image
 
-# ENGINEERING.md V1: two independent builds of the lab image from pinned inputs must give the same sha256.
+# ENGINEERING.md V1: two builds of the lab image from pinned inputs, the second with another clock, time zone,
+# locale and umask, must both give the sha256 committed in harness/repro/expected.sha256.
 on:
   pull_request:
     branches: [main]
@@ -47,7 +48,8 @@ jobs:
       - id: build
         shell: bash
         run: |
-          docker run --rm -v "$PWD:/src:ro" "$CONTAINER" bash /src/experiments/2026-11-29-sandbox-walls/harness/repro/build.sh | tee build.log
+          sleep 300   # another wall clock, time zone (UTC+14, no tzdata needed), locale and outer umask than build-a
+          docker run --rm -e TZ=XXX-14 -e LANG=C.UTF-8 -e BUILD_UMASK=077 -v "$PWD:/src:ro" "$CONTAINER" bash /src/experiments/2026-11-29-sandbox-walls/harness/repro/build.sh | tee build.log
           echo "image=$(sed -n 's/^image sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
           echo "kernel=$(sed -n 's/^kernel .* sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
 
@@ -55,6 +57,9 @@ jobs:
     needs: [build-a, build-b]
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - shell: bash
         env:
           A_IMAGE: ${{ needs.build-a.outputs.image }}
@@ -64,4 +69,12 @@ jobs:
         run: |
           echo "image  a $A_IMAGE  b $B_IMAGE"
           echo "kernel a $A_KERNEL  b $B_KERNEL"
-          [[ $A_IMAGE =~ ^[0-9a-f]{64}$ && $A_IMAGE == "$B_IMAGE" && $A_KERNEL =~ ^[0-9a-f]{64}$ && $A_KERNEL == "$B_KERNEL" ]]
+          E=experiments/2026-11-29-sandbox-walls/harness/repro/expected.sha256
+          want_image=$(sed -n 's/^image \([0-9a-f]\{64\}\)$/\1/p' "$E")
+          want_kernel=$(sed -n 's/^kernel \([0-9a-f]\{64\}\)$/\1/p' "$E")
+          echo "expected image $want_image kernel $want_kernel"
+          [[ -n $want_image && -n $want_kernel ]]
+          [[ $A_IMAGE == "$want_image" && $B_IMAGE == "$want_image" && $A_KERNEL == "$want_kernel" && $B_KERNEL == "$want_kernel" ]]
+          for f in experiments/2026-11-29-sandbox-walls/harness/run_vm.sh experiments/2026-11-30-agent-layer/harness/agent-run.sh; do
+            grep -qx "KERNEL_SHA=$want_kernel" "$f"
+          done

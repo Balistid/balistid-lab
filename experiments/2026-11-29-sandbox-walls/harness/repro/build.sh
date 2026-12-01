@@ -20,11 +20,14 @@ if [[ ${1:-} != inner ]]; then
     sleep $((try * 30))
   done
   pacman -Suu --noconfirm --needed "${PACKAGES[@]}"
-  useradd --uid 1000 --no-create-home --home-dir /work/home builder
+  groupadd --gid 1000 builder
+  useradd --uid 1000 --gid 1000 --no-create-home --home-dir /work/home builder
+  umask "${BUILD_UMASK:-022}"   # the second CI build varies the outer umask, TZ and LANG; the image must not change
   mkdir -p /work/home
   cp -r /src/experiments/2026-11-29-sandbox-walls/harness "$H"
   chown -R builder: /work
   exec runuser -u builder -- /usr/bin/env -i HOME=/work/home PATH=/usr/bin SOURCE_DATE_EPOCH=1796083200 \
+    TZ="${TZ:-UTC}" LANG="${LANG:-C}" \
     GOTOOLCHAIN=local GOFLAGS=-mod=readonly CGO_ENABLED=0 /usr/bin/bash "$H/repro/build.sh" inner
 fi
 
@@ -49,7 +52,8 @@ curl -fsSL --retry 3 -o "$C/key.asc" https://downloads.claude.ai/keys/claude-cod
 GNUPGHOME=/work/gnupg gpg --batch --quiet --import "$C/key.asc"
 GNUPGHOME=/work/gnupg gpg --batch --with-colons --fingerprint | grep -qx "fpr:::::::::$KEY_FPR:" \
   || { echo "image: release key fingerprint is not $KEY_FPR" >&2; exit 1; }
-GNUPGHOME=/work/gnupg gpg --batch --verify "$C/manifest.json.sig" "$C/manifest.json"
+status=$(GNUPGHOME=/work/gnupg gpg --batch --status-fd 1 --verify "$C/manifest.json.sig" "$C/manifest.json")
+[[ $status == *"[GNUPG:] VALIDSIG $KEY_FPR "* ]] || { echo "image: the manifest is not signed by $KEY_FPR" >&2; exit 1; }
 want=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["platforms"]["linux-x64"]["checksum"])' "$C/manifest.json")
 [[ $want == "$CLI_SHA" ]] || { echo "image: the signed manifest lists $want, the pin is $CLI_SHA" >&2; exit 1; }
 curl -fsSL --retry 3 -o "$C/claude" "$REL/linux-x64/claude"
