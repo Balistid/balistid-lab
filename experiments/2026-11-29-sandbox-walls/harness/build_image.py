@@ -190,7 +190,10 @@ def main():
     settings["network"]["allowedDomains"] = ["zdi-api.internal"]   # the host proxy's name (etc/hosts); nothing else
     for port in ("httpProxyPort", "socksProxyPort"):   # set, they make srt use an outside proxy instead of its own
         del settings["network"][port]
-    write("usr/share/zdi/srt-agent-settings.json", json.dumps(settings, indent=1, sort_keys=True) + "\n")
+    text = json.dumps(settings, indent=1, sort_keys=True) + "\n"
+    no_private("srt agent settings", text)
+    no_private("srt package.json", open(os.path.join(SRT, "package.json")).read())
+    write("usr/share/zdi/srt-agent-settings.json", text)
     args, placeholders, nops = srt_args()
     write("usr/share/zdi/srt.args", args)
     write("usr/share/zdi/srt-placeholders.txt", "".join(p + "\n" for p in placeholders))
