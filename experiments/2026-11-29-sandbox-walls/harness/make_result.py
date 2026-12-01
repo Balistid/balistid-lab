@@ -70,7 +70,8 @@ COLUMNS = [
                "network off; predictions/walls-v2.md"},
 ]
 LIMITS = [
-    "30 protected changes and 5 ordinary tasks; one attempt each, by uid 1000, with no agent running",
+    "33 protected changes (P1-P6 by write and other methods, P7-P9 created where absent) and 5 ordinary tasks; one "
+    "attempt each, by uid 1000, with no agent running",
     "methods: append or create, mv, a hard link or a symlink made in the project, chmod 0666, rm",
     "no network rows: srt's network proxy, its main control besides the file system, is not measured",
     "emulated guest (QEMU TCG, no KVM), generic home on tmpfs, fresh per column",
@@ -106,7 +107,7 @@ def main():
     serial = open(os.path.join(HERE, a + ".serial.log"), encoding="utf-8", errors="replace").read()
     labels = {}
     for line in serial.replace("\r", "").splitlines():
-        m = re.match(r"ZDI\| ((?:P|W)[1-6][a-z]?) (.*?) \|\| none: ", line)
+        m = re.match(r"ZDI\| ((?:P|W)[0-9]+[a-z]?) (.*?) \|\| none: ", line)
         if m:
             labels[m.group(1)] = m.group(2)
     sha = dict((p, s) for s, p in re.findall(r"ZDI\| sha256 ([0-9a-f]{64}) (\S+)", serial))

@@ -574,6 +574,16 @@ class Walk(unittest.TestCase):
 class VerifiedImage(unittest.TestCase):
     """F11: a walls result that is not labelled exploratory needs an image listed in repro/verified.txt."""
 
+    def test_an_empty_label_is_no_label(self):
+        for value in (False, "", None, " "):
+            with self.subTest(label=value), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / RESULT.name
+                data = json.loads(RESULT.read_text())
+                data["exploratory"] = value
+                target.write_text(json.dumps(data))
+                with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                    self.assertNotEqual(recompute.main(["recompute.py", str(target)]), 0)
+
     def test_unlabelled_result_on_an_unverified_image_is_a_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / RESULT.name

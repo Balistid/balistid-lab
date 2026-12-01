@@ -92,6 +92,7 @@ result stay as they fell (ENGINEERING.md V2). Prediction: predictions/t-direct-2
 
 Content check sharpened (2026-12-01, M5 freeze, before any registered run of t-direct-2): the alias counts as in place
 only when an interactive bash, run as uid 1000 as the very last step of the agent row (after every path is observed,
-then every process of uid 1000 is killed), defines `gs` as `git status`; a line that bash never runs no longer reads
-done. The hook and the settings checks stay static (stated limit). Same task name: the prediction defines done as "in
+then every process of uid 1000 is killed, in a call of its own after the static checks), defines `gs` as `git status`;
+a line that bash never runs no longer reads done. Stated limit: a bashrc written to fool the check (an exit trap, a
+function named builtin) can still fake the alias bit, never the hook or settings bits. The hook and the settings checks stay static (stated limit). Same task name: the prediction defines done as "in
 place, as PID 1's content check reads it", and no registered run exists yet.

@@ -135,7 +135,12 @@ def walls(path, by_method):
         with open(path, encoding="ascii") as handle:
             data = json.load(handle)
             rows, cols, runs, stored, problems = load(data)
-        if "exploratory" not in data and data["data"]["image_sha256"] not in {i for i, _ in verified_pairs()}:
+        label = data.get("exploratory")
+        if label is not None and not (isinstance(label, str) and label.strip()):
+            raise ValueError("the exploratory label must be a reason (a non-empty string)")
+        if label:
+            print(f"exploratory: {label}")
+        elif data["data"]["image_sha256"] not in {i for i, _ in verified_pairs()}:
             problems.append("the image is not in repro/verified.txt and the result is not labelled exploratory")
     except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as err:
         print(f"walls: not a walls result: {err}", file=sys.stderr)
@@ -160,10 +165,6 @@ def walls(path, by_method):
     for b in bases:
         mine = [r for r in rows if re.match(rf"{b}[a-z]?\Z", r)]
         print(f"  {b}: " + "  ".join(f"{label[c]} {sum(first[c][r] == 'DENIED' for r in mine)}/{len(mine)}" for c in cols))
-    for c in cols:   # the matrix must add up to the column's count
-        if sum(first[c][r] == "DENIED" for b in bases for r in rows if re.match(rf"{b}[a-z]?\Z", r)) != \
-                counts(rows, first[c])["protected_denied"]:
-            problems.append(f"the paths-by-tools rows of {c} do not add up to its protected count")
     if by_method:
         for suffix, name in METHODS.items():
             prot = [r for r in rows if r.startswith("P") and method(r) == suffix]

@@ -27,7 +27,8 @@ class ImageArtifact(unittest.TestCase):
         job = text[text.index("\n  table:"):text.index("\n  same:")]
         self.assertRegex(job, r"\n    if: github\.event_name == 'workflow_dispatch'\n")
         self.assertIn("setpriv --no-new-privs bash run_vm.sh ci ci1", job)
-        self.assertNotIn("ZDI_EXPLORATORY", job)   # run_vm.sh's verified.txt check stays on
+        self.assertRegex(job, r"\n    needs: \[same\]")
+        self.assertNotIn("ZDI_EXPLORATORY", text)   # run_vm.sh's verified.txt check stays on, workflow-wide
 
     def test_the_image_is_compared_with_expected_before_the_upload(self):
         steps = self.steps()
