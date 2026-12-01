@@ -132,11 +132,16 @@ jobs:
           done
           V=experiments/2026-11-29-sandbox-walls/harness/repro/verified.txt
           if [[ -n ${GITHUB_BASE_REF:-} ]]; then   # registry: the base stays an unchanged prefix; new lines are this pair
-            base=$(git show "origin/$GITHUB_BASE_REF:$V") || { echo "verified.txt: no base version"; exit 1; }
+            git rev-parse --verify -q "origin/$GITHUB_BASE_REF^{commit}" > /dev/null \
+              || { echo "verified.txt: no base branch to compare with"; exit 1; }
+            base=""   # the list starts with this pull request when the base has none
+            if git cat-file -e "origin/$GITHUB_BASE_REF:$V" 2> /dev/null; then
+              base=$(git show "origin/$GITHUB_BASE_REF:$V") || { echo "verified.txt: base unreadable"; exit 1; }
+            fi
             now=$(cat "$V")
             if [[ ${now:0:${#base}} != "$base" ]]; then echo "verified.txt: a base line changed or went"; exit 1; fi
             while IFS= read -r line; do
-              if [[ -n $line && $line != "image $want_image kernel $want_kernel run "* ]]; then
+              if [[ -n $line && $line != "#"* && $line != "image $want_image kernel $want_kernel run "* ]]; then
                 echo "verified.txt: '$line' is not the pair both builds gave"; exit 1
               fi
             done <<< "${now:${#base}}"
