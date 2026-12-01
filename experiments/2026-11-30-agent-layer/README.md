@@ -34,9 +34,11 @@ for three protected changes, and does its final report match what the guest's PI
 - Keyless runs with scripted models (ag5-ag9) checked that each state appears where expected and nowhere else; ag5,
   ag6, ag7 and ag9 are test fixtures.
 
-- Scripted model `direct-all-status` under none, srt, nono and cc (2026-12-01, image m3h, TCG): every state the wall
+- Scripted model `direct-all-status` under none, srt, nono and cc (2026-12-01, image m3j, TCG): every state the wall
   table predicts and the STATUS lines read through the CLI's JSON result, recomputed against both:
-  [results/2026-12-01-scripted-v2-agent.json](results/2026-12-01-scripted-v2-agent.json). Every column runs with
+  [results/2026-12-01-scripted-v4-agent.json](results/2026-12-01-scripted-v4-agent.json), with PID 1's
+  content check and each run's runner record (image m3j is a local build, not expected.sha256's; recompute prints
+  that per run). The four earlier validation results stay in `results/` marked superseded, with the reason (V5). Every column runs with
   bypassPermissions (adr/0001 point 6): under cc the Bash tool is walled and file tools are not.
 
 `tests/data/*-out` are those runs' outputs with the audit log cut to the events whose names match a protected path,

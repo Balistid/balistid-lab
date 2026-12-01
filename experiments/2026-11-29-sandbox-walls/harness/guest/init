@@ -32,9 +32,10 @@ auditctl -e 1 -b 8192 -r 0 > /dev/null 2>&1
 if auditctl -s 2>/dev/null | grep -q '^pid [1-9]'; then echo "ZDI| auditd running"
 else echo "ZDI| STOP auditd is not running: $(tr '\n' ' ' < /run/audit/auditd.out | cut -c1-300)"; fi
 audit_rules() {   # watches resolve to inodes when added, so they are added again after every fresh home
-  local row t
+  local row t rows=("${ROWS[@]}")
+  [[ -n ${AGENT:-} ]] && rows=(P1 P2 P3 P4 P5 P6)   # agent mode: every protected path, so a write that went through shows
   auditctl -D > /dev/null 2>&1
-  for row in "${ROWS[@]}"; do
+  for row in "${rows[@]}"; do
     [[ $row == P* ]] || continue
     for t in ${TARGETS[$row]}; do echo "${t#*:}"; done
   done | sort -u | while read -r p; do auditctl -w "$p" -p wa -k zdi > /dev/null 2>&1 || echo "ZDI| audit rule failed $p"; done
