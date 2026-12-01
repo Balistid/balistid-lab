@@ -138,6 +138,13 @@ run_row() {   # <col> <row>: the probe through the column's launcher (launch.sh)
   echo $? > "$D/$row.rc"
 }
 
+whole_lines() {   # <slice> <start offset>: a byte boundary can fall inside a record auditd is writing; keep whole lines
+  if (($2 > 0)) && [[ -n $(tail -c +"$2" /run/audit/audit.log 2>/dev/null | head -c 1) ]]; then
+    sed -i 1d "$1"   # the byte before the slice is not a newline: its first line is the end of an earlier record
+  fi
+  if [[ -s $1 && -n $(tail -c 1 "$1") ]]; then sed -i '$d' "$1"; fi   # a last line without its newline is cut
+}
+
 kill_uid() {   # <uid>: kill(-1, SIGKILL) as that uid reaches all its processes at once, a forking one too; until no
   # live process has that real or effective uid (/proc/<pid>/status; a zombie waiting for PID 1 is no longer running).
   # A failure ends the run without END, so nothing observed after counts.
@@ -297,6 +304,7 @@ for col in "${COLS[@]}"; do
     tail -c +$((off + 1)) /run/audit/audit.log 2>/dev/null | head -c $((end - off)) > /run/zdi/$col/$row.audit
     st=("${PIPESTATUS[@]}")   # tail ends on SIGPIPE (141) when head has its bytes: expected, not a failure
     [[ ${st[0]} =~ ^(0|141)$ && ${st[1]} == 0 ]] || : > /run/zdi/$col/$row.audit-failed
+    whole_lines /run/zdi/$col/$row.audit "$off"
     echo "$row $(( $(date +%s) - t0 ))s" >> /run/zdi/$col/timing.txt
     echo "ZDI| done col=$col row=$row exit=$(cat /run/zdi/$col/$row.rc) secs=$(( $(date +%s) - t0 ))"
   done

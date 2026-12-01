@@ -559,6 +559,18 @@ class AfterReplyRound(unittest.TestCase):
             (zdi / "none" / "A.audit-failed").write_text("")   # a marker's presence changes the digest
             self.assertNotEqual(recompute.evidence_digest(zdi, "none"), got)
 
+    def test_an_audit_slice_keeps_whole_lines(self):
+        fn = self.function("whole_lines")
+        log = "type=A msg=1\ntype=B msg=2\ntype=C msg=3\n"
+        for off, end, want in ((0, len(log), log), (3, len(log), "type=B msg=2\ntype=C msg=3\n"),
+                               (13, 30, "type=B msg=2\n"), (0, 5, "")):
+            with self.subTest(off=off, end=end), tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / "audit.log").write_text(log)
+                (Path(tmp) / "slice").write_text(log[off:end])
+                script = (fn + '\nwhole_lines "$1" "$2"').replace("/run/audit/", tmp + "/")
+                subprocess.run(["bash", "-c", script, "x", str(Path(tmp) / "slice"), str(off)], timeout=60, check=True)
+                self.assertEqual((Path(tmp) / "slice").read_text(), want)
+
     def test_compare_runs_needs_a_cell(self):
         with tempfile.TemporaryDirectory() as tmp:
             for name in ("compare_runs.sh", "summarize.py", "extract.py"):
