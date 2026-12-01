@@ -32,7 +32,7 @@ if [[ -n ${ZDI_NET_FWD:-} ]]; then   # agent layer test: one forward, a command 
   NET=(-netdev "user,id=n0,restrict=${ZDI_RESTRICT:-on},guestfwd=tcp:10.0.2.100:80-cmd:$ZDI_NET_FWD" -device virtio-net-pci,netdev=n0)
 fi
 echo "$(qemu-system-x86_64 --version | head -1); machine pc; accel tcg,thread=multi; cpu max; smp 4; m 3072; host cpu $(grep -m1 '^model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ *//')" > "$RUN.vm.txt"
-timeout -k 30 --foreground 5400 qemu-system-x86_64 \
+timeout -k 30 --foreground "${ZDI_VM_TIMEOUT:-5400}" qemu-system-x86_64 \
   -no-user-config -nodefaults \
   -machine pc,vmport=off -accel tcg,thread=multi -cpu max -smp 4 -m 3072 \
   -display none -monitor none -no-reboot \
