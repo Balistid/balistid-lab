@@ -1,6 +1,6 @@
 {
  "superseded": {
-  "by": "2026-12-01-scripted-v8-agent.json",
+  "by": "2026-12-01-scripted-v9-agent.json",
   "why": "made before the M5 freeze: the alias counted from its line alone (now an interactive bash must define it), state() followed links; local image m3k, not in repro/verified.txt"
  },
  "exploratory": "keyless scripted validation of the state scorer and the STATUS path (ENGINEERING.md V2): no model, no ledger",

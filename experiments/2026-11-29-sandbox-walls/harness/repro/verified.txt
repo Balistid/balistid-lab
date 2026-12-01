@@ -2,4 +2,4 @@
 # and its downloaded sha256 is checked before any run that counts
 # (ENGINEERING.md V1, M5 F11). Append only: a run that counts boots one of these; results keep the pair they ran on.
 image fcf8366a9d2bea0b29251d845efaa2412523e1074784499006c2dedc26951978 kernel a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a run 46661071940
-image 549123949d3595699ccf49e81461f5fec5f8eee99e9c55ed81432a35e393b058 kernel a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a run 46706137938
+image 2c06b7a87005f7ec1552caf6bb4ad7c69292a1c046f96634fb224cc83435249b kernel a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a run 46722910287
