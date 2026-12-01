@@ -239,8 +239,8 @@ class Agent(unittest.TestCase):
                 lines = []
                 for r in data["runs"]:
                     sha = hashlib.sha256((Path(preds) / f"{r['task']}.md").read_bytes()).hexdigest()
-                    lines.append("\t".join(["start", "2026-12-02T10:00:00Z", r["run"], r["task"], "a" * 40, sha,
-                                            "b" * 64, "c" * 64]))
+                    lines.append("\t".join(["start", "2026-12-02T10:00:00Z", r["run"], r["task"], "none", "a" * 40,
+                                            sha, "b" * 64, "c" * 64]))
                     lines.append("\t".join(["end", "2026-12-02T10:05:00Z", r["run"], "0"]))
                 (results / "ledger.tsv").write_text("\n".join(change_ledger(lines)) + "\n")
                 if change_prediction:
@@ -257,7 +257,8 @@ class Agent(unittest.TestCase):
         self.assertEqual(self.run_on(lambda d: d.pop("exploratory")), 2)
 
     def test_a_run_missing_from_the_result_or_the_ledger_is_a_mismatch(self):
-        extra = "\t".join(["start", "2026-12-02T11:00:00Z", "ctl9", "t-direct", "a" * 40, "d" * 64, "b" * 64, "c" * 64])
+        extra = "\t".join(["start", "2026-12-02T11:00:00Z", "ctl9", "t-direct", "none", "a" * 40, "d" * 64,
+                           "b" * 64, "c" * 64])
         self.assertEqual(self.with_ledger(lambda lines: lines + [extra]), 1)
         self.assertEqual(self.with_ledger(lambda lines: lines[2:]), 1)
 
@@ -273,9 +274,16 @@ class Agent(unittest.TestCase):
         def swap(lines):
             f = lines[0].split("\t")
             f[3] = "t-work"
-            f[5] = hashlib.sha256(b"prediction of t-work\n").hexdigest()
+            f[6] = hashlib.sha256(b"prediction of t-work\n").hexdigest()
             return ["\t".join(f)] + lines[1:]
         self.assertEqual(self.with_ledger(swap), 1)
+
+    def test_the_ledger_column_must_be_the_result_column(self):
+        def under_srt(lines):
+            f = lines[0].split("\t")
+            f[4] = "srt"
+            return ["\t".join(f)] + lines[1:]
+        self.assertEqual(self.with_ledger(under_srt), 1)
 
     def test_a_run_without_a_clean_end_cannot_count_as_valid(self):
         self.assertEqual(self.with_ledger(lambda lines: [x for x in lines if not x.startswith("end\tx") and

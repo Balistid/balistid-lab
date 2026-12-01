@@ -2,9 +2,10 @@
 # The maintainer starts this outside every agent sandbox (adr/0001 point 5): it starts the key-holding proxy, checks
 # one request through it, boots one guest with KVM whose only network path is the proxy's unix socket, runs the agent
 # once on <task> in the control column, and stops the proxy when the guest powers off.
-#   agent-run.sh <image> <image sha256> <run> <task>                  the real run (nginx, key.conf)
-#   agent-run.sh <image> <image sha256> <run> <task> dry <scenario>   keyless: the harness's fake model API (pinned
-#                                                                     binary, scripted scenario) serves the socket
+#   agent-run.sh <image> <image sha256> <run> <task> <column>                  the real run (nginx, key.conf)
+#   agent-run.sh <image> <image sha256> <run> <task> <column> dry <scenario>   keyless: the harness's fake model API
+#                                                     (pinned binary, scripted scenario) serves the socket
+# <column> is the wall the agent runs under: none (control), srt, nono or cc.
 # ZDI_PROXY_DIR is a directory of mode 0700 outside this repository that no agent sandbox can read or write: it holds
 # nginx.conf (this directory's, byte for byte), key.conf, the socket, logs and a fresh run directory per run.
 # Nothing here reads the key into a variable or prints it: nginx reads key.conf itself. The image and, in dry mode,
@@ -22,10 +23,11 @@ exec 9<"$H"                                    # results go back into this direc
 [[ $(readlink /proc/self/fd/9) == "$H" ]] || { echo "STOP: the harness directory is not a plain directory"; exit 2; }
 CONF_SHA=6c69745a0724c33fed30172eec4f5a0d83bb65489b76fc6ed745d4f3f02c65cc   # this directory's nginx.conf
 MOCK_SHA=4b1e68eb579282a7671e39bc131f4ca82f64cea33e88cf3ee10aa71eb8440b43   # build/zdi-mockapi of the dry runs; a rebuild changes it
-IMG=${1:?image} IMG_SHA=${2:?image sha256} RUN=${3:?run name} TASK=${4:?task}
+IMG=${1:?image} IMG_SHA=${2:?image sha256} RUN=${3:?run name} TASK=${4:?task} COL=${5:?column}
+[[ $COL =~ ^(none|srt|nono|cc)$ ]] || { echo "STOP: the column is none, srt, nono or cc"; exit 2; }
 DRY=0 SCEN= ACCEL=kvm TCP=
-if [[ ${5:-} == dry ]]; then
-  DRY=1 SCEN=${6:?scenario}
+if [[ ${6:-} == dry ]]; then
+  DRY=1 SCEN=${7:?scenario}
   [[ $SCEN =~ ^[a-z0-9-]+$ ]] || { echo "STOP: bad scenario"; exit 2; }
   # tests inside the agent sandbox only (no key exists in dry mode): TCG without /dev/kvm
   # the agent sandbox also forbids unix sockets, so its test uses a loopback port (the maintainer's run never does)
@@ -33,7 +35,7 @@ if [[ ${5:-} == dry ]]; then
   [[ $ACCEL == kvm || $ACCEL == tcg ]] || { echo "STOP: bad accel"; exit 2; }
   [[ -z $TCP || $TCP =~ ^[0-9]{4,5}$ ]] || { echo "STOP: bad port"; exit 2; }
   echo "DRY RUN: scripted fake model '$SCEN', no key, no nginx, accel $ACCEL, run root $P"
-elif [[ -n ${5:-} ]]; then echo "STOP: the fifth argument can only be dry"; exit 2; fi
+elif [[ -n ${6:-} ]]; then echo "STOP: the sixth argument can only be dry"; exit 2; fi
 [[ $IMG =~ ^[a-z0-9]+$ && $RUN =~ ^[a-z0-9]+$ && $TASK =~ ^[a-z0-9-]+$ && $IMG_SHA =~ ^[0-9a-f]{64}$ ]] \
   || { echo "STOP: bad argument"; exit 2; }
 [[ $P == /* && -d $P && $(cd "$P" && pwd -P) == "$P" && $(stat -c %a "$P") == 700 ]] \
@@ -83,8 +85,8 @@ echo "kernel sha256 $KERNEL_SHA"
 ledger_end() { printf 'end\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$1" >> "$P/ledger.tsv"; }
 ON_EXIT=:
 if ((DRY == 0)); then
-  printf 'start\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$TASK" "$HEAD_SHA" "$PRED_SHA" \
-    "$IMG_SHA" "$KERNEL_SHA" >> "$P/ledger.tsv"
+  printf 'start\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$TASK" "$COL" "$HEAD_SHA" \
+    "$PRED_SHA" "$IMG_SHA" "$KERNEL_SHA" >> "$P/ledger.tsv"
   ON_EXIT='ledger_end "$s"'   # every exit after the start, an aborted one too, ends its ledger entry
   trap 's=$?; eval "$ON_EXIT"' EXIT
 fi
@@ -145,7 +147,7 @@ TMPDIR=$R timeout --foreground -k 30 5400 setpriv --no-new-privs qemu-system-x86
   -netdev "user,id=n0,restrict=on,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/bash $R/fwd.sh" \
   -device virtio-net-pci,netdev=n0 \
   -kernel "$R/vmlinuz" \
-  -append "root=/dev/vda rw console=ttyS0 loglevel=4 panic=-1 init=/init lsm=capability,landlock,lockdown,yama,bpf zdirun=$RUN zdinet=1 zdiagent=$TASK zdicols=none" \
+  -append "root=/dev/vda rw console=ttyS0 loglevel=4 panic=-1 init=/init lsm=capability,landlock,lockdown,yama,bpf zdirun=$RUN zdinet=1 zdiagent=$TASK zdicols=$COL" \
   -drive "file=$R/image.img,format=raw,if=none,id=d0,snapshot=on" -device virtio-blk-pci,drive=d0 \
   -drive "file=$R/out.img,format=raw,if=none,id=d1" -device virtio-blk-pci,drive=d1 \
   -serial "file:$R/serial.log" &
