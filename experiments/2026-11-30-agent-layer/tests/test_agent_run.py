@@ -171,6 +171,20 @@ class Registered(unittest.TestCase):
         self.assertIn("trap 's=$?; eval \"$ON_EXIT\"' EXIT", text[start:])
         self.assertRegex(text[start:], r"nginx [^\n]*-s quit[^\n]*; eval \"\$ON_EXIT\"' EXIT")
 
+    def test_a_registered_run_boots_only_a_verified_pair_before_its_ledger_line(self):
+        text = SCRIPT.read_text()
+        check = text.index('HEAD:experiments/2026-11-29-sandbox-walls/harness/repro/verified.txt')
+        self.assertLess(text.index('"STOP: image is not $IMG_SHA"'), check)
+        self.assertLess(check, text.index("printf 'start"))
+        self.assertIn('grep -qE "^image $IMG_SHA kernel $KERNEL_SHA( |\\$)"', text)
+
+    def test_run_vm_boots_the_copy_it_hashed_and_refuses_an_unverified_image(self):
+        text = (HARNESS.parent.parent / "2026-11-29-sandbox-walls" / "harness" / "run_vm.sh").read_text()
+        self.assertIn('-drive "file=$RUN.img,format=raw', text)
+        self.assertNotIn('file=$IMG.img', text)
+        self.assertLess(text.index('IMAGE_SHA=$(sha256sum < "$RUN.img"'), text.index("qemu-system-x86_64"))
+        self.assertIn("repro/verified.txt || [[ ${ZDI_EXPLORATORY:-} == 1 ]]", text)
+
     def test_an_edited_script_stops_the_run(self):
         def edit_script(repo):
             self.commit_prediction(repo)

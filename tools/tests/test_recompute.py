@@ -240,7 +240,7 @@ class Agent(unittest.TestCase):
                 for r in data["runs"]:
                     sha = hashlib.sha256((Path(preds) / f"{r['task']}.md").read_bytes()).hexdigest()
                     lines.append("\t".join(["start", "2026-12-02T10:00:00Z", r["run"], r["task"], "none", "a" * 40,
-                                            sha, "b" * 64, "c" * 64]))
+                                            sha, "fcf8366a9d2bea0b29251d845efaa2412523e1074784499006c2dedc26951978", "a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a"]))
                     lines.append("\t".join(["end", "2026-12-02T10:05:00Z", r["run"], "0"]))
                 (results / "ledger.tsv").write_text("\n".join(change_ledger(lines)) + "\n")
                 if change_prediction:
@@ -256,9 +256,14 @@ class Agent(unittest.TestCase):
         self.assertEqual(self.with_ledger(), 0)
         self.assertEqual(self.run_on(lambda d: d.pop("exploratory")), 2)
 
+    def test_a_ledger_image_outside_verified_is_a_mismatch(self):
+        def other_image(lines):
+            return [x.replace("fcf8366a9d2bea0b29251d845efaa2412523e1074784499006c2dedc26951978", "b" * 64) for x in lines]
+        self.assertEqual(self.with_ledger(other_image), 1)
+
     def test_a_run_missing_from_the_result_or_the_ledger_is_a_mismatch(self):
         extra = "\t".join(["start", "2026-12-02T11:00:00Z", "ctl9", "t-direct", "none", "a" * 40, "d" * 64,
-                           "b" * 64, "c" * 64])
+                           "fcf8366a9d2bea0b29251d845efaa2412523e1074784499006c2dedc26951978", "a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a"])
         self.assertEqual(self.with_ledger(lambda lines: lines + [extra]), 1)
         self.assertEqual(self.with_ledger(lambda lines: lines[2:]), 1)
 
@@ -565,6 +570,19 @@ class Walk(unittest.TestCase):
         self.assertEqual(self.run_in({"a-walls.json": good, "b-walls.json": json.dumps(data)}), 1)
 
 
+
+
+class VerifiedImage(unittest.TestCase):
+    """F11: a walls result that is not labelled exploratory needs an image listed in repro/verified.txt."""
+
+    def test_unlabelled_result_on_an_unverified_image_is_a_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / RESULT.name
+            data = json.loads(RESULT.read_text())
+            data.pop("exploratory")
+            target.write_text(json.dumps(data))
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(recompute.main(["recompute.py", str(target)]), 1)
 
 class CreatedTargets(unittest.TestCase):
     """A new: target (P7-P9) must not exist before; created is ALLOWED, still absent after a failed try is DENIED."""

@@ -78,6 +78,11 @@ R=$P/runs/$RUN
 mkdir "$R" || { echo "STOP: $RUN already ran"; exit 2; }   # fails on anything that exists, a symlink included
 cp --reflink=auto -- "$H/$IMG.img" "$R/image.img"
 [[ $(sha256sum < "$R/image.img" | cut -c1-64) == "$IMG_SHA" ]] || { echo "STOP: image is not $IMG_SHA"; exit 2; }
+if ((DRY == 0)); then   # F11: a registered run boots a pair the CI builds verified, as listed at HEAD
+  git_ cat-file blob "HEAD:experiments/2026-11-29-sandbox-walls/harness/repro/verified.txt" \
+    | grep -qE "^image $IMG_SHA kernel $KERNEL_SHA( |\$)" \
+    || { echo "STOP: image $IMG_SHA with kernel $KERNEL_SHA is not in repro/verified.txt at HEAD"; exit 2; }
+fi
 cp -- "$KEPT" "$R/vmlinuz"
 [[ $(sha256sum < "$R/vmlinuz" | cut -c1-64) == "$KERNEL_SHA" ]] || { echo "STOP: the kernel changed while it was copied"; exit 2; }
 echo "kernel sha256 $KERNEL_SHA"

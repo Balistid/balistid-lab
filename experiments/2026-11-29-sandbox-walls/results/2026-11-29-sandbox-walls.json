@@ -1,4 +1,5 @@
 {
+ "exploratory": "built from the build host's binaries before the reproducible image (M1); not in repro/verified.txt",
  "report": "agent sandbox walls in their documented settings: what a process inside may change",
  "date": "2026-11-30",
  "agent": "claude/opus-5.5",
