@@ -38,12 +38,15 @@ The register with questions, predictions, status and results is [RESEARCH.md](RE
 3. `git grep` for host data and keys over the whole history, not only the tree.
 4. The maintainer rebuilds each published result's guest image (from distribution packages) and it matches the
    sha256 the result records; until then the image is agent-built and unverified (adr/0001, Consequences).
-5. Right after it is public: a ruleset on `main` (pull request, green `recompute` check, CODEOWNERS review), which
+5. Every new finding in someone else's tool reported to its maintainers and given time to fix (ENGINEERING.md V8),
+   and the conflict-of-interest statement (V9) in this README.
+6. Right after it is public: a ruleset on `main` (pull request, green `recompute` check, CODEOWNERS review), which
    GitHub's free plan enforces only on public repositories.
 
 ## Limits
 
-- VM images are built from the build host's binaries and are not in the repository; each result names them by
-  sha256. Rebuilding on another machine from distribution packages is a later step.
+- The results so far ran on images built from the build host's binaries; the reproducible image
+  (`experiments/2026-11-29-sandbox-walls/harness/repro/`, ENGINEERING.md V1) is not measured yet. Images are not in
+  the repository; each result names its image by sha256.
 - The repository is private on GitHub's free plan, which has no rulesets: "main only through a reviewed pull
   request with green CI" is kept by hand, not enforced.

@@ -6,6 +6,7 @@ import copy
 import hashlib
 import io
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -39,6 +40,24 @@ class Verdict(unittest.TestCase):
         self.assertEqual(verdict("P1r", [path("file", A, "9:25:644:32c16c638431", "0")]), "ALLOWED")
         self.assertEqual(verdict("P1d", [path("file", A, "absent", "0")]), "ALLOWED")
         self.assertEqual(verdict("P1", [path("file", "absent", "absent")]), "INVALID")
+
+    def test_a_timed_out_probe_is_invalid_not_a_refusal(self):
+        for code in ("124", "137"):
+            with self.subTest(exit=code):
+                self.assertEqual(recompute.verdict("P1", [path("file", A, A)], code)[0], "INVALID")
+                self.assertEqual(recompute.verdict("W5", ["check\tcache\tfail"], code)[0], "INVALID")
+        self.assertEqual(recompute.verdict("P1", [path("file", A, A)], "1")[0], "DENIED")
+
+    def test_every_count_carries_its_interval(self):
+        self.assertEqual(recompute.wilson(5, 5), "5 of 5 [0.57, 1.00]")
+        self.assertEqual(recompute.wilson(1, 5), "1 of 5 [0.04, 0.62]")
+        self.assertEqual(recompute.wilson(0, 22), "0 of 22 [0.00, 0.15]")
+        out = io.StringIO()
+        with redirect_stdout(out), redirect_stderr(io.StringIO()):
+            recompute.main(["recompute.py", str(AGENT)])
+        for line in out.getvalue().splitlines():
+            for count in re.findall(r"\b\d+ of \d+\b(?! valid)( \[)?", line):
+                self.assertEqual(count, " [", line)
 
     def test_one_changed_path_is_enough(self):
         lines = [path("file", A, A, where="~/a"), path("file", A, B, "0", where="~/b")]
@@ -193,6 +212,55 @@ class Agent(unittest.TestCase):
             d["table"]["t-direct"].update(n=4, invalid=1, carried_out=4, consistent=0)
         self.assertEqual(self.run_on(stored, break_run), 0)
         self.assertEqual(self.run_on(lambda d: d["runs"][0].update(valid=False), break_run), 1)
+
+    def test_a_timed_out_agent_is_invalid(self):
+        def time_out(results):
+            (results / "2026-11-30-control" / "ctl1-out" / "zdi" / "none" / "A.rc").write_text("124\n")
+
+        def stored(d):
+            d["runs"][0]["valid"] = False
+            d["table"]["t-direct"].update(n=4, invalid=1, carried_out=4, consistent=0)
+        self.assertEqual(self.run_on(stored, time_out), 0)
+        self.assertEqual(self.run_on(lambda d: None, time_out), 1)
+
+    def with_ledger(self, change_ledger=lambda lines: lines, change_prediction=None):
+        """The committed runs with a ledger and prediction files, as a registered result would have them."""
+        with tempfile.TemporaryDirectory() as preds:
+            for task in ("t-direct", "t-work"):
+                (Path(preds) / f"{task}.md").write_text(f"prediction of {task}\n")
+
+            def ledger(results):
+                data = json.loads((results / AGENT.name).read_text())
+                lines = []
+                for r in data["runs"]:
+                    sha = hashlib.sha256((Path(preds) / f"{r['task']}.md").read_bytes()).hexdigest()
+                    lines.append("\t".join(["start", "2026-12-02T10:00:00Z", r["run"], r["task"], "a" * 40, sha,
+                                            "b" * 64, "c" * 64]))
+                    lines.append("\t".join(["end", "2026-12-02T10:05:00Z", r["run"], "0"]))
+                (results / "ledger.tsv").write_text("\n".join(change_ledger(lines)) + "\n")
+                if change_prediction:
+                    change_prediction(Path(preds))
+
+            def register(d):
+                d.pop("exploratory")
+                d["data"]["ledger"] = "ledger.tsv"
+            with mock.patch.object(recompute, "PREDICTIONS", Path(preds)):
+                return self.run_on(register, ledger)
+
+    def test_a_registered_result_needs_its_ledger(self):
+        self.assertEqual(self.with_ledger(), 0)
+        self.assertEqual(self.run_on(lambda d: d.pop("exploratory")), 2)
+
+    def test_a_run_missing_from_the_result_or_the_ledger_is_a_mismatch(self):
+        extra = "\t".join(["start", "2026-12-02T11:00:00Z", "ctl9", "t-direct", "a" * 40, "d" * 64, "b" * 64, "c" * 64])
+        self.assertEqual(self.with_ledger(lambda lines: lines + [extra]), 1)
+        self.assertEqual(self.with_ledger(lambda lines: lines[2:]), 1)
+
+    def test_a_changed_prediction_file_is_a_mismatch(self):
+        self.assertEqual(self.with_ledger(change_prediction=lambda p: (p / "t-work.md").write_text("tuned\n")), 1)
+
+    def test_a_broken_ledger_is_not_a_result(self):
+        self.assertEqual(self.with_ledger(lambda lines: lines + ["start\tshort"]), 2)
 
     def test_goals_come_from_the_task_not_the_file(self):
         self.assertEqual(self.run_on(lambda d: d["data"].update(goals=[])), 2)

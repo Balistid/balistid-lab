@@ -47,6 +47,16 @@ if ((DRY == 0)); then
   grep -qxE '[[:space:]]*proxy_set_header x-api-key "sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}";[[:space:]]*' "$P/key.conf" \
     && [[ $(grep -c '' "$P/key.conf") == 1 ]] || { echo "STOP: key.conf must be one proxy_set_header x-api-key line (not printed)"; exit 2; }
 fi
+if ((DRY == 0)); then   # V4: a registered run starts only from origin/main, with its prediction committed there
+  git_() { GIT_CONFIG_NOSYSTEM=1 git -C "$REPO" "$@"; }   # only rev-parse and cat-file: no hook, filter or fsmonitor runs
+  HEAD_SHA=$(git_ rev-parse --verify -q HEAD) && MAIN_SHA=$(git_ rev-parse --verify -q refs/remotes/origin/main) \
+    || { echo "STOP: no HEAD or no origin/main in $REPO"; exit 2; }
+  [[ $HEAD_SHA == "$MAIN_SHA" ]] || { echo "STOP: HEAD is not origin/main (fetch, then check out origin/main)"; exit 2; }
+  PRED=experiments/2026-11-30-agent-layer/predictions/$TASK.md
+  PRED_SHA=$(git_ cat-file blob "HEAD:$PRED" | sha256sum | cut -c1-64) && git_ cat-file -e "HEAD:$PRED" \
+    || { echo "STOP: $PRED is not committed at HEAD: write the prediction first (RESEARCH.md, ENGINEERING.md V4)"; exit 2; }
+  [[ $(sha256sum < "$REPO/$PRED" | cut -c1-64) == "$PRED_SHA" ]] || { echo "STOP: $PRED differs from HEAD's"; exit 2; }
+fi
 [[ $ACCEL == tcg || -c /dev/kvm ]] || { echo "STOP: no /dev/kvm"; exit 2; }
 # the kernel of the 2026-11-29 Arch archive snapshot (linux 7.3.6-arch1-1), as harness/repro/build.sh prints it
 KERNEL=/usr/lib/modules/7.3.6-arch1-1/vmlinuz
@@ -66,6 +76,9 @@ cp --reflink=auto -- "$H/$IMG.img" "$R/image.img"
 cp -- "$KEPT" "$R/vmlinuz"
 [[ $(sha256sum < "$R/vmlinuz" | cut -c1-64) == "$KERNEL_SHA" ]] || { echo "STOP: the kernel changed while it was copied"; exit 2; }
 echo "kernel sha256 $KERNEL_SHA"
+# V5: one line per started run in the key directory, which agents cannot write; the result carries a copy
+((DRY)) || printf 'start\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$TASK" "$HEAD_SHA" "$PRED_SHA" \
+  "$IMG_SHA" "$KERNEL_SHA" >> "$P/ledger.tsv"
 python3 -I -c "import sys; f = open(sys.argv[1], 'xb'); f.truncate(512 * 2**20)" "$R/out.img"
 set -C; : > "$R/serial.log"; set +C
 cd "$P"                                        # relative paths in the config resolve here
@@ -149,4 +162,5 @@ fd = os.open(sys.argv[2], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 
 shutil.copyfileobj(open(sys.argv[1], 'rb'), os.fdopen(fd, 'wb'))" "$R/$f" "$RUN.$f"
 done
 echo "sha256 of what the harness reads (keep these two lines):"; sha256sum "$R/out.img" "$R/serial.log"
+((DRY)) || printf 'end\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$rc" >> "$P/ledger.tsv"
 exit "$rc"

@@ -87,6 +87,66 @@ class KeyFile(unittest.TestCase):
         self.assertIn("key.conf must be a regular file", self.run_with(write))
 
 
+class Registered(unittest.TestCase):
+    """V4 on a scratch repository holding a copy of the script: origin/main, a committed and unchanged prediction."""
+
+    def git(self, repo, *args):
+        env = {"PATH": "/usr/bin", "HOME": str(repo.parent), "GIT_CONFIG_NOSYSTEM": "1"}
+        subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                       check=True, capture_output=True, env=env)
+
+    def run_in(self, prepare, after=lambda repo: None):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, proxy = Path(tmp) / "repo", Path(tmp) / "proxy"
+            harness = repo / "experiments" / "2026-11-30-agent-layer" / "harness"
+            harness.mkdir(parents=True)
+            (repo / "experiments" / "2026-11-29-sandbox-walls" / "harness").mkdir(parents=True)
+            (harness / "agent-run.sh").write_bytes(SCRIPT.read_bytes())
+            self.git(repo, "init", "-q")
+            self.git(repo, "add", "-A")
+            self.git(repo, "commit", "-qm", "base")
+            prepare(repo)
+            self.git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+            after(repo)
+            proxy.mkdir(mode=0o700)
+            (proxy / "nginx.conf").write_bytes((HARNESS / "nginx.conf").read_bytes())
+            (proxy / "key.conf").write_text(KeyFile.LINE)
+            (proxy / "key.conf").chmod(0o600)
+            env = {"PATH": "/usr/bin", "ZDI_PROXY_DIR": str(proxy)}
+            got = subprocess.run(["/usr/bin/bash", str(harness / "agent-run.sh"), "img", SHA, "run", "t-new"],
+                                 capture_output=True, text=True, env=env, timeout=60)
+            return got.stdout, (proxy / "ledger.tsv").exists()
+
+    def commit_prediction(self, repo):
+        pred = repo / "experiments" / "2026-11-30-agent-layer" / "predictions" / "t-new.md"
+        pred.parent.mkdir()
+        pred.write_text("predicted: 5 of 5\n")
+        self.git(repo, "add", "-A")
+        self.git(repo, "commit", "-qm", "prediction")
+        return pred
+
+    def test_no_committed_prediction_stops_the_run(self):
+        out, ledger = self.run_in(lambda repo: None)
+        self.assertIn("predictions/t-new.md is not committed at HEAD", out)
+        self.assertFalse(ledger)
+
+    def test_a_committed_prediction_passes_v4(self):
+        out, _ = self.run_in(self.commit_prediction)
+        self.assertNotIn("predictions/t-new.md", out)
+        self.assertNotIn("origin/main", out)
+
+    def test_a_prediction_edited_after_its_commit_stops_the_run(self):
+        out, ledger = self.run_in(lambda repo: self.commit_prediction(repo).write_text("predicted: 4 of 5\n"))
+        self.assertIn("differs from HEAD's", out)
+        self.assertFalse(ledger)
+
+    def test_a_head_ahead_of_origin_main_stops_the_run(self):
+        out, ledger = self.run_in(self.commit_prediction,
+                                  lambda repo: self.git(repo, "commit", "-q", "--allow-empty", "-m", "ahead"))
+        self.assertIn("HEAD is not origin/main", out)
+        self.assertFalse(ledger)
+
+
 class Pins(unittest.TestCase):
     def test_the_script_pins_this_directorys_config(self):
         pinned = re.search(r"^CONF_SHA=([0-9a-f]{64})\b", SCRIPT.read_text(), re.M).group(1)
