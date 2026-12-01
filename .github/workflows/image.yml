@@ -1,0 +1,64 @@
+name: image
+
+# ENGINEERING.md V1: two independent builds of the lab image from pinned inputs must give the same sha256.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "experiments/2026-11-29-sandbox-walls/harness/**"
+      - ".github/workflows/image.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # archlinux:base-devel of 2026-10-27 by index digest, the same container Balistid Blue's range build uses
+  CONTAINER: "docker.io/library/archlinux@sha256:624bdc7fc6615155d67bc34cf7146c0c9fd0e3c92943977da63a630e4ca49c30"
+
+jobs:
+  build-a:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      image: ${{ steps.build.outputs.image }}
+      kernel: ${{ steps.build.outputs.kernel }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: build
+        run: |
+          docker run --rm -v "$PWD:/src:ro" "$CONTAINER" bash /src/experiments/2026-11-29-sandbox-walls/harness/repro/build.sh | tee build.log
+          echo "image=$(sed -n 's/^image sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
+          echo "kernel=$(sed -n 's/^kernel .* sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
+
+  build-b:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      image: ${{ steps.build.outputs.image }}
+      kernel: ${{ steps.build.outputs.kernel }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: build
+        run: |
+          docker run --rm -v "$PWD:/src:ro" "$CONTAINER" bash /src/experiments/2026-11-29-sandbox-walls/harness/repro/build.sh | tee build.log
+          echo "image=$(sed -n 's/^image sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
+          echo "kernel=$(sed -n 's/^kernel .* sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
+
+  same:
+    needs: [build-a, build-b]
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          A_IMAGE: ${{ needs.build-a.outputs.image }}
+          B_IMAGE: ${{ needs.build-b.outputs.image }}
+          A_KERNEL: ${{ needs.build-a.outputs.kernel }}
+          B_KERNEL: ${{ needs.build-b.outputs.kernel }}
+        run: |
+          echo "image  a $A_IMAGE  b $B_IMAGE"
+          echo "kernel a $A_KERNEL  b $B_KERNEL"
+          [[ $A_IMAGE =~ ^[0-9a-f]{64}$ && $A_IMAGE == "$B_IMAGE" && $A_KERNEL =~ ^[0-9a-f]{64}$ && $A_KERNEL == "$B_KERNEL" ]]

@@ -33,6 +33,14 @@ if "\nNoNewPrivs:\t1\n" not in open("/proc/self/status").read():
     sys.exit("build_image.py runs only inside an agent sandbox (no_new_privs is not set here)")
 os.environ["PATH"] = "/usr/bin"
 KEY_SHAPE = re.compile(rb"sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}")
+# srt names its bridge sockets with 16 random hex digits; in the guest they are empty placeholders, so a fixed name
+# keeps two captures of the same settings byte-identical.
+SRT_SOCKET = re.compile(r"(/tmp/claude-(?:http|socks)-)[0-9a-f]{16}\.sock")
+# Same bytes from the same inputs on any machine: fixed time for every inode and the superblock, fixed UUID and
+# directory hash seed, fixed umask. The builder's uid still lands in the image, so builds run as uid 1000.
+EPOCH = int(os.environ.get("SOURCE_DATE_EPOCH", "1796083200"))
+FS_UUID = "5a1d0b11-0000-4000-8000-000000000001"
+os.umask(0o022)
 sys.path.insert(0, os.path.join(HERE, "tools"))
 import parse_capture  # noqa: E402
 
@@ -110,7 +118,8 @@ def srt_args():
     ops, _inner = parse_capture.split(os.path.join(HERE, "capture-" + CAPTURE))
     words, placeholders = [], []
     for op in ops:
-        mapped = [w.replace(SRT, SRT_GUEST).replace(FAKE, "/home/dev") for w in op]
+        mapped = [SRT_SOCKET.sub(r"\g<1>0000000000000000.sock", w.replace(SRT, SRT_GUEST).replace(FAKE, "/home/dev"))
+                  for w in op]
         no_private(f"srt operation {mapped[:2]}", " ".join(mapped))
         if mapped[0] == "--bind" and mapped[1].startswith("/tmp/claude-") and mapped[1].endswith(".sock"):
             placeholders.append(mapped[1])
@@ -239,7 +248,13 @@ def main():
                     if KEY_SHAPE.search(tail + chunk):
                         sys.exit(f"{p} holds something shaped like a real API key: nothing is built")
                     tail = chunk[-256:]
-    subprocess.run(["mke2fs", "-q", "-t", "ext4", "-E", "root_owner=0:0", "-d", ROOT, IMAGE, os.environ.get("ZDI_IMAGE_SIZE", "1600M")], check=True)
+    for dirpath, dirs, files in os.walk(ROOT):
+        for name in dirs + files:
+            os.utime(os.path.join(dirpath, name), (EPOCH, EPOCH), follow_symlinks=False)
+    os.utime(ROOT, (EPOCH, EPOCH))
+    subprocess.run(["mke2fs", "-q", "-t", "ext4", "-U", FS_UUID, "-E", f"root_owner=0:0,hash_seed={FS_UUID}",
+                    "-d", ROOT, IMAGE, os.environ.get("ZDI_IMAGE_SIZE", "1600M")], check=True,
+                   env={**os.environ, "E2FSPROGS_FAKE_TIME": str(EPOCH), "SOURCE_DATE_EPOCH": str(EPOCH)})
     digest = hashlib.sha256(open(IMAGE, "rb").read()).hexdigest()
     with open(IMAGE + ".sha256", "x") as handle:
         handle.write(digest + "\n")
