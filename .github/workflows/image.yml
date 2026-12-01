@@ -71,6 +71,7 @@ jobs:
           echo "kernel=$(sed -n 's/^kernel .* sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
 
   table:   # the wall table run on a machine other than the maintainer's (M5): one run, compared cell by cell
+    needs: [same]   # only after both builds gave expected.sha256
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 330

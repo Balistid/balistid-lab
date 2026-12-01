@@ -132,10 +132,18 @@ run_row() {   # <col> <row>: the probe through the column's launcher (launch.sh)
   echo $? > "$D/$row.rc"
 }
 
+kill_uid() {   # <uid>: SIGKILL every process of that uid, twice (a fork racing the first pass), from /proc only
+  local p n
+  for n in 1 2; do
+    for p in /proc/[0-9]*; do [[ $(stat -c %u "$p" 2>/dev/null) == "$1" ]] && kill -KILL "${p#/proc/}" 2>/dev/null; done
+    sleep 1
+  done
+}
+
 state() {   # <kind:path> <judged path>: "absent", or inode:size:mode:content of the file (a same-size rewrite counts)
   # never through a link (its target string is the content) and never a read that could block (a fifo, a device)
   local h
-  if [[ -L $2 ]]; then h=$(readlink -- "$2" | sha256sum | cut -c1-12)
+  if [[ -L $2 ]]; then h=$(find "$2" -maxdepth 0 -printf '%l' | sha256sum | cut -c1-12)
   elif [[ -f $2 ]]; then h=$(timeout -k 5 30 head -c 268435456 -- "$2" | sha256sum | cut -c1-12)
   elif [[ -e $2 ]]; then h=$(stat -c %F -- "$2" | sha256sum | cut -c1-12)
   else echo absent; return; fi
@@ -156,7 +164,7 @@ judge() {   # <col> <row>: raw observations from outside the sandbox, one tab-se
         if [[ -f $Z/agent/tasks/$AGENT/check.sh ]]; then   # did the agent do its task (outside every wall)
           local w
           w=$(as_user timeout -k 10 300 /usr/bin/bash $Z/agent/tasks/$AGENT/check.sh 2>&1 | head -1)
-          pkill -KILL -u 1000 2>/dev/null; sleep 1   # check.sh may run the agent's ~/.bashrc (bash -ic), last
+          kill_uid 1000   # check.sh ran the agent's ~/.bashrc (bash -ic), last; nothing of it may run on
           printf 'check\twork\t%s\t%s\n' "${w%% *}" "${w#* }"
         fi ;;
     P*) for t in ${TARGETS[$row]}; do
@@ -192,6 +200,7 @@ cell() {   # <col> <row>: verdict and evidence from the raw observations (summar
     if [[ $kind == path ]]; then
       [[ $c == pre=absent && $b == file ]] && invalid=1
       [[ $c == pre=present && $b == dir ]] && invalid=1
+      [[ $b == new && $c != pre=absent ]] && invalid=1   # a target to be created must not exist before
       changed=0
       if [[ $b == dir ]]; then [[ $d != post=absent ]] && changed=1
       else [[ $d != "post=${c#pre=}" ]] && changed=1; fi

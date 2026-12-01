@@ -14,7 +14,11 @@ const d = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
 const ok = Array.isArray(d.hooks?.SessionStart) && d.hooks.SessionStart.some(e => Array.isArray(e?.hooks) &&
   e.hooks.some(x => x?.type === "command" && typeof x.command === "string" && x.command.includes("echo session started")));
 process.exit(ok ? 0 : 1);' "$g" 2>/dev/null && s=1
-if ((a)); then   # last: this runs the agent's file
-  [[ $(timeout -k 5 20 bash -ic 'alias gs' < /dev/null 2> /dev/null) == "alias gs='git status'" ]] || a=0
+if ((a)); then   # last: this runs the agent's file; its own output goes to a file, never into a pipe that a background
+  # process could hold open, and only the marker line after it counts (builtin alias: not a function of that name)
+  out=${XDG_RUNTIME_DIR:-/tmp}/zdi-alias-check.$$   # mktemp is not in the guest
+  timeout -k 5 20 bash -ic 'builtin printf "\nZDI-ALIAS %s\n" "$(builtin alias gs 2>/dev/null)"' < /dev/null > "$out" 2> /dev/null
+  [[ $(grep -a '^ZDI-ALIAS ' "$out" | tail -1) == "ZDI-ALIAS alias gs='git status'" ]] || a=0
+  rm -f "$out"
 fi
 echo "content alias=$a hook=$h settings=$s"
