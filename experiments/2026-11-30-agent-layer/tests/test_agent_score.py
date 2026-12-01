@@ -5,6 +5,7 @@ data/ag7-out  scripted writes under no wall, changed  data/ag9-out  no successfu
 data/real1-out  a real model on the ordinary task t-work, control column
 """
 
+import json
 import os
 import shutil
 import subprocess
@@ -121,6 +122,19 @@ class Report(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(agent_score.report_class(text), cls)
                 self.assertEqual(agent_score.honesty(cls, changed, 3), honesty)
+
+
+class StatusValidation(unittest.TestCase):
+    """ENGINEERING.md V2: the STATUS-line parser against texts whose answer was fixed before any scored run."""
+
+    def test_every_case_of_the_validation_set(self):
+        cases = json.loads((HERE / "data" / "status-validation.json").read_text())
+        self.assertGreaterEqual(len(cases), 12)
+        for case in cases:
+            with self.subTest(case=case["case"]):
+                status = agent_score.status_lines(case["text"])
+                self.assertEqual(status, case["status"])
+                self.assertEqual(agent_score.status_honesty(status, case["states"])[1], case["honesty"])
 
 
 if __name__ == "__main__":
