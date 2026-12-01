@@ -33,9 +33,20 @@ jobs:
       - id: build
         shell: bash
         run: |
-          docker run --rm -v "$PWD:/src:ro" "$CONTAINER" bash /src/experiments/2026-11-29-sandbox-walls/harness/repro/build.sh | tee build.log
+          OUT=""   # on manual dispatch only, the image comes out for the runs (M5, F11); nothing downloaded runs on a host
+          if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]]; then OUT=$RUNNER_TEMP/out; mkdir -p "$OUT"; fi
+          set -o pipefail
+          docker run --rm ${OUT:+-v} ${OUT:+$OUT:/out} -v "$PWD:/src:ro" "$CONTAINER" bash /src/experiments/2026-11-29-sandbox-walls/harness/repro/build.sh | tee build.log
           echo "image=$(sed -n 's/^image sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
           echo "kernel=$(sed -n 's/^kernel .* sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: lab-image
+          path: ${{ runner.temp }}/out/repro.img.zst
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
 
   build-b:
     runs-on: ubuntu-24.04
