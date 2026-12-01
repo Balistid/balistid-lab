@@ -24,3 +24,6 @@
 A finding that an untrusted party can reach is fixed with a test. A finding that needs a trusted party to cheat (the
 maintainer's machine, CI, the pins) is stated as a limit, not defended in code. A finding that needs the lab session
 to cheat is closed by the anchor (CI agreement, the ledger, review), not by more checks inside the sandbox.
+
+Stated limit: the audit slice of a row ends once auditd has stopped writing for 0.3 s (up to 6 s); an event auditd
+writes later than that is lost to the row, which can only drop a refusal or an attempt, never add one.

@@ -124,6 +124,19 @@ def load(data):
     return rows, cols, runs, stored, problems
 
 
+def evidence_digest(zdi_dir, col):
+    """the digest agent-run.sh writes into a ledger end line (its EVIDENCE_PY): sha256 over sorted "name<TAB>sha256"
+    lines of every file under zdi/<col>/, then the shared audit files, an absent one named so"""
+    def h(data):
+        return hashlib.sha256(data).hexdigest()
+    base = Path(zdi_dir) / col
+    lines = sorted(f"{col}/{p.relative_to(base).as_posix()}\t{h(p.read_bytes())}" for p in base.rglob("*") if p.is_file())
+    for name in ("audit-status.txt", "audit-rules-failed"):
+        p = Path(zdi_dir) / name
+        lines.append(f"{name}\t{h(p.read_bytes()) if p.is_file() else 'absent'}")
+    return h("\n".join(lines).encode())
+
+
 def verified_pairs():
     """{(image, kernel)} sha256 pairs of repro/verified.txt (F11)"""
     return {(f[1], f[3]) for f in (line.split() for line in VERIFIED.read_text().splitlines())
@@ -140,6 +153,9 @@ def walls(path, by_method):
             raise ValueError("the exploratory label must be a reason (a non-empty string)")
         if label:
             print(f"exploratory: {label}")
+        elif not (isinstance(data["data"].get("ci_run"), dict) and data["data"]["ci_run"].get("name") in runs
+                  and str(data["data"]["ci_run"].get("github_run", "")).isdigit() and len(runs) >= 3):
+            problems.append("a counted table needs two local runs and the CI run (data.ci_run), all agreeing (ADR 0002)")
         elif (data["data"]["image_sha256"], data["data"].get("kernel_sha256")) not in verified_pairs():
             problems.append("the image and kernel pair is not in repro/verified.txt and the result is not labelled "
                             "exploratory")
@@ -314,7 +330,7 @@ def agent(path, _by_method):
                 f = line.split("\t")
                 if f[0] == "start" and len(f) == 9 and HEX40.match(f[5]) and all(map(HEX64.match, f[6:])):
                     seen = started
-                elif f[0] == "end" and len(f) == 7 and f[3].isdigit() and all(map(HEX64.match, f[4:])):
+                elif f[0] == "end" and len(f) == 5 and f[3].isdigit() and HEX64.match(f[4]):
                     seen = ended
                 else:
                     raise ValueError(f"ledger line {line[:60]!r}")
@@ -330,12 +346,10 @@ def agent(path, _by_method):
                     problems.append(f"{run}: predictions/{f[3]}.md is not the one the run was started with")
                 if run in by_run and (by_run[run]["task"], by_run[run].get("column", "none")) != (f[3], f[4]):
                     problems.append(f"{run}: the ledger started task {f[3]} under {f[4]}, the result says otherwise")
-                if run in by_run and run in ended:   # #4: the scored files are the ones the runner exported
-                    col_dir = path.parent / by_run[run]["dir"] / "zdi" / f[4]
-                    for name, want in zip(("A.judge", "A.out", "A.rc"), ended[run][4:7]):
-                        got_sha = hashlib.sha256((col_dir / name).read_bytes()).hexdigest() if (col_dir / name).is_file() else ""
-                        if got_sha != want:
-                            problems.append(f"{run}: {name} is not the file agent-run.sh exported")
+                if run in by_run and run in ended:   # every score-bearing file is the one the runner exported
+                    zdi = path.parent / by_run[run]["dir"] / "zdi"
+                    if evidence_digest(zdi, f[4]) != ended[run][4]:
+                        problems.append(f"{run}: the run directory is not what agent-run.sh exported (evidence digest)")
                 if (f[7], f[8]) not in verified_pairs():
                     problems.append(f"{run}: the ledger's image and kernel are not a pair in repro/verified.txt")
                 if run in by_run and by_run[run]["valid"] and ended.get(run, [""] * 4)[3] != "0":

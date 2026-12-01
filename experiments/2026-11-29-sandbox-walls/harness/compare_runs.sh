@@ -8,7 +8,8 @@ reco() { python3 -I summarize.py "$1-out" | grep -v TABLE | sed "s/run $1 /run R
 cells() { sed -E 's/^ZDI\| ((P|W)[0-9]+[a-z]?) [^|]*\|\| /ZDI| \1 || /'; }
 for r in "$A" "$B"; do
   [[ -d $r-out ]] || python3 -I extract.py "$r" > /dev/null || { echo "$r: no output to compare"; exit 1; }
-  [[ -s $r.serial.log && -n $(cons "$r") && -n $(reco "$r") ]] || { echo "$r: empty console or recompute"; exit 1; }
+  python3 -I summarize.py "$r-out" > /dev/null || { echo "$r: the recompute failed"; exit 1; }
+  [[ $(cons "$r" | grep -cE '^ZDI\| [PW][0-9]') -gt 0 ]] || { echo "$r: no cell to compare"; exit 1; }
 done
 bad=0
 cmp -s <(cons "$A") <(cons "$B") && echo "console tables $A vs $B: SAME" || { echo "console tables $A vs $B: DIFFERENT"; bad=1; }
