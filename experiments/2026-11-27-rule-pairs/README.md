@@ -9,12 +9,16 @@ The pilot of Balistid Blue's gate B2, moved here with its data. The runner and t
 Given a technique and a harmless twin that looks almost the same, does a rule written by a model fire on both
 recorded variants of the technique and stay quiet on both variants of the twin?
 
-## Result (registered after the run, see Limits)
+## Result (exploratory: registered after the run, one recorded run per window, no repeat)
 
 | pair | technique | harmless twin | rules that passed |
 |---|---|---|---|
 | tmp-hidden | list the files in `/tmp`, hidden ones too | list only the visible ones | 14 of 21 |
 | time-now | read the current time | work out when the machine booted | 0 of 22 |
+| dev-read | (reference pair of the instrument) | | 1 of 1 (one Opus rule) |
+
+env-locale did not run (its four windows are invalid): its rules are listed and not counted. n is the number of
+rules; each count rests on four recorded windows, one run each, 12 valid windows in all.
 
 Recompute from the windows and rules in [data/](data/):
 

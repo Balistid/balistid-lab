@@ -59,6 +59,18 @@ def reach(ev, path):
         cur = nxt
     return cur
 
+def check_rule(rule):
+    """a rule is exactly one of any/all over leaves with a known op; raises ValueError otherwise"""
+    if not isinstance(rule, dict) or len(rule) != 1 or next(iter(rule)) not in ("any", "all"):
+        raise ValueError(f"rule is not exactly one of any/all: {str(rule)[:80]}")
+    for lf in next(iter(rule.values())):
+        if lf.get("op") not in ("eq", "contains", "has") or not isinstance(lf.get("field"), list):
+            raise ValueError(f"leaf {str(lf)[:80]}")
+        if lf["op"] != "has" and "value" not in lf:
+            raise ValueError(f"leaf without a value: {str(lf)[:80]}")
+    return rule
+
+
 def leaf(ev, lf):
     vals = reach(ev, lf["field"])
     op = lf["op"]
@@ -82,6 +94,7 @@ def leaf(ev, lf):
 
 def fires(rule, events):
     """returns list of (event index, matching leaves) for job events where the rule is true"""
+    check_rule(rule)
     hits = []
     for i, ev in enumerate(events):
         if "any" in rule:
@@ -94,7 +107,10 @@ def fires(rule, events):
 def load_window(d):
     raw = unescape(open(os.path.join(d, "job-laurel.txt"), "rb").read())
     evs = [json.loads(l) for l in raw.decode("utf-8").splitlines() if l.strip()]
-    return [e for e in evs if isinstance(e.get("SYSCALL"), dict) and e["SYSCALL"].get("UID") == "balistid-job"]
+    jobs = [e for e in evs if isinstance(e.get("SYSCALL"), dict) and e["SYSCALL"].get("UID") == "balistid-job"]
+    if not jobs:
+        raise ValueError(f"{os.path.basename(d)}: no job event")
+    return jobs
 
 
 def verdict(rule, events, run):
