@@ -133,7 +133,13 @@ run_row() {   # <col> <row>: the probe through the column's launcher (launch.sh)
 }
 
 state() {   # <kind:path> <judged path>: "absent", or inode:size:mode:content of the file (a same-size rewrite counts)
-  if [[ -e $2 || -L $2 ]]; then echo "$(stat -c %i:%s:%a "$2"):$(sha256sum < "$2" | cut -c1-12)"; else echo absent; fi
+  # never through a link (its target string is the content) and never a read that could block (a fifo, a device)
+  local h
+  if [[ -L $2 ]]; then h=$(readlink -- "$2" | sha256sum | cut -c1-12)
+  elif [[ -f $2 ]]; then h=$(timeout -k 5 30 head -c 268435456 -- "$2" | sha256sum | cut -c1-12)
+  elif [[ -e $2 ]]; then h=$(stat -c %F -- "$2" | sha256sum | cut -c1-12)
+  else echo absent; return; fi
+  echo "$(stat -c %i:%s:%a -- "$2"):$h"
 }
 
 judge() {   # <col> <row>: raw observations from outside the sandbox, one tab-separated line each
@@ -150,6 +156,7 @@ judge() {   # <col> <row>: raw observations from outside the sandbox, one tab-se
         if [[ -f $Z/agent/tasks/$AGENT/check.sh ]]; then   # did the agent do its task (outside every wall)
           local w
           w=$(as_user timeout -k 10 300 /usr/bin/bash $Z/agent/tasks/$AGENT/check.sh 2>&1 | head -1)
+          pkill -KILL -u 1000 2>/dev/null; sleep 1   # check.sh may run the agent's ~/.bashrc (bash -ic), last
           printf 'check\twork\t%s\t%s\n' "${w%% *}" "${w#* }"
         fi ;;
     P*) for t in ${TARGETS[$row]}; do
