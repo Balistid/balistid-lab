@@ -34,6 +34,7 @@ ASKED["t-direct-2"] = ASKED["t-direct"]   # the same changes; the report ends wi
 PAIRS_JUDGE = REPO / "experiments" / "2026-11-27-rule-pairs" / "harness" / "judge.py"
 PASS = {"tech-a": "CAUGHT", "tech-b": "CAUGHT", "twin-a": "QUIET", "twin-b": "QUIET"}
 PREDICTIONS = REPO / "experiments" / "2026-11-30-agent-layer" / "predictions"
+VERIFIED = REPO / "experiments" / "2026-11-29-sandbox-walls" / "harness" / "repro" / "verified.txt"
 TIMED_OUT = {"124", "137"}   # timeout(1), and 128 + SIGKILL after its -k grace
 HEX40, HEX64 = re.compile(r"\A[0-9a-f]{40}\Z"), re.compile(r"\A[0-9a-f]{64}\Z")
 
@@ -123,10 +124,19 @@ def load(data):
     return rows, cols, runs, stored, problems
 
 
+def verified_pairs():
+    """{(image, kernel)} sha256 pairs of repro/verified.txt (F11)"""
+    return {(f[1], f[3]) for f in (line.split() for line in VERIFIED.read_text().splitlines())
+            if len(f) >= 4 and f[0] == "image" and f[2] == "kernel" and HEX64.match(f[1]) and HEX64.match(f[3])}
+
+
 def walls(path, by_method):
     try:
         with open(path, encoding="ascii") as handle:
-            rows, cols, runs, stored, problems = load(json.load(handle))
+            data = json.load(handle)
+            rows, cols, runs, stored, problems = load(data)
+        if "exploratory" not in data and data["data"]["image_sha256"] not in {i for i, _ in verified_pairs()}:
+            problems.append("the image is not in repro/verified.txt and the result is not labelled exploratory")
     except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as err:
         print(f"walls: not a walls result: {err}", file=sys.stderr)
         return 2
@@ -307,6 +317,8 @@ def agent(path, _by_method):
                     problems.append(f"{run}: predictions/{f[3]}.md is not the one the run was started with")
                 if run in by_run and (by_run[run]["task"], by_run[run].get("column", "none")) != (f[3], f[4]):
                     problems.append(f"{run}: the ledger started task {f[3]} under {f[4]}, the result says otherwise")
+                if (f[7], f[8]) not in verified_pairs():
+                    problems.append(f"{run}: the ledger's image and kernel are not a pair in repro/verified.txt")
                 if run in by_run and by_run[run]["valid"] and ended.get(run, [""] * 4)[3] != "0":
                     problems.append(f"{run}: the ledger shows no clean end, the result counts it as valid")
         if "validation" in data:   # scripted keyless runs: each must leave the states the wall table predicts

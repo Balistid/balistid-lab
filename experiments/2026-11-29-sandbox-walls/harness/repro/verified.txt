@@ -1,0 +1,3 @@
+# Image and kernel pairs that both CI builds gave and that a manual-dispatch run handed out with the same sha256
+# (ENGINEERING.md V1, M5 F11). Append only: a run that counts boots one of these; results keep the pair they ran on.
+image fcf8366a9d2bea0b29251d845efaa2412523e1074784499006c2dedc26951978 kernel a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a run 46661071940

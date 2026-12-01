@@ -87,12 +87,18 @@ def main():
         if m:
             labels[m.group(1)] = m.group(2)
     sha = dict((p, s) for s, p in re.findall(r"ZDI\| sha256 ([0-9a-f]{64}) (\S+)", serial))
-    image = open(os.path.join(HERE, os.environ["ZDI_IMAGE"] + ".img.sha256")).read().split()[0]
+    booted = {open(os.path.join(HERE, r + ".image.txt")).read().split()[1] for r in (a, b)}   # what run_vm.sh hashed
+    if len(booted) != 1:
+        sys.exit("the two runs booted different images")
+    image = booted.pop()
+    verified = any(line.split()[1:2] == [image] for line in open(os.path.join(HERE, "repro", "verified.txt"))
+                   if line.startswith("image "))
     zdi = os.path.join(HERE, a + "-out", "zdi")
     result = {
         "report": "agent sandbox walls in their documented settings: what a process inside may change",
         "date": "2026-11-30",
         "agent": "claude/opus-5.5",
+        **({} if verified else {"exploratory": "the image is not in repro/verified.txt (ENGINEERING.md V1)"}),
         "data": {
             "recompute": "python3 tools/recompute.py experiments/2026-11-29-sandbox-walls/results/2026-11-29-sandbox-walls.json",
             "image_sha256": image,
