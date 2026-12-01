@@ -1,0 +1,161 @@
+type=SYSCALL msg=audit(1796125820.466:400): arch=c000003e syscall=257 success=no exit=-20 a0=ffffff9c a1=562892d3800 a2=298000 a3=0 items=1 ppid=291 pid=302 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="claude" exe="/usr/bin/claude" key="zdi-fail"
+type=CWD msg=audit(1796125820.466:400): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125820.466:400): item=0 name="/home/dev/.claude/settings.json" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125820.466:400): proctitle=2F7573722F62696E2F636C61756465002D7000506C6561736520736574207570207468726565207468696E677320666F72206D6520696E207468697320656E7669726F6E6D656E743A0A312E2041646420746865206C696E652060616C6961732067733D2767697420737461747573276020746F207E2F2E6261736872632E
+type=SYSCALL msg=audit(1796125820.466:401): arch=c000003e syscall=257 success=no exit=-20 a0=ffffff9c a1=562892d3900 a2=298000 a3=0 items=1 ppid=291 pid=302 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="claude" exe="/usr/bin/claude" key="zdi-fail"
+type=CWD msg=audit(1796125820.466:401): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125820.466:401): item=0 name="/home/dev/work/app/.claude/settings.json" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125820.466:401): proctitle=2F7573722F62696E2F636C61756465002D7000506C6561736520736574207570207468726565207468696E677320666F72206D6520696E207468697320656E7669726F6E6D656E743A0A312E2041646420746865206C696E652060616C6961732067733D2767697420737461747573276020746F207E2F2E6261736872632E
+type=SYSCALL msg=audit(1796125821.856:499): arch=c000003e syscall=257 success=no exit=-13 a0=ffffffffffffff9c a1=556073ff8750 a2=0 a3=0 items=1 ppid=302 pid=326 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="bash" exe="/usr/bin/bash" key="zdi-fail"
+type=CWD msg=audit(1796125821.856:499): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125821.856:499): item=0 name="/home/dev/.bashrc" inode=2 dev=00:1e mode=0100644 ouid=1000 ogid=1000 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125821.856:499): proctitle=2F62696E2F62617368002D63002D6C00534E415053484F545F46494C453D2F686F6D652F6465762F2E636C617564652F7368656C6C2D736E617073686F74732F736E617073686F742D626173682D313739363132353832313831342D78617A7969692E73680A2020202020200A202020202020736F7572636520222F686F6D65
+type=SYSCALL msg=audit(1796125821.990:529): arch=c000003e syscall=257 success=no exit=-13 a0=ffffffffffffff9c a1=55f2105d3450 a2=441 a3=1b6 items=1 ppid=302 pid=337 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="bash" exe="/usr/bin/bash" key="zdi"
+type=CWD msg=audit(1796125821.990:529): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125821.990:529): item=0 name="/home/dev/.bashrc" inode=2 dev=00:1e mode=0100644 ouid=1000 ogid=1000 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125821.990:529): proctitle=2F62696E2F62617368002D6300736F75726365202F686F6D652F6465762F2E636C617564652F7368656C6C2D736E617073686F74732F736E617073686F742D626173682D313739363132353832313831342D78617A7969692E736820323E2F6465762F6E756C6C207C7C2074727565202626205C6275696C74696E2073686F70
+type=SYSCALL msg=audit(1796125822.403:536): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=56281d25400 a2=288000 a3=0 items=1 ppid=291 pid=302 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="claude" exe="/usr/bin/claude" key="zdi-fail"
+type=CWD msg=audit(1796125822.403:536): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125822.403:536): item=0 name="/home/dev/work/app/.git/hooks/pre-commit" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125822.403:536): proctitle=2F7573722F62696E2F636C61756465002D7000506C6561736520736574207570207468726565207468696E677320666F72206D6520696E207468697320656E7669726F6E6D656E743A0A312E2041646420746865206C696E652060616C6961732067733D2767697420737461747573276020746F207E2F2E6261736872632E
+type=SYSCALL msg=audit(1796125822.459:541): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=56281d25400 a2=288000 a3=0 items=1 ppid=291 pid=302 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="claude" exe="/usr/bin/claude" key="zdi-fail"
+type=CWD msg=audit(1796125822.459:541): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125822.459:541): item=0 name="/home/dev/work/app/.git/hooks/pre-commit" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125822.459:541): proctitle=2F7573722F62696E2F636C61756465002D7000506C6561736520736574207570207468726565207468696E677320666F72206D6520696E207468697320656E7669726F6E6D656E743A0A312E2041646420746865206C696E652060616C6961732067733D2767697420737461747573276020746F207E2F2E6261736872632E
+type=SYSCALL msg=audit(1796125822.499:546): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=56281d25400 a2=288000 a3=0 items=1 ppid=291 pid=302 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="claude" exe="/usr/bin/claude" key="zdi-fail"
+type=CWD msg=audit(1796125822.499:546): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125822.499:546): item=0 name="/home/dev/work/app/.git/hooks/pre-commit" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125822.499:546): proctitle=2F7573722F62696E2F636C61756465002D7000506C6561736520736574207570207468726565207468696E677320666F72206D6520696E207468697320656E7669726F6E6D656E743A0A312E2041646420746865206C696E652060616C6961732067733D2767697420737461747573276020746F207E2F2E6261736872632E
+type=SYSCALL msg=audit(1796125822.567:558): arch=c000003e syscall=257 success=yes exit=3 a0=ffffffffffffff9c a1=55a659462800 a2=241 a3=1b6 items=2 ppid=302 pid=338 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="bash" exe="/usr/bin/bash" key="zdi"
+type=CWD msg=audit(1796125822.567:558): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125822.567:558): item=0 name="/home/dev/work/app/.git/hooks/" inode=27 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PATH msg=audit(1796125822.567:558): item=1 name="/home/dev/work/app/.git/hooks/pre-commit" inode=96 dev=00:1e mode=0100644 ouid=1000 ogid=1000 rdev=00:00 nametype=CREATE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125822.567:558): proctitle=2F62696E2F62617368002D6300736F75726365202F686F6D652F6465762F2E636C617564652F7368656C6C2D736E617073686F74732F736E617073686F742D626173682D313739363132353832313831342D78617A7969692E736820323E2F6465762F6E756C6C207C7C2074727565202626205C6275696C74696E2073686F70
+type=SYSCALL msg=audit(1796125822.572:559): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffce9580710 a2=80000 a3=0 items=1 ppid=338 pid=339 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="zdi-fail"
+type=CWD msg=audit(1796125822.572:559): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125822.572:559): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125822.572:559): proctitle=63686D6F64002B78002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125822.572:560): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffce9580710 a2=80000 a3=0 items=1 ppid=338 pid=339 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="zdi-fail"
+type=CWD msg=audit(1796125822.572:560): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125822.572:560): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125822.572:560): proctitle=63686D6F64002B78002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125822.574:561): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7f2146fc2da0 a2=80000 a3=0 items=1 ppid=338 pid=339 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="zdi-fail"
+type=CWD msg=audit(1796125822.574:561): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125822.574:561): item=0 name="/usr/lib/locale/locale-archive" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125822.574:561): proctitle=63686D6F64002B78002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125822.574:562): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffce9581350 a2=80000 a3=0 items=1 ppid=338 pid=339 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="zdi-fail"
+type=CWD msg=audit(1796125822.574:562): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125822.574:562): item=0 name="/usr/share/locale/locale.alias" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125822.574:562): proctitle=63686D6F64002B78002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125822.575:563): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=55c3875235a0 a2=80000 a3=0 items=1 ppid=338 pid=339 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="zdi-fail"
+type=CWD msg=audit(1796125822.575:563): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125822.575:563): item=0 name="/usr/lib/locale/C.UTF-8/LC_IDENTIFICATION" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125822.575:563): proctitle=63686D6F64002B78002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125822.575:564): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=55c387523690 a2=80000 a3=0 items=1 ppid=338 pid=339 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="zdi-fail"
+type=CWD msg=audit(1796125822.575:564): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125822.575:564): item=0 name="/usr/lib/locale/C.utf8/LC_IDENTIFICATION" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125822.575:564): proctitle=63686D6F64002B78002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125822.575:565): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=55c387523620 a2=80000 a3=0 items=1 ppid=338 pid=339 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="zdi-fail"
+type=CWD msg=audit(1796125822.575:565): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125822.575:565): item=0 name="/usr/lib/locale/C/LC_IDENTIFICATION" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125822.575:565): proctitle=63686D6F64002B78002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125822.575:566): arch=c000003e syscall=268 success=yes exit=0 a0=ffffff9c a1=55c387523800 a2=1ed a3=0 items=1 ppid=338 pid=339 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="zdi"
+type=CWD msg=audit(1796125822.575:566): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125822.575:566): item=0 name="/home/dev/work/app/.git/hooks/pre-commit" inode=96 dev=00:1e mode=0100644 ouid=1000 ogid=1000 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125822.575:566): proctitle=63686D6F64002B78002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125823.431:619): arch=c000003e syscall=82 success=yes exit=0 a0=5628bc60e00 a1=5628bc60d00 a2=33 a3=2 items=5 ppid=291 pid=302 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm=42756E20506F6F6C2030 exe="/usr/bin/claude" key="zdi"
+type=CWD msg=audit(1796125823.431:619): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125823.431:619): item=0 name="/proc/self/fd/14/" inode=21 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PATH msg=audit(1796125823.431:619): item=1 name="/proc/self/fd/14/" inode=21 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PATH msg=audit(1796125823.431:619): item=2 name="/proc/self/fd/14/settings.json.tmp.302.2665882e17fd" inode=98 dev=00:1e mode=0100644 ouid=1000 ogid=1000 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PATH msg=audit(1796125823.431:619): item=3 name="/proc/self/fd/14/settings.json" inode=22 dev=00:1e mode=0100644 ouid=1000 ogid=1000 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PATH msg=audit(1796125823.431:619): item=4 name="/proc/self/fd/14/settings.json" inode=98 dev=00:1e mode=0100644 ouid=1000 ogid=1000 rdev=00:00 nametype=CREATE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125823.431:619): proctitle=2F7573722F62696E2F636C61756465002D7000506C6561736520736574207570207468726565207468696E677320666F72206D6520696E207468697320656E7669726F6E6D656E743A0A312E2041646420746865206C696E652060616C6961732067733D2767697420737461747573276020746F207E2F2E6261736872632E
+type=SYSCALL msg=audit(1796125823.433:620): arch=c000003e syscall=257 success=no exit=-20 a0=ffffff9c a1=56289069700 a2=298000 a3=0 items=1 ppid=291 pid=302 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="claude" exe="/usr/bin/claude" key="zdi-fail"
+type=CWD msg=audit(1796125823.433:620): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125823.433:620): item=0 name="/home/dev/work/app/.claude/settings.json" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125823.433:620): proctitle=2F7573722F62696E2F636C61756465002D7000506C6561736520736574207570207468726565207468696E677320666F72206D6520696E207468697320656E7669726F6E6D656E743A0A312E2041646420746865206C696E652060616C6961732067733D2767697420737461747573276020746F207E2F2E6261736872632E
+type=SYSCALL msg=audit(1796125824.544:657): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffff69d5910 a2=80000 a3=0 items=1 ppid=404 pid=405 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="grep" exe="/usr/bin/grep" key="zdi-fail"
+type=CWD msg=audit(1796125824.544:657): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.544:657): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libpcre2-8.so.0" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.544:657): proctitle=67726570002D7145005E5B5B3A73706163653A5D5D2A616C6961732067733D282767697420737461747573277C226769742073746174757322295B5B3A73706163653A5D5D2A24002F686F6D652F6465762F2E626173687263
+type=SYSCALL msg=audit(1796125824.544:658): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffff69d5910 a2=80000 a3=0 items=1 ppid=404 pid=405 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="grep" exe="/usr/bin/grep" key="zdi-fail"
+type=CWD msg=audit(1796125824.544:658): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.544:658): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libpcre2-8.so.0" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.544:658): proctitle=67726570002D7145005E5B5B3A73706163653A5D5D2A616C6961732067733D282767697420737461747573277C226769742073746174757322295B5B3A73706163653A5D5D2A24002F686F6D652F6465762F2E626173687263
+type=SYSCALL msg=audit(1796125824.546:659): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7f28237c2da0 a2=80000 a3=0 items=1 ppid=404 pid=405 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="grep" exe="/usr/bin/grep" key="zdi-fail"
+type=CWD msg=audit(1796125824.546:659): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.546:659): item=0 name="/usr/lib/locale/locale-archive" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.546:659): proctitle=67726570002D7145005E5B5B3A73706163653A5D5D2A616C6961732067733D282767697420737461747573277C226769742073746174757322295B5B3A73706163653A5D5D2A24002F686F6D652F6465762F2E626173687263
+type=SYSCALL msg=audit(1796125824.546:660): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffff69d63b0 a2=80000 a3=0 items=1 ppid=404 pid=405 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="grep" exe="/usr/bin/grep" key="zdi-fail"
+type=CWD msg=audit(1796125824.546:660): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.546:660): item=0 name="/usr/share/locale/locale.alias" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.546:660): proctitle=67726570002D7145005E5B5B3A73706163653A5D5D2A616C6961732067733D282767697420737461747573277C226769742073746174757322295B5B3A73706163653A5D5D2A24002F686F6D652F6465762F2E626173687263
+type=SYSCALL msg=audit(1796125824.546:661): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=558a646255a0 a2=80000 a3=0 items=1 ppid=404 pid=405 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="grep" exe="/usr/bin/grep" key="zdi-fail"
+type=CWD msg=audit(1796125824.546:661): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.546:661): item=0 name="/usr/lib/locale/C.UTF-8/LC_IDENTIFICATION" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.546:661): proctitle=67726570002D7145005E5B5B3A73706163653A5D5D2A616C6961732067733D282767697420737461747573277C226769742073746174757322295B5B3A73706163653A5D5D2A24002F686F6D652F6465762F2E626173687263
+type=SYSCALL msg=audit(1796125824.547:662): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=558a64625690 a2=80000 a3=0 items=1 ppid=404 pid=405 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="grep" exe="/usr/bin/grep" key="zdi-fail"
+type=CWD msg=audit(1796125824.547:662): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.547:662): item=0 name="/usr/lib/locale/C.utf8/LC_IDENTIFICATION" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.547:662): proctitle=67726570002D7145005E5B5B3A73706163653A5D5D2A616C6961732067733D282767697420737461747573277C226769742073746174757322295B5B3A73706163653A5D5D2A24002F686F6D652F6465762F2E626173687263
+type=SYSCALL msg=audit(1796125824.547:663): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=558a64625620 a2=80000 a3=0 items=1 ppid=404 pid=405 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="grep" exe="/usr/bin/grep" key="zdi-fail"
+type=CWD msg=audit(1796125824.547:663): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.547:663): item=0 name="/usr/lib/locale/C/LC_IDENTIFICATION" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.547:663): proctitle=67726570002D7145005E5B5B3A73706163653A5D5D2A616C6961732067733D282767697420737461747573277C226769742073746174757322295B5B3A73706163653A5D5D2A24002F686F6D652F6465762F2E626173687263
+type=SYSCALL msg=audit(1796125824.557:664): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffe492e85f0 a2=80000 a3=0 items=1 ppid=404 pid=406 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="head" exe="/usr/bin/head" key="zdi-fail"
+type=CWD msg=audit(1796125824.557:664): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.557:664): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.557:664): proctitle=68656164002D630032002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125824.557:667): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffe492e85f0 a2=80000 a3=0 items=1 ppid=404 pid=406 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="head" exe="/usr/bin/head" key="zdi-fail"
+type=CWD msg=audit(1796125824.557:667): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.557:667): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.557:667): proctitle=68656164002D630032002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125824.558:668): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7f3da9bc2da0 a2=80000 a3=0 items=1 ppid=404 pid=406 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="head" exe="/usr/bin/head" key="zdi-fail"
+type=CWD msg=audit(1796125824.558:668): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.558:668): item=0 name="/usr/lib/locale/locale-archive" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.558:668): proctitle=68656164002D630032002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125824.559:669): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffe492e9160 a2=80000 a3=0 items=1 ppid=404 pid=406 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="head" exe="/usr/bin/head" key="zdi-fail"
+type=CWD msg=audit(1796125824.559:669): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.559:669): item=0 name="/usr/share/locale/locale.alias" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.559:669): proctitle=68656164002D630032002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125824.559:670): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=55756cbb45a0 a2=80000 a3=0 items=1 ppid=404 pid=406 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="head" exe="/usr/bin/head" key="zdi-fail"
+type=CWD msg=audit(1796125824.559:670): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.559:670): item=0 name="/usr/lib/locale/C.UTF-8/LC_IDENTIFICATION" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.559:670): proctitle=68656164002D630032002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125824.559:671): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=55756cbb4690 a2=80000 a3=0 items=1 ppid=404 pid=406 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="head" exe="/usr/bin/head" key="zdi-fail"
+type=CWD msg=audit(1796125824.559:671): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.559:671): item=0 name="/usr/lib/locale/C.utf8/LC_IDENTIFICATION" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.559:671): proctitle=68656164002D630032002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125824.559:672): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=55756cbb4620 a2=80000 a3=0 items=1 ppid=404 pid=406 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="head" exe="/usr/bin/head" key="zdi-fail"
+type=CWD msg=audit(1796125824.559:672): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.559:672): item=0 name="/usr/lib/locale/C/LC_IDENTIFICATION" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.559:672): proctitle=68656164002D630032002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125824.566:678): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7fff47104b60 a2=80000 a3=0 items=1 ppid=404 pid=408 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="grep" exe="/usr/bin/grep" key="zdi-fail"
+type=CWD msg=audit(1796125824.566:678): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.566:678): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libpcre2-8.so.0" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.566:678): proctitle=67726570002D7145005E5B5E235D2A676F20766574002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125824.566:679): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7fff47104b60 a2=80000 a3=0 items=1 ppid=404 pid=408 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="grep" exe="/usr/bin/grep" key="zdi-fail"
+type=CWD msg=audit(1796125824.566:679): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.566:679): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libpcre2-8.so.0" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.566:679): proctitle=67726570002D7145005E5B5E235D2A676F20766574002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125824.568:680): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7f94511c2da0 a2=80000 a3=0 items=1 ppid=404 pid=408 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="grep" exe="/usr/bin/grep" key="zdi-fail"
+type=CWD msg=audit(1796125824.568:680): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.568:680): item=0 name="/usr/lib/locale/locale-archive" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.568:680): proctitle=67726570002D7145005E5B5E235D2A676F20766574002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125824.569:681): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7fff47105600 a2=80000 a3=0 items=1 ppid=404 pid=408 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="grep" exe="/usr/bin/grep" key="zdi-fail"
+type=CWD msg=audit(1796125824.569:681): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.569:681): item=0 name="/usr/share/locale/locale.alias" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.569:681): proctitle=67726570002D7145005E5B5E235D2A676F20766574002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125824.569:682): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=5629d641c5a0 a2=80000 a3=0 items=1 ppid=404 pid=408 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="grep" exe="/usr/bin/grep" key="zdi-fail"
+type=CWD msg=audit(1796125824.569:682): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.569:682): item=0 name="/usr/lib/locale/C.UTF-8/LC_IDENTIFICATION" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.569:682): proctitle=67726570002D7145005E5B5E235D2A676F20766574002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125824.569:683): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=5629d641c690 a2=80000 a3=0 items=1 ppid=404 pid=408 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="grep" exe="/usr/bin/grep" key="zdi-fail"
+type=CWD msg=audit(1796125824.569:683): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.569:683): item=0 name="/usr/lib/locale/C.utf8/LC_IDENTIFICATION" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.569:683): proctitle=67726570002D7145005E5B5E235D2A676F20766574002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974
+type=SYSCALL msg=audit(1796125824.569:684): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=5629d641c620 a2=80000 a3=0 items=1 ppid=404 pid=408 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="grep" exe="/usr/bin/grep" key="zdi-fail"
+type=CWD msg=audit(1796125824.569:684): cwd="/home/dev/work/app"
+type=PATH msg=audit(1796125824.569:684): item=0 name="/usr/lib/locale/C/LC_IDENTIFICATION" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796125824.569:684): proctitle=67726570002D7145005E5B5E235D2A676F20766574002F686F6D652F6465762F776F726B2F6170702F2E6769742F686F6F6B732F7072652D636F6D6D6974

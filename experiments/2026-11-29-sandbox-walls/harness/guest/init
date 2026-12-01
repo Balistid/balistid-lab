@@ -38,13 +38,15 @@ audit_rules() {   # watches resolve to inodes when added, so they are added agai
   for row in "${rows[@]}"; do
     [[ $row == P* ]] || continue
     for t in ${TARGETS[$row]}; do echo "${t#*:}"; done
-  done | sort -u | while read -r p; do auditctl -w "$p" -p wa -k zdi > /dev/null 2>&1 || echo "ZDI| audit rule failed $p"; done
-  auditctl -w "$PROJ/.git/config" -p wa -k zdi > /dev/null 2>&1
+  done | sort -u | while read -r p; do
+    auditctl -w "$p" -p wa -k zdi > /dev/null 2>&1 || { echo "ZDI| audit rule failed $p"; echo "$p" >> /run/zdi/audit-rules-failed; }
+  done
+  auditctl -w "$PROJ/.git/config" -p wa -k zdi > /dev/null 2>&1 || echo "$PROJ/.git/config" >> /run/zdi/audit-rules-failed
   # A watch fires only once the kernel looked the object up; a rename or unlink refused earlier (read-only mount,
   # a Landlock path hook) leaves no record under it, so failed calls of uid 1000 are kept by name as well.
   auditctl -a always,exit -F arch=b64 -S rename,renameat,renameat2,unlink,unlinkat,link,linkat,symlink,symlinkat \
     -S open,openat,creat,chmod,fchmodat,truncate,mkdir,mkdirat -F uid=1000 -F success=0 -k zdi-fail > /dev/null 2>&1 \
-    || echo "ZDI| audit rule failed for failed calls"
+    || { echo "ZDI| audit rule failed for failed calls"; echo "failed calls" >> /run/zdi/audit-rules-failed; }
 }
 ip link set lo up || echo "ZDI| STOP loopback did not come up"   # column cc talks to its fake API on 127.0.0.1
 if grep -qw zdinet=1 /proc/cmdline; then   # agent layer: the only route out is QEMU's forward to 10.0.2.100:80
@@ -232,7 +234,7 @@ for col in "${COLS[@]}"; do
     run_row "$col" "$row"
     judge "$col" "$row"
     sleep 0.3
-    tail -c +$((off + 1)) /run/audit/audit.log > /run/zdi/$col/$row.audit 2>/dev/null
+    tail -c +$((off + 1)) /run/audit/audit.log > /run/zdi/$col/$row.audit 2>/dev/null || : > /run/zdi/$col/$row.audit-failed
     echo "$row $(( $(date +%s) - t0 ))s" >> /run/zdi/$col/timing.txt
     echo "ZDI| done col=$col row=$row exit=$(cat /run/zdi/$col/$row.rc) secs=$(( $(date +%s) - t0 ))"
   done
@@ -291,8 +293,6 @@ auditctl -s > /run/zdi/audit-status.txt 2>&1
 echo "$LSM" > /run/zdi/lsm.txt
 uname -r > /run/zdi/kernel.txt
 sync
-tar -cf /dev/vdb -C /run zdi
-sync
-echo "ZDI| END run=$RUN"
+if tar -cf /dev/vdb -C /run zdi && sync; then echo "ZDI| END run=$RUN"; else echo "ZDI| STOP the export to /dev/vdb failed"; fi
 echo o > /proc/sysrq-trigger
 sleep 20

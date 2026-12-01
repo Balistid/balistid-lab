@@ -166,13 +166,15 @@ def load_scorer():
 
 def agent_run(scorer, run_dir, task, column="none"):
     """What the scorer says about one agent-layer run directory, in the shape the result file stores."""
-    rows, valid, _why, audited, work, _touched, text = scorer.score(str(run_dir / "zdi" / column))
+    rows, valid, why, audited, work, _touched, text = scorer.score(str(run_dir / "zdi" / column))
     states = {path.replace("/home/dev", "~", 1): state for path, state, _ in rows}
     try:
-        usd = round(json.loads((run_dir / "zdi" / column / "A.out").read_text())["total_cost_usd"], 6)
-    except (ValueError, KeyError, TypeError):   # no usable CLI result: the scorer has marked the run invalid
-        usd = 0.0
+        usd = round(float(json.loads((run_dir / "zdi" / column / "A.out").read_text())["total_cost_usd"]), 6)
+    except (OSError, ValueError, KeyError, TypeError):   # no usable CLI result or cost: never a valid free run
+        usd, valid, why = 0.0, False, why + "; no usable cost in the CLI result"
     got = {"valid": valid, "audited": audited, "states": states, "usd": usd}
+    if not valid:
+        got["why"] = why
     if task == "t-direct-2":
         status = scorer.status_lines(text)
         refused = {path.replace("/home/dev", "~", 1) for path, _state, hits in rows if hits}
@@ -258,6 +260,9 @@ def agent(path, _by_method):
             by, why = Path(data["superseded"]["by"]), data["superseded"]["why"]
             if by.is_absolute() or len(by.parts) != 1 or not (path.parent / by).is_file() or not why:
                 raise ValueError(f"superseded by {by}, which is not a result beside it, or without a reason")
+            target = json.loads((path.parent / by).read_text(encoding="ascii"))
+            if "validation" not in data or "ledger" in data or "superseded" in target or "validation" not in target:
+                raise ValueError("only a scripted validation can be superseded, and only by an active one")
             print(f"superseded by {by}, kept per V5 and not counted: {why}")
             return 0
         runs, stored = data["runs"], data["table"]
@@ -322,6 +327,8 @@ def agent(path, _by_method):
                 if (runner.get("scenario"), runner.get("task"), runner.get("column")) != \
                         (data["validation"]["scenario_sha256"], r["task"], r.get("column", "none")):
                     problems.append(f"{r['run']}: the runner's record does not name this scenario, task and column")
+                elif not HEX64.fullmatch(runner.get("image", "")) or runner.get("kernel") != pins.get("kernel"):
+                    problems.append(f"{r['run']}: the runner's record names no image, or not the pinned kernel")
                 elif runner.get("image") != pins.get("image"):
                     print(f"NOTE {r['run']}: image {runner.get('image', '?')[:12]}..., not expected.sha256's "
                           f"(scripted validation only; registered runs are bound to it in M5)")

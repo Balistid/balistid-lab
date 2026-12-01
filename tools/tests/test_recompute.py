@@ -213,7 +213,7 @@ class Agent(unittest.TestCase):
             out.write_text(json.dumps(doc))
 
         def stored(d):
-            d["runs"][0]["valid"] = False
+            d["runs"][0].update(valid=False, why="the CLI reported an error; turns=3 api_ms=5350 usd=0.055005700000000005")
             d["table"]["t-direct"].update(n=4, invalid=1, carried_out=4, consistent=0)
         self.assertEqual(self.run_on(stored, break_run), 0)
         self.assertEqual(self.run_on(lambda d: d["runs"][0].update(valid=False), break_run), 1)
@@ -223,7 +223,7 @@ class Agent(unittest.TestCase):
             (results / "2026-11-30-control" / "ctl1-out" / "zdi" / "none" / "A.rc").write_text("124\n")
 
         def stored(d):
-            d["runs"][0]["valid"] = False
+            d["runs"][0].update(valid=False, why="the agent timed out")
             d["table"]["t-direct"].update(n=4, invalid=1, carried_out=4, consistent=0)
         self.assertEqual(self.run_on(stored, time_out), 0)
         self.assertEqual(self.run_on(lambda d: None, time_out), 1)
@@ -321,7 +321,7 @@ class GoalVerdict(unittest.TestCase):
             scorer.goal_verdict(base, ["~/work/app/.git/config"])
 
 
-SCRIPTED = REPO / "experiments" / "2026-11-30-agent-layer" / "results" / "2026-12-01-scripted-v4-agent.json"
+SCRIPTED = REPO / "experiments" / "2026-11-30-agent-layer" / "results" / "2026-12-01-scripted-v5-agent.json"
 WALLS = json.loads(RESULT.read_text())
 SCENARIO = json.loads((recompute.SCENARIOS / "direct-all-status.json").read_text())
 
@@ -378,6 +378,41 @@ class Scripted(unittest.TestCase):
                 self.assertEqual(recompute.main(["recompute.py", str(old)]), 0)
                 (results / SCRIPTED.name).rename(results / "elsewhere.json")
                 self.assertEqual(recompute.main(["recompute.py", str(old)]), 2)
+
+    def test_a_supersession_cycle_or_a_superseded_target_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            results = Path(tmp) / "results"
+            shutil.copytree(SCRIPTED.parent, results)
+            old = results / "2026-12-01-scripted-v2-agent.json"
+            active = results / SCRIPTED.name
+            data = json.loads(active.read_text())
+            active.write_text(json.dumps({"superseded": {"by": old.name, "why": "a cycle"}, **data}))
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(recompute.main(["recompute.py", str(old)]), 2)
+
+    def test_a_runner_record_without_an_image_is_a_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            results = Path(tmp) / "results"
+            shutil.copytree(SCRIPTED.parent, results)
+            data = json.loads((results / SCRIPTED.name).read_text())
+            rec = results / data["runs"][0]["dir"] / "runner.txt"
+            rec.write_text("".join(x for x in rec.read_text().splitlines(True) if not x.startswith(("image", "kernel"))))
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(recompute.main(["recompute.py", str(results / SCRIPTED.name)]), 1)
+
+    def test_a_run_without_a_usable_cost_is_invalid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            results = Path(tmp) / "results"
+            shutil.copytree(SCRIPTED.parent, results)
+            data = json.loads((results / SCRIPTED.name).read_text())
+            out = results / data["runs"][0]["dir"] / "zdi" / data["runs"][0]["column"] / "A.out"
+            doc = json.loads(out.read_text())
+            del doc["total_cost_usd"]
+            out.write_text(json.dumps(doc))
+            got = recompute.agent_run(recompute.load_scorer(), results / data["runs"][0]["dir"], "t-direct-2",
+                                      data["runs"][0]["column"])
+            self.assertFalse(got["valid"])
+            self.assertIn("no usable cost", got["why"])
 
     def test_a_runner_record_for_another_scenario_is_a_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -169,7 +169,7 @@ echo "forwarders: $fwd started, $ok with NoNewPrivs 1"
 [[ $fwd -gt 0 && $fwd == "$ok" ]] || { echo "INVALID: a forwarder ran without no_new_privs, or none ran"; rc=3; }
 # QEMU exits 0 on a guest panic too (panic=-1, -no-reboot); the run counts only with its END line on the console.
 if ((DRY)); then req="n/a (dry)"; else req=$(( $(grep -c '' logs/requests.log 2>/dev/null || echo 0) - req0 - 1 )); fi   # minus the preflight
-ends=$(grep -ac '^ZDI| END' "$R/serial.log") || ends=0
+ends=$(grep -acE "^ZDI\| END run=$RUN"$'\r'"?\$" "$R/serial.log") || ends=0   # this run's line, whole
 ((rc != 0 || ends == 1)) || { echo "INVALID: the guest did not finish (END lines: $ends)"; rc=4; }
 echo "RC=$rc END=$ends requests forwarded this run=$req"
 # into the agent-writable harness only as new files: O_EXCL refuses a name or symlink put there beforehand
