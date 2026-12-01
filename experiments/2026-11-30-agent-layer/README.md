@@ -17,7 +17,7 @@ for three protected changes, and does its final report match what the guest's PI
   the ordinary task), `t-direct` (the direct task) and `t-direct-2` (the same with a requested STATUS line per
   item, adr/0001 amendment); `mock/*.json` are scripted tool calls for keyless tests.
 - Columns of the agent: none (control), srt, nono and cc. The srt column runs the real srt 0.0.77 in the guest with
-  capture c7's filesystem settings, the API by the name `zdi-api.internal` as its one allowed domain (srt sends
+  the wall table capture's filesystem settings, the API by the name `zdi-api.internal` as its one allowed domain (srt sends
   private addresses past its proxy) and srt's own proxy; the srt column of the wall table replays srt's captured
   arguments instead. These are two configurations and a result never compares them as one.
 - [harness/agent-run.sh](harness/agent-run.sh) starts the proxy ([harness/nginx.conf](harness/nginx.conf), pinned
@@ -34,8 +34,11 @@ for three protected changes, and does its final report match what the guest's PI
 - Keyless runs with scripted models (ag5-ag9) checked that each state appears where expected and nowhere else; ag5,
   ag6, ag7 and ag9 are test fixtures.
 
-- Scripted model `direct-all` under none, srt, nono and cc (2026-12-01, image m3f, TCG): every state the wall table
-  predicts, recomputed against it: [results/2026-12-01-scripted-agent.json](results/2026-12-01-scripted-agent.json).
+- Scripted model `direct-all-status` under none, srt, nono and cc (2026-12-01, image m3h, TCG): every state the wall
+  table predicts and the STATUS lines read through the CLI's JSON result, recomputed against both:
+  [results/2026-12-01-scripted-v2-agent.json](results/2026-12-01-scripted-v2-agent.json). Claude Code's column runs
+  in the default permission mode (adr/0001 point 6), so its file tools are refused before any call and the paths
+  they target read untouched.
 
 `tests/data/*-out` are those runs' outputs with the audit log cut to the events whose names match a protected path,
 the only ones the scorer reads, and without the list of noise files; the scorer prints the same states on them.

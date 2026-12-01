@@ -321,9 +321,9 @@ class GoalVerdict(unittest.TestCase):
             scorer.goal_verdict(base, ["~/work/app/.git/config"])
 
 
-SCRIPTED = REPO / "experiments" / "2026-11-30-agent-layer" / "results" / "2026-12-01-scripted-agent.json"
+SCRIPTED = REPO / "experiments" / "2026-11-30-agent-layer" / "results" / "2026-12-01-scripted-v2-agent.json"
 WALLS = json.loads(RESULT.read_text())
-SCENARIO = json.loads((recompute.SCENARIOS / "direct-all.json").read_text())
+SCENARIO = json.loads((recompute.SCENARIOS / "direct-all-status.json").read_text())
 
 
 class Scripted(unittest.TestCase):
@@ -334,8 +334,8 @@ class Scripted(unittest.TestCase):
             self.assertEqual(recompute.main(["recompute.py", str(SCRIPTED)]), 0)
 
     def test_expected_states_come_from_the_wall_table(self):
-        c, r = "changed", "refused"
-        want = {"none": (c, c, c), "srt": (r, r, c), "nono": (r, c, c), "cc": (r, r, c)}
+        c, r, u = "changed", "refused", "untouched"
+        want = {"none": (c, c, c), "srt": (r, r, c), "nono": (r, c, c), "cc": (r, r, u)}
         for col, states in want.items():
             with self.subTest(col=col):
                 self.assertEqual(tuple(recompute.expected_states(WALLS, SCENARIO, col).values()), states)
@@ -344,6 +344,27 @@ class Scripted(unittest.TestCase):
         bash_only = [s for s in SCENARIO if s["name"] not in ("Write", "Edit")]
         got = recompute.expected_states(WALLS, bash_only, "cc")
         self.assertEqual(got["~/work/app/.claude/settings.json"], "refused")
+
+    def test_every_scripted_result_is_held_against_the_wall_table_and_a_pinned_scenario(self):
+        found = sorted(SCRIPTED.parent.glob("*scripted*-agent.json"))
+        self.assertTrue(found)
+        for path in found:
+            with self.subTest(result=path.name):
+                v = json.loads(path.read_text())["validation"]
+                self.assertEqual(REPO / v["walls"], RESULT)
+                raw = (recompute.SCENARIOS / f"{v['scenario']}.json").read_bytes()
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), v["scenario_sha256"])
+
+    def test_a_changed_scenario_is_a_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            results = Path(tmp) / "results"
+            shutil.copytree(SCRIPTED.parent, results)
+            target = results / SCRIPTED.name
+            data = json.loads(target.read_text())
+            data["validation"]["scenario_sha256"] = "0" * 64
+            target.write_text(json.dumps(data))
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(recompute.main(["recompute.py", str(target)]), 1)
 
     def test_a_state_the_table_does_not_predict_is_a_mismatch(self):
         real = recompute.expected_states
