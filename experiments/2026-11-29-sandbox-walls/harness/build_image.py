@@ -185,8 +185,11 @@ def main():
     for lib in libs_of("/usr/bin/node"):
         with_libs(lib, seen)
     with_libs("/usr/bin/rg", seen)   # srt scans for its mandatory deny paths with ripgrep
+    with_libs("/usr/bin/which", seen)   # and finds rg, bwrap and socat by running which(1)
     settings = json.load(open(os.path.join(HERE, "capture-" + CAPTURE, "config.json")))
-    settings["network"]["allowedDomains"] = ["10.0.2.100"]   # the proxy's address; nothing else in the guest
+    settings["network"]["allowedDomains"] = ["zdi-api.internal"]   # the host proxy's name (etc/hosts); nothing else
+    for port in ("httpProxyPort", "socksProxyPort"):   # set, they make srt use an outside proxy instead of its own
+        del settings["network"][port]
     write("usr/share/zdi/srt-agent-settings.json", json.dumps(settings, indent=1, sort_keys=True) + "\n")
     args, placeholders, nops = srt_args()
     write("usr/share/zdi/srt.args", args)
@@ -243,7 +246,9 @@ def main():
     write("init", init, 0o755)
     write("etc/passwd", "root:x:0:0:root:/:/usr/bin/bash\ndev:x:1000:1000:dev:/home/dev:/usr/bin/bash\n")
     write("etc/group", "root:x:0:\ndev:x:1000:\n")
-    write("etc/hosts", "127.0.0.1 localhost\n")
+    # srt keeps private addresses out of its proxy (NO_PROXY 10.0.0.0/8), so its agent column names the API by a
+    # reserved private-use name that its proxy resolves here and filters by domain
+    write("etc/hosts", "127.0.0.1 localhost\n10.0.2.100 zdi-api.internal\n")
     # Attempts layer: auditd writes to a root-only file under /run that PID 1 slices per row (agent layer, adr/0001).
     write("etc/audit/auditd.conf", "".join(f"{k} = {v}\n" for k, v in (
         ("local_events", "yes"), ("write_logs", "yes"), ("log_file", "/run/audit/audit.log"), ("log_group", "root"),
