@@ -1,0 +1,3 @@
+# what repro/build.sh must print; the image workflow fails on any other value
+image 2ef3232bade17518e3580a937e9d8f0346bc4e0e20d299d133c89e07c5285de4
+kernel a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a

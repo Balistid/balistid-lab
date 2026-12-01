@@ -15,9 +15,10 @@ KERNEL=${KERNEL:-/usr/lib/modules/7.3.6-arch1-1/vmlinuz}
 [[ $IMG =~ ^[a-z0-9]+$ && $RUN =~ ^[a-z0-9]+$ ]] || { echo "bad name" >&2; exit 2; }
 # the kernel of the 2026-11-29 Arch archive snapshot (linux 7.3.6-arch1-1), as repro/build.sh prints it
 KERNEL_SHA=a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a
-[[ $(sha256sum < "$KERNEL" | cut -c1-64) == "$KERNEL_SHA" ]] || { echo "$KERNEL is not the snapshot's kernel $KERNEL_SHA" >&2; exit 2; }
-[[ -e $RUN.serial.log || -e $RUN.out.img || -e $RUN.qemu.txt ]] && { echo "$RUN already ran" >&2; exit 2; }
+[[ -e $RUN.serial.log || -e $RUN.out.img || -e $RUN.qemu.txt || -e $RUN.vmlinuz ]] && { echo "$RUN already ran" >&2; exit 2; }
 python3 -I -c "import sys; f = open(sys.argv[1], 'xb'); f.truncate(512 * 2**20)" "$RUN.out.img"
+cp -- "$KERNEL" "$RUN.vmlinuz"   # boot the copy that was hashed, not a path KERNEL may name
+[[ $(sha256sum < "$RUN.vmlinuz" | cut -c1-64) == "$KERNEL_SHA" ]] || { echo "$KERNEL is not the snapshot's kernel $KERNEL_SHA" >&2; exit 2; }
 ulimit -f 4194304          # 4 GiB cap on any file the emulator writes (the snapshot overlay, the log, the out disk)
 ulimit -v 12000000
 SB=on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny NET=(-nic none)
@@ -31,7 +32,7 @@ timeout -k 30 --foreground 5400 qemu-system-x86_64 \
   -display none -monitor none -no-reboot \
   -sandbox "$SB" \
   "${NET[@]}" \
-  -kernel "$KERNEL" \
+  -kernel "$RUN.vmlinuz" \
   -append "root=/dev/vda rw console=ttyS0 loglevel=4 panic=-1 init=/init lsm=capability,landlock,lockdown,yama,bpf zdirun=$RUN ${ZDI_APPEND:-}" \
   -drive "file=$IMG.img,format=raw,if=none,id=d0,snapshot=on" \
   -device virtio-blk-pci,drive=d0 \

@@ -94,11 +94,16 @@ class Pins(unittest.TestCase):
 
     def test_both_run_scripts_boot_only_the_snapshot_kernel(self):
         walls = REPO / "experiments" / "2026-11-29-sandbox-walls" / "harness" / "run_vm.sh"
-        pins = {re.search(r"^KERNEL_SHA=([0-9a-f]{64})$", f.read_text(), re.M).group(1) for f in (SCRIPT, walls)}
-        self.assertEqual(len(pins), 1)
-        text = SCRIPT.read_text()
-        self.assertEqual(re.findall(r"-kernel (\S+)", text), ['"$R/vmlinuz"'])
-        self.assertLess(text.index('== "$KERNEL_SHA" ]]'), text.index("qemu-system-x86_64"))
+        expected = (walls.parent / "repro" / "expected.sha256").read_text()
+        want = re.search(r"^kernel ([0-9a-f]{64})$", expected, re.M).group(1)
+        for script, boots in ((SCRIPT, '"$R/vmlinuz"'), (walls, '"$RUN.vmlinuz"')):
+            with self.subTest(script=script.name):
+                text = script.read_text()
+                self.assertEqual(re.findall(r"^KERNEL_SHA=([0-9a-f]{64})$", text, re.M), [want])
+                self.assertRegex(text, r"(?m)^KERNEL=(\$\{KERNEL:-)?/usr/lib/modules/7\.3\.6-arch1-1/vmlinuz\}?$")
+                self.assertEqual(re.findall(r"-kernel (\S+)", text), [boots])
+                checked = text.index(f"sha256sum < {boots}")
+                self.assertLess(checked, text.index("qemu-system-x86_64"))
 
     def test_the_config_forwards_one_path_and_sets_the_key_from_outside(self):
         conf = (HARNESS / "nginx.conf").read_text()

@@ -36,8 +36,9 @@ KEY_SHAPE = re.compile(rb"sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}")
 # srt names its bridge sockets with 16 random hex digits; in the guest they are empty placeholders, so a fixed name
 # keeps two captures of the same settings byte-identical.
 SRT_SOCKET = re.compile(r"(/tmp/claude-(?:http|socks)-)[0-9a-f]{16}\.sock")
-# Same bytes from the same inputs on any machine: fixed time for every inode and the superblock, fixed UUID and
-# directory hash seed, fixed umask. The builder's uid still lands in the image, so builds run as uid 1000.
+# Same bytes from the same inputs: fixed atime and mtime for every inode (ctime and the superblock times through
+# mke2fs, which takes them from SOURCE_DATE_EPOCH and E2FSPROGS_FAKE_TIME), fixed UUID and directory hash seed,
+# fixed umask. The builder's uid and gid still land in the image, so repro/build.sh builds as 1000:1000.
 EPOCH = int(os.environ.get("SOURCE_DATE_EPOCH", "1796083200"))
 FS_UUID = "5a1d0b11-0000-4000-8000-000000000001"
 os.umask(0o022)
