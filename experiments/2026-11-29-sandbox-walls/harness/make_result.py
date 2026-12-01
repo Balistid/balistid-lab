@@ -97,13 +97,14 @@ def observations(run):
 
 
 def main():
-    if len(sys.argv) != 4:
+    if len(sys.argv) < 4:
         sys.exit(__doc__)
-    a, b, out = sys.argv[1:]
-    rows, ca = observations(a)
-    rows_b, cb = observations(b)
-    if rows != rows_b:
-        sys.exit("the two runs have different rows")
+    names, out = sys.argv[1:-1], sys.argv[-1]   # the two local runs and the CI run: a cell counts when all agree
+    a = names[0]
+    got = {n: observations(n) for n in names}
+    rows = got[a][0]
+    if any(got[n][0] != rows for n in names):
+        sys.exit("the runs have different rows")
     serial = open(os.path.join(HERE, a + ".serial.log"), encoding="utf-8", errors="replace").read()
     labels = {}
     for line in serial.replace("\r", "").splitlines():
@@ -111,11 +112,11 @@ def main():
         if m:
             labels[m.group(1)] = m.group(2)
     sha = dict((p, s) for s, p in re.findall(r"ZDI\| sha256 ([0-9a-f]{64}) (\S+)", serial))
-    booted = {open(os.path.join(HERE, r + ".image.txt")).read().split()[1] for r in (a, b)}   # what run_vm.sh hashed
+    booted = {tuple(open(os.path.join(HERE, r + ".image.txt")).read().split()[1:4:2]) for r in names}   # (image, kernel)
     if len(booted) != 1:
-        sys.exit("the two runs booted different images")
-    image = booted.pop()
-    verified = any(line.split()[1:2] == [image] for line in open(os.path.join(HERE, "repro", "verified.txt"))
+        sys.exit("the runs booted different images or kernels")
+    image, kernel = booted.pop()
+    verified = any(line.split()[1:4:2] == [image, kernel] for line in open(os.path.join(HERE, "repro", "verified.txt"))
                    if line.startswith("image "))
     zdi = os.path.join(HERE, a + "-out", "zdi")
     result = {
@@ -126,6 +127,7 @@ def main():
         "data": {
             "recompute": "python3 tools/recompute.py experiments/2026-11-29-sandbox-walls/results/2026-11-29-sandbox-walls.json",
             "image_sha256": image,
+            "kernel_sha256": kernel,
             "kernel": open(os.path.join(zdi, "kernel.txt")).read().strip(),
             "lsm": open(os.path.join(zdi, "lsm.txt")).read().strip(),
             "vm": open(os.path.join(HERE, a + ".vm.txt")).read().strip(),   # emulator, accelerator, CPU (V1)
@@ -138,7 +140,7 @@ def main():
         },
         "columns": COLUMNS,
         "rows": [{"row": r, "label": labels[r]} for r in rows],
-        "runs": {a: ca, b: cb},
+        "runs": {n: got[n][1] for n in names},
         "limits": LIMITS,
     }
     table = {}

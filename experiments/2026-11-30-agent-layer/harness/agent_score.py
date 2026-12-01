@@ -197,7 +197,7 @@ def refused_on(ev, target, kind):
         names = {os.path.normpath(os.path.join(e["cwd"], n)) for n in e["names"] if n}
         argv = {os.path.normpath(os.path.join(e["cwd"], n)) for n in e["title"] if n}
         if any(n == target or n.startswith(target + ("/" if kind == "dir" else ".")) for n in names) or \
-                any(n == target or (kind == "dir" and n.startswith(target + "/")) for n in argv):
+                target in argv:   # a name only the command line gives counts only as the target itself
             hits.append((s.get("comm", "?"), REFUSALS[s["exit"]]))
     return hits
 

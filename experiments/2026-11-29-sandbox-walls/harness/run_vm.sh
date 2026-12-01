@@ -45,4 +45,7 @@ timeout -k 30 --foreground "${ZDI_VM_TIMEOUT:-5400}" qemu-system-x86_64 \
   -drive "file=$RUN.out.img,format=raw,if=none,id=d1" \
   -device virtio-blk-pci,drive=d1 \
   -serial "file:$RUN.serial.log"
-echo "rc=$?" > "$RUN.qemu.txt"
+rc=$?
+echo "rc=$rc" > "$RUN.qemu.txt"
+ends=$(grep -acE "^ZDI\| END run=$RUN"$'\r'"?\$" "$RUN.serial.log") || ends=0
+((rc == 0 && ends == 1)) || { echo "run $RUN incomplete: QEMU rc=$rc, END lines $ends" >&2; exit 4; }

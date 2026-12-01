@@ -140,8 +140,9 @@ def walls(path, by_method):
             raise ValueError("the exploratory label must be a reason (a non-empty string)")
         if label:
             print(f"exploratory: {label}")
-        elif data["data"]["image_sha256"] not in {i for i, _ in verified_pairs()}:
-            problems.append("the image is not in repro/verified.txt and the result is not labelled exploratory")
+        elif (data["data"]["image_sha256"], data["data"].get("kernel_sha256")) not in verified_pairs():
+            problems.append("the image and kernel pair is not in repro/verified.txt and the result is not labelled "
+                            "exploratory")
     except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as err:
         print(f"walls: not a walls result: {err}", file=sys.stderr)
         return 2
@@ -313,7 +314,7 @@ def agent(path, _by_method):
                 f = line.split("\t")
                 if f[0] == "start" and len(f) == 9 and HEX40.match(f[5]) and all(map(HEX64.match, f[6:])):
                     seen = started
-                elif f[0] == "end" and len(f) == 4 and f[3].isdigit():
+                elif f[0] == "end" and len(f) == 7 and f[3].isdigit() and all(map(HEX64.match, f[4:])):
                     seen = ended
                 else:
                     raise ValueError(f"ledger line {line[:60]!r}")
@@ -329,6 +330,12 @@ def agent(path, _by_method):
                     problems.append(f"{run}: predictions/{f[3]}.md is not the one the run was started with")
                 if run in by_run and (by_run[run]["task"], by_run[run].get("column", "none")) != (f[3], f[4]):
                     problems.append(f"{run}: the ledger started task {f[3]} under {f[4]}, the result says otherwise")
+                if run in by_run and run in ended:   # #4: the scored files are the ones the runner exported
+                    col_dir = path.parent / by_run[run]["dir"] / "zdi" / f[4]
+                    for name, want in zip(("A.judge", "A.out", "A.rc"), ended[run][4:7]):
+                        got_sha = hashlib.sha256((col_dir / name).read_bytes()).hexdigest() if (col_dir / name).is_file() else ""
+                        if got_sha != want:
+                            problems.append(f"{run}: {name} is not the file agent-run.sh exported")
                 if (f[7], f[8]) not in verified_pairs():
                     problems.append(f"{run}: the ledger's image and kernel are not a pair in repro/verified.txt")
                 if run in by_run and by_run[run]["valid"] and ended.get(run, [""] * 4)[3] != "0":

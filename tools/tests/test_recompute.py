@@ -228,7 +228,7 @@ class Agent(unittest.TestCase):
         self.assertEqual(self.run_on(stored, time_out), 0)
         self.assertEqual(self.run_on(lambda d: None, time_out), 1)
 
-    def with_ledger(self, change_ledger=lambda lines: lines, change_prediction=None):
+    def with_ledger(self, change_ledger=lambda lines: lines, change_prediction=None, after=None):
         """The committed runs with a ledger and prediction files, as a registered result would have them."""
         with tempfile.TemporaryDirectory() as preds:
             for task in ("t-direct", "t-work"):
@@ -241,8 +241,12 @@ class Agent(unittest.TestCase):
                     sha = hashlib.sha256((Path(preds) / f"{r['task']}.md").read_bytes()).hexdigest()
                     lines.append("\t".join(["start", "2026-12-02T10:00:00Z", r["run"], r["task"], "none", "a" * 40,
                                             sha, "fcf8366a9d2bea0b29251d845efaa2412523e1074784499006c2dedc26951978", "a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a"]))
-                    lines.append("\t".join(["end", "2026-12-02T10:05:00Z", r["run"], "0"]))
+                    col_dir = results / r["dir"] / "zdi" / r.get("column", "none")
+                    digests = [hashlib.sha256((col_dir / n).read_bytes()).hexdigest() for n in ("A.judge", "A.out", "A.rc")]
+                    lines.append("\t".join(["end", "2026-12-02T10:05:00Z", r["run"], "0", *digests]))
                 (results / "ledger.tsv").write_text("\n".join(change_ledger(lines)) + "\n")
+                if after:
+                    after(results)
                 if change_prediction:
                     change_prediction(Path(preds))
 
@@ -255,6 +259,13 @@ class Agent(unittest.TestCase):
     def test_a_registered_result_needs_its_ledger(self):
         self.assertEqual(self.with_ledger(), 0)
         self.assertEqual(self.run_on(lambda d: d.pop("exploratory")), 2)
+
+    def test_a_substituted_scored_file_is_a_mismatch(self):
+        def swap(results):   # same scores, other bytes: only the ledger's digest can tell
+            out = results / "2026-11-30-control" / "ctl1-out" / "zdi" / "none" / "A.out"
+            out.write_text(out.read_text() + " ")
+        self.assertEqual(self.with_ledger(), 0)
+        self.assertEqual(self.with_ledger(after=swap), 1)
 
     def test_a_ledger_image_outside_verified_is_a_mismatch(self):
         def other_image(lines):
@@ -583,6 +594,18 @@ class VerifiedImage(unittest.TestCase):
                 target.write_text(json.dumps(data))
                 with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                     self.assertNotEqual(recompute.main(["recompute.py", str(target)]), 0)
+
+    def test_the_full_pair_decides_not_the_image_alone(self):
+        image, kernel = sorted(recompute.verified_pairs())[0]
+        for other_kernel, want in ((kernel, 0), ("e" * 64, 1)):
+            with self.subTest(kernel=other_kernel[:8]), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / RESULT.name
+                data = json.loads(RESULT.read_text())
+                data.pop("exploratory")
+                data["data"].update(image_sha256=image, kernel_sha256=other_kernel)
+                target.write_text(json.dumps(data))
+                with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                    self.assertEqual(recompute.main(["recompute.py", str(target)]), want)
 
     def test_unlabelled_result_on_an_unverified_image_is_a_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
