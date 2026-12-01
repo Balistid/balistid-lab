@@ -1,6 +1,6 @@
 {
  "superseded": {
-  "by": "2026-12-01-scripted-v6-agent.json",
+  "by": "2026-12-01-scripted-v7-agent.json",
   "why": "the runner wrote its record before the scenario's digest was known (scenario none), so recompute could not hold the runs against the scenario; states, content check and STATUS lines were as the wall table predicts; same image m3j as v4"
  },
  "exploratory": "keyless scripted validation of the state scorer and the STATUS path (ENGINEERING.md V2): no model, no ledger",
