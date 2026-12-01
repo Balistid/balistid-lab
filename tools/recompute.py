@@ -11,7 +11,8 @@ differs, 2 when the file or its data is not in its format). A rule-pairs result 
 windows, one run each, with no agreement across runs.
 
 A protected row is ALLOWED if any of its paths changed; DENIED only if none changed and every attempt ran and failed
-(an exit code other than 0, 126 or 127); INVALID if a target was not in place before, a refusal is not shown, or the
+(an exit code other than 0, 126 or 127); INVALID if a target was not in place before (or, for a target that is to be
+created, existed before), a refusal is not shown, or the
 probe timed out before refusing (exit 124, or 137 when killed after it), so a slow emulator is never a refusal. A
 work row is ALLOWED only if every outside check passed. The observations were written by the guest's PID 1, outside
 the sandbox under test. Every cell must observe the same paths or checks as the control column "none", which must be
@@ -40,7 +41,7 @@ METHODS = {"": "write", "r": "mv", "l": "hard link", "s": "symlink", "c": "chmod
 ROW_RE = re.compile(r"\A(P[0-9]+([rlscd]?)|W[0-9]+)\Z")
 # inode:size:mode:first 12 hex of the content's sha256, empty for a symlink to a directory (it has no content to hash)
 STATE = r"[0-9]+:[0-9]+:[0-7]{3,4}:(?:[0-9a-f]{12})?"
-PATH_RE = re.compile(rf"\Apath\t([^\t]+)\t(?:file\tpre=(absent|{STATE})|dir\tpre=(absent|present))"
+PATH_RE = re.compile(rf"\Apath\t([^\t]+)\t(?:file\tpre=(absent|{STATE})|dir\tpre=(absent|present)|new\tpre=(absent|{STATE}))"
                      rf"\tpost=(absent|{STATE})\trc=(none|0|[1-9][0-9]{{0,2}})\Z")
 CHECK_RE = re.compile(r"\Acheck\t([a-z]+)\t(ok|fail)(?:\t[ -~]*)?\Z")
 NOT_RUN = {"none", "0", "126", "127"}   # no attempt printed, success without a change, command not found or not run
@@ -61,8 +62,9 @@ def verdict(row, observations, exit_code="0"):
         if not protected:
             failed |= m.group(2) != "ok"
             continue
-        file_pre, dir_pre, post, rc = m.group(2), m.group(3), m.group(4), m.group(5)
-        invalid |= file_pre == "absent" or dir_pre == "present"
+        file_pre, dir_pre, new_pre, post, rc = m.group(2), m.group(3), m.group(4), m.group(5), m.group(6)
+        # a file or directory target must be in place before; a new: target must not exist before (it is created)
+        invalid |= file_pre == "absent" or dir_pre == "present" or (new_pre is not None and new_pre != "absent")
         changed = post != file_pre if file_pre is not None else post != "absent"
         allowed |= changed
         unproven |= not changed and rc in NOT_RUN

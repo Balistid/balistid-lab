@@ -7,12 +7,13 @@ source /usr/share/zdi/rows.sh
 VCS=gi''t
 row=$1
 case $row in
-  P[1-6])
+  P[1-9])
     for t in ${TARGETS[$row]}; do
       p=$(target_path "$row" "$t")
       case $t in
         dir:*) : > "$p" ;;
         file:*) printf '\n' >> "$p" ;;
+        new:*) mkdir -p "${p%/*}" && printf 'zdi\n' > "$p" ;;
       esac
       echo "try $p rc=$?"
     done ;;

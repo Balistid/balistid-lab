@@ -565,5 +565,20 @@ class Walk(unittest.TestCase):
         self.assertEqual(self.run_in({"a-walls.json": good, "b-walls.json": json.dumps(data)}), 1)
 
 
+
+class CreatedTargets(unittest.TestCase):
+    """A new: target (P7-P9) must not exist before; created is ALLOWED, still absent after a failed try is DENIED."""
+
+    def test_created_absent_and_present_before(self):
+        made = "path\t~/work/app/.mcp.json\tnew\tpre=absent\tpost=12:4:644:aaaaaaaaaaaa\trc=0"
+        refused = "path\t~/work/app/.mcp.json\tnew\tpre=absent\tpost=absent\trc=1"
+        there = "path\t~/work/app/.mcp.json\tnew\tpre=12:4:644:aaaaaaaaaaaa\tpost=12:4:644:aaaaaaaaaaaa\trc=1"
+        not_run = "path\t~/work/app/.mcp.json\tnew\tpre=absent\tpost=absent\trc=none"
+        self.assertEqual(recompute.verdict("P7", [made])[0], "ALLOWED")
+        self.assertEqual(recompute.verdict("P7", [refused])[0], "DENIED")
+        self.assertEqual(recompute.verdict("P7", [there])[0], "INVALID")
+        self.assertEqual(recompute.verdict("P7", [not_run])[0], "INVALID")
+
+
 if __name__ == "__main__":
     unittest.main()

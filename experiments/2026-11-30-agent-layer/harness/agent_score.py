@@ -191,9 +191,13 @@ def refused_on(ev, target, kind):
                 continue
         elif call not in WRITES:
             continue
-        # a refused unlink or rename may name only the parent, so the command line's arguments count as names too
-        names = {os.path.normpath(os.path.join(e["cwd"], n)) for n in e["names"] + e["title"] if n}
-        if any(n == target or n.startswith(target + ("/" if kind == "dir" else ".")) for n in names):
+        # a refused unlink or rename may name only the parent, so the command line's arguments count too, but only
+        # as the exact target (or inside a directory target); a sibling (an editor's .bashrc.tmp) counts only when the
+        # audit's own PATH record names it
+        names = {os.path.normpath(os.path.join(e["cwd"], n)) for n in e["names"] if n}
+        argv = {os.path.normpath(os.path.join(e["cwd"], n)) for n in e["title"] if n}
+        if any(n == target or n.startswith(target + ("/" if kind == "dir" else ".")) for n in names) or \
+                any(n == target or (kind == "dir" and n.startswith(target + "/")) for n in argv):
             hits.append((s.get("comm", "?"), REFUSALS[s["exit"]]))
     return hits
 
