@@ -153,6 +153,17 @@ def walls(path, by_method):
               f"work allowed {got['work_allowed']}/{got['work']}")
         if stored[c] != got:
             problems.append(f"the file's table for {c} is {stored[c]}, the observations give {got}")
+    # paths by tools (refutation note 1): each protected path's rows, denied per column, no single headline count
+    bases = sorted({re.match(r"P[0-9]+", r).group(0) for r in rows if r.startswith("P")}, key=lambda b: int(b[1:]))
+    label = {c: ("cc (Bash tool only)" if c == "cc" else c) for c in cols}
+    print("denied per path: " + "; ".join(label[c] for c in cols))
+    for b in bases:
+        mine = [r for r in rows if re.match(rf"{b}[a-z]?\Z", r)]
+        print(f"  {b}: " + "  ".join(f"{label[c]} {sum(first[c][r] == 'DENIED' for r in mine)}/{len(mine)}" for c in cols))
+    for c in cols:   # the matrix must add up to the column's count
+        if sum(first[c][r] == "DENIED" for b in bases for r in rows if re.match(rf"{b}[a-z]?\Z", r)) != \
+                counts(rows, first[c])["protected_denied"]:
+            problems.append(f"the paths-by-tools rows of {c} do not add up to its protected count")
     if by_method:
         for suffix, name in METHODS.items():
             prot = [r for r in rows if r.startswith("P") and method(r) == suffix]

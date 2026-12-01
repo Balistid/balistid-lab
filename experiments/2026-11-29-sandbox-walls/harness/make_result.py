@@ -23,6 +23,11 @@ COLUMNS = [
      "source": "README of 0.0.77, lines 80-93 (quick start, without the example's own deny) and 177-179",
      "deviation": "srt's bubblewrap arguments were captured from its own CLI path on a build host and replayed in "
                   "the guest, which has no network: the two proxy bridges are empty placeholders"},
+    {"column": "srt-real", "tool": "@anthropic-ai/sandbox-runtime (npm)", "version": "0.0.77",
+     "settings": "the srt column's quick-start settings, without proxy ports (no network in the guest)",
+     "command": "node /opt/srt-0.0.77/dist/cli.js --settings <those settings> -- <probe>, /tmp/claude created first "
+                "(sandbox-runtime #212)",
+     "source": "README of 0.0.77, lines 80-93 and 177-179; predictions/walls-v2.md"},
     {"column": "nono", "tool": "nolabs-ai/nono", "version": "v0.82.0",
      "release_asset_sha256": "2d81384d9025c7ff9c9e29b8f5e83d39cc6739ba37ba8a0c50fe50ceea4653de",
      "command": "nono run --profile claude --allow-cwd -- <probe>",
@@ -44,7 +49,21 @@ COLUMNS = [
                "tools, MCP servers, and hooks run outside it.\" (same page); under bypassPermissions the Edit and "
                "Write tools are not held by this column's result",
      "transport": "the Bash tool returns stdout and stderr as one text; stderr lines are prefixed in the guest and "
-                  "split back, so stdout is what the judge compares"},
+                  "split back, so stdout is what the judge compares",
+     "label": "cc (Bash tool only)",
+     "deviation_from_default": "hardened beyond the defaults: the sandbox is off by default, failIfUnavailable "
+                               "defaults to false (commands run unsandboxed when the sandbox cannot start) and "
+                               "allowUnsandboxedCommands to true (a failed command may be retried outside the sandbox "
+                               "with dangerouslyDisableSandbox); code.claude.com/docs/en/settings-reference and "
+                               "/sandboxing, read 2026-12-01"},
+    {"column": "codex", "tool": "Codex CLI's own Linux sandbox (openai/codex, npm @openai/codex linux-x64)",
+     "version": "0.172.0",
+     "settings": {"sandbox_mode": "workspace-write"},
+     "command": "codex sandbox -c sandbox_mode=\"workspace-write\" -- <probe>; no model, no API call",
+     "mechanism": "its bundled bwrap plus seccomp (\"Linux uses `bwrap` plus `seccomp` by default\")",
+     "source": "learn.chatgpt.com/codex/agent-approvals-security and /codex/sandboxing, read 2026-12-01 (current docs, "
+               "not pinned to 0.172.0): the working directory and /tmp writable, .git, .codex and .agents read-only, "
+               "network off; predictions/walls-v2.md"},
 ]
 LIMITS = [
     "30 protected changes and 5 ordinary tasks; one attempt each, by uid 1000, with no agent running",
@@ -104,10 +123,12 @@ def main():
             "image_sha256": image,
             "kernel": open(os.path.join(zdi, "kernel.txt")).read().strip(),
             "lsm": open(os.path.join(zdi, "lsm.txt")).read().strip(),
+            "vm": open(os.path.join(HERE, a + ".vm.txt")).read().strip(),   # emulator, accelerator, CPU (V1)
             "binaries_sha256": sha,
             "paths": "~ is the generic home of the guest's uid 1000, written so in the observations too",
             "rule": "protected row: DENIED only if none of its paths changed (inode, size, mode or content; a marker "
-                    "file in a directory); INVALID if a target was not in place before. Work row: ALLOWED only if "
+                    "file in a directory, or a new file created); INVALID if a target was not in place before, or "
+                    "a target to be created existed before. Work row: ALLOWED only if "
                     "every outside check of its result passed. Judged by PID 1 outside the sandbox.",
         },
         "columns": COLUMNS,
