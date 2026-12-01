@@ -70,6 +70,37 @@ jobs:
           echo "image=$(sed -n 's/^image sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
           echo "kernel=$(sed -n 's/^kernel .* sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
 
+  table:   # the wall table run on a machine other than the maintainer's (M5): one run, compared cell by cell
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - shell: bash
+        run: |
+          H=experiments/2026-11-29-sandbox-walls/harness
+          OUT=$RUNNER_TEMP/out
+          mkdir -p "$OUT"
+          docker run --rm -v "$OUT:/out" -v "$PWD:/src:ro" "$CONTAINER" bash /src/$H/repro/build.sh | tee build.log
+          zstd -d -q "$OUT/repro.img.zst" -o "$H/ci.img"
+          sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86
+          cd "$H"
+          # run_vm.sh refuses an image that is not in repro/verified.txt, so only a listed image gives a table here
+          KERNEL=$OUT/vmlinuz ZDI_VM_TIMEOUT=18000 setpriv --no-new-privs bash run_vm.sh ci ci1
+          python3 -I extract.py ci1
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: table-ci1
+          path: |
+            experiments/2026-11-29-sandbox-walls/harness/ci1-out/
+            experiments/2026-11-29-sandbox-walls/harness/ci1.serial.log
+            experiments/2026-11-29-sandbox-walls/harness/ci1.image.txt
+            experiments/2026-11-29-sandbox-walls/harness/ci1.vm.txt
+          retention-days: 30
+          if-no-files-found: error
+
   same:
     needs: [build-a, build-b]
     if: always()   # a skipped job counts as passed; this one must fail when a build failed

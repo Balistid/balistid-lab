@@ -38,6 +38,7 @@ if [[ ${1:-} != inner ]]; then
   # copy is made after the build, so it cannot change the image's sha256.
   if [[ -d /out ]]; then
     zstd -q -3 -T0 -f -o /out/repro.img.zst "$H/repro.img"
+    cp /usr/lib/modules/*/vmlinuz /out/vmlinuz   # the snapshot's kernel the image was built against
   fi
   exit 0
 fi
