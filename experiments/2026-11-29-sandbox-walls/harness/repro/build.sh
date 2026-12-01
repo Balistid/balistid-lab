@@ -4,6 +4,7 @@
 # sha256 pins, Claude Code against its signed release manifest. Prints the sha256 of the image and of the kernel.
 # Usage, as root in the container: build.sh            (installs, then runs `build.sh inner` as uid 1000)
 set -euo pipefail
+umask 022   # the caller's umask must not reach the image: modes of every file the build writes land in it
 SNAPSHOT=2026/11/29
 PACKAGES=(linux go git audit bubblewrap socat iproute2 e2fsprogs zstd kmod nodejs npm python gnupg curl util-linux
           findutils diffutils coreutils grep sed tar ripgrep)
@@ -22,7 +23,6 @@ if [[ ${1:-} != inner ]]; then
   pacman -Suu --noconfirm --needed "${PACKAGES[@]}"
   groupadd --gid 1000 builder
   useradd --uid 1000 --gid 1000 --no-create-home --home-dir /work/home builder
-  umask "${BUILD_UMASK:-022}"   # the second CI build varies the outer umask, TZ and LANG; the image must not change
   mkdir -p /work/home
   # only tracked files: an untracked or ignored file in the checkout must not reach the image
   git -c safe.directory='*' -C /src ls-files -z -- experiments/2026-11-29-sandbox-walls/harness \

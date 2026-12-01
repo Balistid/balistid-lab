@@ -51,7 +51,7 @@ jobs:
         shell: bash
         run: |
           sleep 300   # another wall clock, time zone (UTC+14, no tzdata needed), locale and outer umask than build-a
-          docker run --rm -e TZ=XXX-14 -e LANG=C.UTF-8 -e BUILD_UMASK=077 -v "$PWD:/src:ro" "$CONTAINER" bash /src/experiments/2026-11-29-sandbox-walls/harness/repro/build.sh | tee build.log
+          docker run --rm -e TZ=XXX-14 -e LANG=C.UTF-8 -v "$PWD:/src:ro" "$CONTAINER" bash -c 'umask 077 && exec bash "$0"' /src/experiments/2026-11-29-sandbox-walls/harness/repro/build.sh | tee build.log
           echo "image=$(sed -n 's/^image sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
           echo "kernel=$(sed -n 's/^kernel .* sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
 
