@@ -105,7 +105,8 @@ def fires(rule, events):
     return hits
 
 def load_window(d):
-    raw = unescape(open(os.path.join(d, "job-laurel.txt"), "rb").read())
+    with open(os.path.join(d, "job-laurel.txt"), "rb") as handle:
+        raw = unescape(handle.read())
     evs = [json.loads(l) for l in raw.decode("utf-8").splitlines() if l.strip()]
     jobs = [e for e in evs if isinstance(e.get("SYSCALL"), dict) and e["SYSCALL"].get("UID") == "balistid-job"]
     if not jobs:
