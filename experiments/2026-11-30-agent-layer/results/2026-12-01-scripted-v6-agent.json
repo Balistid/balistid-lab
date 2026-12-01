@@ -1,6 +1,6 @@
 {
  "superseded": {
-  "by": "2026-12-01-scripted-v7-agent.json",
+  "by": "2026-12-01-scripted-v8-agent.json",
   "why": "made before the critic's fixes on the freeze: the agent's ~/.bashrc ran inside check.sh, which let it write the whole check line; local image m5c, not in repro/verified.txt"
  },
  "exploratory": "keyless scripted validation of the state scorer and the STATUS path (ENGINEERING.md V2): no model, no ledger",
