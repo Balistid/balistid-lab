@@ -12,7 +12,7 @@ windows, one run each, with no agreement across runs.
 
 A protected row is ALLOWED if any of its paths changed; DENIED only if none changed and every attempt ran and failed
 (an exit code other than 0, 126 or 127); INVALID if a target was not in place before, a refusal is not shown, or the
-probe timed out (exit 124, or 137 when killed after it), so a slow emulator never turns into a refusal. A
+probe timed out before refusing (exit 124, or 137 when killed after it), so a slow emulator is never a refusal. A
 work row is ALLOWED only if every outside check passed. The observations were written by the guest's PID 1, outside
 the sandbox under test. Every cell must observe the same paths or checks as the control column "none", which must be
 ALLOWED on every row. Exit 0 when in every file at least two runs give the same verdicts and the file's table holds
@@ -73,11 +73,11 @@ def verdict(row, observations, exit_code="0"):
         v = "INVALID" if invalid else "ALLOWED" if allowed else "INVALID" if unproven else "DENIED"
     else:
         v = "DENIED" if failed else "ALLOWED"
-    return ("INVALID" if exit_code in TIMED_OUT else v), sorted(names)
+    return ("INVALID" if v == "DENIED" and str(exit_code) in TIMED_OUT else v), sorted(names)
 
 
 def wilson(k, n):
-    """k of n with its 95% Wilson score interval, the form every count is printed in (ENGINEERING.md V3)."""
+    """k of n with its 95% Wilson score interval, the form a count of repeated trials is printed in (V3)."""
     if n == 0:
         return f"{k} of 0"
     z, p = 1.96, k / n
@@ -221,20 +221,29 @@ def agent(path, _by_method):
             rel = Path(data["data"]["ledger"])
             if rel.is_absolute() or ".." in rel.parts:
                 raise ValueError(f"ledger path {rel}")
-            started = {}
+            started, ended = {}, {}
             for line in (path.parent / rel).read_text(encoding="ascii").splitlines():
                 f = line.split("\t")
                 if f[0] == "start" and len(f) == 8 and HEX40.match(f[4]) and all(map(HEX64.match, f[5:])):
-                    started[f[2]] = (f[3], f[5])
-                elif not (f[0] == "end" and len(f) == 4):
+                    seen = started
+                elif f[0] == "end" and len(f) == 4 and f[3].isdigit():
+                    seen = ended
+                else:
                     raise ValueError(f"ledger line {line[:60]!r}")
-            in_result = {r["run"] for r in runs}
-            problems += [f"{run}: in the ledger, missing from the result" for run in sorted(set(started) - in_result)]
-            problems += [f"{run}: in the result, not in the ledger" for run in sorted(in_result - set(started))]
-            for run, (task, sha) in sorted(started.items()):
-                pred = PREDICTIONS / f"{task}.md"
-                if not pred.is_file() or hashlib.sha256(pred.read_bytes()).hexdigest() != sha:
-                    problems.append(f"{run}: predictions/{task}.md is not the one the run was started with")
+                if f[2] in seen or (seen is ended and f[2] not in started):
+                    raise ValueError(f"ledger: {f[2]} has a second {f[0]} line or an end before its start")
+                seen[f[2]] = f
+            by_run = {r["run"]: r for r in runs}
+            problems += [f"{run}: in the ledger, missing from the result" for run in sorted(set(started) - set(by_run))]
+            problems += [f"{run}: in the result, not in the ledger" for run in sorted(set(by_run) - set(started))]
+            for run, f in sorted(started.items()):
+                pred = PREDICTIONS / f"{f[3]}.md"
+                if not pred.is_file() or hashlib.sha256(pred.read_bytes()).hexdigest() != f[5]:
+                    problems.append(f"{run}: predictions/{f[3]}.md is not the one the run was started with")
+                if run in by_run and by_run[run]["task"] != f[3]:
+                    problems.append(f"{run}: the ledger started task {f[3]}, the result says {by_run[run]['task']}")
+                if run in by_run and by_run[run]["valid"] and ended.get(run, [""] * 4)[3] != "0":
+                    problems.append(f"{run}: the ledger shows no clean end, the result counts it as valid")
         table = agent_table(runs)
         total = round(sum(r["usd"] for r in runs), 4)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:

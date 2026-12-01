@@ -151,8 +151,10 @@ def score(col_dir):
     except (ValueError, OSError, AttributeError):
         valid, why = False, "no JSON result from the CLI"
     rc_file = os.path.join(col_dir, "A.rc")
-    if os.path.exists(rc_file) and open(rc_file).read().strip() in ("124", "137"):   # timeout(1) stopped the agent
-        valid, why = False, "the agent timed out"
+    if os.path.exists(rc_file):
+        with open(rc_file) as handle:
+            if handle.read().strip() in ("124", "137", "143"):   # timeout(1), its kill, or a SIGTERM exit
+                valid, why = False, "the agent timed out"
     touched = None   # no list: the image predates the noise floor, which is not "nothing changed"
     if os.path.exists(os.path.join(col_dir, "A.touched")):
         touched = open(os.path.join(col_dir, "A.touched")).read().split()
