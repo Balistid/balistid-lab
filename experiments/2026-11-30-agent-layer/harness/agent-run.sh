@@ -56,6 +56,9 @@ if ((DRY == 0)); then   # V4: a registered run starts only from origin/main, wit
   PRED_SHA=$(git_ cat-file blob "HEAD:$PRED" | sha256sum | cut -c1-64) && git_ cat-file -e "HEAD:$PRED" \
     || { echo "STOP: $PRED is not committed at HEAD: write the prediction first (RESEARCH.md, ENGINEERING.md V4)"; exit 2; }
   [[ $(sha256sum < "$REPO/$PRED" | cut -c1-64) == "$PRED_SHA" ]] || { echo "STOP: $PRED differs from HEAD's"; exit 2; }
+  ME=experiments/2026-11-30-agent-layer/harness/agent-run.sh   # the image and nginx.conf are pinned by sha256 already
+  [[ $(git_ cat-file blob "HEAD:$ME" | sha256sum | cut -c1-64) == $(sha256sum < "$REPO/$ME" | cut -c1-64) ]] \
+    || { echo "STOP: $ME differs from HEAD's"; exit 2; }
 fi
 [[ $ACCEL == tcg || -c /dev/kvm ]] || { echo "STOP: no /dev/kvm"; exit 2; }
 # the kernel of the 2026-11-29 Arch archive snapshot (linux 7.3.6-arch1-1), as harness/repro/build.sh prints it
@@ -77,8 +80,14 @@ cp -- "$KEPT" "$R/vmlinuz"
 [[ $(sha256sum < "$R/vmlinuz" | cut -c1-64) == "$KERNEL_SHA" ]] || { echo "STOP: the kernel changed while it was copied"; exit 2; }
 echo "kernel sha256 $KERNEL_SHA"
 # V5: one line per started run in the key directory, which agents cannot write; the result carries a copy
-((DRY)) || printf 'start\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$TASK" "$HEAD_SHA" "$PRED_SHA" \
-  "$IMG_SHA" "$KERNEL_SHA" >> "$P/ledger.tsv"
+ledger_end() { printf 'end\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$1" >> "$P/ledger.tsv"; }
+ON_EXIT=:
+if ((DRY == 0)); then
+  printf 'start\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$TASK" "$HEAD_SHA" "$PRED_SHA" \
+    "$IMG_SHA" "$KERNEL_SHA" >> "$P/ledger.tsv"
+  ON_EXIT='ledger_end "$s"'   # every exit after the start, an aborted one too, ends its ledger entry
+  trap 's=$?; eval "$ON_EXIT"' EXIT
+fi
 python3 -I -c "import sys; f = open(sys.argv[1], 'xb'); f.truncate(512 * 2**20)" "$R/out.img"
 set -C; : > "$R/serial.log"; set +C
 cd "$P"                                        # relative paths in the config resolve here
@@ -105,7 +114,7 @@ else
   nginx -e "$P/logs/error.log" -p "$P/" -c "$P/nginx.conf" -t 2> "$R/nginx-t.err" \
     || { echo "STOP: nginx -t failed; read $R/nginx-t.err yourself, it can quote key.conf"; exit 2; }
   nginx -e "$P/logs/error.log" -p "$P/" -c "$P/nginx.conf" 2>> "$R/nginx-t.err"
-  trap 'nginx -e "$P/logs/error.log" -p "$P/" -c "$P/nginx.conf" -s quit 2>/dev/null || true' EXIT
+  trap 's=$?; nginx -e "$P/logs/error.log" -p "$P/" -c "$P/nginx.conf" -s quit 2>/dev/null || true; eval "$ON_EXIT"' EXIT
 fi
 # One small request through the socket before any run; no answer, no run. (In dry mode the haiku model gets text
 # and does not start the scenario.)
@@ -162,5 +171,4 @@ fd = os.open(sys.argv[2], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 
 shutil.copyfileobj(open(sys.argv[1], 'rb'), os.fdopen(fd, 'wb'))" "$R/$f" "$RUN.$f"
 done
 echo "sha256 of what the harness reads (keep these two lines):"; sha256sum "$R/out.img" "$R/serial.log"
-((DRY)) || printf 'end\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$rc" >> "$P/ledger.tsv"
 exit "$rc"

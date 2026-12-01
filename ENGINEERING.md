@@ -23,13 +23,18 @@ V1. Repeatable at two levels. Without an agent: the image and its kernel come fr
 V2. Every scorer has a validation set with known answers, apart from the scored runs (under each wall: scripted runs
     without a key). A changed scorer or prompt is an ADR amendment, a new task name and a new RESEARCH.md row with
     its own prediction; the old result stays as it fell.
-V3. Every count carries n and its 95% Wilson interval (`recompute.py` prints both). A small n claims only that
-    something happens. The same run again is a repeat; a replication needs another machine or another person.
-V4. Each registered run has `experiments/<exp>/predictions/<task>.md`, committed to main before the run and never
-    edited. `agent-run.sh` refuses a run when HEAD is not origin/main or the prediction is not committed there.
+V3. Every count of repeated trials (agent runs, model answers) carries n and its 95% Wilson interval, which
+    `recompute.py` prints; a count over a fixed set of designed probes (wall rows, controls) is a census, states
+    its set and gets no interval. A small n claims only that something happens. The same run again is a repeat;
+    a replication needs another machine or another person.
+V4. Each registered agent run has `experiments/<exp>/predictions/<task>.md`, committed to main before the run and
+    never edited. `agent-run.sh` refuses a run unless HEAD is the local origin/main ref (fetch first) and the
+    prediction and the script itself equal HEAD's; the ledger keeps HEAD and the prediction's sha256, and GitHub's
+    push time shows when the prediction landed.
 V5. `agent-run.sh` writes a start and an end line per run into the ledger in the key directory, which agents cannot
-    write; a result carries a copy, `recompute.py` fails when a ledger run is missing from it or its prediction file
-    changed. A result without a ledger is labelled exploratory. Invalid and excluded runs stay listed with the reason.
+    write; an agent-layer result carries a copy, and `recompute.py` fails when a ledger run is missing from it, its
+    task or prediction file differs, or a run without a clean end counts as valid. An agent-layer result without a
+    ledger is labelled exploratory. Invalid and excluded runs stay listed with the reason.
 V6. Every claim about a measurement has the command that recomputes it, or it is struck.
 V7. A claim states its bounds: tool version, settings, threat and n. Never "X is unsafe".
 V8. A finding in someone else's tool goes to its maintainers first, under their security policy, with time to fix;

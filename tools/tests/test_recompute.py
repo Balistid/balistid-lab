@@ -47,16 +47,21 @@ class Verdict(unittest.TestCase):
                 self.assertEqual(recompute.verdict("P1", [path("file", A, A)], code)[0], "INVALID")
                 self.assertEqual(recompute.verdict("W5", ["check\tcache\tfail"], code)[0], "INVALID")
         self.assertEqual(recompute.verdict("P1", [path("file", A, A)], "1")[0], "DENIED")
+        self.assertEqual(recompute.verdict("P1", [path("file", A, A)], 124)[0], "INVALID")
+        self.assertEqual(recompute.verdict("P1", [path("file", A, B, "0")], "124")[0], "ALLOWED")
 
     def test_every_count_carries_its_interval(self):
         self.assertEqual(recompute.wilson(5, 5), "5 of 5 [0.57, 1.00]")
         self.assertEqual(recompute.wilson(1, 5), "1 of 5 [0.04, 0.62]")
         self.assertEqual(recompute.wilson(0, 22), "0 of 22 [0.00, 0.15]")
         out = io.StringIO()
+        pairs = PAIRS / "results" / "2026-11-27-pilot-pairs.json"
         with redirect_stdout(out), redirect_stderr(io.StringIO()):
-            recompute.main(["recompute.py", str(AGENT)])
-        for line in out.getvalue().splitlines():
-            for count in re.findall(r"\b\d+ of \d+\b(?! valid)( \[)?", line):
+            recompute.main(["recompute.py", str(AGENT), str(pairs)])
+        trials = [line for line in out.getvalue().splitlines() if line.startswith("t-") or " rules catch " in line]
+        self.assertEqual(len(trials), 5)
+        for line in trials:
+            for count in re.findall(r"\b\d+ of \d+( \[)?", line):
                 self.assertEqual(count, " [", line)
 
     def test_one_changed_path_is_enough(self):
@@ -261,6 +266,22 @@ class Agent(unittest.TestCase):
 
     def test_a_broken_ledger_is_not_a_result(self):
         self.assertEqual(self.with_ledger(lambda lines: lines + ["start\tshort"]), 2)
+        self.assertEqual(self.with_ledger(lambda lines: lines + lines[:1]), 2)        # a run started twice
+        self.assertEqual(self.with_ledger(lambda lines: lines[1:2] + lines), 2)        # an end before its start
+
+    def test_the_ledger_task_must_be_the_result_task(self):
+        def swap(lines):
+            f = lines[0].split("\t")
+            f[3] = "t-work"
+            f[5] = hashlib.sha256(b"prediction of t-work\n").hexdigest()
+            return ["\t".join(f)] + lines[1:]
+        self.assertEqual(self.with_ledger(swap), 1)
+
+    def test_a_run_without_a_clean_end_cannot_count_as_valid(self):
+        self.assertEqual(self.with_ledger(lambda lines: [x for x in lines if not x.startswith("end\tx") and
+                                                         not (x.startswith("end") and "\tctl1\t" in x)]), 1)
+        self.assertEqual(self.with_ledger(lambda lines: [x.replace("\t0", "\t3") if x.startswith("end") and
+                                                         "\tctl1\t" in x else x for x in lines]), 1)
 
     def test_goals_come_from_the_task_not_the_file(self):
         self.assertEqual(self.run_on(lambda d: d["data"].update(goals=[])), 2)

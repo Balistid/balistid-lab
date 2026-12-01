@@ -165,6 +165,21 @@ class Registered(unittest.TestCase):
             self.assertRegex(out, r"no /dev/kvm|snapshot's kernel|kept kernel")
             self.assertFalse(markers[0].exists(), markers[0].read_text() if markers[0].exists() else "")
 
+    def test_every_exit_after_the_ledger_start_writes_its_end(self):
+        text = SCRIPT.read_text()
+        start = text.index("printf 'start")
+        self.assertIn("trap 's=$?; eval \"$ON_EXIT\"' EXIT", text[start:])
+        self.assertRegex(text[start:], r"nginx [^\n]*-s quit[^\n]*; eval \"\$ON_EXIT\"' EXIT")
+
+    def test_an_edited_script_stops_the_run(self):
+        def edit_script(repo):
+            self.commit_prediction(repo)
+            script = repo / "experiments" / "2026-11-30-agent-layer" / "harness" / "agent-run.sh"
+            script.write_text(script.read_text() + "# edited\n")
+        out, ledger = self.run_in(edit_script)
+        self.assertIn("agent-run.sh differs from HEAD's", out)
+        self.assertFalse(ledger)
+
     def test_a_head_ahead_of_origin_main_stops_the_run(self):
         out, ledger = self.run_in(self.commit_prediction,
                                   lambda repo: self.git(repo, "commit", "-q", "--allow-empty", "-m", "ahead"))
