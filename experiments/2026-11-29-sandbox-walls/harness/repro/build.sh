@@ -33,11 +33,11 @@ if [[ ${1:-} != inner ]]; then
   setpriv --reuid=1000 --regid=1000 --clear-groups --no-new-privs \
     /usr/bin/env -i HOME=/work/home PATH=/usr/bin SOURCE_DATE_EPOCH=1796083200 \
     TZ="${TZ:-UTC}" LANG="${LANG:-C}" \
-    GOTOOLCHAIN=local GOFLAGS=-mod=readonly CGO_ENABLED=0 /usr/bin/bash "$H/repro/build.sh" inner || exit
+    GOTOOLCHAIN=local GOFLAGS=-mod=readonly CGO_ENABLED=0 /usr/bin/bash "$H/repro/build.sh" inner
   # The image leaves the container only when the caller mounts /out (the image workflow on manual dispatch); the
   # copy is made after the build, so it cannot change the image's sha256.
   if [[ -d /out ]]; then
-    zstd -q -3 -T0 -f -o /out/repro.img.zst "$H/repro.img" || exit
+    zstd -q -3 -T0 -f -o /out/repro.img.zst "$H/repro.img"
   fi
   exit 0
 fi

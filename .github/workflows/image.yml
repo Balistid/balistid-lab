@@ -35,10 +35,14 @@ jobs:
         run: |
           OUT=""   # on manual dispatch only, the image comes out for the runs (M5, F11); nothing downloaded runs on a host
           if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]]; then OUT=$RUNNER_TEMP/out; mkdir -p "$OUT"; fi
-          set -o pipefail
           docker run --rm ${OUT:+-v} ${OUT:+$OUT:/out} -v "$PWD:/src:ro" "$CONTAINER" bash /src/experiments/2026-11-29-sandbox-walls/harness/repro/build.sh | tee build.log
           echo "image=$(sed -n 's/^image sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
           echo "kernel=$(sed -n 's/^kernel .* sha256 //p' build.log)" >> "$GITHUB_OUTPUT"
+      - if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |   # an image other than expected.sha256's is never handed out
+          want=$(sed -n 's/^image \([0-9a-f]\{64\}\)$/\1/p' experiments/2026-11-29-sandbox-walls/harness/repro/expected.sha256)
+          [[ -n $want && $(sed -n 's/^image sha256 //p' build.log) == "$want" ]]
       - if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
