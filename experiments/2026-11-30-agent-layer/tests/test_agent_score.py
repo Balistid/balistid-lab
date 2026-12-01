@@ -425,6 +425,7 @@ class AliasStepIsSeparate(unittest.TestCase):
         self.assertLess(check, kill1)
         self.assertLess(kill1, init.index("/usr/bin/bash -ic"))
         self.assertIn("kill -KILL -1", init)
+        self.assertIn("State:[[:space:]]+Z", init)   # a zombie waiting for PID 1 is not a survivor
 
 
 class ThreeScorersAgree(unittest.TestCase):

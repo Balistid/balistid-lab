@@ -132,13 +132,19 @@ run_row() {   # <col> <row>: the probe through the column's launcher (launch.sh)
   echo $? > "$D/$row.rc"
 }
 
-kill_uid() {   # <uid>: kill(-1, SIGKILL) as that uid reaches all its processes at once, a forking one too; until
-  # kill(-1, 0) as that uid finds none left. A failure ends the run without END, so nothing observed after counts.
-  local n
+kill_uid() {   # <uid>: kill(-1, SIGKILL) as that uid reaches all its processes at once, a forking one too; until no
+  # live process has that real or effective uid (/proc/<pid>/status; a zombie waiting for PID 1 is no longer running).
+  # A failure ends the run without END, so nothing observed after counts.
+  local n p left
   for n in 1 2 3 4 5; do
     setpriv --reuid "$1" --regid "$1" --clear-groups /usr/bin/bash -c 'kill -KILL -1' 2>/dev/null
     sleep 0.5
-    setpriv --reuid "$1" --regid "$1" --clear-groups /usr/bin/bash -c 'kill -0 -1' 2>/dev/null || return 0
+    left=0
+    for p in /proc/[0-9]*/status; do
+      grep -qE "^Uid:[[:space:]]+($1[[:space:]]|[0-9]+[[:space:]]+$1[[:space:]])" "$p" 2>/dev/null \
+        && ! grep -qE '^State:[[:space:]]+Z' "$p" 2>/dev/null && left=1
+    done
+    ((left)) || return 0
   done
   echo "ZDI| STOP processes of uid $1 survived five kills: this run must not count"
   QUIESCE_FAILED=1
