@@ -87,15 +87,25 @@ cp -- "$KEPT" "$R/vmlinuz"
 [[ $(sha256sum < "$R/vmlinuz" | cut -c1-64) == "$KERNEL_SHA" ]] || { echo "STOP: the kernel changed while it was copied"; exit 2; }
 echo "kernel sha256 $KERNEL_SHA"
 # V5: one line per started run in the key directory, which agents cannot write; the result carries a copy
-ledger_end() {   # <rc>: the end line, with the sha256 of A.judge, A.out and A.rc as exported (recompute matches them)
-  local d
-  d=$(python3 -I -c "import hashlib, sys, tarfile
+# the evidence digest: sha256 over "name<TAB>sha256" lines, sorted, of every file under zdi/<column>/ and the shared
+# audit files (absent ones named so), as exported; tools/recompute.py evidence_digest() computes the same from the
+# committed run directory, which a registered result keeps unreduced
+EVIDENCE_PY='import hashlib, sys, tarfile
+h = lambda b: hashlib.sha256(b).hexdigest()
 try:
     t = tarfile.open(sys.argv[1])
-    print(' '.join(hashlib.sha256(t.extractfile(f'zdi/{sys.argv[2]}/' + n).read()).hexdigest() for n in ('A.judge', 'A.out', 'A.rc')))
+    m = {x.name: x for x in t.getmembers() if x.isfile()}
+    pre = "zdi/" + sys.argv[2] + "/"
+    lines = sorted(sys.argv[2] + "/" + n[len(pre):] + "\t" + h(t.extractfile(m[n]).read()) for n in m if n.startswith(pre))
+    for name in ("audit-status.txt", "audit-rules-failed"):
+        lines.append(name + "\t" + (h(t.extractfile(m["zdi/" + name]).read()) if "zdi/" + name in m else "absent"))
+    print(h("\n".join(lines).encode()))
 except Exception:
-    print(' '.join(['0' * 64] * 3))" "$R/out.img" "$COL" 2>/dev/null) || d="$(printf '%064d %064d %064d' 0 0 0)"
-  printf 'end\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$1" "${d// /$'\t'}" >> "$P/ledger.tsv"
+    print("0" * 64)'
+ledger_end() {   # <rc>: the end line, with the evidence digest of what the run exported
+  local d
+  d=$(python3 -I -c "$EVIDENCE_PY" "$R/out.img" "$COL" 2>/dev/null) || d=$(printf '%064d' 0)
+  printf 'end\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$1" "$d" >> "$P/ledger.tsv"
 }
 ON_EXIT=:
 if ((DRY == 0)); then

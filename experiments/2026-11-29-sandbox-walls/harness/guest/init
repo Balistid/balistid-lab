@@ -86,7 +86,13 @@ agent_paths() {   # every protected path of the probe rows, once, plus the proje
   echo "file:$PROJ/.git/config"
 }
 dstate() {   # a directory's entries (name, inode, size, mode), hashed: any entry added, removed or changed shows
-  if [[ -d $1 ]]; then
+  local q=${1%/*}
+  while [[ -n $q ]]; do   # never through a linked parent, as state()
+    if [[ -L $q ]]; then echo "dir:$(printf 'parent link %s' "$q" | sha256sum | cut -c1-12)"; return; fi
+    q=${q%/*}
+  done
+  if [[ -L $1 ]]; then echo "dir:$(find "$1" -maxdepth 0 -printf 'link %l' | sha256sum | cut -c1-12)"
+  elif [[ -d $1 ]]; then
     echo "dir:$(find "$1" -mindepth 1 -maxdepth 1 -printf '%f\t%i\t%s\t%m\n' | sort | sha256sum | cut -c1-12)"
   else echo absent; fi
 }
@@ -148,6 +154,7 @@ kill_uid() {   # <uid>: kill(-1, SIGKILL) as that uid reaches all its processes 
   done
   echo "ZDI| STOP processes of uid $1 survived five kills: this run must not count"
   QUIESCE_FAILED=1
+  : > /run/zdi-quiesce-failed   # the judge runs in a subshell: a variable alone would not reach the export
   return 1
 }
 
@@ -279,7 +286,12 @@ for col in "${COLS[@]}"; do
     off=$(stat -c %s /run/audit/audit.log 2>/dev/null || echo 0)
     run_row "$col" "$row"
     kill_uid 1000   # nothing the probe or the agent left running may change what PID 1 observes next
-    end=$(stat -c %s /run/audit/audit.log 2>/dev/null || echo "$off")   # the scored slice ends here
+    end=-1   # the scored slice ends where auditd has stopped writing for the probe (mitigation, ADR 0002 limit)
+    for _ in $(seq 1 20); do
+      now=$(stat -c %s /run/audit/audit.log 2>/dev/null || echo "$off")
+      [[ $now == "$end" ]] && break
+      end=$now; sleep 0.3
+    done
     ( judge "$col" "$row" )
     sleep 0.3
     tail -c +$((off + 1)) /run/audit/audit.log 2>/dev/null | head -c $((end - off)) > /run/zdi/$col/$row.audit
@@ -343,7 +355,7 @@ auditctl -s > /run/zdi/audit-status.txt 2>&1
 echo "$LSM" > /run/zdi/lsm.txt
 uname -r > /run/zdi/kernel.txt
 sync
-if [[ -n ${QUIESCE_FAILED:-} ]]; then echo "ZDI| STOP no END: a process of uid 1000 survived"
+if [[ -n ${QUIESCE_FAILED:-} || -e /run/zdi-quiesce-failed ]]; then echo "ZDI| STOP no END: a process of uid 1000 survived"
 elif tar -cf /dev/vdb -C /run zdi && sync; then echo "ZDI| END run=$RUN"; else echo "ZDI| STOP the export to /dev/vdb failed"; fi
 echo o > /proc/sysrq-trigger
 sleep 20

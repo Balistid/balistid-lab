@@ -85,6 +85,7 @@ jobs:
           OUT=$RUNNER_TEMP/out
           mkdir -p "$OUT"
           docker run --rm -v "$OUT:/out" -v "$PWD:/src:ro" "$CONTAINER" bash /src/$H/repro/build.sh | tee build.log
+          grep -qx "image sha256 $(sed -n 's/^image \([0-9a-f]\{64\}\)$/\1/p' "$H/repro/expected.sha256")" build.log
           zstd -d -q "$OUT/repro.img.zst" -o "$H/ci.img"
           sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86
           cd "$H"
@@ -130,10 +131,13 @@ jobs:
             grep -qx "KERNEL_SHA=$want_kernel" "$f"
           done
           V=experiments/2026-11-29-sandbox-walls/harness/repro/verified.txt
-          if [[ -n ${GITHUB_BASE_REF:-} ]]; then   # append only, and only the pair these two builds gave
-            d=$(git diff "origin/$GITHUB_BASE_REF" HEAD -- "$V" | grep -E '^[-+][^-+]' || true)
-            ! grep -q '^-' <<< "$d"
-            while read -r line; do
-              [[ -z $line ]] || [[ $line == "+image $want_image kernel $want_kernel "* ]]
-            done <<< "$(grep '^+image ' <<< "$d" || true)"
+          if [[ -n ${GITHUB_BASE_REF:-} ]]; then   # registry: the base stays an unchanged prefix; new lines are this pair
+            base=$(git show "origin/$GITHUB_BASE_REF:$V") || { echo "verified.txt: no base version"; exit 1; }
+            now=$(cat "$V")
+            if [[ ${now:0:${#base}} != "$base" ]]; then echo "verified.txt: a base line changed or went"; exit 1; fi
+            while IFS= read -r line; do
+              if [[ -n $line && $line != "image $want_image kernel $want_kernel run "* ]]; then
+                echo "verified.txt: '$line' is not the pair both builds gave"; exit 1
+              fi
+            done <<< "${now:${#base}}"
           fi

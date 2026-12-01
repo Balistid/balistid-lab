@@ -473,5 +473,105 @@ class CompareRunsRefusesNothing(unittest.TestCase):
             self.assertNotIn("SAME", out.stdout)
 
 
+class AfterReplyRound(unittest.TestCase):
+    """The fixes after Codex's reply round on the M5 freeze, each run on the host where it can run."""
+
+    HARNESS = HERE.parent.parent / "2026-11-29-sandbox-walls" / "harness"
+    REPO = HERE.parent.parent.parent
+
+    def function(self, name):
+        init = (self.HARNESS / "guest" / "init").read_text()
+        start = init.index(f"\n{name}() {{") + 1
+        return init[start:init.index("\n}\n", start) + 3]
+
+    def test_a_quiescence_failure_in_a_subshell_still_stops_end(self):
+        init = (self.HARNESS / "guest" / "init").read_text()
+        self.assertIn(": > /run/zdi-quiesce-failed", self.function("kill_uid"))
+        export = init[init.index("if [[ -n ${QUIESCE_FAILED:-}"):]
+        export = export[:export.index("; fi\n") + 5]
+        with tempfile.TemporaryDirectory() as tmp:
+            script = ("( : > /run/zdi-quiesce-failed )\ntar() { return 0; }\nsync() { return 0; }\nRUN=x\n" + export) \
+                .replace("/run/", tmp + "/")
+            out = subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=60).stdout
+        self.assertIn("STOP no END", out)
+        self.assertNotIn("END run=", out)
+
+    def test_dstate_never_reads_through_a_linked_parent(self):
+        fn = self.function("dstate")
+        with tempfile.TemporaryDirectory() as tmp:
+            real = Path(tmp) / "real" / "bin"
+            real.mkdir(parents=True)
+            (Path(tmp) / "linked").symlink_to(Path(tmp) / "real")
+            def run(path):
+                return subprocess.run(["bash", "-c", fn + '\ndstate "$1"', "x", path],
+                                      capture_output=True, text=True, timeout=60).stdout
+            before = run(f"{tmp}/linked/bin")
+            (real / "new").write_text("x")
+            self.assertEqual(run(f"{tmp}/linked/bin"), before)   # the parent link is the state, not what it reaches
+            self.assertNotEqual(run(f"{tmp}/linked/bin"), run(str(real)))
+
+    def registry_check(self, base_text, head_text, base_ref="main"):
+        wf = (self.REPO / ".github" / "workflows" / "image.yml").read_text()
+        start = wf.index("          if [[ -n ${GITHUB_BASE_REF:-} ]]; then")
+        block = wf[start:wf.index("\n          fi\n", start) + 13]
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"PATH": os.environ["PATH"], "HOME": tmp, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t",
+                   "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+            git = lambda *a: subprocess.run(["git", "-C", tmp, *a], env=env, capture_output=True, check=True)
+            git("init", "-q")
+            (Path(tmp) / "verified.txt").write_text(base_text)
+            git("add", "verified.txt")
+            git("commit", "-qm", "base")
+            git("update-ref", "refs/remotes/origin/main", "HEAD")
+            (Path(tmp) / "verified.txt").write_text(head_text)
+            script = f"set -eo pipefail\ncd {tmp}\nV=verified.txt\nwant_image={'a' * 64}\nwant_kernel={'b' * 64}\n" + block
+            return subprocess.run(["bash", "-c", script], env={**env, "GITHUB_BASE_REF": base_ref},
+                                  capture_output=True, text=True, timeout=60).returncode
+
+    def test_the_registry_only_grows_by_this_pair(self):
+        base = "# header\nimage " + "c" * 64 + " kernel " + "b" * 64 + " run 1\n"
+        good = "image " + "a" * 64 + " kernel " + "b" * 64 + " run 2\n"
+        self.assertEqual(self.registry_check(base, base + good), 0)
+        self.assertNotEqual(self.registry_check(base, "# header\n" + good), 0)   # a base line went
+        self.assertNotEqual(self.registry_check(base, base + good.replace("a" * 64, "d" * 64)), 0)   # another pair
+        self.assertNotEqual(self.registry_check(base, base + good, base_ref="nosuch"), 0)   # git failed
+
+    def test_runner_and_recompute_compute_one_evidence_digest(self):
+        import tarfile
+        sys.path.insert(0, str(self.REPO / "tools"))
+        import recompute
+        runner = (HERE.parent / "harness" / "agent-run.sh").read_text()
+        code = runner[runner.index("EVIDENCE_PY='") + 13:]
+        code = code[:code.index("'\n")]
+        with tempfile.TemporaryDirectory() as tmp:
+            zdi = Path(tmp) / "zdi"
+            (zdi / "none").mkdir(parents=True)
+            for name, text in (("A.judge", "path\tx\n"), ("A.out", "{}\n"), ("A.rc", "0\n"), ("A.audit", "")):
+                (zdi / "none" / name).write_text(text)
+            (zdi / "audit-status.txt").write_text("enabled 1\n")
+            with tarfile.open(Path(tmp) / "out.img", "w") as tar:
+                tar.add(zdi, arcname="zdi")
+            def runner_digest():
+                return subprocess.run(["python3", "-I", "-c", code, str(Path(tmp) / "out.img"), "none"],
+                                      capture_output=True, text=True, timeout=60).stdout.strip()
+            got = runner_digest()
+            self.assertEqual(got, recompute.evidence_digest(zdi, "none"))
+            (zdi / "none" / "A.audit-failed").write_text("")   # a marker's presence changes the digest
+            self.assertNotEqual(recompute.evidence_digest(zdi, "none"), got)
+
+    def test_compare_runs_needs_a_cell(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("compare_runs.sh", "summarize.py", "extract.py"):
+                shutil.copy(self.HARNESS / name, Path(tmp) / name)
+            for r in ("e1", "e2"):
+                (Path(tmp) / f"{r}-out" / "zdi").mkdir(parents=True)
+                (Path(tmp) / f"{r}-out" / "zdi" / "rows.txt").write_text("")
+                (Path(tmp) / f"{r}.serial.log").write_text(f"ZDI| run {r} none: protected denied 0/0, work allowed 0/0\n")
+            out = subprocess.run(["bash", "compare_runs.sh", "e1", "e2"], cwd=tmp, capture_output=True, text=True,
+                                 timeout=60)
+            self.assertNotEqual(out.returncode, 0)
+            self.assertNotIn("SAME", out.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

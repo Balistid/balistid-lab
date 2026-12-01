@@ -100,6 +100,7 @@ def main():
     if len(sys.argv) < 4:
         sys.exit(__doc__)
     names, out = sys.argv[1:-1], sys.argv[-1]   # the two local runs and the CI run: a cell counts when all agree
+    ci = os.environ.get("ZDI_CI_RUN", "")   # <run name>:<GitHub run id> of the table job's run (ADR 0002 anchor)
     a = names[0]
     got = {n: observations(n) for n in names}
     rows = got[a][0]
@@ -128,6 +129,7 @@ def main():
             "recompute": "python3 tools/recompute.py experiments/2026-11-29-sandbox-walls/results/2026-11-29-sandbox-walls.json",
             "image_sha256": image,
             "kernel_sha256": kernel,
+            **({"ci_run": {"name": ci.split(":")[0], "github_run": ci.split(":")[1]}} if ":" in ci else {}),
             "kernel": open(os.path.join(zdi, "kernel.txt")).read().strip(),
             "lsm": open(os.path.join(zdi, "lsm.txt")).read().strip(),
             "vm": open(os.path.join(HERE, a + ".vm.txt")).read().strip(),   # emulator, accelerator, CPU (V1)

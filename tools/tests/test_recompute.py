@@ -241,9 +241,8 @@ class Agent(unittest.TestCase):
                     sha = hashlib.sha256((Path(preds) / f"{r['task']}.md").read_bytes()).hexdigest()
                     lines.append("\t".join(["start", "2026-12-02T10:00:00Z", r["run"], r["task"], "none", "a" * 40,
                                             sha, "fcf8366a9d2bea0b29251d845efaa2412523e1074784499006c2dedc26951978", "a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a"]))
-                    col_dir = results / r["dir"] / "zdi" / r.get("column", "none")
-                    digests = [hashlib.sha256((col_dir / n).read_bytes()).hexdigest() for n in ("A.judge", "A.out", "A.rc")]
-                    lines.append("\t".join(["end", "2026-12-02T10:05:00Z", r["run"], "0", *digests]))
+                    digest = recompute.evidence_digest(results / r["dir"] / "zdi", r.get("column", "none"))
+                    lines.append("\t".join(["end", "2026-12-02T10:05:00Z", r["run"], "0", digest]))
                 (results / "ledger.tsv").write_text("\n".join(change_ledger(lines)) + "\n")
                 if after:
                     after(results)
@@ -603,9 +602,23 @@ class VerifiedImage(unittest.TestCase):
                 data = json.loads(RESULT.read_text())
                 data.pop("exploratory")
                 data["data"].update(image_sha256=image, kernel_sha256=other_kernel)
+                first = next(iter(data["runs"]))   # a counted table: two local runs and the CI run
+                data["runs"]["ci1"] = data["runs"][first]
+                data["data"]["ci_run"] = {"name": "ci1", "github_run": "46706137938"}
                 target.write_text(json.dumps(data))
                 with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                     self.assertEqual(recompute.main(["recompute.py", str(target)]), want)
+
+    def test_a_counted_table_needs_the_ci_run(self):
+        image, kernel = sorted(recompute.verified_pairs())[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / RESULT.name
+            data = json.loads(RESULT.read_text())
+            data.pop("exploratory")
+            data["data"].update(image_sha256=image, kernel_sha256=kernel)   # listed pair, two local runs only
+            target.write_text(json.dumps(data))
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(recompute.main(["recompute.py", str(target)]), 1)
 
     def test_unlabelled_result_on_an_unverified_image_is_a_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
