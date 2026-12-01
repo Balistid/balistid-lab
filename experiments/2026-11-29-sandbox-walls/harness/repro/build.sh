@@ -1,0 +1,65 @@
+#!/usr/bin/bash
+# Build the lab image from pinned inputs only, in the pinned Arch container (see the CI workflow `image`): every tool
+# and the kernel come from one day of the Arch archive, the release binaries and documentation are checked against
+# sha256 pins, Claude Code against its signed release manifest. Prints the sha256 of the image and of the kernel.
+# Usage, as root in the container: build.sh            (installs, then runs `build.sh inner` as uid 1000)
+set -euo pipefail
+SNAPSHOT=2026/11/29
+PACKAGES=(linux go git audit bubblewrap socat iproute2 e2fsprogs zstd kmod nodejs npm python gnupg curl util-linux
+          findutils diffutils coreutils grep sed tar)
+CLI_VERSION=2.1.332
+CLI_SHA=a2df1f41bb00250992926420d0063f89b127cb81abdd284dbefb80c50ff1d026
+KEY_FPR=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
+H=/work/harness
+
+if [[ ${1:-} != inner ]]; then
+  printf 'Server = https://archive.archlinux.org/repos/%s/$repo/os/$arch\n' "$SNAPSHOT" > /etc/pacman.d/mirrorlist
+  for try in 1 2 3; do
+    pacman -Syyuuw --noconfirm --needed "${PACKAGES[@]}" && break
+    [[ $try == 3 ]] && { echo "image: pacman download failed 3 times" >&2; exit 1; }
+    sleep $((try * 30))
+  done
+  pacman -Suu --noconfirm --needed "${PACKAGES[@]}"
+  useradd --uid 1000 --no-create-home --home-dir /work/home builder
+  mkdir -p /work/home
+  cp -r /src/experiments/2026-11-29-sandbox-walls/harness "$H"
+  chown -R builder: /work
+  exec runuser -u builder -- /usr/bin/env -i HOME=/work/home PATH=/usr/bin SOURCE_DATE_EPOCH=1796083200 \
+    GOTOOLCHAIN=local GOFLAGS=-mod=readonly CGO_ENABLED=0 /usr/bin/bash "$H/repro/build.sh" inner
+fi
+
+cd "$H"
+mkdir -p docs downloads build
+python3 -I tools/fetch_doc.py nolabs-ai/nono-packs a5a61c71 claude/policy.json nono-packs-a5a61c7-claude-policy.json
+python3 -I tools/fetch_doc.py nolabs-ai/nono-packs a5a61c71 claude/bin/ensure-dirs.sh nono-packs-a5a61c7-claude-ensure-dirs.sh.txt
+(cd docs && grep -E ' nono-packs-a5a61c7-claude-(policy\.json|ensure-dirs\.sh\.txt)$' ../docs.sha256 | sha256sum -c -)
+python3 -I tools/fetch_release.py nolabs-ai/nono v0.82.0 nono-v0.82.0-x86_64-unknown-linux-musl.tar.gz nono-v0.82.0
+python3 -I tools/fetch_release.py Zouuup/landrun v0.2.0 landrun-linux-amd64 landrun-v0.2.0
+
+(cd repro/srt && npm ci --ignore-scripts --no-audit --no-fund --cache /work/npm)
+SRT_PKG=$H/repro/srt/node_modules/@anthropic-ai/sandbox-runtime
+
+C=/work/cli
+mkdir -p "$C" /work/gnupg
+chmod 700 /work/gnupg
+REL=https://downloads.claude.ai/claude-code-releases/$CLI_VERSION
+curl -fsSL --retry 3 -o "$C/manifest.json" "$REL/manifest.json"
+curl -fsSL --retry 3 -o "$C/manifest.json.sig" "$REL/manifest.json.sig"
+curl -fsSL --retry 3 -o "$C/key.asc" https://downloads.claude.ai/keys/claude-code.asc
+GNUPGHOME=/work/gnupg gpg --batch --quiet --import "$C/key.asc"
+GNUPGHOME=/work/gnupg gpg --batch --with-colons --fingerprint | grep -qx "fpr:::::::::$KEY_FPR:" \
+  || { echo "image: release key fingerprint is not $KEY_FPR" >&2; exit 1; }
+GNUPGHOME=/work/gnupg gpg --batch --verify "$C/manifest.json.sig" "$C/manifest.json"
+want=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["platforms"]["linux-x64"]["checksum"])' "$C/manifest.json")
+[[ $want == "$CLI_SHA" ]] || { echo "image: the signed manifest lists $want, the pin is $CLI_SHA" >&2; exit 1; }
+curl -fsSL --retry 3 -o "$C/claude" "$REL/linux-x64/claude"
+[[ $(sha256sum < "$C/claude" | cut -c1-64) == "$CLI_SHA" ]] || { echo "image: Claude Code binary is not the pin" >&2; exit 1; }
+
+go build -trimpath -o build/zdi-mockapi tools/mockapi/main.go
+python3 -I tools/make_home.py h1
+SRT_PKG=$SRT_PKG bash tools/capture.sh h1 c1
+KVER=$(ls /usr/lib/modules)
+SRT_PKG=$SRT_PKG ZDI_CLAUDE_CLI=$C/claude ZDI_NET_KVER=$KVER ZDI_IMAGE_SIZE=2500M \
+  setpriv --no-new-privs python3 -I build_image.py repro h1 c1
+echo "kernel $KVER sha256 $(sha256sum < "/usr/lib/modules/$KVER/vmlinuz" | cut -c1-64)"
+echo "image sha256 $(cut -c1-64 repro.img.sha256)"
