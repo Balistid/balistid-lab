@@ -52,7 +52,7 @@ Claude Code's bundled sandbox protects it, and its one failed task is go build, 
 Listed in the result's `limits`. The main ones: no agent; no network rows, so srt's network proxy is not measured;
 srt's bubblewrap arguments were captured from its CLI on a build host and replayed in the guest; the cc column
 covers only commands the Bash tool runs, not the Edit and Write tools; the image is built from the build host's
-binaries, so another machine cannot rebuild the same bytes yet. `~/.ssh/authorized_keys` had mode 644, not 600:
+binaries, so another machine cannot rebuild its bytes; the reproducible image below is not measured yet. The runs booted the host's `/boot/vmlinuz-linux`: the snapshot's linux 7.3.6-arch1-1 kernel with the host's Secure Boot signature appended (with the signature removed, only the PE checksum field differs); from now on both run scripts boot only the unsigned package kernel, pinned by sha256. `~/.ssh/authorized_keys` had mode 644, not 600:
 `chmod -R ... /usr` in [harness/guest/init](harness/guest/init) (line 11) also covers the home template under
 `/usr/share/zdi/home`. The result does not hash the guest scripts; the committed harness differs from the one that
 built image b13 in comments, paths and make_result.py's host-name check, so a rebuild gives another image sha256.
@@ -64,6 +64,8 @@ The harness runs on a Linux host with QEMU; downloaded binaries are executed onl
 and `run_vm.sh` read and write this agent-writable directory and follow its symlinks, so they run only inside an agent
 sandbox and refuse to start without no_new_privs; they need neither KVM nor a key. Binaries, images, captures and
 run outputs are not committed (`.gitignore`).
+
+**Reproducible build.** [harness/repro/build.sh](harness/repro/build.sh) does steps 1 to 5 from pinned inputs only, in the pinned Arch container named in `.github/workflows/image.yml`: every tool and the kernel from the Arch archive of 2026-11-29, nono, landrun and the two pack files against sha256 pins, srt 0.0.77 from `harness/repro/srt/package-lock.json`, Claude Code 2.1.332 against its GPG-signed release manifest. Run it from the repository root with `docker run --rm -v "$PWD:/src:ro" <container> bash /src/experiments/2026-11-29-sandbox-walls/harness/repro/build.sh`. The `image` workflow builds it in two separate jobs and fails unless both agree; on 2026-12-01 both gave image sha256 `2ef3232bade17518e3580a937e9d8f0346bc4e0e20d299d133c89e07c5285de4` and kernel sha256 `a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a`. The steps below are the manual way, from the build host's binaries.
 
 1. Documentation into `harness/docs/` with `python3 -I harness/tools/fetch_doc.py <owner/repo> <tag> <path> <name>`;
    the names in `harness/docs.sha256` encode the source: `nono-v0.82.0-*` from nolabs-ai/nono at v0.82.0,

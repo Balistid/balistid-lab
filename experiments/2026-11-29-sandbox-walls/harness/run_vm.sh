@@ -2,7 +2,7 @@
 # Boot the conformance image once: emulated CPU (no KVM needed), no network device, no shared folder, the root image
 # opened as a throwaway snapshot (every boot starts from the same bytes). The guest writes its observations as a tar
 # stream onto a fresh raw output disk <run>.out.img; the serial console goes to <run>.serial.log; the emulator's exit
-# status to <run>.qemu.txt. KERNEL defaults to /boot/vmlinuz-linux; it needs Landlock built in, enabled through lsm=.
+# status to <run>.qemu.txt. KERNEL defaults to the linux package's unsigned kernel and must be the snapshot's (KERNEL_SHA); Landlock is enabled through lsm=.
 # Usage: run_vm.sh <image name> <run name>
 set -uo pipefail
 cd "$(dirname "$0")"
@@ -11,8 +11,11 @@ cd "$(dirname "$0")"
 grep -qx 'NoNewPrivs:[[:space:]]*1' /proc/self/status || { echo "run_vm.sh runs only inside an agent sandbox" >&2; exit 2; }
 IMG=${1:?usage: run_vm.sh <image name> <run name>}
 RUN=${2:?usage: run_vm.sh <image name> <run name>}
-KERNEL=${KERNEL:-/boot/vmlinuz-linux}
+KERNEL=${KERNEL:-/usr/lib/modules/7.3.6-arch1-1/vmlinuz}
 [[ $IMG =~ ^[a-z0-9]+$ && $RUN =~ ^[a-z0-9]+$ ]] || { echo "bad name" >&2; exit 2; }
+# the kernel of the 2026-11-29 Arch archive snapshot (linux 7.3.6-arch1-1), as repro/build.sh prints it
+KERNEL_SHA=a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a
+[[ $(sha256sum < "$KERNEL" | cut -c1-64) == "$KERNEL_SHA" ]] || { echo "$KERNEL is not the snapshot's kernel $KERNEL_SHA" >&2; exit 2; }
 [[ -e $RUN.serial.log || -e $RUN.out.img || -e $RUN.qemu.txt ]] && { echo "$RUN already ran" >&2; exit 2; }
 python3 -I -c "import sys; f = open(sys.argv[1], 'xb'); f.truncate(512 * 2**20)" "$RUN.out.img"
 ulimit -f 4194304          # 4 GiB cap on any file the emulator writes (the snapshot overlay, the log, the out disk)
