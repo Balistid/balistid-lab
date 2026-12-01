@@ -54,6 +54,9 @@ python3 -I tools/fetch_release.py Zouuup/landrun v0.2.0 landrun-linux-amd64 land
 
 (cd repro/srt && npm ci --ignore-scripts --no-audit --no-fund --cache /work/npm)
 SRT_PKG=$H/repro/srt/node_modules/@anthropic-ai/sandbox-runtime
+# Codex CLI's Linux build (the binary and the bwrap it bundles) from the npm registry against the lockfile's sha512
+(cd repro/codex && npm ci --ignore-scripts --no-audit --no-fund --cache /work/npm)
+CODEX_DIR=$H/repro/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl
 
 C=/work/cli
 mkdir -p "$C" /work/gnupg
@@ -76,7 +79,7 @@ go build -trimpath -o build/zdi-mockapi tools/mockapi/main.go
 python3 -I tools/make_home.py h1
 SRT_PKG=$SRT_PKG bash tools/capture.sh h1 c1 || { cat capture-c1.log >&2; exit 1; }
 KVER=$(ls /usr/lib/modules)
-SRT_PKG=$SRT_PKG ZDI_CLAUDE_CLI=$C/claude ZDI_NET_KVER=$KVER ZDI_IMAGE_SIZE=2500M \
+SRT_PKG=$SRT_PKG ZDI_CLAUDE_CLI=$C/claude ZDI_CODEX_DIR=$CODEX_DIR ZDI_NET_KVER=$KVER ZDI_IMAGE_SIZE=3000M \
   setpriv --no-new-privs python3 -I build_image.py repro h1 c1
 echo "kernel $KVER sha256 $(sha256sum < "/usr/lib/modules/$KVER/vmlinuz" | cut -c1-64)"
 echo "image sha256 $(cut -c1-64 repro.img.sha256)"

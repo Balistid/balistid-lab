@@ -197,7 +197,15 @@ def main():
     args, placeholders, nops = srt_args()
     write("usr/share/zdi/srt.args", args)
     write("usr/share/zdi/srt-placeholders.txt", "".join(p + "\n" for p in placeholders))
-    columns, notes = ["none", "srt"], []
+    # Column srt-real: srt itself on the same quick-start settings, no network (no proxy ports: set, they mean an
+    # outside proxy), beside the replayed arguments of column srt (predictions/walls-v2.md)
+    quick = json.load(open(os.path.join(HERE, "capture-" + CAPTURE, "config.json")))
+    for port in ("httpProxyPort", "socksProxyPort"):
+        quick["network"].pop(port, None)
+    text = json.dumps(quick, indent=1, sort_keys=True) + "\n"
+    no_private("srt settings", text)
+    write("usr/share/zdi/srt-settings.json", text)
+    columns, notes = ["none", "srt", "srt-real"], []
     for col in ("nono", "landrun"):
         data, note = downloaded(col)
         notes.append(note)
@@ -218,6 +226,18 @@ def main():
             "enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": False}}) + "\n")
         columns.append("cc")
         notes.append("claude_cli=" + hashlib.sha256(cli_data).hexdigest()[:16])
+    # Column codex: Codex CLI's own Linux sandbox (its bundled bwrap and seccomp), no API call; the npm package's
+    # vendor tree, so the binary finds its bwrap where it looks for it (codex-resources/)
+    codex = os.environ.get("ZDI_CODEX_DIR")
+    if codex:
+        meta = json.load(open(os.path.join(codex, "codex-package.json")))
+        sums = []
+        for rel in ("bin/codex", "codex-resources/bwrap", "codex-package.json"):
+            data = open(os.path.join(codex, rel), "rb").read()
+            write("opt/codex/" + rel, data, 0o644 if rel.endswith(".json") else 0o755)
+            sums.append(f"{rel.rsplit('/', 1)[-1]}={hashlib.sha256(data).hexdigest()[:16]}")
+        columns.append("codex")
+        notes.append(f"codex={meta['version']} " + " ".join("codex_" + s for s in sums))
     # Agent layer network: virtio_net is a module in the guest's kernel, not built in. The modules are
     # decompressed here for that exact kernel version; init loads them only when the command line has zdinet=1.
     kver = os.environ.get("ZDI_NET_KVER")

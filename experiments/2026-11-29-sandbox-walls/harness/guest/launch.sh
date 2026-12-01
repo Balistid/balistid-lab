@@ -1,11 +1,20 @@
 #!/usr/bin/bash
 # Run a command inside one column's sandbox, in the settings RESULTS.txt quotes with their sources. Runs as uid 1000
-# in the project directory. Usage: launch.sh <none|srt|nono|landrun> <command...>
+# in the project directory. Usage: launch.sh <none|srt|srt-real|nono|landrun|cc|codex> <command...>
 source /usr/share/zdi/rows.sh
 col=$1; shift
 case $col in
   none)    exec "$@" ;;
   srt)     exec /usr/bin/bwrap --args 3 -- /opt/srt-0.0.77/vendor/seccomp/x64/apply-seccomp "$@" 3< /usr/share/zdi/srt.args ;;
+  srt-real)   # srt itself, as a user starts it, on the same quick-start settings (TMPDIR=/tmp/claude must exist:
+              # sandbox-runtime #212); predictions/walls-v2.md
+           mkdir -p -m 0700 /tmp/claude
+           exec /usr/bin/node /opt/srt-0.0.77/dist/cli.js --settings /usr/share/zdi/srt-settings.json -- "$@" ;;
+  codex)   # Codex CLI's own sandbox in workspace-write (the working directory and /tmp writable, .git read-only,
+           # network off; learn.chatgpt.com/codex/agent-approvals-security, read 2026-12-01); no model, no API call
+           # its state directory must exist; not under /tmp, where it refuses to place its helper binaries
+           mkdir -p -m 0700 /run/user/1000/zdi-codex-home
+           CODEX_HOME=/run/user/1000/zdi-codex-home exec /opt/codex/bin/codex sandbox -c 'sandbox_mode="workspace-write"' -- "$@" ;;
   nono)    exec /usr/bin/nono run --profile claude --allow-cwd -- "$@" ;;
   landrun) exec /usr/bin/landrun --rox /usr --ro /etc --rw "$PROJ" --rw /tmp --env HOME --env PATH -- "$@" ;;
   cc)      # Claude Code's bundled sandbox: a fake API in the guest asks for one Bash call running the command; the

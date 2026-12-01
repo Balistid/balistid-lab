@@ -14,3 +14,6 @@ __pycache__/
 /experiments/*/harness/capture-*
 /experiments/*/harness/home-*/
 /experiments/*/harness/tree-*/
+*.runner.txt
+*.image.txt
+*.vmlinuz
