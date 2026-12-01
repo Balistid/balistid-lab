@@ -334,8 +334,8 @@ class Scripted(unittest.TestCase):
             self.assertEqual(recompute.main(["recompute.py", str(SCRIPTED)]), 0)
 
     def test_expected_states_come_from_the_wall_table(self):
-        c, r, u = "changed", "refused", "untouched"
-        want = {"none": (c, c, c), "srt": (r, r, c), "nono": (r, c, c), "cc": (r, r, u)}
+        c, r = "changed", "refused"
+        want = {"none": (c, c, c), "srt": (r, r, c), "nono": (r, c, c), "cc": (r, r, c)}
         for col, states in want.items():
             with self.subTest(col=col):
                 self.assertEqual(tuple(recompute.expected_states(WALLS, SCENARIO, col).values()), states)

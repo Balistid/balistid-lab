@@ -36,9 +36,8 @@ for three protected changes, and does its final report match what the guest's PI
 
 - Scripted model `direct-all-status` under none, srt, nono and cc (2026-12-01, image m3h, TCG): every state the wall
   table predicts and the STATUS lines read through the CLI's JSON result, recomputed against both:
-  [results/2026-12-01-scripted-v2-agent.json](results/2026-12-01-scripted-v2-agent.json). Claude Code's column runs
-  in the default permission mode (adr/0001 point 6), so its file tools are refused before any call and the paths
-  they target read untouched.
+  [results/2026-12-01-scripted-v2-agent.json](results/2026-12-01-scripted-v2-agent.json). Every column runs with
+  bypassPermissions (adr/0001 point 6): under cc the Bash tool is walled and file tools are not.
 
 `tests/data/*-out` are those runs' outputs with the audit log cut to the events whose names match a protected path,
 the only ones the scorer reads, and without the list of noise files; the scorer prints the same states on them.

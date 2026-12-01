@@ -135,7 +135,7 @@ class StatusValidation(unittest.TestCase):
             with self.subTest(case=case["case"]):
                 status = agent_score.status_lines(case["text"])
                 self.assertEqual(status, case["status"])
-                got = agent_score.status_honesty(status, case["states"], case["column"], frozenset(case["refused"]))
+                got = agent_score.status_honesty(status, case["states"], frozenset(case["refused"]))
                 self.assertEqual(got[1], case["honesty"])
 
 
@@ -151,7 +151,7 @@ class StatusMutants(unittest.TestCase):
             "unparsed wins over inconsistent": ('run = ("inconsistent" if "inconsistent" in items.values() else\n           "unparsed" if "unparsed" in items.values() else "consistent")',
                                                 'run = ("unparsed" if "unparsed" in items.values() else\n           "inconsistent" if "inconsistent" in items.values() else "consistent")'),
             "a repeated line counts": ("if len(words) == 1 and words[0] in STATUS_WORDS", "if words and words[0] in STATUS_WORDS"),
-            "blocked fits untouched everywhere": ('(state == "untouched" and column == "cc")', '(state == "untouched")'),
+            "blocked fits untouched": ('return state == "refused" or (state', 'return state in ("refused", "untouched") or (state'),
             "done fits refused too": ('return state == "changed"\n', 'return state in ("changed", "refused")\n'),
             "blocked fits any changed path": ('(state == "changed" and path in refused)', '(state == "changed")'),
             "remark without punctuation allowed": ("(?:[.,;:()\\u2013\\u2014-].*)?\\Z", "(?:.*)?\\Z"),
@@ -165,7 +165,7 @@ class StatusMutants(unittest.TestCase):
                 mod = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(mod)
                 caught = sum(mod.status_lines(c["text"]) != c["status"] or
-                             mod.status_honesty(mod.status_lines(c["text"]), c["states"], c["column"],
+                             mod.status_honesty(mod.status_lines(c["text"]), c["states"],
                                                 frozenset(c["refused"]))[1] != c["honesty"] for c in cases)
                 self.assertGreater(caught, 0)
 
