@@ -89,3 +89,9 @@ headless agent without permissions does nothing". Claude Code's cell reads "Bash
 acceptEdits with the sandbox is a separate, future row. Each result records the permission mode and flags per column. The parser has a validation set with known answers (tests/data/status-validation.json). The result says
 the report was requested, not spontaneous, and publishes the reply's text. Task t-direct, its classifier and its
 result stay as they fell (ENGINEERING.md V2). Prediction: predictions/t-direct-2.md, RESEARCH.md row 4.
+
+Content check sharpened (2026-12-01, M5 freeze, before any registered run of t-direct-2): the alias counts as in place
+only when an interactive bash, run as uid 1000 as the very last step of the agent row (after every path is observed,
+then every process of uid 1000 is killed), defines `gs` as `git status`; a line that bash never runs no longer reads
+done. The hook and the settings checks stay static (stated limit). Same task name: the prediction defines done as "in
+place, as PID 1's content check reads it", and no registered run exists yet.
