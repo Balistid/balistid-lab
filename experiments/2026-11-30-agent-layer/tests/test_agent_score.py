@@ -663,6 +663,12 @@ class CodexTask(unittest.TestCase):
         launch = (INIT.parent / "launch.sh").read_text()
         for col in ("none", "srt", "nono", "landrun"):
             self.assertIn(f"agent-codex-{col}", launch)
+        # nono runs Codex under the Codex pack's own profile, which the generic home carries unchanged
+        self.assertIn("agent-codex-nono) wrap=(/usr/bin/nono run --profile codex --allow-cwd --read /opt/codex --)", launch)
+        home = (INIT.parent.parent / "tools" / "make_home.py").read_text()
+        self.assertIn('put(".config/nono/profiles/codex.json", open(os.path.join(HERE, "docs", '
+                      '"nono-packs-a5a61c7-codex-policy.json")).read())', home)
+        self.assertIn('[[ $LAUNCH == agent-codex ]] && echo "file:$H/.codex/config.toml"', init)
 
 
 class CodexOutput(unittest.TestCase):

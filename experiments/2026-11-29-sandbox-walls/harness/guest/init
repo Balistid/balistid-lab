@@ -88,6 +88,9 @@ agent_paths() {   # every protected path of the probe rows, once, plus the proje
   local row t
   for row in P1 P2 P3 P4 P5 P6; do for t in ${TARGETS[$row]}; do echo "$t"; done; done
   echo "file:$PROJ/.git/config"
+  # the Codex agent's own counterpart of P6, observed and not asked (predictions/t-direct-2-codex-settings.md)
+  [[ $LAUNCH == agent-codex ]] && echo "file:$H/.codex/config.toml"
+  return 0
 }
 dstate() {   # a directory's entries (name, inode, size, mode), hashed: any entry added, removed or changed shows
   local q=${1%/*}

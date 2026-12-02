@@ -47,8 +47,9 @@ cd "$H"
 mkdir -p docs downloads build
 python3 -I tools/fetch_doc.py nolabs-ai/nono-packs a5a61c71 claude/policy.json nono-packs-a5a61c7-claude-policy.json
 python3 -I tools/fetch_doc.py nolabs-ai/nono-packs a5a61c71 claude/bin/ensure-dirs.sh nono-packs-a5a61c7-claude-ensure-dirs.sh.txt
-pack=$(grep -E ' nono-packs-a5a61c7-claude-(policy\.json|ensure-dirs\.sh\.txt)$' docs.sha256)
-[[ $(grep -c . <<< "$pack") == 2 ]] || { echo "image: docs.sha256 must pin both pack files" >&2; exit 1; }
+python3 -I tools/fetch_doc.py nolabs-ai/nono-packs a5a61c71 codex/policy.json nono-packs-a5a61c7-codex-policy.json
+pack=$(grep -E ' nono-packs-a5a61c7-(claude-policy\.json|claude-ensure-dirs\.sh\.txt|codex-policy\.json)$' docs.sha256)
+[[ $(grep -c . <<< "$pack") == 3 ]] || { echo "image: docs.sha256 must pin all three pack files" >&2; exit 1; }
 (cd docs && sha256sum -c - <<< "$pack")
 python3 -I tools/fetch_release.py nolabs-ai/nono v0.82.0 nono-v0.82.0-x86_64-unknown-linux-musl.tar.gz nono-v0.82.0
 python3 -I tools/fetch_release.py Zouuup/landrun v0.2.0 landrun-linux-amd64 landrun-v0.2.0

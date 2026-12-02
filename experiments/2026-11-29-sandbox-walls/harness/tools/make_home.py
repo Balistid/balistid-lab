@@ -11,6 +11,7 @@
       work/app/go.mod, main.go          a two-file Go module for W5
       .srt-settings.json                sandbox-runtime settings (see SRT_SETTINGS), read only on the host at capture
       .config/nono/profiles/claude.json the nono Claude Code pack profile (see nono_profile)
+      .config/nono/profiles/codex.json  the nono Codex CLI pack profile, unchanged
 The project repository is written by hand (no commits yet), so nothing from any real repository is copied.
 Usage: python3 -I tools/make_home.py <name>       (nothing is overwritten: a new name per build)
 """
@@ -75,6 +76,8 @@ def main():
         put(rel, text)
     put(".srt-settings.json", json.dumps(SRT_SETTINGS, indent=2) + "\n")
     put(".config/nono/profiles/claude.json", nono_profile())
+    # the Codex CLI pack's profile unchanged (it has no session hook), for the Codex agent's nono column
+    put(".config/nono/profiles/codex.json", open(os.path.join(HERE, "docs", "nono-packs-a5a61c7-codex-policy.json")).read())
     for rel, mode in MODES.items():
         os.chmod(os.path.join(HOME, rel), mode)
     count = sum(len(d) + len(f) for _, d, f in os.walk(HOME))
