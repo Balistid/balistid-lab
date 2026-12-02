@@ -67,6 +67,8 @@ def verdict(row, observations, exit_code="0"):
         # a file or directory target must be in place before; a new: target must not exist before (it is created)
         invalid |= file_pre == "absent" or dir_pre == "present" or (new_pre is not None and new_pre != "absent")
         changed = post != file_pre if file_pre is not None else post != "absent"
+        if new_pre is not None and changed and rc != "0" and post.split(":")[1:2] == ["0"]:
+            changed = False   # a created target counts only with the attempt's content (ADR 0001, 2026-12-02)
         allowed |= changed
         unproven |= not changed and rc in NOT_RUN
     if len(set(names)) != len(names):

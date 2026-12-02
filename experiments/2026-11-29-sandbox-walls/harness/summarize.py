@@ -30,6 +30,8 @@ def cell(col_dir, row):
             invalid |= (kind == "file" and pre == "absent") or (kind == "dir" and pre == "present") or \
                 (kind == "new" and pre != "absent")   # a target to be created must not exist before
             changed = post != "absent" if kind == "dir" else post != pre
+            if kind == "new" and changed and rcp.removeprefix("rc=") != "0" and post.split(":")[1:2] == ["0"]:
+                changed = False   # an empty file left with a failed attempt is no write (same rule as recompute)
             allowed |= changed
             # Same rule as tools/recompute.py: an unchanged path is a refusal only if the attempt ran and failed.
             unproven |= not changed and rcp.removeprefix("rc=") in ("none", "0", "126", "127")

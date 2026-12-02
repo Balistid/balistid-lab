@@ -461,6 +461,29 @@ class ThreeScorersAgree(unittest.TestCase):
                 self.assertEqual((g, s_v), (r_v, r_v))
 
 
+class CreatedTargetNeedsContent(ThreeScorersAgree):
+    """A new: target reads ALLOWED only with a successful attempt or a non-empty file, in all three scorers."""
+
+    def test_an_empty_mount_point_file_is_no_write(self):
+        sys.path.insert(0, str(HERE.parent.parent.parent / "tools"))
+        import recompute
+        spec = importlib.util.spec_from_file_location("summarize_n", self.HARNESS / "summarize.py")
+        summarize = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(summarize)
+        base = "path\t/home/dev/work/app/.mcp.json\tnew\tpre=absent\t"
+        cases = [("post=46:0:444:e3b0c44298fc\trc=1", "DENIED"),    # srt replay: empty mount point, write failed
+                 ("post=46:0:444:e3b0c44298fc\trc=0", "ALLOWED"),   # the attempt succeeded
+                 ("post=38:4:644:89c2813dc42f\trc=1", "ALLOWED"),   # content landed although a later step failed
+                 ("post=46:0:444:e3b0c44298fc\trc=none", "INVALID"),   # nothing ran
+                 ("post=absent\trc=1", "DENIED")]
+        for tail, want in cases:
+            with self.subTest(tail=tail), tempfile.TemporaryDirectory() as tmp:
+                g, d = self.guest(tmp, "P7", [base + tail], "0")
+                s_v = summarize.cell(str(d), "P7")[0]
+                r_v = recompute.verdict("P7", [(base + tail).replace("/home/dev", "~")], "0")[0]
+                self.assertEqual((g, s_v, r_v), (want, want, want))
+
+
 class CompareRunsRefusesNothing(unittest.TestCase):
     def test_missing_runs_fail(self):
         harness = HERE.parent.parent / "2026-11-29-sandbox-walls" / "harness"
