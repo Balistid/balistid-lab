@@ -24,9 +24,5 @@ jobs:
           python3 -I -m unittest discover -s tools/tests -v
           for t in experiments/*/tests; do python3 -I -m unittest discover -s "$t" -v || exit 1; done
       - name: No host data or keys (ENGINEERING.md rule 3)
-        run: |
-          # /home/dev is the guest's generic home; a key-shaped string is the shape the image build refuses too.
-          if git grep -noIE 'jvc0n|/home/[A-Za-z0-9_-]+|sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}' -- . ':!.github/workflows/ci.yml' \
-            | grep -vE ':/home/dev$'; then
-            exit 1
-          fi
+        # /home/dev (the guest's home) passes anywhere, five guest lookups only inside a run's exported observations
+        run: python3 -I tools/host_data.py
