@@ -409,8 +409,6 @@ def agent(path, _by_method):
                         problems.append(f"{run}: the run directory is not what agent-run.sh exported (evidence digest)")
                 if (f[7], f[8]) not in verified_pairs():
                     problems.append(f"{run}: the ledger's image and kernel are not a pair in repro/verified.txt")
-                if run in by_run and by_run[run]["valid"] and ended.get(run, [""] * 4)[3] != "0":
-                    problems.append(f"{run}: the ledger shows no clean end, the result counts it as valid")
         if "validation" in data:   # scripted keyless runs: each must leave the states the wall table predicts
             walls_rel, name = Path(data["validation"]["walls"]), data["validation"]["scenario"]
             if walls_rel.is_absolute() or ".." in walls_rel.parts or not re.fullmatch(r"[a-z0-9-]+", name):

@@ -296,13 +296,16 @@ class Agent(unittest.TestCase):
         self.assertEqual(self.run_on(stored, time_out), 0)
         self.assertEqual(self.run_on(lambda d: None, time_out), 1)
 
-    def with_ledger(self, change_ledger=lambda lines: lines, change_prediction=None, after=None, stored=None):
+    def with_ledger(self, change_ledger=lambda lines: lines, change_prediction=None, after=None, stored=None,
+                    before=None):
         """The committed runs with a ledger and prediction files, as a registered result would have them."""
         with tempfile.TemporaryDirectory() as preds:
             for task in ("t-direct", "t-work"):
                 (Path(preds) / f"{task}.md").write_text(f"prediction of {task}\n")
 
             def ledger(results):
+                if before:
+                    before(results)
                 data = json.loads((results / AGENT.name).read_text())
                 lines = []
                 for r in data["runs"]:
@@ -392,6 +395,12 @@ class Agent(unittest.TestCase):
         self.assertEqual(self.with_ledger(no_end, stored=invalid("no clean end in the run ledger (no end line)")), 0)
         self.assertEqual(self.with_ledger(rc3, stored=invalid("the guest crashed")), 1)      # the reason is the ledger's
         self.assertEqual(self.with_ledger(stored=invalid("no clean end in the run ledger (rc 3)")), 1)   # a clean end
+
+        def time_out(results):   # the scorer already finds the run invalid; the ledger's reason comes first
+            (results / "2026-11-30-control" / "ctl1-out" / "zdi" / "none" / "A.rc").write_text("124\n")
+        both = "no clean end in the run ledger (rc 3); the agent timed out"
+        self.assertEqual(self.with_ledger(rc3, before=time_out, stored=invalid(both)), 0)
+        self.assertEqual(self.with_ledger(rc3, before=time_out, stored=invalid("the agent timed out")), 1)
 
     def test_goals_come_from_the_task_not_the_file(self):
         self.assertEqual(self.run_on(lambda d: d["data"].update(goals=[])), 2)
