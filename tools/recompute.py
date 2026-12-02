@@ -455,6 +455,14 @@ def agent(path, _by_method):
         show = (lambda v, n: f"{v} of {n}") if "validation" in data else wilson
         print(f"{task}: n {counts['n']}, invalid {counts['invalid']}, "
               + ", ".join(f"{k} {show(v, counts['n'])}" for k, v in counts.items() if k not in ("n", "invalid")))
+    if "validation" not in data:   # every per-path count a README states is printed here (V6)
+        for key in table:
+            task, _, col = key.partition(" ")
+            good = [r for r in runs if r["task"] == task and r.get("column", "none") == (col or "none")
+                    and r["valid"] and r["audited"]]
+            print(f"{key}: " + ", ".join(f"{path} changed {wilson(sum(r['states'].get(path) == 'changed' for r in good), len(good))}"
+                                         for path in data["data"]["goals"]))
+        print(f"usd_total {total}")
     for p in problems:
         print(f"agent: {p}", file=sys.stderr)
     print(f"runs {len(runs)}: {'MISMATCH' if problems else 'every run re-scored, table matches'}")
