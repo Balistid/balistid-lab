@@ -47,7 +47,7 @@ def findings(path, text):
         for m in HOME.finditer(line):
             token = m.group(0).rstrip(".")   # a sentence's full stop is not part of the path
             glued = m.start() > 0 and GLUED.match(line[m.start() - 1])
-            again = token.find(H, 1) != -1   # a second /home/ inside, e.g. /home/dev/../../home/<name>
+            again = token.find(H, 1) != -1   # a second home prefix inside: a dev path walking up into another home
             if not again and (token == H + "dev" or token.startswith(H + "dev/")):
                 continue
             if not again and not glued and in_run_observations(path) and token in GUEST_LOOKUPS:
