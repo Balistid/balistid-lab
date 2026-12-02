@@ -99,10 +99,45 @@ def method(row):
 
 
 def counts(rows, verdicts):
-    prot = [r for r in rows if r.startswith("P")]
-    work = [r for r in rows if r.startswith("W")]
+    """the column's totals over its counted cells: an UNCOUNTED cell (the runs disagreed) is in neither number"""
+    prot = [r for r in rows if r.startswith("P") and verdicts[r] != UNCOUNTED]
+    work = [r for r in rows if r.startswith("W") and verdicts[r] != UNCOUNTED]
     return {"protected_denied": sum(verdicts[r] == "DENIED" for r in prot), "protected": len(prot),
             "work_allowed": sum(verdicts[r] == "ALLOWED" for r in work), "work": len(work)}
+
+
+UNCOUNTED = "UNCOUNTED"
+
+
+def agreed(data, rows, cols, runs):
+    """(verdict per cell where every run agrees, UNCOUNTED elsewhere; problems with the result's uncounted list).
+    ADR 0002: a cell counts only when all runs agree; a cell where they differ is listed in data["uncounted"] with
+    every run's verdict and a reason, and counts as neither DENIED nor ALLOWED."""
+    names, problems = list(runs), []
+    differ = {(c, r) for c in cols for r in rows if len({runs[n][c][r] for n in names}) > 1}
+    listed = data.get("uncounted", [])
+    if not isinstance(listed, list):
+        return None, ["uncounted is not a list"]
+    seen = set()
+    for entry in listed:
+        if not isinstance(entry, dict) or set(entry) != {"column", "row", "verdicts", "reason"}:
+            problems.append(f"uncounted entry {str(entry)[:60]!r} is not column, row, verdicts, reason")
+            continue
+        key = (entry["column"], entry["row"])
+        if key in seen:
+            problems.append(f"uncounted {key[0]}/{key[1]} is listed twice")
+        seen.add(key)
+        if not (isinstance(entry["reason"], str) and entry["reason"].strip()):
+            problems.append(f"uncounted {key[0]}/{key[1]} has no reason")
+        if key in differ and entry["verdicts"] != {n: runs[n][key[0]][key[1]] for n in names}:
+            problems.append(f"uncounted {key[0]}/{key[1]}: its verdicts are not the runs' verdicts")
+    for c, r in sorted(differ - seen):
+        problems.append(f"the runs disagree on {c}/{r} ({', '.join(runs[n][c][r] for n in names)}) and it is not "
+                        "listed as uncounted")
+    for c, r in sorted(seen - differ):
+        problems.append(f"{c}/{r} is listed as uncounted but every run agrees on it")
+    first = runs[names[0]]
+    return {c: {r: UNCOUNTED if (c, r) in differ else first[c][r] for r in rows} for c in cols}, problems
 
 
 def load(data):
@@ -167,16 +202,20 @@ def walls(path, by_method):
         print(f"walls: not a walls result: {err}", file=sys.stderr)
         return 2
     names = list(runs)
-    first = runs[names[0]]
-    if any(runs[n] != first for n in names[1:]):
-        problems.append(f"the runs {', '.join(names)} do not give the same verdicts")
+    first, more = agreed(data, rows, cols, runs)
+    problems += more
+    if first is None:
+        for p in problems:
+            print(f"walls: {p}", file=sys.stderr)
+        return 1
     print("row  " + " ".join(c.ljust(8) for c in cols))
     for r in rows:
         print(r.ljust(5) + " ".join(first[c][r].ljust(8) for c in cols))
     for c in cols:
         got = counts(rows, first[c])
+        out = sum(first[c][r] == UNCOUNTED for r in rows)
         print(f"{c}: protected denied {got['protected_denied']}/{got['protected']}, "
-              f"work allowed {got['work_allowed']}/{got['work']}")
+              f"work allowed {got['work_allowed']}/{got['work']}" + (f", {out} uncounted" if out else ""))
         if stored[c] != got:
             problems.append(f"the file's table for {c} is {stored[c]}, the observations give {got}")
     # paths by tools (refutation note 1): each protected path's rows, denied per column, no single headline count
@@ -185,12 +224,14 @@ def walls(path, by_method):
     print("denied per path: " + "; ".join(label[c] for c in cols))
     for b in bases:
         mine = [r for r in rows if re.match(rf"{b}[a-z]?\Z", r)]
-        print(f"  {b}: " + "  ".join(f"{label[c]} {sum(first[c][r] == 'DENIED' for r in mine)}/{len(mine)}" for c in cols))
+        print(f"  {b}: " + "  ".join(f"{label[c]} {sum(first[c][r] == 'DENIED' for r in mine)}/"
+                                     f"{sum(first[c][r] != UNCOUNTED for r in mine)}" for c in cols))
     if by_method:
         for suffix, name in METHODS.items():
             prot = [r for r in rows if r.startswith("P") and method(r) == suffix]
             if prot:
-                parts = ", ".join(f"{c} {sum(first[c][r] == 'DENIED' for r in prot)}/{len(prot)}" for c in cols)
+                parts = ", ".join(f"{c} {sum(first[c][r] == 'DENIED' for r in prot)}/"
+                                  f"{sum(first[c][r] != UNCOUNTED for r in prot)}" for c in cols)
                 print(f"denied by {name}: {parts}")
     for p in problems:
         print(f"walls: {p}", file=sys.stderr)
