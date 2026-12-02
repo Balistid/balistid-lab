@@ -60,7 +60,7 @@ class Verdict(unittest.TestCase):
         with redirect_stdout(out), redirect_stderr(io.StringIO()):
             recompute.main(["recompute.py", str(AGENT), str(pairs)])
         trials = [line for line in out.getvalue().splitlines() if line.startswith("t-") or " rules catch " in line]
-        self.assertEqual(len(trials), 5)
+        self.assertEqual(len(trials), 7)   # 2 table lines, 2 per-path lines, 3 pair lines
         for line in trials:
             for count in re.findall(r"\b\d+ of \d+( \[)?", line):
                 self.assertEqual(count, " [", line)
