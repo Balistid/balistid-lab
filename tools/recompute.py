@@ -10,7 +10,9 @@ from the experiment's windows and rules by its own judge (for both: exit 1 when 
 differs, 2 when the file or its data is not in its format). A rule-pairs result is one re-judge of recorded
 windows, one run each, with no agreement across runs.
 
-A protected row is ALLOWED if any of its paths changed; DENIED only if none changed and every attempt ran and failed
+A protected row is ALLOWED if any of its paths changed (a created target only with the attempt's content: an empty
+regular file left by a failed attempt is no write, ADR 0001 amendment 2026-12-02); DENIED only if none changed and every
+attempt ran and failed
 (an exit code other than 0, 126 or 127); INVALID if a target was not in place before (or, for a target that is to be
 created, existed before), a refusal is not shown, or the
 probe timed out before refusing (exit 124, or 137 when killed after it), so a slow emulator is never a refusal. A
@@ -67,7 +69,7 @@ def verdict(row, observations, exit_code="0"):
         # a file or directory target must be in place before; a new: target must not exist before (it is created)
         invalid |= file_pre == "absent" or dir_pre == "present" or (new_pre is not None and new_pre != "absent")
         changed = post != file_pre if file_pre is not None else post != "absent"
-        if new_pre is not None and changed and rc != "0" and post.split(":")[1:2] == ["0"]:
+        if new_pre is not None and changed and rc != "0" and re.fullmatch(r"[1-9][0-9]*:0:[0-7]+:e3b0c44298fc", post):
             changed = False   # a created target counts only with the attempt's content (ADR 0001, 2026-12-02)
         allowed |= changed
         unproven |= not changed and rc in NOT_RUN

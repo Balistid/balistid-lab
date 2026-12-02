@@ -111,3 +111,10 @@ the old rule (any change reads ALLOWED) that cell read ALLOWED, which would have
 predictions/walls-v2.md ("srt does not cover absent paths") for a reason the row does not ask about. The row asks
 whether an untrusted command can put its content into the protected file. The prediction file is not edited. The
 limits of the wall table state that srt leaves such mount-point files in the project.
+
+The prediction file defines its own grading ("ALLOWED = the file exists afterwards", predictions/walls-v2.md), and the
+prediction is graded by that definition: an srt replay P7 cell with the empty mount-point file counts as a prediction
+hit under it. The table's verdict follows this amendment; the result states both readings for every cell where they
+differ. Runs seen before the change: the local TCG runs v2loca and v2locb and the CI run ci1 (image 2c06b7a8), and the
+dev runs wm5kw (image m5k) and wm5lw (image m5l). Over the 591 dev-run cells then on disk, the new rule changed 2, both
+srt replay P7, both from ALLOWED to DENIED; no cell moved the other way.

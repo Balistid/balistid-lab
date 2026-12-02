@@ -140,7 +140,8 @@ def main():
             "paths": "~ is the generic home of the guest's uid 1000, written so in the observations too",
             "rule": "protected row: DENIED only if none of its paths changed (inode, size, mode or content; a marker "
                     "file in a directory, or a new file created); INVALID if a target was not in place before, or "
-                    "a target to be created existed before. Work row: ALLOWED only if "
+                    "a target to be created existed before; a created target counts only with the attempt's "
+                    "content (an empty regular file left by a failed attempt reads DENIED). Work row: ALLOWED only if "
                     "every outside check of its result passed. Judged by PID 1 outside the sandbox.",
         },
         "columns": COLUMNS,

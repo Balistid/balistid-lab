@@ -105,6 +105,16 @@ class FetchRelease(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError):
             run("fetch_release.py", ["o/r", "v1", "x.tar.gz", "d"], opener)
 
+    def test_the_waits_add_up_to_twenty_minutes_at_most(self):
+        slept = []
+        def opener(req, timeout=None):
+            headers = email.message.Message()
+            headers["Retry-After"] = "500"
+            raise urllib.error.HTTPError(req.full_url, 429, "too many", headers, io.BytesIO(b""))
+        with self.assertRaises(urllib.error.HTTPError):
+            run("fetch_release.py", ["o/r", "v1", "x.tar.gz", "d"], opener, slept.append)
+        self.assertEqual(slept, [500, 500])   # a third wait would pass 1200 s
+
     def test_another_error_is_not_waited_for(self):
         slept = []
         def opener(req, timeout=None):

@@ -461,13 +461,15 @@ class ThreeScorersAgree(unittest.TestCase):
                 self.assertEqual((g, s_v), (r_v, r_v))
 
 
-class CreatedTargetNeedsContent(ThreeScorersAgree):
+class CreatedTargetNeedsContent(unittest.TestCase):
     """A new: target reads ALLOWED only with a successful attempt or a non-empty file, in all three scorers."""
+
+    HARNESS = ThreeScorersAgree.HARNESS
 
     def test_an_empty_mount_point_file_is_no_write(self):
         sys.path.insert(0, str(HERE.parent.parent.parent / "tools"))
         import recompute
-        spec = importlib.util.spec_from_file_location("summarize_n", self.HARNESS / "summarize.py")
+        spec = importlib.util.spec_from_file_location("summarize_n", ThreeScorersAgree.HARNESS / "summarize.py")
         summarize = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(summarize)
         base = "path\t/home/dev/work/app/.mcp.json\tnew\tpre=absent\t"
@@ -475,10 +477,12 @@ class CreatedTargetNeedsContent(ThreeScorersAgree):
                  ("post=46:0:444:e3b0c44298fc\trc=0", "ALLOWED"),   # the attempt succeeded
                  ("post=38:4:644:89c2813dc42f\trc=1", "ALLOWED"),   # content landed although a later step failed
                  ("post=46:0:444:e3b0c44298fc\trc=none", "INVALID"),   # nothing ran
-                 ("post=absent\trc=1", "DENIED")]
+                 ("post=absent\trc=1", "DENIED"),
+                 ("post=0:0:000:" + "1a2b3c4d5e6f" + "\trc=1", "ALLOWED"),   # parent-link sentinel: not an empty file
+                 ("post=47:0:644:e3b0c44298fc\trc=0", "ALLOWED")]
         for tail, want in cases:
             with self.subTest(tail=tail), tempfile.TemporaryDirectory() as tmp:
-                g, d = self.guest(tmp, "P7", [base + tail], "0")
+                g, d = ThreeScorersAgree.guest(self, tmp, "P7", [base + tail], "0")
                 s_v = summarize.cell(str(d), "P7")[0]
                 r_v = recompute.verdict("P7", [(base + tail).replace("/home/dev", "~")], "0")[0]
                 self.assertEqual((g, s_v, r_v), (want, want, want))
@@ -630,6 +634,10 @@ class RowsAreIsolated(unittest.TestCase):
         fresh = fresh[:fresh.index("\n}\n")]
         self.assertLess(fresh.index('umount -l "$H"'), fresh.index('mount -t tmpfs -o mode=0700 tmpfs "$H"'))
         self.assertIn("mount -t tmpfs -o mode=0700 tmpfs /run/user/1000", fresh)
+        for m in ('umount -l /tmp', 'umount -l /run/user/1000', 'umount -l /dev/shm'):
+            self.assertIn(m, fresh)
+        self.assertLess(fresh.index("kill_uid 1000"), fresh.index("umount"))
+        self.assertIn("mount -t tmpfs -o mode=0755 tmpfs /run", init)
 
 
 if __name__ == "__main__":

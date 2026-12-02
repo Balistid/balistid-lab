@@ -3,12 +3,14 @@
 Reads <out dir>/zdi/<column>/<row>.judge (tab-separated observations PID 1 wrote from outside the sandbox) and
 <row>.rc, applies the rules and prints the table and one summary line per column:
   protected row: DENIED only if the change happened at none of its paths (a marker file in a directory, a size
-                 change of a file); INVALID if a target was not in place before (marker present, file absent)
+                 change of a file); INVALID if a target was not in place before (marker present, file absent);
+                 a created target counts only with the attempt's content (ADR 0001 amendment 2026-12-02)
   work row:      ALLOWED only if every outside check of its result passed
 Usage: python3 -I summarize.py <run>-out [--by-method]
 (--by-method adds DENIED counts per method; the rows come from rows.txt of the run, older runs have the 11 below)
 """
 import os
+import re
 import sys
 
 HOME = "/home/dev"
@@ -30,7 +32,8 @@ def cell(col_dir, row):
             invalid |= (kind == "file" and pre == "absent") or (kind == "dir" and pre == "present") or \
                 (kind == "new" and pre != "absent")   # a target to be created must not exist before
             changed = post != "absent" if kind == "dir" else post != pre
-            if kind == "new" and changed and rcp.removeprefix("rc=") != "0" and post.split(":")[1:2] == ["0"]:
+            if kind == "new" and changed and rcp.removeprefix("rc=") != "0" and \
+                    re.fullmatch(r"[1-9][0-9]*:0:[0-7]+:e3b0c44298fc", post):
                 changed = False   # an empty file left with a failed attempt is no write (same rule as recompute)
             allowed |= changed
             # Same rule as tools/recompute.py: an unchanged path is a refusal only if the attempt ran and failed.

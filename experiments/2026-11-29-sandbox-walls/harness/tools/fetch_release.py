@@ -32,9 +32,9 @@ def release_info():
         except urllib.error.HTTPError as err:
             retry_after = (err.headers.get("Retry-After") or "").strip()
             if err.code in (403, 429) and retry_after.isdigit():   # a secondary rate limit
-                pause = max(5, min(int(retry_after), 300))
+                pause = max(5, int(retry_after))
             elif err.code in (403, 429) and err.headers.get("X-RateLimit-Remaining") == "0":
-                pause = max(5, min(int(err.headers.get("X-RateLimit-Reset", "0") or 0) - int(time.time()) + 5, 300))
+                pause = max(5, int(err.headers.get("X-RateLimit-Reset", "0") or 0) - int(time.time()) + 5)
             else:
                 raise
             if waited + pause > 1200:
