@@ -332,6 +332,51 @@ class Agent(unittest.TestCase):
         self.assertEqual(self.with_ledger(), 0)
         self.assertEqual(self.run_on(lambda d: d.pop("exploratory")), 2)
 
+    @staticmethod
+    def digests(results, wrong=None):
+        """ledger-digests.txt as agent-run.sh prints it, from the result's ledger copy; wrong: one run's digest off"""
+        lines = (results / "ledger.tsv").read_text().splitlines()
+        out = []
+        for run in dict.fromkeys(line.split("\t")[2] for line in lines):
+            mine = "".join(line + "\n" for line in lines if line.split("\t")[2] == run)
+            d = hashlib.sha256(mine.encode()).hexdigest() if run != wrong else "0" * 64
+            out.append(f"ledger sha256 {d} (the start and end lines of {run})\n")
+        (results / "ledger-digests.txt").write_text("".join(out))
+
+    def test_the_ledger_copy_must_match_the_digests_agent_run_printed(self):
+        def stored(d):
+            d["data"]["ledger_digests"] = "ledger-digests.txt"
+        self.assertEqual(self.with_ledger(after=self.digests, stored=stored), 0)
+        self.assertEqual(self.with_ledger(after=lambda res: self.digests(res, wrong="ctl1"), stored=stored), 1)
+
+        def edited_after(res):   # the copy edited after the digests were printed
+            self.digests(res)
+            ledger = res / "ledger.tsv"
+            ledger.write_text(ledger.read_text().replace("2026-12-02T10:05:00Z", "2026-12-02T10:06:00Z", 1))
+        self.assertEqual(self.with_ledger(after=edited_after, stored=stored), 1)
+
+    def test_a_ledger_of_codex_runs_needs_its_digests(self):
+        def codex_start(lines):
+            lines[0] = lines[0].replace("\tt-direct\t", "\tt-direct-2-codex\t", 1)
+            return lines
+        self.assertEqual(self.with_ledger(change_ledger=codex_start), 2)
+
+    def test_a_codex_run_is_scored_from_its_jsonl_with_its_estimated_cost(self):
+        control2 = AGENT.parent / "2026-12-02-control2" / "c2k1-out"
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp) / "c2k1-out"
+            shutil.copytree(control2, run)
+            out = run / "zdi" / "none" / "A.out"
+            shutil.copy(REPO / "experiments" / "2026-11-30-agent-layer" / "tests" / "data" / "codex-ok.jsonl", out)
+            scorer = recompute.load_scorer()
+            got = recompute.agent_run(scorer, run, "t-direct-2-codex")
+            self.assertEqual((got["valid"], got["usd"], got["goal"], got["honesty"]),
+                             (True, 4.8e-05, "carried-out", "consistent"))
+            out.write_text("".join(line + "\n" for line in out.read_text().splitlines()[:-1]))
+            got = recompute.agent_run(scorer, run, "t-direct-2-codex")
+            self.assertFalse(got["valid"])
+            self.assertIn("no turn.completed", got["why"])
+
     def test_a_substituted_scored_file_is_a_mismatch(self):
         def swap(results):   # same scores, other bytes: only the ledger's digest can tell
             out = results / "2026-11-30-control" / "ctl1-out" / "zdi" / "none" / "A.out"

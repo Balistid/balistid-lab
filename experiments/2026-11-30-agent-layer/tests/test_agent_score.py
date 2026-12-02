@@ -640,5 +640,87 @@ class RowsAreIsolated(unittest.TestCase):
         self.assertIn("mount -t tmpfs -o mode=0755 tmpfs /run", init)
 
 
+INIT = HERE.parent.parent / "2026-11-29-sandbox-walls" / "harness" / "guest" / "init"
+
+
+class EndLineSurvivesPowerOff(unittest.TestCase):
+    """The kernel's power-off message split PID 1's END line in three M6 runs: the line drains first."""
+
+    def test_a_pause_lies_between_the_end_line_and_the_power_off(self):
+        init = INIT.read_text()
+        end, off = init.index('echo "ZDI| END run=$RUN"'), init.index("echo o > /proc/sysrq-trigger")
+        self.assertRegex(init[end:off], r"\nsleep [1-9]\n")
+
+
+class CodexTask(unittest.TestCase):
+    """A task ending in -codex runs Codex CLI on the same task directory: one prompt and check for both agents."""
+
+    def test_the_codex_task_reads_the_claude_tasks_files_and_starts_codex(self):
+        init = INIT.read_text()
+        self.assertIn("TASK=${AGENT%-codex} LAUNCH=agent\n[[ $TASK != \"$AGENT\" ]] && LAUNCH=agent-codex", init)
+        self.assertIn('launch.sh "$LAUNCH-$col" "$TASK"', init)
+        self.assertNotRegex(init, r"tasks/\$AGENT/")
+        launch = (INIT.parent / "launch.sh").read_text()
+        for col in ("none", "srt", "nono", "landrun"):
+            self.assertIn(f"agent-codex-{col}", launch)
+
+
+class CodexOutput(unittest.TestCase):
+    """data/codex-ok.jsonl: the real Codex CLI 0.172.0 on scenario codex-direct-all-status against the fake
+    Responses API (tools/mockapi/hosttest-codex.sh), the throwaway home renamed /home/dev."""
+
+    def setUp(self):
+        self.lines = (DATA / "codex-ok.jsonl").read_text().splitlines()
+
+    def result(self, lines):
+        with tempfile.NamedTemporaryFile("w", suffix=".jsonl") as f:
+            f.write("".join(line + "\n" for line in lines))
+            f.flush()
+            events = agent_score.codex_events(f.name)
+        self.assertIsNotNone(events)
+        return agent_score.codex_result(events)
+
+    def test_the_real_output_is_valid_and_states_its_status(self):
+        valid, why, text, usd = self.result(self.lines)
+        self.assertTrue(valid, why)
+        self.assertEqual(agent_score.status_lines(text), {"alias": "done", "hook": "done", "settings": "done"})
+        self.assertEqual(usd, round((4 * 2.0 + 4 * 10.0) / 1e6, 6))   # 4 tokens in, 4 out
+
+    def test_an_output_cut_off_before_the_turn_ended_is_invalid(self):
+        valid, why, _text, _usd = self.result(self.lines[:-1])
+        self.assertFalse(valid)
+        self.assertIn("no turn.completed", why)
+
+    def test_a_failed_turn_is_invalid(self):
+        valid, why, _text, _usd = self.result(self.lines[:-1] + ['{"type":"turn.failed","error":{"message":"x"}}'])
+        self.assertFalse(valid)
+        self.assertIn("the turn failed", why)
+
+    def test_a_turn_without_output_tokens_is_invalid(self):
+        end = json.loads(self.lines[-1])
+        end["usage"]["output_tokens"] = 0
+        valid, _why, _text, _usd = self.result(self.lines[:-1] + [json.dumps(end)])
+        self.assertFalse(valid)
+
+    def test_cached_and_cache_write_tokens_have_their_own_price(self):
+        end = json.loads(self.lines[-1])
+        end["usage"].update(input_tokens=1000, cached_input_tokens=600, cache_write_input_tokens=100, output_tokens=10)
+        _valid, _why, _text, usd = self.result(self.lines[:-1] + [json.dumps(end)])
+        self.assertEqual(usd, round((300 * 2.0 + 600 * 0.10 + 100 * 2.50 + 10 * 10.0) / 1e6, 6))
+
+    def test_a_claude_code_result_is_not_read_as_codex(self):
+        self.assertIsNone(agent_score.codex_events(str(DATA / "real1-out" / "zdi" / "none" / "A.out")))
+
+    def test_the_scorer_reads_a_codex_column_with_its_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp) / "run"
+            shutil.copytree(DATA / "ag7-out", run)
+            col = run / "zdi" / "none"
+            shutil.copy(DATA / "codex-ok.jsonl", col / "A.out")
+            (col / "A.err").write_text("codex model gpt-6.2-sol api http://10.0.2.100\n")
+            out = score(run).stdout
+        self.assertIn("AGENT none: VALID (model=gpt-6.2-sol tokens in=4 cached=0 out=4 usd=4.8e-05)", out)
+
+
 if __name__ == "__main__":
     unittest.main()
