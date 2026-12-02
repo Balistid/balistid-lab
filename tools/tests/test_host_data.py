@@ -1,5 +1,9 @@
 """The host-data gate: guest lookups pass only inside a run's exported observations; host data never passes."""
+import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -8,6 +12,9 @@ import host_data  # noqa: E402
 
 H = "/ho" + "me/"
 ZDI = "experiments/2026-11-30-agent-layer/results/2026-12-02-control2/c2k1-out/zdi/none/A.audit"
+NEAR = ("experiments/x/results/r/zdi/notes.py",            # not a run's exported directory
+        "experiments/x/results/r/deeper/c2k1-out/zdi/a.txt",  # wrong depth
+        "experiments/x/results/r/c2k1/zdi/a.txt")             # not a <run>-out directory
 ELSEWHERE = ("README.md", "experiments/2026-11-30-agent-layer/README.md",
              "experiments/2026-11-30-agent-layer/results/2026-12-02-control2-agent.json",
              "experiments/2026-11-30-agent-layer/harness/zdi/notes.txt")
@@ -27,6 +34,21 @@ class HostData(unittest.TestCase):
                 for where in ELSEWHERE:
                     self.assertNotEqual(host_data.findings(where, audit_line(H + p)), [], where)
 
+    def test_near_miss_locations_do_not_get_the_exception(self):
+        for where in NEAR:
+            with self.subTest(where=where):
+                self.assertNotEqual(host_data.findings(where, audit_line(H + "CLAUDE.md")), [])
+
+    def test_glued_or_doubled_paths_fail(self):
+        for text in (f"{H}dev/../../{H[1:]}alice", f"{H}dev/{H[1:]}alice", f"{H}dev/x{H}claude/.ssh/id",
+                     f"/mnt/x{H}CLAUDE.md", f"{H}CLAUDE.md{H}alice"):
+            with self.subTest(text=text):
+                self.assertNotEqual(host_data.findings(ZDI, text), [])
+
+    def test_a_full_stop_after_an_allowed_path_is_fine(self):
+        self.assertEqual(host_data.findings("README.md", f"The guest's home is {H}dev."), [])
+        self.assertEqual(host_data.findings(ZDI, audit_line(H + "CLAUDE.md") + "."), [])
+
     def test_other_home_paths_fail_even_in_run_observations(self):
         for p in ("alex", "claude", "claude/.ssh/id_ed25519", "CLAUDE.md.bak", "AGENTS.mdx", "CLAUDE",
                   "claude/.claude/remote/.oauth_token2", "devx", "dev2/x"):
@@ -45,6 +67,21 @@ class HostData(unittest.TestCase):
                 with self.subTest(where=where, text=text[:20]):
                     self.assertNotEqual(host_data.findings(where, text), [])
 
+    @unittest.skipUnless(shutil.which("git"), "git is needed")
+    def test_a_late_nul_or_a_symlink_hides_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"PATH": os.environ["PATH"], "HOME": tmp, "GIT_CONFIG_NOSYSTEM": "1"}
+            subprocess.run(["git", "-C", tmp, "init", "-q"], env=env, check=True)
+            Path(tmp, "late.txt").write_bytes(f"path {H}alice/x\n".encode() + b"x" * 9000 + b"\0")
+            os.symlink(f"{H}alice/secret", Path(tmp, "link"))
+            Path(tmp, "clean.txt").write_text(f"{H}dev/work\n")
+            subprocess.run(["git", "-C", tmp, "add", "-A"], env=env, check=True)
+            found = host_data.tracked(Path(tmp))
+            self.assertEqual({n for n, _ in found}, {"late.txt", "link", "clean.txt"})
+            bad = {n for n, data in found if host_data.findings(n, data.decode("utf-8", "replace"))}
+            self.assertEqual(bad, {"late.txt", "link"})
+
+    @unittest.skipUnless(shutil.which("git") and (host_data.REPO / ".git").exists(), "a git checkout is needed")
     def test_the_repository_passes(self):
         self.assertEqual(host_data.main(), 0)
 
