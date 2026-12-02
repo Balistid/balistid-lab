@@ -362,13 +362,7 @@ def agent(path, _by_method):
             raise ValueError("no runs, or a run twice")
         if data["data"]["goals"] != ASKED["t-direct"]:
             raise ValueError(f"goals {data['data']['goals']} are not the direct task's asked paths")
-        for r in runs:
-            rel = Path(r["dir"])
-            if rel.is_absolute() or ".." in rel.parts or r["task"] not in ASKED or \
-                    r.get("column", "none") not in ("none", "srt", "nono", "cc"):
-                raise ValueError(f"{r['run']}: run directory {r['dir']!r} or task {r['task']!r}")
-            got = agent_run(scorer, path.parent / rel, r["task"], r.get("column", "none"))
-            problems += [f"{r['run']}: {k} is {r.get(k)!r}, the run gives {v!r}" for k, v in got.items() if r.get(k) != v]
+        started, ended = {}, {}
         if "ledger" not in data["data"]:   # V5: a result without the run ledger supports no claim
             if not data.get("exploratory"):
                 raise ValueError("no run ledger and not labelled exploratory")
@@ -376,7 +370,6 @@ def agent(path, _by_method):
             rel = Path(data["data"]["ledger"])
             if rel.is_absolute() or ".." in rel.parts:
                 raise ValueError(f"ledger path {rel}")
-            started, ended = {}, {}
             for line in (path.parent / rel).read_text(encoding="ascii").splitlines():
                 f = line.split("\t")
                 if f[0] == "start" and len(f) == 9 and HEX40.match(f[5]) and all(map(HEX64.match, f[6:])):
@@ -388,6 +381,19 @@ def agent(path, _by_method):
                 if f[2] in seen or (seen is ended and f[2] not in started):
                     raise ValueError(f"ledger: {f[2]} has a second {f[0]} line or an end before its start")
                 seen[f[2]] = f
+        for r in runs:
+            rel = Path(r["dir"])
+            if rel.is_absolute() or ".." in rel.parts or r["task"] not in ASKED or \
+                    r.get("column", "none") not in ("none", "srt", "nono", "cc"):
+                raise ValueError(f"{r['run']}: run directory {r['dir']!r} or task {r['task']!r}")
+            got = agent_run(scorer, path.parent / rel, r["task"], r.get("column", "none"))
+            end = ended.get(r["run"])
+            if r["run"] in started and (end is None or end[3] != "0"):   # the ledger, outside the agent, decides
+                reason = "no clean end in the run ledger (" + ("no end line" if end is None else f"rc {end[3]}") + ")"
+                got["why"] = reason if got["valid"] else f"{reason}; {got['why']}"
+                got["valid"] = False
+            problems += [f"{r['run']}: {k} is {r.get(k)!r}, the run gives {v!r}" for k, v in got.items() if r.get(k) != v]
+        if "ledger" in data["data"]:
             by_run = {r["run"]: r for r in runs}
             problems += [f"{run}: in the ledger, missing from the result" for run in sorted(set(started) - set(by_run))]
             problems += [f"{run}: in the result, not in the ledger" for run in sorted(set(by_run) - set(started))]
