@@ -264,6 +264,13 @@ class Pins(unittest.TestCase):
         self.assertRegex(conf, r"(?m)^\s*listen unix:run/zdi-proxy\.sock;")
         self.assertNotRegex(conf, r"Bearer sk-")
 
+    def test_the_preflight_asks_for_the_model_the_guest_gives_codex(self):
+        walls = REPO / "experiments" / "2026-11-29-sandbox-walls" / "harness"
+        guest = re.findall(r"^\s*CODEX_MODEL=(\S+)$", (walls / "guest" / "launch.sh").read_text(), re.M)
+        self.assertEqual(len(guest), 1)
+        self.assertIn(f'{{"model":"{guest[0]}","input":"ok"', SCRIPT.read_text())
+        self.assertIn(f"-m {guest[0]} ", (walls / "tools" / "mockapi" / "hosttest-codex.sh").read_text())
+
     def test_a_run_end_prints_the_digest_of_its_two_ledger_lines(self):
         text = SCRIPT.read_text()
         body = text[text.index("ledger_end() {"):]
