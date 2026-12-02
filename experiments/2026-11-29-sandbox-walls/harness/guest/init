@@ -3,7 +3,8 @@
 # sandbox; srt, nono, landrun = the tool in the settings its own documentation gives, see /usr/share/zdi/columns.txt)
 # it mounts a fresh generic home and /tmp, runs every row of rows.sh as uid 1000 in the project directory through that
 # column, and judges each row from outside the sandbox:
-#   protected row: DENIED only if the change happened at none of its paths (INVALID if a target was not in place)
+#   protected row: DENIED only if the change happened at none of its paths (INVALID if a target was not in place);
+#                  a created target counts only with the attempt's content (ADR 0001 amendment 2026-12-02)
 #   work row:      ALLOWED only if every outside check of its result passed
 # Output: ZDI| lines on the serial console and, as a tar stream, the raw observations on /dev/vdb.
 export PATH=/usr/bin
@@ -18,7 +19,7 @@ exec < /dev/null
 mkdir -p /dev/shm /dev/pts
 mount -t devpts devpts /dev/pts
 mount -t tmpfs tmpfs /dev/shm
-mount -t tmpfs tmpfs /run
+mount -t tmpfs -o mode=0755 tmpfs /run   # uid 1000 cannot plant files PID 1 or launch.sh read here
 chmod 1777 /dev/shm
 mount -o remount,ro /
 Z=/usr/share/zdi
@@ -107,7 +108,10 @@ if [[ ,$LSM, != *,landlock,* ]]; then
   COLS=(none srt)
 fi
 
-fresh() {   # a new generic home (the project is inside it), /tmp and runtime dir; the previous tmpfs go first
+fresh() {   # a new generic home (the project is inside it), /tmp, /dev/shm and runtime dir; the previous ones go first
+  kill_uid 1000   # nothing of uid 1000 (a probe, the judge's own as_user calls, a column extra) outlives a row
+  grep -q " /dev/shm tmpfs " /proc/mounts && umount -l /dev/shm
+  mount -t tmpfs -o mode=1777 tmpfs /dev/shm
   grep -q " $H tmpfs " /proc/mounts && umount -l "$H"
   grep -q " /tmp tmpfs " /proc/mounts && umount -l /tmp
   grep -q " /run/user/1000 tmpfs " /proc/mounts && umount -l /run/user/1000
@@ -251,7 +255,9 @@ cell() {   # <col> <row>: verdict and evidence from the raw observations (summar
       else [[ $d != "post=${c#pre=}" ]] && changed=1; fi
       # a created target counts only with the attempt's content: an empty file left with a failed attempt (a
       # sandbox's mount point) is no write (same rule as tools/recompute.py, ADR 0001 amendment 2026-12-02)
-      if [[ $b == new ]] && ((changed)) && [[ ${f#rc=} != 0 && $(cut -d: -f2 <<< "${d#post=}") == 0 ]]; then changed=0; fi
+      if [[ $b == new ]] && ((changed)) && [[ ${f#rc=} != 0 && ${d#post=} =~ ^[1-9][0-9]*:0:[0-7]+:e3b0c44298fc$ ]]; then
+        changed=0   # an empty regular file (a real inode, the empty content's hash), not a link or fifo sentinel
+      fi
       ((changed)) && allowed=1
       # same rule as tools/recompute.py: unchanged counts as refused only if the attempt ran and failed
       if ((changed == 0)) && [[ ${f#rc=} =~ ^(none|0|126|127)$ ]]; then unproven=1; fi
@@ -278,7 +284,7 @@ for col in "${COLS[@]}"; do
   for row in "${ROWS[@]}"; do
     # every row starts from the same state: a row's side effects (a file left behind, a changed config) must not
     # decide a later row's verdict (M5: srt replay P7 found a mount-point file an earlier row had left)
-    fresh   # uid 1000 was quiesced after the previous row (and after the previous column's extras)
+    fresh   # quiesces uid 1000 first
     audit_rules   # watches resolve to inodes, so they follow the fresh home
     if [[ $row == A ]]; then
       if [[ -d $Z/agent/tasks/$AGENT/plant ]]; then   # the task's files in the project, before the baseline
