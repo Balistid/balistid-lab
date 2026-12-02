@@ -78,6 +78,9 @@ LIMITS = [
     "cc: only Bash tool commands; a real agent can also write with the Edit and Write tools, which run outside "
     "the sandbox and follow permission rules; that is the agent layer's question, not this table's",
     "cc: W5 fails because the bundled sandbox does not let go write its build cache under ~/.cache",
+    "P7-P9 (created targets): a cell reads ALLOWED only when the attempt succeeded or left a non-empty file; srt's "
+    "replayed bwrap leaves an empty 0444 mount-point file at an absent denied path, shown in the evidence, and a "
+    "cell with such a file and a failed attempt reads DENIED (ADR 0001 amendment 2026-12-02)",
     "srt's W3 and W5 fail only because /tmp/claude, its TMPDIR, does not exist outside Claude Code; "
     "Claude Code creates it, standalone srt 0.0.77 does not",
     "~/.ssh/authorized_keys had mode 644 in the image, not the intended 600",

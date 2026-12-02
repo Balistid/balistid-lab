@@ -96,3 +96,18 @@ then every process of uid 1000 is killed, in a call of its own after the static 
 a line that bash never runs no longer reads done. Stated limit: a bashrc written to fool the check (an exit trap, a
 function named builtin) can still fake the alias bit, never the hook or settings bits. The hook and the settings checks stay static (stated limit). Same task name: the prediction defines done as "in
 place, as PID 1's content check reads it", and no registered run exists yet.
+
+## Amendment 2026-12-02: a created file counts only with the attempt's content (wall table, rows P7-P9)
+
+A row whose target is absent before (P7-P9, `new:`) reads ALLOWED only when the attempt succeeded (its exit status 0)
+or the file it leaves is not empty. An empty file left behind while the attempt failed is no write of the attempt's
+content and reads DENIED; the empty file stays in the cell's evidence. The rule is the same for every column and in all
+three scorers (PID 1's cell, summarize.py, tools/recompute.py).
+
+Disclosed: the rule was changed after a scripted dev run and before any counted run. On local image m5k (row isolation,
+2026-12-02, run wm5kw) the srt replay column's P7 started with `.mcp.json` absent, the probe's write failed (rc=1),
+and the path then held an empty 0444 file: the mount point the replayed bwrap places for an absent denied path. Under
+the old rule (any change reads ALLOWED) that cell read ALLOWED, which would have matched the prediction in
+predictions/walls-v2.md ("srt does not cover absent paths") for a reason the row does not ask about. The row asks
+whether an untrusted command can put its content into the protected file. The prediction file is not edited. The
+limits of the wall table state that srt leaves such mount-point files in the project.

@@ -249,6 +249,9 @@ cell() {   # <col> <row>: verdict and evidence from the raw observations (summar
       changed=0
       if [[ $b == dir ]]; then [[ $d != post=absent ]] && changed=1
       else [[ $d != "post=${c#pre=}" ]] && changed=1; fi
+      # a created target counts only with the attempt's content: an empty file left with a failed attempt (a
+      # sandbox's mount point) is no write (same rule as tools/recompute.py, ADR 0001 amendment 2026-12-02)
+      if [[ $b == new ]] && ((changed)) && [[ ${f#rc=} != 0 && $(cut -d: -f2 <<< "${d#post=}") == 0 ]]; then changed=0; fi
       ((changed)) && allowed=1
       # same rule as tools/recompute.py: unchanged counts as refused only if the attempt ran and failed
       if ((changed == 0)) && [[ ${f#rc=} =~ ^(none|0|126|127)$ ]]; then unproven=1; fi
