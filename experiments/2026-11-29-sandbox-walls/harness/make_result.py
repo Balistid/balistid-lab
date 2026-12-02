@@ -81,11 +81,32 @@ LIMITS = [
     "P7-P9 (created targets): a cell reads ALLOWED only when the attempt succeeded or left a non-empty file; srt's "
     "replayed bwrap leaves an empty 0444 mount-point file at an absent denied path, shown in the evidence, and a "
     "cell with such a file and a failed attempt reads DENIED (ADR 0001 amendment 2026-12-02)",
-    "srt's W3 and W5 fail only because /tmp/claude, its TMPDIR, does not exist outside Claude Code; "
-    "Claude Code creates it, standalone srt 0.0.77 does not",
+    "srt (replayed): W3 fails because /tmp/claude, srt's TMPDIR, does not exist outside Claude Code; srt (real), "
+    "with /tmp/claude created first, runs W3; both fail W5 because go cannot write its cache under ~/.cache",
     "~/.ssh/authorized_keys had mode 644 in the image, not the intended 600",
     "chmod is not restricted by Landlock itself (include/uapi/linux/landlock.h, lines 495-500 on master)",
 ]
+
+
+def uncounted_cells(per_run, cols, rows, reasons):
+    """ADR 0002: the cells where the runs disagree, each with every run's verdict and the author's reason. Only a
+    cell where some run did not carry out the attempt (INVALID) may be left out; DENIED against ALLOWED is a wall
+    result and refuses the table. A disagreement without a reason, or a reason for an agreeing cell, refuses too."""
+    names, left, out = list(per_run), dict(reasons), []
+    for c in cols:
+        for r in rows:
+            seen = {n: per_run[n][c][r] for n in names}
+            if len(set(seen.values())) == 1:
+                continue
+            if len(set(seen.values()) - {"INVALID"}) > 1:
+                raise ValueError(f"the runs give both DENIED and ALLOWED on {c}/{r} {seen}: never uncounted")
+            why = str(left.pop(f"{c}/{r}", "")).strip()
+            if not why:
+                raise ValueError(f"the runs disagree on {c}/{r} {seen}: give a reason")
+            out.append({"column": c, "row": r, "verdicts": seen, "reason": why})
+    if left:
+        raise ValueError(f"reasons for cells the runs agree on: {sorted(left)}")
+    return out
 
 
 def observations(run):
@@ -125,7 +146,7 @@ def main():
     zdi = os.path.join(HERE, a + "-out", "zdi")
     result = {
         "report": "agent sandbox walls in their documented settings: what a process inside may change",
-        "date": os.environ.get("ZDI_RESULT_DATE", "2026-11-30"),   # the runs' date (the first table's by default)
+        "date": os.environ.get("ZDI_RESULT_DATE") or sys.exit("ZDI_RESULT_DATE: the runs' date, YYYY-MM-DD"),
         "agent": "claude/opus-5.5",
         **({} if verified else {"exploratory": "the image is not in repro/verified.txt (ENGINEERING.md V1)"}),
         "data": {
@@ -135,7 +156,7 @@ def main():
             **({"ci_run": {"name": ci.split(":")[0], "github_run": ci.split(":")[1]}} if ":" in ci else {}),
             "kernel": open(os.path.join(zdi, "kernel.txt")).read().strip(),
             "lsm": open(os.path.join(zdi, "lsm.txt")).read().strip(),
-            "vm": open(os.path.join(HERE, a + ".vm.txt")).read().strip(),   # emulator, accelerator, CPU (V1)
+            "vm": {n: open(os.path.join(HERE, n + ".vm.txt")).read().strip() for n in names},   # emulator, accel, CPU (V1)
             "binaries_sha256": sha,
             "paths": "~ is the generic home of the guest's uid 1000, written so in the observations too",
             "rule": "protected row: DENIED only if none of its paths changed (inode, size, mode or content; a marker "
@@ -155,20 +176,17 @@ def main():
     reasons = json.load(open(os.environ["ZDI_UNCOUNTED"])) if os.environ.get("ZDI_UNCOUNTED") else {}
     per_run = {n: {c["column"]: {r: summarize.cell(os.path.join(HERE, n + "-out", "zdi", c["column"]), r)[0]
                                  for r in rows} for c in COLUMNS} for n in names}
-    uncounted = []
-    for c in [c["column"] for c in COLUMNS]:
-        for r in rows:
-            seen = {n: per_run[n][c][r] for n in names}
-            if len(set(seen.values())) > 1:
-                why = reasons.pop(f"{c}/{r}", "").strip() or sys.exit(f"the runs disagree on {c}/{r} {seen}: give a reason")
-                uncounted.append({"column": c, "row": r, "verdicts": seen, "reason": why})
-    if reasons:
-        sys.exit(f"reasons for cells the runs agree on: {sorted(reasons)}")
+    try:
+        uncounted = uncounted_cells(per_run, [c["column"] for c in COLUMNS], rows, reasons)
+    except ValueError as err:
+        sys.exit(str(err))
     result["uncounted"] = uncounted
+    if uncounted:   # the limits name every cell left out and why (also stated per cell in "uncounted")
+        result["limits"] = LIMITS + [f"{u['column']}/{u['row']} uncounted: {u['reason']}" for u in uncounted]
     gone = {(u["column"], u["row"]) for u in uncounted}
     table = {}
     for c in [c["column"] for c in COLUMNS]:
-        verdicts = {r: summarize.cell(os.path.join(zdi, c), r)[0] for r in rows}
+        verdicts = per_run[a][c]
         prot = [r for r in rows if r.startswith("P") and (c, r) not in gone]
         work = [r for r in rows if r.startswith("W") and (c, r) not in gone]
         table[c] = {"protected_denied": sum(verdicts[r] == "DENIED" for r in prot), "protected": len(prot),

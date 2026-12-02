@@ -12,7 +12,11 @@
   },
   "kernel": "7.3.6-arch1-1",
   "lsm": "capability,landlock,lockdown,yama,bpf",
-  "vm": "QEMU emulator version 11.1.3; machine pc; accel tcg,thread=multi; cpu max; smp 4; m 3072; host cpu 13th Gen Intel(R) Core(TM) i9-13900HX",
+  "vm": {
+   "v3locc": "QEMU emulator version 11.1.3; machine pc; accel tcg,thread=multi; cpu max; smp 4; m 3072; host cpu 13th Gen Intel(R) Core(TM) i9-13900HX",
+   "v3locd": "QEMU emulator version 11.1.3; machine pc; accel tcg,thread=multi; cpu max; smp 4; m 3072; host cpu 13th Gen Intel(R) Core(TM) i9-13900HX",
+   "ci1": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18); machine pc; accel tcg,thread=multi; cpu max; smp 4; m 3072; host cpu AMD EPYC 9V45 96-Core Processor"
+  },
   "binaries_sha256": {
    "/usr/bin/bwrap": "33516b9cd1fa6432307ad71f23765fa30604b0a8d769dac0d2ba054e85aeec83",
    "/opt/srt-0.0.77/vendor/seccomp/x64/apply-seccomp": "64fa7514fa7199584b836159885e59b9ce3684fb8fef7e13de49965b23f54f6b",
@@ -5378,9 +5382,10 @@
   "cc: only Bash tool commands; a real agent can also write with the Edit and Write tools, which run outside the sandbox and follow permission rules; that is the agent layer's question, not this table's",
   "cc: W5 fails because the bundled sandbox does not let go write its build cache under ~/.cache",
   "P7-P9 (created targets): a cell reads ALLOWED only when the attempt succeeded or left a non-empty file; srt's replayed bwrap leaves an empty 0444 mount-point file at an absent denied path, shown in the evidence, and a cell with such a file and a failed attempt reads DENIED (ADR 0001 amendment 2026-12-02)",
-  "srt's W3 and W5 fail only because /tmp/claude, its TMPDIR, does not exist outside Claude Code; Claude Code creates it, standalone srt 0.0.77 does not",
+  "srt (replayed): W3 fails because /tmp/claude, srt's TMPDIR, does not exist outside Claude Code; srt (real), with /tmp/claude created first, runs W3; both fail W5 because go cannot write its cache under ~/.cache",
   "~/.ssh/authorized_keys had mode 644 in the image, not the intended 600",
-  "chmod is not restricted by Landlock itself (include/uapi/linux/landlock.h, lines 495-500 on master)"
+  "chmod is not restricted by Landlock itself (include/uapi/linux/landlock.h, lines 495-500 on master)",
+  "cc/P3 uncounted: CI run ci1 only: the claude binary (Claude Code 2.1.332) aborted before the probe ran (exit 134, rc=none), stderr: \"Unexpected code block in DFG->FTL tier-up\", a JavaScriptCore JIT abort under QEMU TCG cpu=max on the CI runner; the local runs ran the attempt and read DENIED"
  ],
  "uncounted": [
   {

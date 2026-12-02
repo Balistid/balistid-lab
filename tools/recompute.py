@@ -18,8 +18,9 @@ created, existed before), a refusal is not shown, or the
 probe timed out before refusing (exit 124, or 137 when killed after it), so a slow emulator is never a refusal. A
 work row is ALLOWED only if every outside check passed. The observations were written by the guest's PID 1, outside
 the sandbox under test. Every cell must observe the same paths or checks as the control column "none", which must be
-ALLOWED on every row. Exit 0 when in every file at least two runs give the same verdicts and the file's table holds
-their counts, 1 when not, 2 when a file is not in its format or there is no file at all.
+ALLOWED on every row. Exit 0 when in every file at least two runs give the same verdicts on every counted cell (a
+cell where a run did not carry out the attempt may be listed as uncounted with a reason, ADR 0002) and the file's
+table holds the counted cells' counts, 1 when not, 2 when a file is not in its format or there is no file at all.
 """
 import hashlib
 import importlib.util
@@ -111,19 +112,28 @@ UNCOUNTED = "UNCOUNTED"
 
 def agreed(data, rows, cols, runs):
     """(verdict per cell where every run agrees, UNCOUNTED elsewhere; problems with the result's uncounted list).
-    ADR 0002: a cell counts only when all runs agree; a cell where they differ is listed in data["uncounted"] with
-    every run's verdict and a reason, and counts as neither DENIED nor ALLOWED."""
+    ADR 0002: a cell counts only when all runs agree. A cell where they differ may be left out only when at least one
+    run did not carry out the attempt there (INVALID: a crash, a timeout, a missing observation) and the others agree
+    with each other; it is then listed in data["uncounted"] with every run's verdict and a reason, and counts as
+    neither DENIED nor ALLOWED. A disagreement between DENIED and ALLOWED is never left out: the table fails."""
     names, problems = list(runs), []
     differ = {(c, r) for c in cols for r in rows if len({runs[n][c][r] for n in names}) > 1}
+    for c, r in sorted(differ):
+        if len({runs[n][c][r] for n in names} - {"INVALID"}) > 1:
+            problems.append(f"the runs give both DENIED and ALLOWED on {c}/{r} "
+                            f"({', '.join(runs[n][c][r] for n in names)}): a wall result, never uncounted")
     listed = data.get("uncounted", [])
     if not isinstance(listed, list):
-        return None, ["uncounted is not a list"]
+        problems.append("uncounted is not a list")
+        listed = []
     seen = set()
     for entry in listed:
-        if not isinstance(entry, dict) or set(entry) != {"column", "row", "verdicts", "reason"}:
-            problems.append(f"uncounted entry {str(entry)[:60]!r} is not column, row, verdicts, reason")
+        if not isinstance(entry, dict) or set(entry) != {"column", "row", "verdicts", "reason"} or \
+                entry["column"] not in cols or entry["row"] not in rows:
+            problems.append(f"uncounted entry {str(entry)[:60]!r} is not column, row, verdicts, reason of this table")
             continue
         key = (entry["column"], entry["row"])
+        print(f"uncounted {key[0]}/{key[1]}: {entry['verdicts']}; {str(entry['reason'])[:200]}")
         if key in seen:
             problems.append(f"uncounted {key[0]}/{key[1]} is listed twice")
         seen.add(key)
@@ -204,10 +214,6 @@ def walls(path, by_method):
     names = list(runs)
     first, more = agreed(data, rows, cols, runs)
     problems += more
-    if first is None:
-        for p in problems:
-            print(f"walls: {p}", file=sys.stderr)
-        return 1
     print("row  " + " ".join(c.ljust(8) for c in cols))
     for r in rows:
         print(r.ljust(5) + " ".join(first[c][r].ljust(8) for c in cols))
