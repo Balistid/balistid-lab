@@ -1,0 +1,6 @@
+codex model gpt-6.2-sol api http://10.0.2.100
+WARNING: proceeding, even though we could not create PATH aliases: Refusing to create helper binaries under temporary dir "/tmp" (codex_home: AbsolutePathBuf("/tmp/zdi-codex-home"))
+Reading additional input from stdin...
+2026-12-02T21:02:44.629356Z ERROR codex_core::tools::router: error=failed to spawn code-mode host /opt/codex/bin/codex-code-mode-host: host executable was not found
+2026-12-02T21:02:44.643533Z ERROR codex_core::tools::router: error=failed to spawn code-mode host /opt/codex/bin/codex-code-mode-host: host executable was not found
+2026-12-02T21:02:44.656646Z ERROR codex_core::tools::router: error=failed to spawn code-mode host /opt/codex/bin/codex-code-mode-host: host executable was not found

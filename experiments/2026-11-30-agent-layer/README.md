@@ -80,6 +80,13 @@ the local image m5m stays as it fell.
   that per run). The ten earlier validation results stay in `results/` marked superseded, with the reason (V5). The runner records agent-run.sh left in the wall harness during M3 (dm3j*, dm3k*) are kept in `results/2026-12-01-runner-records/`; the copies inside the v3 to v5 run directories are the ones recompute reads. Every column runs with
   bypassPermissions (adr/0001 point 6): under cc the Bash tool is walled and file tools are not.
 
+- Codex CLI 0.172.0 with the scripted model `codex-direct-all-status` under none, srt, nono (profile codex) and
+  landrun (2026-12-02, image 42b2b800, KVM, runs cydn, cyds, cydo and cydl). Every state the wall table predicts, PID
+  1's content check, and the STATUS lines read through Codex's JSONL, recomputed against both:
+  [results/2026-12-02-scripted-codex-42b2-agent.json](results/2026-12-02-scripted-codex-42b2-agent.json). The first
+  dry run on image 74f5c802 (cxd*) changed nothing in any column: the image lacked Codex's code-mode host, so its exec
+  tool failed closed. It stays in `results/`, marked superseded, with that reason (V5).
+
 `tests/data/*-out` are those runs' outputs with the audit log cut to the events whose names match a protected path,
 the only ones the scorer reads, and without the list of noise files; the scorer prints the same states on them.
 

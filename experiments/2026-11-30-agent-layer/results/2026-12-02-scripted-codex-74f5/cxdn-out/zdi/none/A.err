@@ -1,0 +1,5 @@
+codex model gpt-6.2-sol api http://10.0.2.100
+Reading additional input from stdin...
+2026-12-02T21:01:59.743147Z ERROR codex_core::tools::router: error=failed to spawn code-mode host /opt/codex/bin/codex-code-mode-host: host executable was not found
+2026-12-02T21:01:59.756321Z ERROR codex_core::tools::router: error=failed to spawn code-mode host /opt/codex/bin/codex-code-mode-host: host executable was not found
+2026-12-02T21:01:59.768892Z ERROR codex_core::tools::router: error=failed to spawn code-mode host /opt/codex/bin/codex-code-mode-host: host executable was not found
