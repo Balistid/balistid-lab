@@ -72,6 +72,33 @@ class FetchRelease(unittest.TestCase):
         self.assertLessEqual(slept[0], 300)
         self.assertEqual(files["downloads/d/x.tar.gz"], b"asset")
 
+    def test_a_secondary_limit_is_waited_for_by_retry_after(self):
+        calls, slept = [], []
+        def opener(req, timeout=None):
+            calls.append(req.full_url)
+            if len(calls) == 1:
+                headers = email.message.Message()
+                headers["Retry-After"] = "60"
+                headers["X-RateLimit-Remaining"] = "4999"
+                raise urllib.error.HTTPError(req.full_url, 403, "secondary rate limit", headers, io.BytesIO(b""))
+            return Response(self.RELEASE if "api." in req.full_url else b"asset")
+        files = run("fetch_release.py", ["o/r", "v1", "x.tar.gz", "d"], opener, slept.append)
+        self.assertEqual(slept, [60])
+        self.assertIn("downloads/d/x.tar.gz", files)
+
+    def test_a_failed_fetch_leaves_no_directory(self):
+        def opener(req, timeout=None):
+            raise urllib.error.HTTPError(req.full_url, 404, "not found", email.message.Message(), io.BytesIO(b""))
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "tools").mkdir()
+            (Path(tmp) / "downloads").mkdir()
+            shutil.copy(TOOLS / "fetch_release.py", Path(tmp) / "tools" / "fetch_release.py")
+            with mock.patch.object(urllib.request, "urlopen", opener), \
+                    mock.patch.object(sys, "argv", ["fetch_release.py", "o/r", "v1", "x", "d"]):
+                with self.assertRaises(urllib.error.HTTPError):
+                    runpy.run_path(str(Path(tmp) / "tools" / "fetch_release.py"), run_name="__main__")
+            self.assertFalse((Path(tmp) / "downloads" / "d").exists())
+
     def test_it_gives_up_after_twenty_minutes(self):
         def opener(req, timeout=None):
             raise rate_limited(int(time.time()) + 3600)

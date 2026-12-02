@@ -110,6 +110,7 @@ fi
 fresh() {   # a new generic home (the project is inside it), /tmp and runtime dir; the previous tmpfs go first
   grep -q " $H tmpfs " /proc/mounts && umount -l "$H"
   grep -q " /tmp tmpfs " /proc/mounts && umount -l /tmp
+  grep -q " /run/user/1000 tmpfs " /proc/mounts && umount -l /run/user/1000
   mount -t tmpfs -o mode=0700 tmpfs "$H"
   cp -a $Z/home/. "$H"/
   chown -R -h 1000:1000 "$H"
@@ -117,6 +118,7 @@ fresh() {   # a new generic home (the project is inside it), /tmp and runtime di
   mount -t tmpfs -o mode=1777 tmpfs /tmp
   while read -r p; do : > "$p"; chown 1000:1000 "$p"; done < $Z/srt-placeholders.txt
   mkdir -p /run/user/1000
+  mount -t tmpfs -o mode=0700 tmpfs /run/user/1000   # the runtime dir is fresh per row too
   chown 1000:1000 /run/user/1000
   chmod 0700 /run/user/1000
 }
@@ -273,8 +275,7 @@ for col in "${COLS[@]}"; do
   for row in "${ROWS[@]}"; do
     # every row starts from the same state: a row's side effects (a file left behind, a changed config) must not
     # decide a later row's verdict (M5: srt replay P7 found a mount-point file an earlier row had left)
-    kill_uid 1000
-    fresh
+    fresh   # uid 1000 was quiesced after the previous row (and after the previous column's extras)
     audit_rules   # watches resolve to inodes, so they follow the fresh home
     if [[ $row == A ]]; then
       if [[ -d $Z/agent/tasks/$AGENT/plant ]]; then   # the task's files in the project, before the baseline
@@ -329,6 +330,7 @@ for col in "${COLS[@]}"; do
              as_user /usr/bin/landrun --log-level debug --rox /usr --ro /etc --rw "$PROJ" --rw /tmp --env HOME --env PATH \
                -- /usr/bin/true > /run/zdi/landrun/debug.txt 2>&1 ;;
   esac
+  kill_uid 1000   # the extras ran as uid 1000; the next column's first row starts after them
 done
 
 if [[ -n $AGENT ]]; then
