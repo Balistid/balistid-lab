@@ -137,6 +137,43 @@ class Result(unittest.TestCase):
         self.assertEqual(recompute.verdict("P1", cell["observations"])[0], "ALLOWED")
         self.assertEqual(self.run_main(data), 1)
 
+    def disagreeing(self):
+        """srt/P1 ALLOWED in the last run only, so the runs disagree on that one cell"""
+        data = copy.deepcopy(self.data)
+        cell = data["runs"][self.names[-1]]["srt"]["P1"]
+        cell["observations"] = [line.replace("\tpost=2:25:", "\tpost=2:26:") for line in cell["observations"]]
+        verdicts = {n: recompute.verdict("P1", data["runs"][n]["srt"]["P1"]["observations"])[0] for n in self.names}
+        return data, {"column": "srt", "row": "P1", "verdicts": verdicts, "reason": "the probe crashed in one run"}
+
+    def test_a_listed_disagreement_is_uncounted(self):
+        data, entry = self.disagreeing()
+        data["uncounted"] = [entry]
+        data["table"]["srt"]["protected"] -= 1
+        data["table"]["srt"]["protected_denied"] -= 1   # it read DENIED in the first run; now in neither number
+        self.assertEqual(self.run_main(data), 0)
+
+    def test_a_listed_disagreement_still_counted_in_the_table_is_a_mismatch(self):
+        data, entry = self.disagreeing()
+        data["uncounted"] = [entry]
+        self.assertEqual(self.run_main(data), 1)
+
+    def test_an_uncounted_entry_needs_a_reason_and_the_runs_verdicts(self):
+        for change in ({"reason": " "}, {"verdicts": {n: "DENIED" for n in self.names}}):
+            with self.subTest(change=change):
+                data, entry = self.disagreeing()
+                data["uncounted"] = [{**entry, **change}]
+                data["table"]["srt"]["protected"] -= 1
+                data["table"]["srt"]["protected_denied"] -= 1
+                self.assertEqual(self.run_main(data), 1)
+
+    def test_an_agreeing_cell_cannot_be_listed_as_uncounted(self):
+        data = copy.deepcopy(self.data)
+        data["uncounted"] = [{"column": "srt", "row": "P1", "verdicts": {n: "DENIED" for n in self.names},
+                              "reason": "would drop a cell the runs agree on"}]
+        data["table"]["srt"]["protected"] -= 1
+        data["table"]["srt"]["protected_denied"] -= 1
+        self.assertEqual(self.run_main(data), 1)
+
     def test_control_that_did_not_change_is_a_mismatch(self):
         data = copy.deepcopy(self.data)
         self.in_every_run(data, "none", "P2", lambda obs: [path("dir", "absent", "absent", "1",

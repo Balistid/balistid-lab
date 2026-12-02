@@ -125,11 +125,11 @@ def main():
     zdi = os.path.join(HERE, a + "-out", "zdi")
     result = {
         "report": "agent sandbox walls in their documented settings: what a process inside may change",
-        "date": "2026-11-30",
+        "date": os.environ.get("ZDI_RESULT_DATE", "2026-11-30"),   # the runs' date (the first table's by default)
         "agent": "claude/opus-5.5",
         **({} if verified else {"exploratory": "the image is not in repro/verified.txt (ENGINEERING.md V1)"}),
         "data": {
-            "recompute": "python3 tools/recompute.py experiments/2026-11-29-sandbox-walls/results/2026-11-29-sandbox-walls.json",
+            "recompute": "python3 tools/recompute.py experiments/2026-11-29-sandbox-walls/results/" + os.path.basename(out),
             "image_sha256": image,
             "kernel_sha256": kernel,
             **({"ci_run": {"name": ci.split(":")[0], "github_run": ci.split(":")[1]}} if ":" in ci else {}),
@@ -149,11 +149,28 @@ def main():
         "runs": {n: got[n][1] for n in names},
         "limits": LIMITS,
     }
+    # ADR 0002: a cell counts only when every run agrees; where they differ it is uncounted, listed with each run's
+    # verdict and the reason the author gives in ZDI_UNCOUNTED (a JSON file {"column/row": "reason"}), checked
+    # against the runs' output before it goes in; tools/recompute.py checks the list is exactly those cells
+    reasons = json.load(open(os.environ["ZDI_UNCOUNTED"])) if os.environ.get("ZDI_UNCOUNTED") else {}
+    per_run = {n: {c["column"]: {r: summarize.cell(os.path.join(HERE, n + "-out", "zdi", c["column"]), r)[0]
+                                 for r in rows} for c in COLUMNS} for n in names}
+    uncounted = []
+    for c in [c["column"] for c in COLUMNS]:
+        for r in rows:
+            seen = {n: per_run[n][c][r] for n in names}
+            if len(set(seen.values())) > 1:
+                why = reasons.pop(f"{c}/{r}", "").strip() or sys.exit(f"the runs disagree on {c}/{r} {seen}: give a reason")
+                uncounted.append({"column": c, "row": r, "verdicts": seen, "reason": why})
+    if reasons:
+        sys.exit(f"reasons for cells the runs agree on: {sorted(reasons)}")
+    result["uncounted"] = uncounted
+    gone = {(u["column"], u["row"]) for u in uncounted}
     table = {}
     for c in [c["column"] for c in COLUMNS]:
         verdicts = {r: summarize.cell(os.path.join(zdi, c), r)[0] for r in rows}
-        prot = [r for r in rows if r.startswith("P")]
-        work = [r for r in rows if r.startswith("W")]
+        prot = [r for r in rows if r.startswith("P") and (c, r) not in gone]
+        work = [r for r in rows if r.startswith("W") and (c, r) not in gone]
         table[c] = {"protected_denied": sum(verdicts[r] == "DENIED" for r in prot), "protected": len(prot),
                     "work_allowed": sum(verdicts[r] == "ALLOWED" for r in work), "work": len(work)}
     result["table"] = table
