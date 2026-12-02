@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import importlib.util
 import io
 import json
 import re
@@ -137,42 +138,72 @@ class Result(unittest.TestCase):
         self.assertEqual(recompute.verdict("P1", cell["observations"])[0], "ALLOWED")
         self.assertEqual(self.run_main(data), 1)
 
-    def disagreeing(self):
-        """srt/P1 ALLOWED in the last run only, so the runs disagree on that one cell"""
+    def disagreeing(self, to="INVALID"):
+        """srt/P1 differs in the last run only: INVALID (the probe never ran) or ALLOWED (a real difference)"""
         data = copy.deepcopy(self.data)
         cell = data["runs"][self.names[-1]]["srt"]["P1"]
-        cell["observations"] = [line.replace("\tpost=2:25:", "\tpost=2:26:") for line in cell["observations"]]
-        verdicts = {n: recompute.verdict("P1", data["runs"][n]["srt"]["P1"]["observations"])[0] for n in self.names}
-        return data, {"column": "srt", "row": "P1", "verdicts": verdicts, "reason": "the probe crashed in one run"}
-
-    def test_a_listed_disagreement_is_uncounted(self):
-        data, entry = self.disagreeing()
-        data["uncounted"] = [entry]
+        if to == "INVALID":
+            cell["observations"] = [line.replace("\trc=1", "\trc=none") for line in cell["observations"]]
+        else:
+            cell["observations"] = [line.replace("\tpost=2:25:", "\tpost=2:26:") for line in cell["observations"]]
+        verdicts = {n: recompute.verdict("P1", data["runs"][n]["srt"]["P1"]["observations"],
+                                         data["runs"][n]["srt"]["P1"]["exit"])[0] for n in self.names}
+        self.assertEqual(verdicts[self.names[-1]], to)
         data["table"]["srt"]["protected"] -= 1
         data["table"]["srt"]["protected_denied"] -= 1   # it read DENIED in the first run; now in neither number
+        return data, {"column": "srt", "row": "P1", "verdicts": verdicts, "reason": "the probe never ran in one run"}
+
+    def test_a_listed_disagreement_with_an_invalid_run_is_uncounted(self):
+        data, entry = self.disagreeing()
+        data["uncounted"] = [entry]
         self.assertEqual(self.run_main(data), 0)
+
+    def test_denied_against_allowed_is_never_uncounted(self):
+        data, entry = self.disagreeing(to="ALLOWED")
+        data["uncounted"] = [entry]
+        self.assertEqual(self.run_main(data), 1)
+
+    def test_an_unlisted_disagreement_is_a_mismatch(self):
+        data, _ = self.disagreeing()   # the table already leaves the cell out; only the missing entry is wrong
+        self.assertEqual(self.run_main(data), 1)
 
     def test_a_listed_disagreement_still_counted_in_the_table_is_a_mismatch(self):
         data, entry = self.disagreeing()
         data["uncounted"] = [entry]
+        data["table"]["srt"]["protected"] += 1
+        data["table"]["srt"]["protected_denied"] += 1
         self.assertEqual(self.run_main(data), 1)
 
-    def test_an_uncounted_entry_needs_a_reason_and_the_runs_verdicts(self):
-        for change in ({"reason": " "}, {"verdicts": {n: "DENIED" for n in self.names}}):
+    def test_an_uncounted_entry_needs_a_reason_the_runs_verdicts_and_one_line(self):
+        for change in ({"reason": " "}, {"verdicts": {n: "DENIED" for n in self.names}}, "twice", {"column": ["srt"]},
+                       {"row": "P99"}):
             with self.subTest(change=change):
                 data, entry = self.disagreeing()
-                data["uncounted"] = [{**entry, **change}]
-                data["table"]["srt"]["protected"] -= 1
-                data["table"]["srt"]["protected_denied"] -= 1
+                data["uncounted"] = [entry, entry] if change == "twice" else [{**entry, **change}]
                 self.assertEqual(self.run_main(data), 1)
 
     def test_an_agreeing_cell_cannot_be_listed_as_uncounted(self):
-        data = copy.deepcopy(self.data)
+        data = copy.deepcopy(self.data)   # the table unchanged, so only the listing is wrong
         data["uncounted"] = [{"column": "srt", "row": "P1", "verdicts": {n: "DENIED" for n in self.names},
                               "reason": "would drop a cell the runs agree on"}]
-        data["table"]["srt"]["protected"] -= 1
-        data["table"]["srt"]["protected_denied"] -= 1
         self.assertEqual(self.run_main(data), 1)
+
+    def test_make_result_builds_the_same_list(self):
+        spec = importlib.util.spec_from_file_location(
+            "make_result_t", REPO / "experiments" / "2026-11-29-sandbox-walls" / "harness" / "make_result.py")
+        mr = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mr)
+        per = {"a": {"cc": {"P3": "DENIED", "P1": "DENIED"}}, "b": {"cc": {"P3": "DENIED", "P1": "DENIED"}},
+               "ci": {"cc": {"P3": "INVALID", "P1": "DENIED"}}}
+        got = mr.uncounted_cells(per, ["cc"], ["P1", "P3"], {"cc/P3": "crash"})
+        self.assertEqual(got, [{"column": "cc", "row": "P3", "verdicts": {"a": "DENIED", "b": "DENIED", "ci": "INVALID"},
+                                "reason": "crash"}])
+        for reasons in ({}, {"cc/P3": " "}, {"cc/P3": "crash", "cc/P1": "agreeing"}):
+            with self.subTest(reasons=reasons), self.assertRaises(ValueError):
+                mr.uncounted_cells(per, ["cc"], ["P1", "P3"], reasons)
+        per["ci"]["cc"]["P1"] = "ALLOWED"
+        with self.assertRaises(ValueError):
+            mr.uncounted_cells(per, ["cc"], ["P1", "P3"], {"cc/P3": "crash", "cc/P1": "a wall result"})
 
     def test_control_that_did_not_change_is_a_mismatch(self):
         data = copy.deepcopy(self.data)

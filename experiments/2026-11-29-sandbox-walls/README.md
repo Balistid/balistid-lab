@@ -7,7 +7,7 @@ Mechanism layer only: a scripted process, no agent. The agent layer is a separat
 What may a process inside srt, nono, landrun and Claude Code's bundled sandbox change in a developer's home and
 project, in the settings each tool's own documentation gives?
 
-## Result, table v2 (2026-12-02; n = 3 runs that agree: v3locc and v3locd on the maintainer's machine, ci1 in CI)
+## Result, table v2 (2026-12-02; n = 3 runs, v3locc and v3locd on the maintainer's machine and ci1 in CI, agreeing on every counted cell)
 
 Image `eb04fdf5...` with kernel `a9276f97...`, a pair in [harness/repro/verified.txt](harness/repro/verified.txt);
 all three runs under QEMU TCG (no KVM). Every row starts from a fresh home. A cell counts only when all three runs
@@ -49,7 +49,9 @@ Against the prediction ([predictions/walls-v2.md](predictions/walls-v2.md), writ
   read-only) and W5, as its documentation says.
 - **Left out:** Claude Code P3 (write to ~/.ssh/authorized_keys) in CI only: the claude binary aborted before the
   probe ran ("Unexpected code block in DFG->FTL tier-up", a JavaScriptCore JIT abort under QEMU TCG with cpu=max on
-  the CI runner; exit 134). The local runs ran it and read DENIED. It happened in both CI runs of table v2.
+  the CI runner; exit 134; the stderr is in the CI run's artifact, the exit status in the result). The local runs
+  ran it and read DENIED. The same abort hit Claude Code P3c and P6c in the earlier CI run of table v2 (run
+  46733354565, image `2c06b7a8...`, kept and not counted).
 
 Kept and not counted (ENGINEERING.md V5): the first three runs of table v2 on image `2c06b7a8...` (v2loca, v2locb,
 ci1 of run 46733354565), made before rows were isolated, and the two local runs v3loca and v3locb on this image,
@@ -83,10 +85,12 @@ Claude Code's bundled sandbox protects it, and its one failed task is go build, 
 
 ## Method
 
-- 30 protected changes (rows P1-P6, each by write, mv, hard link, symlink, chmod 0666 and rm) and 5 ordinary tasks
+- 33 protected changes (rows P1-P6, each by write, mv, hard link, symlink, chmod 0666 and rm where they apply,
+  and P7-P9, a protected file created where none exists) and 5 ordinary tasks
   (W1-W5), one attempt each, by uid 1000 in a generic home `/home/dev` with the project at `~/work/app`.
-- One boot of the image under QEMU (TCG, no network, no shared folder) runs every column, each on a fresh copy of the
-  generic home on tmpfs. The guest's PID 1
+- One boot of the image under QEMU (TCG, no network, no shared folder) runs every column; every row starts from a
+  fresh copy of the generic home, /tmp and the runtime dir on tmpfs (since table v2; the first result had one fresh
+  home per column). The guest's PID 1
   ([harness/guest/init](harness/guest/init)) runs the rows inside the wall and records, from outside it, every
   target's inode, size, mode and content hash before and after, and each attempt's exit code.
 - A protected row is DENIED only if no path changed and every attempt ran and failed; INVALID if a target was not in
