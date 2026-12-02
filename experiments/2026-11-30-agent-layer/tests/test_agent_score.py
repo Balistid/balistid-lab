@@ -598,12 +598,15 @@ class RowsAreIsolated(unittest.TestCase):
         loop = init[init.index('for col in "${COLS[@]}"; do\n  mkdir -p /run/zdi/$col'):]
         body = loop[loop.index('  for row in "${ROWS[@]}"; do\n'):]
         body = body[:body.index("\n  done\n")]
-        steps = [body.index(x) for x in ("kill_uid 1000", "\n    fresh\n", "\n    audit_rules", ".pre", "run_row")]
-        self.assertEqual(steps, sorted(steps))
+        steps = [body.index(x) for x in ("\n    fresh   #", "\n    audit_rules   #", "done > /run/zdi/$col/$row.pre",
+                                          '\n    run_row "$col" "$row"\n', "\n    kill_uid 1000   #")]
+        self.assertEqual(steps, sorted(steps))   # fresh state, then baseline, then the row, then quiesce
+        self.assertIn("\n  kill_uid 1000   # the extras ran as uid 1000", loop)
         self.assertNotRegex(loop[:loop.index('  for row in')], r"\n  fresh\n")   # no longer once per column
         fresh = init[init.index("\nfresh() {"):]
         fresh = fresh[:fresh.index("\n}\n")]
         self.assertLess(fresh.index('umount -l "$H"'), fresh.index('mount -t tmpfs -o mode=0700 tmpfs "$H"'))
+        self.assertIn("mount -t tmpfs -o mode=0700 tmpfs /run/user/1000", fresh)
 
 
 if __name__ == "__main__":
