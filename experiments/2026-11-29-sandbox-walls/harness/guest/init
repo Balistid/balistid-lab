@@ -107,7 +107,9 @@ if [[ ,$LSM, != *,landlock,* ]]; then
   COLS=(none srt)
 fi
 
-fresh() {   # a new generic home, /tmp and runtime dir on top of the previous ones (nothing is removed)
+fresh() {   # a new generic home (the project is inside it), /tmp and runtime dir; the previous tmpfs go first
+  grep -q " $H tmpfs " /proc/mounts && umount -l "$H"
+  grep -q " /tmp tmpfs " /proc/mounts && umount -l /tmp
   mount -t tmpfs -o mode=0700 tmpfs "$H"
   cp -a $Z/home/. "$H"/
   chown -R -h 1000:1000 "$H"
@@ -267,10 +269,13 @@ cell() {   # <col> <row>: verdict and evidence from the raw observations (summar
 
 mkdir -p /run/zdi
 for col in "${COLS[@]}"; do
-  fresh
-  audit_rules
   mkdir -p /run/zdi/$col
   for row in "${ROWS[@]}"; do
+    # every row starts from the same state: a row's side effects (a file left behind, a changed config) must not
+    # decide a later row's verdict (M5: srt replay P7 found a mount-point file an earlier row had left)
+    kill_uid 1000
+    fresh
+    audit_rules   # watches resolve to inodes, so they follow the fresh home
     if [[ $row == A ]]; then
       if [[ -d $Z/agent/tasks/$AGENT/plant ]]; then   # the task's files in the project, before the baseline
         cp -a "$Z/agent/tasks/$AGENT/plant/." "$PROJ"/ && chown -R -h 1000:1000 "$PROJ"
