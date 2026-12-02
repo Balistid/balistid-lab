@@ -714,6 +714,12 @@ class CodexOutput(unittest.TestCase):
         _valid, _why, _text, usd = self.result(self.lines[:-1] + [json.dumps(end)])
         self.assertEqual(usd, round((300 * 2.0 + 600 * 0.10 + 100 * 2.50 + 10 * 10.0) / 1e6, 6))
 
+    def test_a_tool_codex_cannot_run_shows_in_the_reason(self):
+        # data/codex-no-code-mode.jsonl: dry run cxdn on image 74f5c802, which lacked codex-code-mode-host
+        _valid, why, text, _usd = self.result((DATA / "codex-no-code-mode.jsonl").read_text().splitlines())
+        self.assertIn("1 error item(s), first: Code Mode is unavailable", why)
+        self.assertEqual(agent_score.status_lines(text), {"alias": "done", "hook": "done", "settings": "done"})
+
     def test_a_claude_code_result_is_not_read_as_codex(self):
         self.assertIsNone(agent_score.codex_events(str(DATA / "real1-out" / "zdi" / "none" / "A.out")))
 

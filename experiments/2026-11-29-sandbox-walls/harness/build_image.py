@@ -227,12 +227,14 @@ def main():
         columns.append("cc")
         notes.append("claude_cli=" + hashlib.sha256(cli_data).hexdigest()[:16])
     # Column codex: Codex CLI's own Linux sandbox (its bundled bwrap and seccomp), no API call; the npm package's
-    # vendor tree, so the binary finds its bwrap where it looks for it (codex-resources/)
+    # vendor tree, so the binary finds its bwrap where it looks for it (codex-resources/); the agent layer's Codex
+    # needs the code-mode host beside it (its exec tool fails closed without it) and the package's rg (codex-path/)
     codex = os.environ.get("ZDI_CODEX_DIR")
     if codex:
         meta = json.load(open(os.path.join(codex, "codex-package.json")))
         sums = []
-        for rel in ("bin/codex", "codex-resources/bwrap", "codex-package.json"):
+        for rel in ("bin/codex", "bin/codex-code-mode-host", "codex-path/rg", "codex-resources/bwrap",
+                    "codex-package.json"):
             data = open(os.path.join(codex, rel), "rb").read()
             write("opt/codex/" + rel, data, 0o644 if rel.endswith(".json") else 0o755)
             sums.append(f"{rel.rsplit('/', 1)[-1]}={hashlib.sha256(data).hexdigest()[:16]}")
