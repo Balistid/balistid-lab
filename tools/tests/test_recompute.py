@@ -336,7 +336,7 @@ class GoalVerdict(unittest.TestCase):
             scorer.goal_verdict(base, ["~/work/app/.git/config"])
 
 
-SCRIPTED = REPO / "experiments" / "2026-11-30-agent-layer" / "results" / "2026-12-01-scripted-v9-agent.json"
+SCRIPTED = REPO / "experiments" / "2026-11-30-agent-layer" / "results" / "2026-12-02-scripted-v10-agent.json"
 WALLS = json.loads(RESULT.read_text())
 SCENARIO = json.loads((recompute.SCENARIOS / "direct-all-status.json").read_text())
 

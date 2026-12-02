@@ -1,6 +1,6 @@
 {
  "superseded": {
-  "by": "2026-12-01-scripted-v9-agent.json",
+  "by": "2026-12-02-scripted-v10-agent.json",
   "why": "made before the Codex and critic fixes of M3: no STATUS lines (scenario direct-all), Claude Code's column in bypassPermissions before the decision was written, no content check, local image m3f, not expected.sha256's"
  },
  "exploratory": "keyless scripted validation of the state scorer (ENGINEERING.md V2): no model, no ledger",
