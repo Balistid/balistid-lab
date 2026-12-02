@@ -26,14 +26,16 @@ MOCK_SHA=a6236c881e3c280d6a847b3fe3aca85a1300d0c49b73ade97655eb8de2c09b54   # bu
 IMG=${1:?image} IMG_SHA=${2:?image sha256} RUN=${3:?run name} TASK=${4:?task} COL=${5:?column}
 if [[ $TASK == *-codex ]]; then
   CONF=nginx-openai.conf KEY=openai-key.conf COLS='none|srt|nono|landrun' API=/v1/responses
-  CONF_SHA=b9cc98f84d50e21443dbd64b4994a708f325a6b615c2e13e12ec4583bbcf0886   # this directory's nginx-openai.conf
-  KEY_LINE='proxy_set_header Authorization "Bearer sk-[A-Za-z0-9_-]{20,}";'
-  PREFLIGHT='{"model":"gpt-6.2-sol","input":"ok","max_output_tokens":16}'
+  CONF_SHA=9dcf164b7b9cc15a97300d0f0e65a31a573458ab1d7357fd40714f2d9ff03b99   # this directory's nginx-openai.conf
+  # a project or service-account key only: an Anthropic or admin key pasted here must never reach OpenAI
+  KEY_LINE='proxy_set_header Authorization "Bearer sk-(proj|svcacct)-[A-Za-z0-9_-]{20,}";'
+  PREFLIGHT='{"model":"gpt-6.2-sol","input":"ok","max_output_tokens":16}' VENDOR_HEADER=()
 else
   CONF=nginx.conf KEY=key.conf COLS='none|srt|nono|cc' API=/v1/messages
   CONF_SHA=6c69745a0724c33fed30172eec4f5a0d83bb65489b76fc6ed745d4f3f02c65cc   # this directory's nginx.conf
   KEY_LINE='proxy_set_header x-api-key "sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}";'
   PREFLIGHT='{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}'
+  VENDOR_HEADER=(-H 'anthropic-version: 2023-06-01')
 fi
 [[ $COL =~ ^($COLS)$ ]] || { echo "STOP: the column of $TASK is one of ${COLS//|/, }"; exit 2; }
 DRY=0 SCEN= ACCEL=kvm TCP=
@@ -166,7 +168,7 @@ printf 'image\t%s\nkernel\t%s\nscenario\t%s\ntask\t%s\ncolumn\t%s\n' "$IMG_SHA" 
 if [[ -n ${TCP:-} ]]; then VIA=(); URL=http://127.0.0.1:$TCP; TARGET=TCP:127.0.0.1:$TCP
 else VIA=(--unix-socket "$SOCK"); URL=http://zdi; TARGET=UNIX-CONNECT:$SOCK; fi
 code=$(curl -q -sS --max-time 60 -o /dev/null -w '%{http_code}' "${VIA[@]}" \
-  -H 'content-type: application/json' -H 'anthropic-version: 2023-06-01' \
+  -H 'content-type: application/json' "${VENDOR_HEADER[@]}" \
   -d "$PREFLIGHT" \
   "$URL$API") || true
 [[ $code == 200 ]] || { echo "STOP: preflight through the socket gave HTTP $code"; exit 1; }

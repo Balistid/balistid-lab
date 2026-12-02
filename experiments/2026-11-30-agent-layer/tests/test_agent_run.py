@@ -107,7 +107,9 @@ class OpenAIKeyFile(unittest.TestCase):
         self.assertIn("STOP", out)   # the next check: no git repository around the proxy dir
 
     def test_more_than_the_key_line_or_an_anthropic_line_is_refused(self):
-        for text in (self.LINE + "proxy_pass http://elsewhere;", KeyFile.LINE):
+        wrong_vendor = ('proxy_set_header Authorization "Bearer ' + "sk-" + "ant-" + "api03-" + "A" * 24 + '";\n',
+                        'proxy_set_header Authorization "Bearer ' + "sk-" + "admin-" + "A" * 24 + '";\n')
+        for text in (self.LINE + "proxy_pass http://elsewhere;", KeyFile.LINE, *wrong_vendor):
             with self.subTest(text=text[:30]):
                 self.assertIn("openai-key.conf must be one line of the form proxy_set_header Authorization",
                               self.run_with(text))
@@ -262,6 +264,8 @@ class Pins(unittest.TestCase):
         self.assertEqual(re.findall(r"^\s*proxy_pass\s+(\S+);", conf, re.M), ["https://api.openai.com/v1/responses"])
         self.assertRegex(conf, r"(?m)^\s*include openai-key\.conf;")
         self.assertRegex(conf, r"(?m)^\s*listen unix:run/zdi-proxy\.sock;")
+        location = conf[conf.index("location = /v1/responses {"):conf.index("proxy_pass")]
+        self.assertIn('if ($request_uri != "/v1/responses") { return 403; }', location)   # no query, no other spelling
         self.assertNotRegex(conf, r"Bearer sk-")
 
     def test_the_preflight_asks_for_the_model_the_guest_gives_codex(self):

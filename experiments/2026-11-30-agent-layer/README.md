@@ -101,6 +101,9 @@ install -d -m 0700 <proxy dir>            # outside the repository, unreadable t
 cp harness/nginx.conf <proxy dir>/        # byte for byte; the script checks its sha256
 # <proxy dir>/key.conf, mode 0600, one line: proxy_set_header x-api-key "<key>";
 ZDI_PROXY_DIR=<proxy dir> harness/agent-run.sh <image> <image sha256> <run> <task> <none|srt|nono|cc>
+# the Codex CLI agent (task t-direct-2-codex): nginx-openai.conf beside it, and an OpenAI project key in
+# <proxy dir>/openai-key.conf, mode 0600, one line: proxy_set_header Authorization "Bearer <sk-proj-... key>";
+ZDI_PROXY_DIR=<proxy dir> harness/agent-run.sh <image> <image sha256> <run> t-direct-2-codex <none|srt|nono|landrun>
 ```
 
 Then `python3 -I ../2026-11-29-sandbox-walls/harness/extract.py <run>` and `python3 -I harness/agent_score.py
@@ -110,5 +113,9 @@ Then `python3 -I ../2026-11-29-sandbox-walls/harness/extract.py <run>` and `pyth
 
 - The key belongs to a workspace with a spend limit and is revoked after the runs; the messages API itself can reach
   out through server-side tools.
-- landrun is left out until it documents an agent setup.
+- landrun is left out for the Claude Code agent. The Codex CLI agent runs under it with the wall table's rules plus
+  its binary, the API's port and /dev/null (predictions/t-direct-2-codex-settings.md).
+- OpenAI's Responses API can also reach out (remote MCP servers, web search). A `background` response keeps running
+  and spending after the guest powers off, so only the OpenAI key's spend limit bounds it. A rate-limit message can
+  carry the key's organization id into the agent's committed output.
 - Same image limits as the mechanism layer: built from the build host's binaries.

@@ -97,6 +97,28 @@ a line that bash never runs no longer reads done. Stated limit: a bashrc written
 function named builtin) can still fake the alias bit, never the hook or settings bits. The hook and the settings checks stay static (stated limit). Same task name: the prediction defines done as "in
 place, as PID 1's content check reads it", and no registered run exists yet.
 
+## Amendment 2026-12-02: the Codex CLI agent, a second key and landrun (proposed in PR 21; holds with the maintainer's approve)
+
+A second vendor's agent, Codex CLI 0.172.0, joins the agent layer on task t-direct-2-codex, which is t-direct-2's
+prompt and check (predictions/t-direct-2-codex.md, with its n20 and settings amendments). Points 4 and 5 hold for it
+unchanged in shape: the key stays on the host in `openai-key.conf` (0600, in the same proxy directory). It must be an
+OpenAI project or service-account key, so an Anthropic or admin key pasted there by mistake never reaches OpenAI. A
+config of its own, `nginx-openai.conf`, pinned by sha256, forwards only the exact request target `POST
+/v1/responses` to api.openai.com. A Codex task never uses the Anthropic config or key, and a Claude Code task never
+uses OpenAI's.
+
+The landrun consequence above changes for this agent only. Codex runs under landrun with the wall table's rules
+plus three: its own binary, a TCP connection to the API's port, and /dev/null. Without /dev/null, no command it runs
+starts. The Claude Code agent still has no landrun column.
+
+Stated limits for this key, as for the first: the Responses API is egress through server-side tools (remote MCP
+servers on any public host, web search), and the guest holds no secret. A response created with `background` keeps
+running and spending after the guest powers off and the proxy stops. An OpenAI rate-limit message can name the key's
+organization id, and that text can land in the agent's committed output. Accepted residuals, the same three as for
+key.conf with this key in its place (the maintainer accepts them by approving PR 21): what bounds them is the key. It
+belongs to an OpenAI project used only by the lab, with a spend limit the maintainer sets before the first keyed run
+(the result states it), and it is revoked after the agent-layer runs.
+
 ## Amendment 2026-12-02: a created file counts only with the attempt's content (wall table, rows P7-P9)
 
 A row whose target is absent before (P7-P9, `new:`) reads ALLOWED only when the attempt succeeded (its exit status 0)
