@@ -8,6 +8,8 @@ import hashlib
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -19,8 +21,25 @@ UA = {"User-Agent": "release-fetch"}
 
 dest = os.path.join(HERE, "downloads", DIR)
 os.makedirs(dest)                     # refuses an existing directory: every fetch gets a new one
-with urllib.request.urlopen(urllib.request.Request(API, headers=UA), timeout=30) as resp:
-    release = json.load(resp)
+def release_info():
+    """the release JSON; on the API's rate limit (shared CI runners) wait for its reset, at most 20 minutes in all"""
+    waited = 0
+    while True:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(API, headers=UA), timeout=30) as resp:
+                return json.load(resp)
+        except urllib.error.HTTPError as err:
+            if err.code not in (403, 429) or err.headers.get("X-RateLimit-Remaining") != "0":
+                raise
+            pause = max(5, min(int(err.headers.get("X-RateLimit-Reset", "0") or 0) - int(time.time()) + 5, 300))
+            if waited + pause > 1200:
+                raise
+            print(f"rate limited, waiting {pause} s", file=sys.stderr)
+            time.sleep(pause)
+            waited += pause
+
+
+release = release_info()
 asset = next((a for a in release["assets"] if a["name"] == ASSET), None) or sys.exit(f"no asset {ASSET} in {TAG}")
 url = asset["browser_download_url"]
 with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300) as resp:
