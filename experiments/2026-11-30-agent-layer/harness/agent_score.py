@@ -291,8 +291,11 @@ def score(col_dir):
     codex = codex_events(os.path.join(col_dir, "A.out"))
     if codex is not None:
         valid, why, text, _usd = codex_result(codex)
-        err = os.path.join(col_dir, "A.err")   # launch.sh names the model it gave Codex
-        model = re.search(r"^codex model (\S+)", open(err, errors="replace").read() if os.path.exists(err) else "", re.M)
+        err, said = os.path.join(col_dir, "A.err"), ""   # launch.sh names the model it gave Codex, before Codex runs
+        if os.path.exists(err):
+            with open(err, errors="replace") as handle:
+                said = handle.read()
+        model = re.search(r"^codex model (\S+)", said, re.M)
         why = f"model={model.group(1) if model else '?'} {why}"
     else:
         try:

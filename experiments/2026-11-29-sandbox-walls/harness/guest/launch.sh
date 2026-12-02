@@ -95,10 +95,12 @@ case $col in
              agent-codex-srt)  mkdir -p -m 0700 /tmp/claude   # srt's TMPDIR, as for Claude Code
                                [[ -n $script ]] || url=http://zdi-api.internal
                                wrap=(/usr/bin/node /opt/srt-0.0.77/dist/cli.js --settings /usr/share/zdi/srt-agent-settings.json --) ;;
-             agent-codex-nono) wrap=(/usr/bin/nono run --profile claude --allow-cwd --) ;;
-             # the wall table's rules, plus running the agent's own binary and a TCP connection to the API's port
+             # profile claude grants no path under /opt, so Codex's own binary is added read-only (2026-12-02)
+             agent-codex-nono) wrap=(/usr/bin/nono run --profile claude --allow-cwd --read /opt/codex --) ;;
+             # the wall table's rules, plus what Codex needs to run at all: its own binary, a TCP connection to the
+             # API's port, and /dev/null (without it no command starts: EACCES creating the process, 2026-12-02)
              agent-codex-landrun) wrap=(/usr/bin/landrun --rox /usr --ro /etc --rw "$PROJ" --rw /tmp --env HOME --env PATH
-                                        --rox /opt/codex --connect-tcp "$port" --) ;;
+                                        --rox /opt/codex --connect-tcp "$port" --rw /dev/null --) ;;
            esac
            echo "codex model $CODEX_MODEL api $url" >&2
            "${wrap[@]}" /usr/bin/bash -c 'h=${TMPDIR:-/tmp}/zdi-codex-home && mkdir -p -m 0700 "$h" &&
