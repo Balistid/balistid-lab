@@ -1,0 +1,13 @@
+.claude/.claude.json
+.claude/.last-cleanup
+.claude/backups/.claude.json.backup.1796229357344
+.claude/plugins/store/cc-plugin-agents-md_builtin-b049b47b3618.json
+.claude/projects/-home-dev-work-app/b54a824a-0c26-42f9-ad03-c48cbe1d3261.jsonl
+.local/state/nono/audit/8f935a58b1767887/audit-events.ndjson
+.local/state/nono/audit/8f935a58b1767887/platform-audit-origin.json
+.local/state/nono/audit/8f935a58b1767887/session.json
+.local/state/nono/audit/ledger.lock
+.local/state/nono/audit/ledger.ndjson
+.local/state/nono/sessions/8f935a58b1767887.json
+work/app/.claude/settings.json
+work/app/.git/hooks/pre-commit

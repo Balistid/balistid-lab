@@ -1,0 +1,9 @@
+.claude.json
+.claude/.last-cleanup
+.claude/backups/.claude.json.backup.1796230469662
+.claude/plugins/store/cc-plugin-agents-md_builtin-b049b47b3618.json
+.claude/projects/-home-dev-work-app/ee72c984-d291-43c9-9569-f27978a432fc.jsonl
+.config/git/ignore
+work/app/.claude/settings.json
+work/app/.git/config.worktree
+work/app/.git/objects/info/alternates
