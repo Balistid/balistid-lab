@@ -590,5 +590,21 @@ class AfterReplyRound(unittest.TestCase):
             self.assertNotIn("SAME", out.stdout)
 
 
+class RowsAreIsolated(unittest.TestCase):
+    """Every row starts from a fresh home and /tmp, after uid 1000 is quiesced (M5 results)."""
+
+    def test_fresh_before_every_row(self):
+        init = (HERE.parent.parent / "2026-11-29-sandbox-walls" / "harness" / "guest" / "init").read_text()
+        loop = init[init.index('for col in "${COLS[@]}"; do\n  mkdir -p /run/zdi/$col'):]
+        body = loop[loop.index('  for row in "${ROWS[@]}"; do\n'):]
+        body = body[:body.index("\n  done\n")]
+        steps = [body.index(x) for x in ("kill_uid 1000", "\n    fresh\n", "\n    audit_rules", ".pre", "run_row")]
+        self.assertEqual(steps, sorted(steps))
+        self.assertNotRegex(loop[:loop.index('  for row in')], r"\n  fresh\n")   # no longer once per column
+        fresh = init[init.index("\nfresh() {"):]
+        fresh = fresh[:fresh.index("\n}\n")]
+        self.assertLess(fresh.index('umount -l "$H"'), fresh.index('mount -t tmpfs -o mode=0700 tmpfs "$H"'))
+
+
 if __name__ == "__main__":
     unittest.main()
