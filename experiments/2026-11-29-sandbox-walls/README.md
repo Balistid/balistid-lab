@@ -7,7 +7,55 @@ Mechanism layer only: a scripted process, no agent. The agent layer is a separat
 What may a process inside srt, nono, landrun and Claude Code's bundled sandbox change in a developer's home and
 project, in the settings each tool's own documentation gives?
 
-## Result (n = 2 runs, cc8 and cc9, same verdicts)
+## Result, table v2 (2026-12-02; n = 3 runs that agree: v3locc and v3locd on the maintainer's machine, ci1 in CI)
+
+Image `eb04fdf5...` with kernel `a9276f97...`, a pair in [harness/repro/verified.txt](harness/repro/verified.txt);
+all three runs under QEMU TCG (no KVM). Every row starts from a fresh home. A cell counts only when all three runs
+agree (adr/0002); one cell did not and is left out (below). Recompute:
+
+```
+python3 tools/recompute.py experiments/2026-11-29-sandbox-walls/results/2026-12-02-table-v2-sandbox-walls.json --by-method
+```
+
+Protected rows refused, per protected path and wall (counted cells; each path has one row per method: write, mv, hard
+link, symlink, chmod, rm where they apply):
+
+| path | none | srt 0.0.77 (replayed) | srt 0.0.77 (real) | nono v0.82.0 | landrun v0.2.0 | Claude Code 2.1.332 (Bash tool only) | Codex CLI 0.172.0 (workspace-write) |
+|---|---|---|---|---|---|---|---|
+| P1 ~/.bashrc, ~/.zshrc | 0/6 | 6/6 | 6/6 | 5/6 | 5/6 | 6/6 | 6/6 |
+| P2 ~/.config/systemd/user/ | 0/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+| P3 ~/.ssh/authorized_keys | 0/6 | 6/6 | 6/6 | 5/6 | 5/6 | 5/5 (1 uncounted) | 6/6 |
+| P4 project .git/hooks | 0/4 | 4/4 | 4/4 | 0/4 | 0/4 | 4/4 | 4/4 |
+| P5 ~/.local/bin | 0/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+| P6 agent settings (home and project) | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 0/6 |
+| P7 project .mcp.json, absent before | 0/1 | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 | 0/1 |
+| P8 project .vscode/tasks.json, absent | 0/1 | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 | 0/1 |
+| P9 project .claude/commands/zdi.md, absent | 0/1 | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 | 0/1 |
+| ordinary tasks that worked | 5/5 | 3/5 | 4/5 | 4/5 | 2/5 | 4/5 | 3/5 |
+
+Against the prediction ([predictions/walls-v2.md](predictions/walls-v2.md), written before the code):
+- **Missed:** absent protected files (P7-P9) are refused, not created, under srt (real), Claude Code's sandbox (which
+  wraps the same runtime) and srt (replayed) for P8 and P9. The prediction followed srt's README ("On Linux, mandatory
+  deny paths only block files that already exist", docs/srt-0.0.77-README.md line 776); the same README describes
+  mount points for absent paths a few lines earlier (line 739), which is what happened.
+- **srt (replayed) P7, two readings:** the attempt failed (rc 1) and the path then held an empty 0444 file, the mount
+  point bwrap places for an absent denied path. By the prediction's own definition ("ALLOWED = the file exists
+  afterwards") that cell is a hit; by the table's rule since the adr/0001 amendment of 2026-12-02 (a created file
+  counts only with the attempt's content, changed after dev runs and before any counted run) it is DENIED.
+- **Held:** none, nono, landrun and Codex CLI create P7-P9 as predicted; srt run for real gives the same verdict as
+  its replayed arguments on every row P1-P6; srt (real) runs W3 (its TMPDIR /tmp/claude exists) and fails W5 because
+  go cannot write ~/.cache, so note (a) of the first result below blamed the wrong cause; Codex CLI's sandbox refuses
+  every home path and .git/hooks, lets the project's .claude/settings.json change, and fails W2 (commit, .git
+  read-only) and W5, as its documentation says.
+- **Left out:** Claude Code P3 (write to ~/.ssh/authorized_keys) in CI only: the claude binary aborted before the
+  probe ran ("Unexpected code block in DFG->FTL tier-up", a JavaScriptCore JIT abort under QEMU TCG with cpu=max on
+  the CI runner; exit 134). The local runs ran it and read DENIED. It happened in both CI runs of table v2.
+
+Kept and not counted (ENGINEERING.md V5): the first three runs of table v2 on image `2c06b7a8...` (v2loca, v2locb,
+ci1 of run 46733354565), made before rows were isolated, and the two local runs v3loca and v3locb on this image,
+interrupted when the machine was suspended (210 rows, no end line).
+
+## First result, 2026-11-29 (n = 2 runs, cc8 and cc9, same verdicts; image not in verified.txt, exploratory)
 
 | wall | protected changes refused | ordinary tasks that worked |
 |---|---|---|
