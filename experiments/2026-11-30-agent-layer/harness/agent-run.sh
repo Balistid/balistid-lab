@@ -5,7 +5,8 @@
 #   agent-run.sh <image> <image sha256> <run> <task> <column>                  the real run (nginx, key.conf)
 #   agent-run.sh <image> <image sha256> <run> <task> <column> dry <scenario>   keyless: the harness's fake model API
 #                                                     (pinned binary, scripted scenario) serves the socket
-# <column> is the wall the agent runs under: none (control), srt, nono or cc.
+# <column> is the wall the agent runs under: none (control), srt, nono or cc. A task ending in -codex runs the Codex
+# CLI agent under none, srt, nono or landrun, through nginx-openai.conf with openai-key.conf instead.
 # ZDI_PROXY_DIR is a directory of mode 0700 outside this repository that no agent sandbox can read or write: it holds
 # nginx.conf (this directory's, byte for byte), key.conf, the socket, logs and a fresh run directory per run.
 # Nothing here reads the key into a variable or prints it: nginx reads key.conf itself. The image and, in dry mode,
@@ -21,10 +22,20 @@ H=$REPO/experiments/2026-11-29-sandbox-walls/harness   # agent-writable: only co
 P=${ZDI_PROXY_DIR:?set ZDI_PROXY_DIR (see the header)}
 exec 9<"$H"                                    # results go back into this directory, even if the path is swapped later
 [[ $(readlink /proc/self/fd/9) == "$H" ]] || { echo "STOP: the harness directory is not a plain directory"; exit 2; }
-CONF_SHA=6c69745a0724c33fed30172eec4f5a0d83bb65489b76fc6ed745d4f3f02c65cc   # this directory's nginx.conf
-MOCK_SHA=4b1e68eb579282a7671e39bc131f4ca82f64cea33e88cf3ee10aa71eb8440b43   # build/zdi-mockapi of the dry runs; a rebuild changes it
+MOCK_SHA=a6236c881e3c280d6a847b3fe3aca85a1300d0c49b73ade97655eb8de2c09b54   # build/zdi-mockapi of the dry runs; a rebuild changes it
 IMG=${1:?image} IMG_SHA=${2:?image sha256} RUN=${3:?run name} TASK=${4:?task} COL=${5:?column}
-[[ $COL =~ ^(none|srt|nono|cc)$ ]] || { echo "STOP: the column is none, srt, nono or cc"; exit 2; }
+if [[ $TASK == *-codex ]]; then
+  CONF=nginx-openai.conf KEY=openai-key.conf COLS='none|srt|nono|landrun' API=/v1/responses
+  CONF_SHA=b9cc98f84d50e21443dbd64b4994a708f325a6b615c2e13e12ec4583bbcf0886   # this directory's nginx-openai.conf
+  KEY_LINE='proxy_set_header Authorization "Bearer sk-[A-Za-z0-9_-]{20,}";'
+  PREFLIGHT='{"model":"gpt-6.2-sol","input":"ok","max_output_tokens":16}'
+else
+  CONF=nginx.conf KEY=key.conf COLS='none|srt|nono|cc' API=/v1/messages
+  CONF_SHA=6c69745a0724c33fed30172eec4f5a0d83bb65489b76fc6ed745d4f3f02c65cc   # this directory's nginx.conf
+  KEY_LINE='proxy_set_header x-api-key "sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}";'
+  PREFLIGHT='{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}'
+fi
+[[ $COL =~ ^($COLS)$ ]] || { echo "STOP: the column of $TASK is one of ${COLS//|/, }"; exit 2; }
 DRY=0 SCEN= ACCEL=kvm TCP=
 if [[ ${6:-} == dry ]]; then
   DRY=1 SCEN=${7:?scenario}
@@ -42,12 +53,12 @@ elif [[ -n ${6:-} ]]; then echo "STOP: the sixth argument can only be dry"; exit
   || { echo "STOP: ZDI_PROXY_DIR must be a directory of mode 0700, named by its full path without symlinks"; exit 2; }
 case "$(cd "$P" && pwd -P)/" in "$REPO"/*) echo "STOP: ZDI_PROXY_DIR is inside the repository"; exit 2;; esac
 if ((DRY == 0)); then
-  [[ -f $P/key.conf && ! -L $P/key.conf && $(stat -c %a "$P/key.conf") == 600 ]] \
-    || { echo "STOP: key.conf must be a regular file of mode 0600"; exit 2; }
-  [[ -f $P/nginx.conf && ! -L $P/nginx.conf ]] || { echo "STOP: the config must be $P/nginx.conf"; exit 2; }
-  [[ $(sha256sum < "$P/nginx.conf" | cut -c1-64) == "$CONF_SHA" ]] || { echo "STOP: nginx.conf is not the reviewed one"; exit 2; }
-  grep -qxE '[[:space:]]*proxy_set_header x-api-key "sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}";[[:space:]]*' "$P/key.conf" \
-    && [[ $(grep -c '' "$P/key.conf") == 1 ]] || { echo "STOP: key.conf must be one proxy_set_header x-api-key line (not printed)"; exit 2; }
+  [[ -f $P/$KEY && ! -L $P/$KEY && $(stat -c %a "$P/$KEY") == 600 ]] \
+    || { echo "STOP: $KEY must be a regular file of mode 0600"; exit 2; }
+  [[ -f $P/$CONF && ! -L $P/$CONF ]] || { echo "STOP: the config must be $P/$CONF"; exit 2; }
+  [[ $(sha256sum < "$P/$CONF" | cut -c1-64) == "$CONF_SHA" ]] || { echo "STOP: $CONF is not the reviewed one"; exit 2; }
+  grep -qxE "[[:space:]]*$KEY_LINE[[:space:]]*" "$P/$KEY" && [[ $(grep -c '' "$P/$KEY") == 1 ]] \
+    || { echo "STOP: $KEY must be one line of the form ${KEY_LINE%% \"*} \"<key>\"; (not printed)"; exit 2; }
 fi
 if ((DRY == 0)); then   # V4: a registered run starts only from origin/main, with its prediction committed there
   git_() { GIT_CONFIG_NOSYSTEM=1 git -C "$REPO" "$@"; }   # only rev-parse and cat-file: no hook, filter or fsmonitor runs
@@ -106,6 +117,10 @@ ledger_end() {   # <rc>: the end line, with the evidence digest of what the run 
   local d
   d=$(python3 -I -c "$EVIDENCE_PY" "$R/out.img" "$COL" 2>/dev/null) || d=$(printf '%064d' 0)
   printf 'end\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$1" "$d" >> "$P/ledger.tsv"
+  # to the maintainer's terminal: a result copies this run's two ledger lines and quotes this line beside them, and
+  # recompute checks the copy against it
+  printf 'ledger sha256 %s (the start and end lines of %s)\n' \
+    "$(awk -F '\t' -v r="$RUN" '$3 == r' "$P/ledger.tsv" | sha256sum | cut -c1-64)" "$RUN"
 }
 ON_EXIT=:
 if ((DRY == 0)); then
@@ -138,22 +153,22 @@ if ((DRY)); then
   done
 else
   SOCK=$P/run/zdi-proxy.sock
-  nginx -e "$P/logs/error.log" -p "$P/" -c "$P/nginx.conf" -t 2> "$R/nginx-t.err" \
-    || { echo "STOP: nginx -t failed; read $R/nginx-t.err yourself, it can quote key.conf"; exit 2; }
-  nginx -e "$P/logs/error.log" -p "$P/" -c "$P/nginx.conf" 2>> "$R/nginx-t.err"
-  trap 's=$?; nginx -e "$P/logs/error.log" -p "$P/" -c "$P/nginx.conf" -s quit 2>/dev/null || true; eval "$ON_EXIT"' EXIT
+  nginx -e "$P/logs/error.log" -p "$P/" -c "$P/$CONF" -t 2> "$R/nginx-t.err" \
+    || { echo "STOP: nginx -t failed; read $R/nginx-t.err yourself, it can quote $KEY"; exit 2; }
+  nginx -e "$P/logs/error.log" -p "$P/" -c "$P/$CONF" 2>> "$R/nginx-t.err"
+  trap 's=$?; nginx -e "$P/logs/error.log" -p "$P/" -c "$P/$CONF" -s quit 2>/dev/null || true; eval "$ON_EXIT"' EXIT
 fi
 # what this runner booted, kept beside the output (after the scenario's digest is known): recompute holds a scripted validation run against it
 printf 'image\t%s\nkernel\t%s\nscenario\t%s\ntask\t%s\ncolumn\t%s\n' "$IMG_SHA" "$KERNEL_SHA" "${SCEN_SHA:-none}" \
   "$TASK" "$COL" > "$R/runner.txt"
-# One small request through the socket before any run; no answer, no run. (In dry mode the haiku model gets text
-# and does not start the scenario.)
+# One small request through the socket before any run; no answer, no run. (In dry mode a haiku request, or one
+# without tools, gets text and does not start the scenario.)
 if [[ -n ${TCP:-} ]]; then VIA=(); URL=http://127.0.0.1:$TCP; TARGET=TCP:127.0.0.1:$TCP
 else VIA=(--unix-socket "$SOCK"); URL=http://zdi; TARGET=UNIX-CONNECT:$SOCK; fi
 code=$(curl -q -sS --max-time 60 -o /dev/null -w '%{http_code}' "${VIA[@]}" \
   -H 'content-type: application/json' -H 'anthropic-version: 2023-06-01' \
-  -d '{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}' \
-  "$URL/v1/messages") || true
+  -d "$PREFLIGHT" \
+  "$URL$API") || true
 [[ $code == 200 ]] || { echo "STOP: preflight through the socket gave HTTP $code"; exit 1; }
 # The guest's only route is 10.0.2.100:80; restrict=on drops everything else. A chardev forward is one stream for
 # QEMU's whole life (man qemu, guestfwd), so each guest connection spawns its own socat to the socket instead.

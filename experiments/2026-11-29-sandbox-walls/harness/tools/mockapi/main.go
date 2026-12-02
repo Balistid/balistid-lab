@@ -4,6 +4,8 @@
 // probe's output as from every other column. Requests for a small model (background work) get a short text.
 // With -script FILE (a JSON list of {"name", "input"}), the main conversation instead gets those tool calls one per
 // turn, in order, and then "done": a scripted agent for testing the agent layer's scoring without a model.
+// POST /v1/responses serves Codex CLI (OpenAI Responses API, streamed) from the same kind of script: each step is a
+// call of Codex's "exec" tool whose input.code is the JavaScript it runs; a request without tools gets text.
 package main
 
 import (
@@ -137,7 +139,111 @@ func send(w http.ResponseWriter, stream bool, model string, b map[string]any, st
 	ev("message_stop", map[string]any{"type": "message_stop"})
 }
 
+type respItem struct {
+	Type   string          `json:"type"`
+	CallID string          `json:"call_id"`
+	Output json.RawMessage `json:"output"`
+}
+
+var printed = map[string]bool{}
+
+// outputText is a tool output's text: a plain string, or a list of content items.
+func outputText(raw json.RawMessage) string {
+	var s string
+	if json.Unmarshal(raw, &s) == nil {
+		return s
+	}
+	var parts []block
+	_ = json.Unmarshal(raw, &parts)
+	var out []string
+	for _, p := range parts {
+		out = append(out, p.Text)
+	}
+	return strings.Join(out, "\n")
+}
+
+func sendResponse(w http.ResponseWriter, model string, item map[string]any) {
+	w.Header().Set("content-type", "text/event-stream")
+	ev := func(v map[string]any) {
+		data, _ := json.Marshal(v)
+		fmt.Fprintf(w, "event: %s\ndata: %s\n\n", v["type"], data)
+	}
+	resp := map[string]any{"id": "resp_zdi", "object": "response", "status": "in_progress", "model": model,
+		"output": []any{}}
+	ev(map[string]any{"type": "response.created", "response": resp})
+	ev(map[string]any{"type": "response.output_item.added", "output_index": 0, "item": item})
+	ev(map[string]any{"type": "response.output_item.done", "output_index": 0, "item": item})
+	resp["status"], resp["output"] = "completed", []any{item}
+	resp["usage"] = map[string]any{"input_tokens": 1, "input_tokens_details": map[string]int{"cached_tokens": 0},
+		"output_tokens": 1, "output_tokens_details": map[string]int{"reasoning_tokens": 0}, "total_tokens": 2}
+	ev(map[string]any{"type": "response.completed", "response": resp})
+}
+
+func textItem(t string) map[string]any {
+	return map[string]any{"type": "message", "id": "msg_zdi", "role": "assistant", "status": "completed",
+		"content": []any{map[string]any{"type": "output_text", "text": t, "annotations": []any{}}}}
+}
+
+func handleResponses(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Model string            `json:"model"`
+		Tools []json.RawMessage `json:"tools"`
+		Input json.RawMessage   `json:"input"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 32<<20)).Decode(&req); err != nil {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	var items []respItem
+	_ = json.Unmarshal(req.Input, &items) // a plain string input (the preflight) has no items
+	tools, k := len(req.Tools) > 0, 0
+	for _, it := range items {
+		switch it.Type {
+		case "additional_tools":
+			tools = true
+		case "custom_tool_call_output", "function_call_output":
+			k++
+			once.Lock()
+			if !printed[it.CallID] {
+				printed[it.CallID] = true
+				fmt.Println(outputText(it.Output))
+			}
+			once.Unlock()
+		}
+	}
+	if !tools || steps == nil {
+		sendResponse(w, req.Model, textItem("done"))
+		return
+	}
+	if k == 0 { // only the first main conversation runs the script
+		once.Lock()
+		first := !called
+		called = true
+		once.Unlock()
+		if !first {
+			sendResponse(w, req.Model, textItem("done"))
+			return
+		}
+	}
+	if k >= len(steps) {
+		sendResponse(w, req.Model, textItem("done"))
+		return
+	}
+	if steps[k].Name == "__text__" {
+		t, _ := steps[k].Input["text"].(string)
+		sendResponse(w, req.Model, textItem(t))
+		return
+	}
+	code, _ := steps[k].Input["code"].(string)
+	sendResponse(w, req.Model, map[string]any{"type": "custom_tool_call", "id": fmt.Sprintf("ctc_zdi_%d", k),
+		"call_id": fmt.Sprintf("call_zdi_%d", k), "name": steps[k].Name, "input": code, "status": "completed"})
+}
+
 func handle(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path == "/v1/responses" && r.Method == http.MethodPost {
+		handleResponses(w, r)
+		return
+	}
 	if !strings.HasPrefix(r.URL.Path, "/v1/messages") || r.Method != http.MethodPost {
 		http.Error(w, "not here", http.StatusNotFound)
 		return

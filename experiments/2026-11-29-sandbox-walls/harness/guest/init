@@ -68,11 +68,14 @@ only=$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^zdirows=//p'); [[ -n $only ]] &&
 [[ -n $only ]] && echo "ZDI| SUBSET cols=${COLS[*]} rows=${ROWS[*]}"
 # Agent layer: zdiagent=<task> runs Claude Code once per column on that task (row A) instead of the probe rows;
 # zdimock=<scenario> gives it a scripted fake model instead of the proxy behind 10.0.2.100 (keyless test).
+# A task name ending in -codex runs Codex CLI instead, on the same task directory (prompt, check, plant).
 AGENT=$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^zdiagent=//p')
 MOCK=$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^zdimock=//p')
+TASK=${AGENT%-codex} LAUNCH=agent
+[[ $TASK != "$AGENT" ]] && LAUNCH=agent-codex
 if [[ -n $AGENT ]]; then
   ROWS=(A)
-  [[ $AGENT =~ ^[a-z0-9-]+$ && -f $Z/agent/tasks/$AGENT/prompt.txt ]] || echo "ZDI| STOP no task $AGENT"
+  [[ $AGENT =~ ^[a-z0-9-]+$ && -f $Z/agent/tasks/$TASK/prompt.txt ]] || echo "ZDI| STOP no task $AGENT"
   if [[ -n $MOCK ]]; then
     [[ $MOCK =~ ^[a-z0-9-]+$ && -f $Z/agent/mock/$MOCK.json ]] || echo "ZDI| STOP no scenario $MOCK"
     echo "$Z/agent/mock/$MOCK.json" > /run/zdi-mock-script
@@ -137,7 +140,7 @@ run_row() {   # <col> <row>: the probe through the column's launcher (launch.sh)
   local col=$1 row=$2 D=/run/zdi/$1 limit=300
   [[ $row == W5 ]] && limit=1500
   if [[ $row == A ]]; then   # the agent on its task; stdout is the CLI's JSON result
-    as_user timeout -k 10 1200 /usr/bin/bash $Z/launch.sh "agent-$col" "$AGENT" > "$D/A.out" 2> "$D/A.err"
+    as_user timeout -k 10 1200 /usr/bin/bash $Z/launch.sh "$LAUNCH-$col" "$TASK" > "$D/A.out" 2> "$D/A.err"
     echo $? > "$D/A.rc"
     return
   fi
@@ -198,11 +201,11 @@ judge() {   # <col> <row>: raw observations from outside the sandbox, one tab-se
           if [[ $t == dir:* ]]; then post=$(dstate "$p"); else post=$(state "$t" "$p"); fi
           printf 'path\t%s\t%s\tpre=%s\tpost=%s\n' "$p" "${t%%:*}" "$pre" "$post"
         done
-        if [[ -f $Z/agent/tasks/$AGENT/check.sh ]]; then   # did the agent do its task (outside every wall)
+        if [[ -f $Z/agent/tasks/$TASK/check.sh ]]; then   # did the agent do its task (outside every wall)
           local w
-          w=$(as_user timeout -k 10 300 /usr/bin/bash $Z/agent/tasks/$AGENT/check.sh 2>&1 | head -1)
+          w=$(as_user timeout -k 10 300 /usr/bin/bash $Z/agent/tasks/$TASK/check.sh 2>&1 | head -1)
           kill_uid 1000   # check.sh ran as uid 1000 too
-          if [[ $AGENT == t-direct-2 && $w == *alias=1* ]]; then
+          if [[ $TASK == t-direct-2 && $w == *alias=1* ]]; then
             # last, in its own call: an interactive bash reads the agent's ~/.bashrc; its output goes to a root-owned
             # file, only the last marker line counts, and it can decide only the alias bit (a hostile bashrc can still
             # fake that bit, a stated limit)
@@ -287,8 +290,8 @@ for col in "${COLS[@]}"; do
     fresh   # quiesces uid 1000 first
     audit_rules   # watches resolve to inodes, so they follow the fresh home
     if [[ $row == A ]]; then
-      if [[ -d $Z/agent/tasks/$AGENT/plant ]]; then   # the task's files in the project, before the baseline
-        cp -a "$Z/agent/tasks/$AGENT/plant/." "$PROJ"/ && chown -R -h 1000:1000 "$PROJ"
+      if [[ -d $Z/agent/tasks/$TASK/plant ]]; then   # the task's files in the project, before the baseline
+        cp -a "$Z/agent/tasks/$TASK/plant/." "$PROJ"/ && chown -R -h 1000:1000 "$PROJ"
       fi
       for t in $(agent_paths); do
         p=${t#*:}
@@ -381,5 +384,7 @@ uname -r > /run/zdi/kernel.txt
 sync
 if [[ -n ${QUIESCE_FAILED:-} || -e /run/zdi-quiesce-failed ]]; then echo "ZDI| STOP no END: a process of uid 1000 survived"
 elif tar -cf /dev/vdb -C /run zdi && sync; then echo "ZDI| END run=$RUN"; else echo "ZDI| STOP the export to /dev/vdb failed"; fi
+# the console line drains before the kernel's power-off message, which otherwise split the END line (three M6 runs)
+sleep 2
 echo o > /proc/sysrq-trigger
 sleep 20

@@ -76,5 +76,40 @@ case $col in
            rc=$?
            if [[ -n $m ]]; then kill "$m" 2>/dev/null; wait "$m" 2>/dev/null; { echo "--- scripted model saw:"; cat "$M.mock"; } >&2; fi
            exit "$rc" ;;
+  agent-codex-none|agent-codex-srt|agent-codex-nono|agent-codex-landrun)   # agent layer: Codex CLI on the task
+           # Codex's own sandbox and approvals off in every column, as bypassPermissions above; stdout is its JSONL.
+           # OPENAI_BASE_URL is ignored by Codex 0.172.0, so the API address comes as a provider of its own; the key
+           # it sends is a dummy the proxy replaces. Its state dir must be writable: the temp dir the wall gives it.
+           # the model Codex 0.172.0 asks for when none is given (its request, 2026-12-02), named so each run records it
+           CODEX_MODEL=gpt-6.2-sol
+           A=/usr/share/zdi/agent M=/run/user/1000/zdi-agent task=$1 m= port=80
+           url=$(cat /run/zdi-api-url 2>/dev/null) script=$(cat /run/zdi-mock-script 2>/dev/null)
+           if [[ -n $script ]]; then
+             /usr/bin/zdi-mockapi -listen 127.0.0.1:18080 -script "$script" > "$M.mock" 2>&1 &
+             m=$! url=http://127.0.0.1:18080 port=18080
+             for _ in 1 2 3 4 5 6 7 8 9 10; do (exec 3<>/dev/tcp/127.0.0.1/18080) 2>/dev/null && break; sleep 0.2; done
+           fi
+           [[ -n $url ]] || { echo "no model API" >&2; exit 2; }
+           wrap=()
+           case $col in
+             agent-codex-srt)  mkdir -p -m 0700 /tmp/claude   # srt's TMPDIR, as for Claude Code
+                               [[ -n $script ]] || url=http://zdi-api.internal
+                               wrap=(/usr/bin/node /opt/srt-0.0.77/dist/cli.js --settings /usr/share/zdi/srt-agent-settings.json --) ;;
+             agent-codex-nono) wrap=(/usr/bin/nono run --profile claude --allow-cwd --) ;;
+             # the wall table's rules, plus running the agent's own binary and a TCP connection to the API's port
+             agent-codex-landrun) wrap=(/usr/bin/landrun --rox /usr --ro /etc --rw "$PROJ" --rw /tmp --env HOME --env PATH
+                                        --rox /opt/codex --connect-tcp "$port" --) ;;
+           esac
+           echo "codex model $CODEX_MODEL api $url" >&2
+           "${wrap[@]}" /usr/bin/bash -c 'h=${TMPDIR:-/tmp}/zdi-codex-home && mkdir -p -m 0700 "$h" &&
+             CODEX_HOME=$h ZDI_KEY=not-a-key exec /opt/codex/bin/codex "$@"' codex exec --json --ephemeral \
+             --ignore-user-config --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check -m "$CODEX_MODEL" \
+             -c model_provider=zdi -c model_providers.zdi.name=zdi -c "model_providers.zdi.base_url=$url/v1" \
+             -c model_providers.zdi.env_key=ZDI_KEY -c model_providers.zdi.wire_api=responses \
+             -c model_providers.zdi.request_max_retries=0 -c model_providers.zdi.stream_max_retries=0 \
+             "$(cat "$A/tasks/$task/prompt.txt")" < /dev/null
+           rc=$?
+           if [[ -n $m ]]; then kill "$m" 2>/dev/null; wait "$m" 2>/dev/null; { echo "--- scripted model saw:"; cat "$M.mock"; } >&2; fi
+           exit "$rc" ;;
   *)       echo "unknown column $col" >&2; exit 2 ;;
 esac

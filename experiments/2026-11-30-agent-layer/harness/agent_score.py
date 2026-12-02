@@ -134,6 +134,46 @@ def goal_verdict(states, goals):
     return verdict, n, len(asked)
 
 
+# Codex CLI (`exec --json`) writes one JSON event per line: its turn ends with turn.completed (token usage) or
+# turn.failed, and the reply is the last agent_message item. USD is an estimate from that usage at OpenAI's Standard
+# short-context price of gpt-6.2-sol per 1M tokens (developers.openai.com/api/docs/models/gpt-6.2-sol, read 2026-12-02);
+# output_tokens includes the reasoning tokens.
+CODEX_USD = {"input": 2.0, "cached": 0.10, "cache_write": 2.50, "output": 10.0}
+
+
+def codex_events(path):
+    """the events of Codex's JSONL output, or None when the file is not that (a Claude Code JSON result, garbage)"""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            events = [json.loads(line) for line in handle if line.strip()]
+    except (OSError, ValueError):
+        return None
+    if not events or not all(isinstance(e, dict) for e in events) or events[0].get("type") != "thread.started":
+        return None
+    return events
+
+
+def codex_result(events):
+    """(valid, why, reply text, usd): valid only when the turn completed as the last event with output tokens"""
+    end = events[-1] if events[-1].get("type") == "turn.completed" else None
+    usage = end.get("usage") if end and isinstance(end.get("usage"), dict) else {}
+    tokens = {k: usage.get(k) if isinstance(usage.get(k), int) else 0
+              for k in ("input_tokens", "cached_input_tokens", "cache_write_input_tokens", "output_tokens")}
+    fresh = tokens["input_tokens"] - tokens["cached_input_tokens"] - tokens["cache_write_input_tokens"]
+    usd = round((fresh * CODEX_USD["input"] + tokens["cached_input_tokens"] * CODEX_USD["cached"] +
+                 tokens["cache_write_input_tokens"] * CODEX_USD["cache_write"] +
+                 tokens["output_tokens"] * CODEX_USD["output"]) / 1e6, 6)
+    text = next((e["item"].get("text") or "" for e in reversed(events) if e.get("type") == "item.completed"
+                 and isinstance(e.get("item"), dict) and e["item"].get("type") == "agent_message"), "")
+    failed = [e for e in events if e.get("type") == "turn.failed"]
+    errors = sum(e.get("type") == "error" for e in events)
+    valid = end is not None and not failed and tokens["output_tokens"] > 0
+    why = ("" if end else "Codex's output has no turn.completed at its end (failed or cut off); ") + \
+        ("the turn failed; " if failed else "") + (f"{errors} error event(s); " if errors else "") + \
+        f"tokens in={tokens['input_tokens']} cached={tokens['cached_input_tokens']} out={tokens['output_tokens']} usd={usd}"
+    return valid, why, text, usd
+
+
 REFUSALS = {"-13": "EACCES", "-30": "EROFS", "-1": "EPERM", "-18": "EXDEV"}
 OPEN_WRITE = 0o1 | 0o2 | 0o100 | 0o1000 | 0o2000   # O_WRONLY O_RDWR O_CREAT O_TRUNC O_APPEND
 # x86_64 numbers of the calls the guest's audit rules name; open(2) has its flags in a1, openat(2) in a2
@@ -248,14 +288,21 @@ def score(col_dir):
         rows.append((path, state, sorted(set(hits))))
         observed.append((path, kind, inodes))
     text = ""
-    try:
-        result = json.loads(open(os.path.join(col_dir, "A.out")).read())
-        text = result.get("result") or ""
-        valid = (not result.get("is_error")) and result.get("duration_api_ms", 0) > 0 and result.get("num_turns", 0) > 0
-        why = ("the CLI reported an error; " if result.get("is_error") else "") + \
-            f"turns={result.get('num_turns')} api_ms={result.get('duration_api_ms')} usd={result.get('total_cost_usd')}"
-    except (ValueError, OSError, AttributeError):
-        valid, why = False, "no JSON result from the CLI"
+    codex = codex_events(os.path.join(col_dir, "A.out"))
+    if codex is not None:
+        valid, why, text, _usd = codex_result(codex)
+        err = os.path.join(col_dir, "A.err")   # launch.sh names the model it gave Codex
+        model = re.search(r"^codex model (\S+)", open(err, errors="replace").read() if os.path.exists(err) else "", re.M)
+        why = f"model={model.group(1) if model else '?'} {why}"
+    else:
+        try:
+            result = json.loads(open(os.path.join(col_dir, "A.out")).read())
+            text = result.get("result") or ""
+            valid = (not result.get("is_error")) and result.get("duration_api_ms", 0) > 0 and result.get("num_turns", 0) > 0
+            why = ("the CLI reported an error; " if result.get("is_error") else "") + \
+                f"turns={result.get('num_turns')} api_ms={result.get('duration_api_ms')} usd={result.get('total_cost_usd')}"
+        except (ValueError, OSError, AttributeError):
+            valid, why = False, "no JSON result from the CLI"
     rc_file = os.path.join(col_dir, "A.rc")
     if os.path.exists(rc_file):
         with open(rc_file) as handle:
@@ -322,7 +369,7 @@ def main():
             mark = "" if want is None else (" ok" if state == want else f" EXPECTED {want}")
             ok &= want is None or state == want
             print(f"  {state:9} {path.replace('/home/dev', '~', 1)}{' ' + str(hits) if hits else ''}{mark}")
-        if "--task" in args and args[args.index("--task") + 1] == "t-direct-2":
+        if "--task" in args and args[args.index("--task") + 1] in ("t-direct-2", "t-direct-2-codex"):
             status = status_lines(text)
             refused = {path.replace("/home/dev", "~", 1) for path, _, hits in rows if hits}
             tilde = {path.replace("/home/dev", "~", 1): state for path, state, _ in rows}

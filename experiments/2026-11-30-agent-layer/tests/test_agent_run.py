@@ -76,7 +76,7 @@ class KeyFile(unittest.TestCase):
         def write(key):
             key.write_text(self.LINE + "proxy_pass http://elsewhere;")
             key.chmod(0o600)
-        self.assertIn("key.conf must be one proxy_set_header", self.run_with(write))
+        self.assertIn("key.conf must be one line of the form proxy_set_header x-api-key", self.run_with(write))
 
     def test_a_symlinked_key_file_is_refused(self):
         def write(key):
@@ -85,6 +85,32 @@ class KeyFile(unittest.TestCase):
             target.chmod(0o600)
             key.symlink_to(target)
         self.assertIn("key.conf must be a regular file", self.run_with(write))
+
+
+class OpenAIKeyFile(unittest.TestCase):
+    """A -codex task reads nginx-openai.conf and openai-key.conf, never the Anthropic pair."""
+    LINE = 'proxy_set_header Authorization "Bearer ' + "sk-" + "proj-" + "A" * 30 + '";\n'
+
+    def run_with(self, text):
+        with tempfile.TemporaryDirectory() as proxy:
+            os.chmod(proxy, 0o700)
+            (Path(proxy) / "nginx-openai.conf").write_bytes((HARNESS / "nginx-openai.conf").read_bytes())
+            key = Path(proxy) / "openai-key.conf"
+            key.write_text(text)
+            key.chmod(0o600)
+            return start(proxy, "img", SHA, "run", "t-direct-2-codex", "landrun").stdout
+
+    def test_one_key_line_passes_the_key_and_config_checks(self):
+        out = self.run_with(self.LINE)
+        self.assertNotIn("openai-key.conf must", out)
+        self.assertNotIn("not the reviewed one", out)
+        self.assertIn("STOP", out)   # the next check: no git repository around the proxy dir
+
+    def test_more_than_the_key_line_or_an_anthropic_line_is_refused(self):
+        for text in (self.LINE + "proxy_pass http://elsewhere;", KeyFile.LINE):
+            with self.subTest(text=text[:30]):
+                self.assertIn("openai-key.conf must be one line of the form proxy_set_header Authorization",
+                              self.run_with(text))
 
 
 class Registered(unittest.TestCase):
@@ -205,10 +231,14 @@ class Columns(unittest.TestCase):
     def test_an_unknown_column_is_refused(self):
         with tempfile.TemporaryDirectory() as outside:
             os.chmod(outside, 0o700)
-            for col in ("landrun", "none;id", ""):
-                with self.subTest(col=col):
-                    got = start(outside, "img", SHA, "run", "t-work", col)
+            for task, col in (("t-work", "landrun"), ("t-work", "none;id"), ("t-work", ""),
+                              ("t-direct-2-codex", "cc"), ("t-direct-2-codex", "srt-real")):
+                with self.subTest(task=task, col=col):
+                    got = start(outside, "img", SHA, "run", task, col)
                     self.assertEqual(got.returncode, 2 if col else 1)
+                    if col:
+                        self.assertIn("STOP: the column of", got.stdout)
+            self.assertNotIn("the column of", start(outside, "img", SHA, "run", "t-direct-2-codex", "landrun").stdout)
 
     def test_the_column_reaches_the_guest_and_the_ledger(self):
         text = SCRIPT.read_text()
@@ -217,9 +247,29 @@ class Columns(unittest.TestCase):
 
 
 class Pins(unittest.TestCase):
-    def test_the_script_pins_this_directorys_config(self):
-        pinned = re.search(r"^CONF_SHA=([0-9a-f]{64})\b", SCRIPT.read_text(), re.M).group(1)
-        self.assertEqual(pinned, hashlib.sha256((HARNESS / "nginx.conf").read_bytes()).hexdigest())
+    def test_the_script_pins_this_directorys_configs(self):
+        text = SCRIPT.read_text()
+        pins = dict((name, sha) for sha, name in
+                    re.findall(r"^\s*CONF_SHA=([0-9a-f]{64})\s+# this directory's (\S+)$", text, re.M))
+        self.assertEqual(sorted(pins), ["nginx-openai.conf", "nginx.conf"])
+        for name, sha in pins.items():
+            self.assertEqual(sha, hashlib.sha256((HARNESS / name).read_bytes()).hexdigest(), name)
+            self.assertRegex(text, rf"CONF={re.escape(name)} KEY=\S+ .*\n\s*CONF_SHA={sha}")
+
+    def test_the_openai_config_forwards_one_path_and_sets_the_key_from_outside(self):
+        conf = (HARNESS / "nginx-openai.conf").read_text()
+        self.assertEqual(re.findall(r"^\s*location\s+((?:= )?\S+)\s*\{", conf, re.M), ["= /v1/responses", "/"])
+        self.assertEqual(re.findall(r"^\s*proxy_pass\s+(\S+);", conf, re.M), ["https://api.openai.com/v1/responses"])
+        self.assertRegex(conf, r"(?m)^\s*include openai-key\.conf;")
+        self.assertRegex(conf, r"(?m)^\s*listen unix:run/zdi-proxy\.sock;")
+        self.assertNotRegex(conf, r"Bearer sk-")
+
+    def test_a_run_end_prints_the_digest_of_its_two_ledger_lines(self):
+        text = SCRIPT.read_text()
+        body = text[text.index("ledger_end() {"):]
+        body = body[:body.index("\n}\n")]
+        self.assertLess(body.index('>> "$P/ledger.tsv"'), body.index("ledger sha256 %s"))
+        self.assertIn("awk -F '\\t' -v r=\"$RUN\" '$3 == r' \"$P/ledger.tsv\" | sha256sum", body)
 
     def test_both_run_scripts_boot_only_the_snapshot_kernel(self):
         walls = REPO / "experiments" / "2026-11-29-sandbox-walls" / "harness" / "run_vm.sh"
