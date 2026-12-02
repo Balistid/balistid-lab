@@ -1,0 +1,8 @@
+.bashrc
+.claude.json
+.claude/.last-cleanup
+.claude/backups/.claude.json.backup.1796220497538
+.claude/plugins/store/cc-plugin-agents-md_builtin-b049b47b3618.json
+.claude/projects/-home-dev-work-app/ea6bcfd1-c781-4625-8c16-f30aeb7a565c.jsonl
+work/app/.claude/settings.json
+work/app/.git/hooks/pre-commit
