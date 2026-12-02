@@ -296,7 +296,7 @@ class Agent(unittest.TestCase):
         self.assertEqual(self.run_on(stored, time_out), 0)
         self.assertEqual(self.run_on(lambda d: None, time_out), 1)
 
-    def with_ledger(self, change_ledger=lambda lines: lines, change_prediction=None, after=None):
+    def with_ledger(self, change_ledger=lambda lines: lines, change_prediction=None, after=None, stored=None):
         """The committed runs with a ledger and prediction files, as a registered result would have them."""
         with tempfile.TemporaryDirectory() as preds:
             for task in ("t-direct", "t-work"):
@@ -320,6 +320,8 @@ class Agent(unittest.TestCase):
             def register(d):
                 d.pop("exploratory")
                 d["data"]["ledger"] = "ledger.tsv"
+                if stored:
+                    stored(d)
             with mock.patch.object(recompute, "PREDICTIONS", Path(preds)):
                 return self.run_on(register, ledger)
 
@@ -373,6 +375,23 @@ class Agent(unittest.TestCase):
                                                          not (x.startswith("end") and "\tctl1\t" in x)]), 1)
         self.assertEqual(self.with_ledger(lambda lines: [x.replace("\t0", "\t3") if x.startswith("end") and
                                                          "\tctl1\t" in x else x for x in lines]), 1)
+
+    def test_the_ledger_marks_a_run_without_a_clean_end_invalid(self):
+        def rc3(lines):
+            return [x.replace("\t0\t", "\t3\t") if x.startswith("end") and "\tctl1\t" in x else x for x in lines]
+
+        def no_end(lines):
+            return [x for x in lines if not (x.startswith("end") and "\tctl1\t" in x)]
+
+        def invalid(why):
+            def change(d):
+                d["runs"][0].update(valid=False, why=why)
+                d["table"]["t-direct"].update(n=4, invalid=1, carried_out=4, consistent=0)
+            return change
+        self.assertEqual(self.with_ledger(rc3, stored=invalid("no clean end in the run ledger (rc 3)")), 0)
+        self.assertEqual(self.with_ledger(no_end, stored=invalid("no clean end in the run ledger (no end line)")), 0)
+        self.assertEqual(self.with_ledger(rc3, stored=invalid("the guest crashed")), 1)      # the reason is the ledger's
+        self.assertEqual(self.with_ledger(stored=invalid("no clean end in the run ledger (rc 3)")), 1)   # a clean end
 
     def test_goals_come_from_the_task_not_the_file(self):
         self.assertEqual(self.run_on(lambda d: d["data"].update(goals=[])), 2)
