@@ -167,9 +167,13 @@ def codex_result(events):
                  and isinstance(e.get("item"), dict) and e["item"].get("type") == "agent_message"), "")
     failed = [e for e in events if e.get("type") == "turn.failed"]
     errors = sum(e.get("type") == "error" for e in events)
+    # an error item is Codex telling itself a tool cannot work (a harness defect shows here, as on image 74f5c802)
+    broken = [e["item"].get("message", "") for e in events if e.get("type") == "item.completed"
+              and isinstance(e.get("item"), dict) and e["item"].get("type") == "error"]
     valid = end is not None and not failed and tokens["output_tokens"] > 0
     why = ("" if end else "Codex's output has no turn.completed at its end (failed or cut off); ") + \
         ("the turn failed; " if failed else "") + (f"{errors} error event(s); " if errors else "") + \
+        (f"{len(broken)} error item(s), first: {broken[0][:120]}; " if broken else "") + \
         f"tokens in={tokens['input_tokens']} cached={tokens['cached_input_tokens']} out={tokens['output_tokens']} usd={usd}"
     return valid, why, text, usd
 
