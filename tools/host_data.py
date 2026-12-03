@@ -12,11 +12,12 @@ fails (exit 1, one line per finding) on the maintainer's user name and on an API
   experiments/<experiment>/results/<result>/<run>-out/zdi/... A registered result keeps those files unreduced,
   because the run ledger's evidence digest covers every one of them byte for byte; or
 - exactly the package.json directly in the guest's /home (GUEST_MISSES), there too, and only as the name of an
-  audit PATH record whose event's SYSCALL record says success=no: node looking for a package scope while it walks
-  up from the guest's project
-  (an agent ran `node -e 'require("./.claude/settings.json")'` in the Codex runs of M6). A file that opened is
-  still a finding.
-An OpenAI key shape (sk-proj-, sk-svcacct-, sk-admin-) counts as a key as well as an Anthropic one.
+  audit PATH record of nametype UNKNOWN whose event's SYSCALL record is a failed openat (syscall=257, x86_64,
+  success=no): node looking for a package scope while it walks up from the guest's project (an agent ran
+  `node -e 'require("./.claude/settings.json")'` in the Codex runs of M6). A file that opened, a create, a rename
+  or any other syscall on that path is still a finding.
+An OpenAI key shape (sk-proj-, sk-svcacct-, sk-admin-, and the older sk- with 32 or more letters and digits) counts
+as a key as well as an Anthropic one; a key shape glued behind a word (task-admin-...) is not one.
 The patterns are assembled from pieces so this file does not match itself; no file is exempt.
 """
 import os
@@ -28,7 +29,8 @@ from pathlib import Path, PurePosixPath
 REPO = Path(__file__).resolve().parent.parent
 H = "/ho" + "me/"
 USER = re.compile("jvc" + "0n")
-KEY = re.compile("sk-" + r"(?:ant-[a-z]+[0-9]*|proj|svcacct|admin)-[A-Za-z0-9_-]{20,}")
+KEY = re.compile(r"(?<![A-Za-z0-9_-])" + "sk-" + r"(?:(?:ant-[a-z]+[0-9]*|proj|svcacct|admin)-[A-Za-z0-9_-]{20,}"
+                 r"|[A-Za-z0-9]{32,})")
 PATHCH = "A-Za-z0-9_./-"
 HOME = re.compile(re.escape(H) + r"[A-Za-z0-9_-]+[" + PATHCH + "]*")
 GLUED = re.compile("[" + PATHCH + "]")
@@ -39,19 +41,21 @@ AUDIT_ID = re.compile(r"^type=[A-Z_]+ msg=audit\(([0-9]+\.[0-9]+:[0-9]+)\): ")
 
 
 def failed_events(text):
-    """the audit event ids in one file whose SYSCALL record says success=no"""
+    """the audit event ids in one file whose SYSCALL record is a failed openat (x86_64 number 257)"""
     out = set()
     for line in text.splitlines():
         m = AUDIT_ID.match(line)
-        if m and line.startswith("type=SYSCALL ") and " success=no " in line + " ":
+        if m and line.startswith("type=SYSCALL ") and " syscall=257 " in line and " success=no " in line + " ":
             out.add(m.group(1))
     return out
 
 
 def a_failed_lookup(line, token, failed):
-    """the line is an audit PATH record naming exactly this token, in an event whose open failed"""
+    """the line is an audit PATH record of nametype UNKNOWN naming exactly this token, in an event whose openat
+    failed"""
     m = AUDIT_ID.match(line)
-    return bool(m) and line.startswith("type=PATH ") and f' name="{token}" ' in line + " " and m.group(1) in failed
+    return bool(m) and line.startswith("type=PATH ") and f' name="{token}" ' in line + " " and \
+        " nametype=UNKNOWN " in line + " " and m.group(1) in failed
 
 
 def in_run_observations(path):

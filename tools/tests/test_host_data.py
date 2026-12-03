@@ -73,8 +73,14 @@ class HostData(unittest.TestCase):
             for where in (ZDI,) + ELSEWHERE:
                 with self.subTest(kind=kind, where=where):
                     self.assertNotEqual(host_data.findings(where, f'Authorization "Bearer {key}";'), [])
-        for text in ("a <sk-proj-... key> placeholder", "sk-proj-" + "A" * 19, "sk-" + "projx-" + "A" * 24):
-            with self.subTest(text=text):   # too short or another prefix: not a key shape
+        legacy = "sk-" + "aB3" * 16
+        for where in (ZDI,) + ELSEWHERE:
+            with self.subTest(legacy=where):
+                self.assertNotEqual(host_data.findings(where, f"Authorization: Bearer {legacy}"), [])
+        for text in ("a <sk-proj-... key> placeholder", "sk-proj-" + "A" * 19, "sk-" + "projx-" + "A" * 24,
+                     "sk-" + "a" * 31, "the task-" + "admin-user-management-console-x", "disk-" + "proj-" + "a" * 24,
+                     "x_sk-" + "a" * 40):
+            with self.subTest(text=text):   # too short, another prefix or glued behind a word: not a key shape
                 self.assertEqual(host_data.findings("README.md", text), [])
 
     def test_the_guest_package_scope_miss_passes_only_as_a_failed_open(self):
@@ -84,7 +90,10 @@ class HostData(unittest.TestCase):
         other = sys_no.replace("audit(1.2:3)", "audit(1.2:4)")
         self.assertEqual(host_data.findings(ZDI, sys_no + "\n" + audit_line(p)), [])
         self.assertEqual(host_data.findings(ZDI, audit_line(p) + "\n" + sys_no), [])   # record order does not matter
+        rename = sys_no.replace("syscall=257", "syscall=82")
         for text in (sys_yes + "\n" + audit_line(p),                  # the open succeeded: a real file
+                     rename + "\n" + audit_line(p),                   # a failed rename, not a failed open
+                     sys_no + "\n" + audit_line(p).replace("nametype=UNKNOWN", "nametype=CREATE"),
                      audit_line(p),                                   # no SYSCALL record for the event
                      other + "\n" + audit_line(p),                    # the failure belongs to another event
                      sys_no + "\n" + audit_line(p).replace("type=PATH", "type=EXECVE"),
