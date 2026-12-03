@@ -124,7 +124,14 @@ class HostData(unittest.TestCase):
                   f'type=PATH msg=audit(1.2:3): item=0 name={hx(H + "alice/my file")} nametype=NORMAL',
                   f"type=CWD msg=audit(1.2:3): cwd={hx(H + 'alice/a b')}",
                   f'type=EXECVE msg=audit(1.2:3): argc=2 a0="cat" a1={hx(H + "alice/x y")}',
-                  f"type=SYSCALL msg=audit(1.2:3): arch=c000003e syscall=59 comm={hx('a ' + name)} exe=\"/usr/bin/x\"")
+                  f"type=SYSCALL msg=audit(1.2:3): arch=c000003e syscall=59 comm={hx('a ' + name)} exe=\"/usr/bin/x\"",
+                  f"node=box type=CWD msg=audit(1.2:3): cwd={hx(H + 'alice/a b')}",
+                  f"audit: type=1327 audit(1.2:3): proctitle={hx('cat' + chr(0) + H + 'alice/x')}",
+                  f'type=EXECVE msg=audit(1.2:3): argc=2 a0="cat" a1_len=9000 a1[0]={hx(H + "alice/x y")}',
+                  f"type=LANDLOCK_ACCESS msg=audit(1.2:3): domain=1 blockers=fs path={hx(H + 'alice/s d')}",
+                  f"type=USER_CMD msg=audit(1.2:3): cmd={hx('cat ' + H + 'alice/x')}",
+                  f"type=TTY msg=audit(1.2:3): data={hx('ls ' + H + 'alice')}",
+                  f"type=OBJ_PID msg=audit(1.2:3): ocomm={hx('a ' + name)}")
         for text in caught:
             for where in (ZDI,) + ELSEWHERE:
                 with self.subTest(text=text[:40], where=where):
@@ -145,7 +152,7 @@ class HostData(unittest.TestCase):
         for text in (proctitle(H + "de", 127),                 # shorter than the cut: a real path
                      proctitle(H + "j"), proctitle(H + "jv"),  # the start of another home
                      proctitle(H + "de x"),                    # not at the end
-                     proctitle(H + "de/x"),                    # /home/de/x is not the guest's home
+                     proctitle(H + "de/x"),                    # the cut home's de with a path after it
                      "type=CWD msg=audit(1.2:3): cwd=" + ("x" * 120 + H + "de").encode().hex().upper()):
             with self.subTest(text=text[-24:]):
                 self.assertNotEqual(host_data.findings(ZDI, text), [])

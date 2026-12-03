@@ -21,10 +21,11 @@ digits) counts as a key as well as an Anthropic one. No key shape needs a bounda
 escape (backslash n), a URL escape or a word is still a finding, and a word that happens to end in sk- is a false alarm the
 gate accepts.
 An audit record writes a string it cannot quote (a space, the NULs between a command's arguments) as uppercase hex.
-The gate decodes those fields (proctitle, comm, exe, cwd, name, and an EXECVE record's arguments) and checks the
+The gate decodes those fields (proctitle, comm, exe, cwd, name, path, cmd, data, ocomm, and every aN or aN[i]
+except a SYSCALL record's register values), with or without a node= or dmesg prefix before type=, and checks the
 text for the user name, a key shape and a home path, with no exception but /home/dev and one cut: audit stops a
-proctitle at 128 bytes, so a proctitle of exactly that length that ends in the start of /home/dev (/home/d or
-/home/de) passes.
+proctitle at 128 bytes, so a proctitle of exactly that length that ends in the guest home cut after its d or de
+(CUT_DEV) passes. A long EXECVE argument split into aN[0], aN[1] is checked chunk by chunk, not joined.
 The patterns are assembled from pieces so this file does not match itself; no file is exempt.
 """
 import os
@@ -43,19 +44,23 @@ GLUED = re.compile("[" + PATHCH + "]")
 GUEST_LOOKUPS = {H + "CLAUDE.md", H + "CLAUDE.local.md", H + "AGENTS.md",
                  H + "claude/.claude/remote/.oauth_token", H + "claude/.claude/remote/.session_ingress_token"}
 GUEST_MISSES = {H + "package.json"}   # passes only as a failed open's PATH name (failed_events)
-HEX_FIELD = re.compile(r"(?<= )(proctitle|comm|exe|cwd|name|a[0-9]+)=((?:[0-9A-F]{2})+)(?= |$)")
+HEX_FIELD = re.compile(r"(?<= )(proctitle|comm|exe|cwd|name|path|cmd|data|ocomm|a[0-9]+(?:\[[0-9]+\])?)"
+                       r"=((?:[0-9A-F]{2})+)(?= |$)")
+AUDIT_RECORD = re.compile(r"(?:^|\s)type=[A-Z_0-9]+ ")
+SYSCALL_RECORD = re.compile(r"(?:^|\s)type=(?:SYSCALL|1300) ")
 PROCTITLE_MAX = 128                   # audit cuts a proctitle record at this many bytes
 CUT_DEV = {H + "d", H + "de"}         # the guest's home, cut by that limit
 
 
 def decoded_fields(line):
     """[(key, text, byte length)] of an audit record's hex-encoded string fields; NULs read as spaces"""
-    if not line.startswith("type="):
+    if not AUDIT_RECORD.search(line):
         return []
+    syscall = SYSCALL_RECORD.search(line)
     out = []
     for m in HEX_FIELD.finditer(line):
         key, value = m.groups()
-        if key[0] == "a" and key[1:].isdigit() and not line.startswith("type=EXECVE "):
+        if syscall and key[0] == "a" and key[1:].isdigit():
             continue   # a SYSCALL record's a0..a3 are register values, not strings
         raw = bytes.fromhex(value)
         out.append((key, raw.replace(b"\0", b" ").decode("utf-8", "replace"), len(raw)))
