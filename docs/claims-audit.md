@@ -42,12 +42,20 @@ as snippets (claude-code#52325, #85761, #113370, nono#1317, pyenv#3365, cplt doc
 
 ## Open, for M7
 
-- The audit slice cut (found by the critic of M7b, older than this audit): the guest has no `seq`, so every `.audit`
-  slice runs past the agent and may lose its end. The diagnosis (`docs/evidence/m7b_audit_slice_diag.py`) found 0
-  changed readings in the 145 runs with a real model and 18 runs where the end cannot be decided. The fix in
-  `harness/guest/init` (no `seq`, a fail-closed check of the cut) needs a new image and its validation.
-- The erratum in `harness/make_result.py`: it still writes "sandbox-runtime #212" for /tmp/claude; the next change
-  to the harness corrects it to claude-code#43096.
+None.
+
+Closed in M7c:
+- The audit slice cut (found by the critic of M7b, older than this audit): the guest had no `seq`, so every `.audit`
+  slice ran past the agent and could lose its end. The diagnosis (`docs/evidence/m7b_audit_slice_diag.py`) found 0
+  changed readings in the 145 runs with a real model and 18 runs where the end cannot be decided; those results keep
+  their images and the limit. Since M7c, `harness/guest/init` waits with a bash range and cuts through
+  `slice_audit`, which fails closed; the image 98ac911a carries it. Its keyless validation
+  (`results/2026-12-03-scripted-98ac-agent.json` and `2026-12-03-scripted-codex-98ac-agent.json`, 8 runs) gave the
+  same states as on eb04fdf5 and 42b2b800, no run with `A.audit-failed`, and no slice holding an event of the
+  judge's process.
+- The erratum in `harness/make_result.py`: it cites claude-code#43096 for /tmp/claude now. The `guest/launch.sh`
+  comment and the table v2 result keep "sandbox-runtime #212" as written (image pinned, result not edited); the
+  sandbox-walls README states the erratum.
 
 Closed in M7b: V5, the not-counted runs of table v2, are now kept in
 `experiments/2026-11-29-sandbox-walls/results/2026-12-02-table-v2-uncounted/` (v2loca, v2locb and ci1 of run

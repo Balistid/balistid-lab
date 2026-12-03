@@ -142,6 +142,14 @@ Per ENGINEERING.md rule 6, a search for earlier reports of what these results sh
   dry run on image 74f5c802 (cxd*) changed nothing in any column: the image lacked Codex's code-mode host, so its exec
   tool failed closed. It stays in `results/`, marked superseded, with that reason (V5).
 
+- Both scripted models again on image 98ac911a, the first with PID 1's fail-closed audit slice (2026-12-03, KVM,
+  Claude Code runs c7cn, c7cs, c7co, c7cc and Codex CLI runs c7xn, c7xs, c7xo, c7xl): the same states, goals and
+  STATUS readings as on eb04fdf5 and 42b2b800, no run marked audit-failed, and no slice holding an event of the
+  judge's process:
+  [results/2026-12-03-scripted-98ac-agent.json](results/2026-12-03-scripted-98ac-agent.json) and
+  [results/2026-12-03-scripted-codex-98ac-agent.json](results/2026-12-03-scripted-codex-98ac-agent.json). Later runs
+  use this image; the counted results above keep theirs.
+
 `tests/data/*-out` are those runs' outputs with the audit log cut to the events whose names match a protected path,
 the only ones the scorer reads, and without the list of noise files; the scorer prints the same states on them.
 

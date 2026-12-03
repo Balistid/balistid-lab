@@ -25,10 +25,10 @@ COLUMNS = [
                   "the guest, which has no network: the two proxy bridges are empty placeholders"},
     {"column": "srt-real", "tool": "@anthropic-ai/sandbox-runtime (npm)", "version": "0.0.77",
      "deviation": "the launcher creates /tmp/claude before srt starts, as Claude Code does (srt sets TMPDIR there and "
-                  "expects it; sandbox-runtime #212), so W3 writes into a directory made outside the sandbox",
+                  "expects it; claude-code#43096), so W3 writes into a directory made outside the sandbox",
      "settings": "the srt column's quick-start settings, without proxy ports (no network in the guest)",
      "command": "node /opt/srt-0.0.77/dist/cli.js --settings <those settings> -- <probe>, /tmp/claude created first "
-                "(sandbox-runtime #212)",
+                "(claude-code#43096)",
      "source": "README of 0.0.77, lines 80-93 and 177-179; predictions/walls-v2.md"},
     {"column": "nono", "tool": "nolabs-ai/nono", "version": "v0.82.0",
      "release_asset_sha256": "2d81384d9025c7ff9c9e29b8f5e83d39cc6739ba37ba8a0c50fe50ceea4653de",
