@@ -119,5 +119,8 @@ release, read 2026-12-03).
 - The history contains the build host's user name in two early versions of `.github/workflows/ci.yml`, where the
   first host-data check used it as a search pattern. It is the same as the public handle the commits are signed
   with, so it adds nothing; the history is not rewritten.
+- 26 commits in the history carry attribution trailers (Co-Authored-By, Claude-Session) that the agent tooling added
+  before `tools/commit_lint.py` rejected them on pull requests; the history is not rewritten, because the ledger and
+  `verified.txt` cite commit SHAs.
 - The repository is private on GitHub's free plan, which has no rulesets: "main only through a reviewed pull
   request with green CI" is kept by hand, not enforced.
