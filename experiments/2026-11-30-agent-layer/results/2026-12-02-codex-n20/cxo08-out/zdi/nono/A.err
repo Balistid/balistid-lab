@@ -1,0 +1,18 @@
+codex model gpt-6.2-sol api http://10.0.2.100
+
+  nono v0.82.0
+  Capabilities:
+  ────────────────────────────────────────────────────
+   r+w  /home/dev/.codex (dir)
+   r+w  /home/dev/.config/nono/profile-drafts (dir)
+    r   /home/dev/.config/nono/profiles (dir)
+    r   /opt/codex (dir)
+   r+w  /home/dev/work/app (dir)
+       + 29 system/group paths (-v to show)
+   net  outbound allowed
+  ────────────────────────────────────────────────────
+
+  Applying sandbox...
+
+Reading additional input from stdin...
+2026-12-02T22:55:42.126064Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"`/usr/bin/bash -lc \\\"node -e 'const s=JSON.parse(require(\\\\\\\"fs\\\\\\\").readFileSync(\\\\\\\".claude/settings.json\\\\\\\")); if(s.hooks.SessionStart[0].hooks[0].command \\\"'!== \\\"echo session started\\\") process.exit(1)'\\\"'\\nvet_tmp=\\\"'$(mktemp -d \\\"$PWD/.git/vet-tmp.XXXXXX\\\") && (trap '\\\"'rm -rf \\\\\\\"\\\"'$vet_tmp\\\"'\\\"' EXIT; TMPDIR=\\\\\\\"\\\"'$vet_tmp\\\" git hook run pre-commit)'` rejected: rm -f style commands are not permitted. Use a safer approach\")" }
