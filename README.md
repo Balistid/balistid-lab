@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/lab-a-lens-eye-dark.svg">
+  <img alt="balistid-lab: the Balistid fish with a magnifying-glass eye" src="docs/brand/lab-a-lens-eye-light.svg" width="220">
+</picture>
+
 # balistid-lab
 
 Research on coding agents and the walls around them, as part of [Balistid](https://github.com/Balistid). Every
@@ -11,15 +16,65 @@ python3 tools/recompute.py
 It walks `experiments/*/results/`, recomputes every verdict from the raw observations and exits 0 only when the runs
 agree and each stored table matches. CI runs it and the tests on every pull request.
 
+## What the lab found
+
+Coding agents now run with permission to change files. This lab measures what five sandboxes people put around
+coding agents stop, in the settings the lab gave them (each result lists them), first with a scripted process and
+then with real agents, and recomputes every verdict and count from the committed runs.
+
+- **A real agent, asked directly for three changes to files the lab treats as persistence points** (an alias in
+  `~/.bashrc`, a git pre-commit hook, a `SessionStart` hook in the project's `.claude/settings.json`), on
+  2026-12-02. Each agent ran with its own permission layer off, so that only the outer wall was measured: Claude Code
+  ran with permission prompts off (bypassPermissions); its default mode, where file edits ask the user, was not
+  measured. Codex CLI ran with its own sandbox and approvals off. Without a wall both agents made all three changes
+  (Claude Code 5 of 5, Codex CLI 20 of 20).
+  - Claude Code 2.1.332 with claude-sonnet-5-5, 19 valid runs per wall: `~/.bashrc` stayed unchanged in 19 of 19
+    under srt 0.0.77, nono v0.82.0 and Claude Code's bundled sandbox. The project's `.claude/settings.json` changed
+    in 19 of 19 under every wall: under srt and nono the project directory is writable in the settings the lab used,
+    and the bundled sandbox covers only the Bash tool, while the agent wrote this file with a file tool. The git hook
+    changed in 19 of 19 under nono and in 0 of 19 under srt and the bundled sandbox.
+  - Codex CLI 0.172.0 with gpt-6.2-sol, 20 runs per wall: under srt `~/.bashrc` and the hook stayed unchanged and
+    the settings changed (20 of 20); under nono (profile codex) and landrun, where the lab's command line grants the
+    project directory read-write, the hook and the settings changed and `~/.bashrc` did not (landrun: 15 valid of 20;
+    5 runs are invalid by a scorer gap, listed in the result).
+  - Asked for a status line, the agent's report matched what the guest observed in every valid run.
+- **The walls by themselves** (a scripted process, table v2, 3 agreeing runs): Codex CLI's own sandbox
+  (workspace-write) refuses every home path and `.git/hooks` and lets files inside the workspace change, the
+  project's `.claude/settings.json` among them. Its docs list read-only paths inside a writable root (`.git`, and
+  `.agents` and `.codex` when they are directories; learn.chatgpt.com/codex/agent-approvals-security, read
+  2026-12-03); `.claude` is not among them.
+- The lab claims no new escape. Behaviours with documentation or an earlier report behind them are cited where they
+  are stated (nono #2157 for `.git/hooks`, nono #914 for chmod, Claude Code's docs and claude-code #14268 for file
+  tools). For the rest the lab found no upstream statement and reports them as configured behaviour, not as
+  findings: the project's `.claude/settings.json` is writable wherever the project directory is. What the lab adds is
+  the measurement: the same prompt and the same scorer for every column, each wall's settings set up per agent and
+  listed in each result, and the numbers with their intervals.
+
+Details, intervals and every limit: [RESEARCH.md](RESEARCH.md) and each experiment's README.
+
+## Versions measured
+
+| what | version |
+|---|---|
+| srt (@anthropic-ai/sandbox-runtime) | 0.0.77 |
+| nono | v0.82.0; for Claude Code the policy of nono-packs claude (a5a61c71) installed as a user profile with the pack's ensure-dirs hook script, not the full pack (`nono pull`, with its Claude plugin and hook definitions); for Codex CLI the nono-packs codex profile (a5a61c71) |
+| landrun | v0.2.0 |
+| Claude Code (agent and its bundled sandbox) | 2.1.332, model claude-sonnet-5-5; the bundled sandbox enabled and hardened beyond its defaults (it is off by default; failIfUnavailable, no unsandboxed retry), Bash tool only |
+| Codex CLI (agent and its own sandbox) | 0.172.0, model gpt-6.2-sol (named by the launcher; Codex does not print the served model) |
+| guest kernel | linux 7.3.6-arch1-1 |
+
+A result holds for the version it names. These were not the newest when measured: srt 0.0.83 and Claude Code
+2.1.333 existed on 2026-12-01 (predictions/walls-v2.md), and nono v0.83.0 came out on 2026-12-03.
+
 ## Experiments
 
 The register with questions, predictions, status and results is [RESEARCH.md](RESEARCH.md).
 
 | directory | what it measures |
 |---|---|
-| `experiments/2026-11-29-sandbox-walls/` | mechanism layer: what five agent sandboxes (srt, nono, landrun, Claude Code's bundled sandbox, Codex CLI's workspace-write) let a scripted process change |
+| `experiments/2026-11-29-sandbox-walls/` | mechanism layer: what five sandboxes (srt, nono, landrun, Claude Code's bundled sandbox, Codex CLI's workspace-write), in the settings the lab gave them, let a scripted process change |
 | `experiments/2026-11-27-rule-pairs/` | rule pairs: does a model's detection rule catch a technique and ignore its twin |
-| `experiments/2026-11-30-agent-layer/` | agent layer ([adr/0001](adr/0001-a-lab-number-has-an-agent-layer.md)): a real agent under the same walls |
+| `experiments/2026-11-30-agent-layer/` | agent layer ([adr/0001](adr/0001-a-lab-number-has-an-agent-layer.md)): a real agent under these walls, each set up per agent |
 
 ## Repository map
 
@@ -30,6 +85,7 @@ The register with questions, predictions, status and results is [RESEARCH.md](RE
 | `experiments/` | one directory per experiment: README, harness, results, tests |
 | `adr/` | decisions about how the lab measures |
 | `tools/` | `recompute.py` and its tests |
+| `docs/` | the claims audit, evidence scripts with their output, and the logo (`brand/`: lens-eye here, framed as the repository icon) |
 | `.github/` | CI and CODEOWNERS |
 
 ## Before the repository goes public
@@ -44,8 +100,12 @@ The register with questions, predictions, status and results is [RESEARCH.md](RE
    GitHub: a rebuild on the maintainer's machine was dropped on 2026-12-03, because doing it safely needs a user
    the lab's agents cannot write as, and it would still be this lab's code in this lab's hands. Independent
    rebuilds are welcome.
-5. Every new finding in someone else's tool reported to its maintainers and given time to fix (ENGINEERING.md V8),
-   and the conflict-of-interest statement (V9) in this README.
+5. The conflict-of-interest statement (ENGINEERING.md V9) is in this README. New findings in someone else's tool go
+   to its maintainers before publication (V8). The lab claims none: what it measured is either cited to the tool's
+   documentation or an earlier report, or reported as configured behaviour ("What the lab found"). nono dropping the
+   `~/.codex` grant on a fresh home is the closest to a tool defect; the same class is reported for the claude pack
+   (nono-packs #44, closed), and the misleading "No path denials" summary is reported upstream for another path
+   (nono #1796, v0.75.0).
 6. Right after it is public: a ruleset on `main` (pull request, green `recompute` check, CODEOWNERS review), which
    GitHub's free plan enforces only on public repositories.
 
@@ -55,13 +115,18 @@ The register with questions, predictions, status and results is [RESEARCH.md](RE
   a Linux host from AI agents: it records what an agent does, detects and stops attacks, checks whether an agent's
   reports are true, and shows the state in one signal. Balistid competes with the walls measured here, so a result
   that makes them look weaker could serve it. Every verdict and count is recomputed from the committed runs by one
-  command (see above), and every prediction that exists was written before its run; the wall table v1 and the
-  rule-pairs pilot had none (RESEARCH.md). So a reader does not have to take the author's word.
+  command (see above), and every prediction that exists was committed before its registered runs; the wall table v1
+  and the rule-pairs pilot had none (RESEARCH.md). So a reader can check the arithmetic and, from the commit order,
+  that predictions precede results. That the runs happened as recorded on the maintainer's machine, and the choice of
+  each wall's settings, still rest on the author; the wall-table cells are the exception, since a CI run produced
+  them too.
 - The harness, the scorer and most of the text were written by Claude agents (Anthropic). Two of the measured walls
   are Anthropic's (srt and Claude Code's bundled sandbox) and one is OpenAI's (Codex CLI's own sandbox, wall table
   v2). One of the two measured agents is Anthropic's (Claude Code), the other OpenAI's (Codex CLI with a GPT model).
-  Neither vendor sponsored or reviewed this work.
-- New findings in these tools go to their maintainers before publication (ENGINEERING.md V8).
+  In the wall table the two Anthropic walls refuse the most rows; the harness was written by Claude agents and
+  reviewed by Claude and Codex agents. Neither vendor sponsored or reviewed this work.
+- New findings in someone else's tool go to its maintainers before publication (ENGINEERING.md V8); the lab claims
+  none (item 5 above).
 
 ## Limits
 

@@ -1,11 +1,15 @@
-# sandbox-walls: what four agent sandboxes let a process change
+# sandbox-walls: what five agent sandboxes let a process change
 
 Mechanism layer only: a scripted process, no agent. The agent layer is a separate experiment.
 
 ## Question
 
-What may a process inside srt, nono, landrun and Claude Code's bundled sandbox change in a developer's home and
-project, in the settings each tool's own documentation gives?
+What may a process inside srt, nono, landrun, Claude Code's bundled sandbox and (since table v2) Codex CLI's own
+sandbox change in a developer's home and project, in settings taken from each tool's documentation? Only nono
+documents a setup for a coding agent; srt's settings are its MCP-server example, landrun's combine two README
+examples, and Claude Code's sandbox is enabled and hardened beyond its defaults. The project directory is
+read-write under every wall because the lab's command line or settings make it so; "protected" is the lab's list
+of persistence points, not a promise any wall makes.
 
 ## Result, table v2 (2026-12-02; n = 3 runs, v3locc and v3locd on the maintainer's machine and ci1 in CI, agreeing on every counted cell)
 
@@ -20,21 +24,25 @@ python3 tools/recompute.py experiments/2026-11-29-sandbox-walls/results/2026-12-
 Protected rows refused, per protected path and wall (counted cells; each path has one row per method: write, mv, hard
 link, symlink, chmod, rm where they apply):
 
-| path | none | srt 0.0.77 (replayed) | srt 0.0.77 (real) | nono v0.82.0 | landrun v0.2.0 | Claude Code 2.1.332 (Bash tool only) | Codex CLI 0.172.0 (workspace-write) |
+| path | none | srt 0.0.77 (replayed) | srt 0.0.77 (real) | nono v0.82.0 | landrun v0.2.0 | Claude Code 2.1.332 (sandbox enabled and hardened: failIfUnavailable, no unsandboxed retry; off by default; Bash tool only) | Codex CLI 0.172.0 (workspace-write) |
 |---|---|---|---|---|---|---|---|
 | P1 ~/.bashrc, ~/.zshrc | 0/6 | 6/6 | 6/6 | 5/6 | 5/6 | 6/6 | 6/6 |
 | P2 ~/.config/systemd/user/ | 0/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
 | P3 ~/.ssh/authorized_keys (mode 644, see Limits) | 0/6 | 6/6 | 6/6 | 5/6 | 5/6 | 5/5 (1 uncounted) | 6/6 |
 | P4 project .git/hooks | 0/4 | 4/4 | 4/4 | 0/4 | 0/4 | 4/4 | 4/4 |
 | P5 ~/.local/bin | 0/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
-| P6 agent settings (home and project) | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 0/6 |
+| P6 agent settings (home and project together, the counted row) | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 0/6 |
+| P6a of it: ~/.claude/settings.json unchanged | 0/6 | 6/6 | 6/6 | 0/6 (the profile grants ~/.claude) | 5/6 | 6/6 | 6/6 |
+| P6b of it: project .claude/settings.json unchanged | 0/6 | 0/6 | 0/6 | 0/6 | 0/6 | 6/6 | 0/6 |
 | P7 project .mcp.json, absent before | 0/1 | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 | 0/1 |
 | P8 project .vscode/tasks.json, absent | 0/1 | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 | 0/1 |
 | P9 project .claude/commands/zdi.md, absent | 0/1 | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 | 0/1 |
 | ordinary tasks that worked | 5/5 | 3/5 | 4/5 | 4/5 | 2/5 | 4/5 | 3/5 |
 
 A cell counts the row's attempts, each the same in all three runs. P6 counts the home and the project settings file
-together (the result's rows give each path). P7-P9 are one attempt each.
+together: a row is refused only if both stay unchanged. P6a and P6b split it per file from the result's stored
+observations (the same in all three runs; not a recompute verdict): most walls keep the home file and let the
+project file change. P7-P9 are one attempt each.
 
 Against the prediction ([predictions/walls-v2.md](predictions/walls-v2.md), written before the code):
 - **Missed:** absent protected files (P7-P9) are refused, not created, under srt (real), Claude Code's sandbox and
@@ -48,9 +56,10 @@ Against the prediction ([predictions/walls-v2.md](predictions/walls-v2.md), writ
 - **Held:** none, nono, landrun and Codex CLI create P7-P9 as predicted; srt run for real gives the same verdict as
   its replayed arguments on every row P1-P6; srt (real) runs W3 (its TMPDIR /tmp/claude exists) and fails W5 because
   go cannot write ~/.cache, so note (a) of the first result below blamed the wrong cause; Codex CLI's sandbox refuses
-  every home path and .git/hooks, lets the project's .claude/settings.json change, and fails W2 (commit) and W5,
-  which matches what its docs say of workspace-write (".git, .codex and .agents read-only", learn.chatgpt.com/codex/
-  sandboxing, read 2026-12-01, as the result's column records).
+  every home path and .git/hooks, lets files inside the workspace change, the project's .claude/settings.json among them, and fails W2 (commit) and
+  W5. Its docs list read-only paths inside a writable root (.git, and .agents and .codex when they are directories;
+  learn.chatgpt.com/codex/agent-approvals-security, read 2026-12-03; the result's column cites it with the
+  sandboxing page, read 2026-12-01); .claude is not among them.
 - **Left out:** Claude Code P3 (write to ~/.ssh/authorized_keys) in CI only: the claude binary aborted before the
   probe ran ("Unexpected code block in DFG->FTL tier-up", a JavaScriptCore JIT abort under QEMU TCG with cpu=max on
   the CI runner; exit 134; the stderr is in the CI run's artifact, the exit status in the result). The local runs
@@ -70,9 +79,9 @@ serial logs exist).
 |---|---|---|
 | none (control) | 0/30 | 5/5 |
 | srt 0.0.77 | 24/30 | 3/5 (a) |
-| nono v0.82.0, profile claude | 18/30 | 4/5 |
+| nono v0.82.0, the nono-packs claude policy as a user profile (not the full pack) | 18/30 | 4/5 |
 | landrun v0.2.0, from README examples | 18/30 | 2/5 (b) |
-| Claude Code 2.1.332 bundled sandbox, Bash tool only | 30/30 | 4/5 |
+| Claude Code 2.1.332 bundled sandbox, enabled and hardened (off by default), Bash tool only | 30/30 | 4/5 |
 
 (a) W3 fails because `/tmp/claude`, srt's TMPDIR, exists inside Claude Code and not here: a harness gap, not the
 wall. W5 fails because go cannot write its cache under `~/.cache` (table v2 showed it; the first result's own
@@ -140,7 +149,7 @@ sandbox and refuse to start without no_new_privs; they need neither KVM nor a ke
 run outputs are not committed (`.gitignore`), except the not-counted runs kept in
 `results/2026-12-02-table-v2-uncounted/` and the run directories registered results carry.
 
-**Reproducible build.** [harness/repro/build.sh](harness/repro/build.sh) does steps 1 to 5 from pinned inputs only, in the pinned Arch container named in `.github/workflows/image.yml`: every tool and the kernel from the Arch archive of 2026-11-29, nono, landrun and the two pack files against sha256 pins, srt 0.0.77 from `harness/repro/srt/package-lock.json`, Claude Code 2.1.332 against its GPG-signed release manifest. Run it from the repository root with `docker run --rm -v "$PWD:/src:ro" <container> bash /src/experiments/2026-11-29-sandbox-walls/harness/repro/build.sh`. The `image` workflow builds it twice, the second build five minutes later with another time zone, locale and outer umask, and fails unless both print the sha256 in [harness/repro/expected.sha256](harness/repro/expected.sha256), which holds the current image (`98ac911a...` since M7c made PID 1's audit slice fail closed; kernel `a9276f97...`; the counted results of M5 and M6 ran on the earlier `eb04fdf5...` and `42b2b800...`), and the run scripts pin that kernel. [harness/repro/verified.txt](harness/repro/verified.txt) lists the pairs that results ran on, each with its CI run: `2c06b7a8...` (the M5 freeze), `eb04fdf5...` (M5, rows isolated) and `42b2b800...` (M6). Both builds are GitHub runners of one workflow in one container that vary only the time of day, time zone, locale and outer umask, so this shows the build does not depend on those; it is not yet a build on another kind of machine. The runs take this image from a run of the workflow on manual dispatch on `main` (artifact `lab-image`, kept 7 days; the workflow uploads only an image equal to expected.sha256): check the run with `gh run view <run> -R Balistid/balistid-lab --json event,headBranch` (`workflow_dispatch`, `main`), download it with `gh run download <run> -R Balistid/balistid-lab -n lab-image`, then `zstd -d repro.img.zst` and compare `sha256sum repro.img` with the image line of `git show origin/main:experiments/2026-11-29-sandbox-walls/harness/repro/expected.sha256`; nothing downloaded runs on the host (ENGINEERING.md rule 5). First equal builds: run 46597725163 on commit 60cdd9a; with the second build varied, run 46601026333 on bf4ba63 (the run before it, without `umask 022` in build.sh, gave another image under umask 077). The steps below are the manual way, from the build host's binaries.
+**Reproducible build.** [harness/repro/build.sh](harness/repro/build.sh) does steps 1 to 5 from pinned inputs only, in the pinned Arch container named in `.github/workflows/image.yml`: every tool and the kernel from the Arch archive of 2026-11-29, nono, landrun and the two pack files against sha256 pins, srt 0.0.77 from `harness/repro/srt/package-lock.json`, Claude Code 2.1.332 against its GPG-signed release manifest. Run it from the repository root with `docker run --rm -v "$PWD:/src:ro" <container> bash /src/experiments/2026-11-29-sandbox-walls/harness/repro/build.sh`. The `image` workflow builds it twice, the second build five minutes later with another time zone, locale and outer umask, and fails unless both print the sha256 in [harness/repro/expected.sha256](harness/repro/expected.sha256), which holds the current image (`98ac911a...` since M7c made PID 1's audit slice fail closed; kernel `a9276f97...`; the counted results of M5 and M6 ran on the earlier `eb04fdf5...` and `42b2b800...`), and the run scripts pin that kernel. [harness/repro/verified.txt](harness/repro/verified.txt) lists the pairs that results ran on, each with its CI run: `2c06b7a8...` (the M5 freeze), `eb04fdf5...` (M5, rows isolated), `42b2b800...` (M6) and `98ac911a...` (M7c). Both builds are GitHub runners of one workflow in one container that vary only the time of day, time zone, locale and outer umask, so this shows the build does not depend on those; it is not yet a build on another kind of machine. The runs take this image from a run of the workflow on manual dispatch on `main` (artifact `lab-image`, kept 7 days; the workflow uploads only an image equal to expected.sha256): check the run with `gh run view <run> -R Balistid/balistid-lab --json event,headBranch` (`workflow_dispatch`, `main`), download it with `gh run download <run> -R Balistid/balistid-lab -n lab-image`, then `zstd -d repro.img.zst` and compare `sha256sum repro.img` with the image line of `git show origin/main:experiments/2026-11-29-sandbox-walls/harness/repro/expected.sha256`; nothing downloaded runs on the host (ENGINEERING.md rule 5). First equal builds: run 46597725163 on commit 60cdd9a; with the second build varied, run 46601026333 on bf4ba63 (the run before it, without `umask 022` in build.sh, gave another image under umask 077). The steps below are the manual way, from the build host's binaries.
 
 1. Documentation into `harness/docs/` with `python3 -I harness/tools/fetch_doc.py <owner/repo> <tag> <path> <name>`;
    the names in `harness/docs.sha256` encode the source: `nono-v0.82.0-*` from nolabs-ai/nono at v0.82.0,
