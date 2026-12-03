@@ -24,17 +24,27 @@ grep -qE "^image $IMAGE_SHA kernel $KERNEL_SHA( |\$)" repro/verified.txt || [[ $
 python3 -I -c "import sys; f = open(sys.argv[1], 'xb'); f.truncate(512 * 2**20)" "$RUN.out.img"
 cp -- "$KERNEL" "$RUN.vmlinuz"   # boot the copy that was hashed, not a path KERNEL may name
 [[ $(sha256sum < "$RUN.vmlinuz" | cut -c1-64) == "$KERNEL_SHA" ]] || { echo "$KERNEL is not the snapshot's kernel $KERNEL_SHA" >&2; exit 2; }
-ulimit -f 4194304          # 4 GiB cap on any file the emulator writes (the snapshot overlay, the log, the out disk)
+ulimit -f "${ZDI_FSIZE_KB:-4194304}"   # 4 GiB cap on any file the emulator writes (the snapshot overlay, the log, the out disk)
 ulimit -v 12000000
 SB=on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny NET=(-nic none)
 if [[ -n ${ZDI_NET_FWD:-} ]]; then   # agent layer test: one forward, a command spawned per guest connection
   SB=${ZDI_SB:-on,obsolete=deny,resourcecontrol=deny}   # ZDI_SB: diagnosis only
   NET=(-netdev "user,id=n0,restrict=${ZDI_RESTRICT:-on},guestfwd=tcp:10.0.2.100:80-cmd:$ZDI_NET_FWD" -device virtio-net-pci,netdev=n0)
 fi
-echo "$(qemu-system-x86_64 --version | head -1); machine pc; accel tcg,thread=multi; cpu max; smp 4; m 3072; host cpu $(grep -m1 '^model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ *//')" > "$RUN.vm.txt"
+# The VM rebuild (repro/rebuild-vm.sh) adds: KVM, more memory, one forward per allowed host, a third disk.
+ACCEL=tcg,thread=multi MEM=3072 EXTRA=()
+[[ ${ZDI_ACCEL:-} == kvm ]] && ACCEL=kvm
+[[ ${ZDI_MEM:-} =~ ^[0-9]+$ ]] && MEM=$ZDI_MEM
+if [[ -n ${ZDI_NET_FWDS:-} ]]; then   # one line per forward: tcp:<guest ip>:<port>-cmd:<command>
+  SB=on,obsolete=deny,resourcecontrol=deny NETDEV=user,id=n0,restrict=on
+  while IFS= read -r f; do [[ $f == *,* ]] && exit 2; [[ -n $f ]] && NETDEV+=",guestfwd=$f"; done <<< "$ZDI_NET_FWDS"
+  NET=(-netdev "$NETDEV" -device virtio-net-pci,netdev=n0)
+fi
+[[ -n ${ZDI_EXTRA_DRIVE:-} ]] && EXTRA=(-drive "file=$ZDI_EXTRA_DRIVE,format=raw,if=none,id=d2" -device virtio-blk-pci,drive=d2)
+echo "$(qemu-system-x86_64 --version | head -1); machine pc; accel $ACCEL; cpu max; smp 4; m $MEM; host cpu $(grep -m1 '^model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ *//')" > "$RUN.vm.txt"
 timeout -k 30 --foreground "${ZDI_VM_TIMEOUT:-5400}" qemu-system-x86_64 \
   -no-user-config -nodefaults \
-  -machine pc,vmport=off -accel tcg,thread=multi -cpu max -smp 4 -m 3072 \
+  -machine pc,vmport=off -accel "$ACCEL" -cpu max -smp 4 -m "$MEM" \
   -display none -monitor none -no-reboot \
   -sandbox "$SB" \
   "${NET[@]}" \
@@ -44,6 +54,7 @@ timeout -k 30 --foreground "${ZDI_VM_TIMEOUT:-5400}" qemu-system-x86_64 \
   -device virtio-blk-pci,drive=d0 \
   -drive "file=$RUN.out.img,format=raw,if=none,id=d1" \
   -device virtio-blk-pci,drive=d1 \
+  "${EXTRA[@]}" \
   -serial "file:$RUN.serial.log"
 rc=$?
 echo "rc=$rc" > "$RUN.qemu.txt"
