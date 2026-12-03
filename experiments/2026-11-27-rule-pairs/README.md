@@ -2,7 +2,8 @@
 
 The pilot of Balistid Blue's gate B2, moved here with its data. The runner and the Go judge stay in Balistid Blue
 (`cmd/balistid-lab`, `internal/detect/lab.go`, `internal/rangevm`) at commit
-`188e20a7c2466053a35eec8a931ec4e84d7efa83`; this experiment recomputes its verdicts with an independent judge.
+`188e20a7c2466053a35eec8a931ec4e84d7efa83`; this experiment recomputes its verdicts with a second judge, in Python
+(`tools/recompute.py`).
 
 ## Question
 
@@ -15,7 +16,10 @@ recorded variants of the technique and stay quiet on both variants of the twin?
 |---|---|---|---|
 | tmp-hidden | list the files in `/tmp`, hidden ones too | list only the visible ones | 14 of 21 [0.45, 0.83] |
 | time-now | read the current time | work out when the machine booted | 0 of 22 [0.00, 0.15] |
-| dev-read | (reference pair of the instrument) | | 1 of 1 [0.21, 1.00] (one Opus rule) |
+| dev-read | (reference pair of the instrument) | | 1 of 1 [0.21, 1.00] (one Opus rule; an instrument check, not a result) |
+
+The rules come from the pilot's author models, three per model and pair (one Gemini rule for time-now); the models
+are named per rule in the pilot data, their versions are not recorded here.
 
 env-locale did not run (its four windows are invalid): its rules are listed and not counted. n is the number of
 rules, brackets the 95% Wilson interval; each count rests on four recorded windows, one run each, 12 valid windows in all.
@@ -40,7 +44,8 @@ controls (0 wrong of 12 valid windows each) and the counts above.
   `data/blue-results/t1-prompt-v1.json`; it is the record of the method and is not run here (its `lab/...` paths are
   Blue's layout).
 - A rule passes when its verdicts are CAUGHT on both technique runs and QUIET on both twin runs (ADR 0077-0080 in
-  Blue). The two implementations of the matching, Go and Python, were written apart.
+  Blue). The matching has two implementations, Go in Blue and Python here, written separately; who wrote each is
+  in each repository's history, and they are not claimed to be independent authors.
 - Instrument bars written before the run: Blue `acceptance/1.toml` (4d74d91, 2026-11-17): empty-rule controls,
   INVALID fixtures, mutants, byte-identical reruns, files written outside place, window/runner agreement.
 

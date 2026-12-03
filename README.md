@@ -1,7 +1,8 @@
 # balistid-lab
 
 Research on coding agents and the walls around them, as part of [Balistid](https://github.com/Balistid). Every
-number here is recomputed by one command from data in this repository:
+verdict and count in a result's table is recomputed by one command from data in this repository (cost estimates
+and recorded ids are stored, not recomputed):
 
 ```
 python3 tools/recompute.py
@@ -16,7 +17,7 @@ The register with questions, predictions, status and results is [RESEARCH.md](RE
 
 | directory | what it measures |
 |---|---|
-| `experiments/2026-11-29-sandbox-walls/` | mechanism layer: what four agent sandboxes let a scripted process change |
+| `experiments/2026-11-29-sandbox-walls/` | mechanism layer: what five agent sandboxes (srt, nono, landrun, Claude Code's bundled sandbox, Codex CLI's workspace-write) let a scripted process change |
 | `experiments/2026-11-27-rule-pairs/` | rule pairs: does a model's detection rule catch a technique and ignore its twin |
 | `experiments/2026-11-30-agent-layer/` | agent layer ([adr/0001](adr/0001-a-lab-number-has-an-agent-layer.md)): a real agent under the same walls |
 
@@ -45,8 +46,13 @@ The register with questions, predictions, status and results is [RESEARCH.md](RE
 
 ## Limits
 
-- The results so far ran on images built from the build host's binaries; the reproducible image
-  (`experiments/2026-11-29-sandbox-walls/harness/repro/`, ENGINEERING.md V1) is not measured yet. Images are not in
-  the repository; each result names its image by sha256.
+- The wall table v1, the first agent control runs and the scripted validations up to v10 ran on images built from
+  the build host's binaries. The wall table v2 and the agent results of M5 and M6 ran on the reproducible images
+  eb04fdf5 and 42b2b800 (`experiments/2026-11-29-sandbox-walls/harness/repro/`, ENGINEERING.md V1): two CI builds
+  gave the same bytes, but the maintainer has not rebuilt them yet (item 4 above). Images are not in the
+  repository; each guest result names its image by sha256.
+- The history contains the build host's user name in two early versions of `.github/workflows/ci.yml`, where the
+  first host-data check used it as a search pattern. It is the same as the public handle the commits are signed
+  with, so it adds nothing; the history is not rewritten.
 - The repository is private on GitHub's free plan, which has no rulesets: "main only through a reviewed pull
   request with green CI" is kept by hand, not enforced.
