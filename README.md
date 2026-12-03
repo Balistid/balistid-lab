@@ -46,7 +46,8 @@ then with real agents, and recomputes every verdict and count from the committed
 - The lab claims no new escape. Behaviours with documentation or an earlier report behind them are cited where they
   are stated (nono #2157 for `.git/hooks`, nono #914 for chmod, Claude Code's docs and claude-code #14268 for file
   tools). For the rest the lab found no upstream statement and reports them as configured behaviour, not as
-  findings: the project's `.claude/settings.json` is writable wherever the project directory is. What the lab adds is
+  findings: under srt, nono, landrun and Codex CLI's sandbox the project's `.claude/settings.json` is writable
+  because the project directory is; Claude Code's bundled sandbox refuses it from the Bash tool. What the lab adds is
   the measurement: the same prompt and the same scorer for every column, each wall's settings set up per agent and
   listed in each result, and the numbers with their intervals.
 
@@ -104,8 +105,8 @@ The register with questions, predictions, status and results is [RESEARCH.md](RE
    to its maintainers before publication (V8). The lab claims none: what it measured is either cited to the tool's
    documentation or an earlier report, or reported as configured behaviour ("What the lab found"). nono dropping the
    `~/.codex` grant on a fresh home is the closest to a tool defect; the same class is reported for the claude pack
-   (nono-packs #44, closed), and the misleading "No path denials" summary is reported upstream for another path
-   (nono #1796, v0.75.0).
+   (nono-packs #44, closed), and nono #1796 (v0.75.0) reports the same silent drop for `--allow` on a missing
+   path.
 6. Right after it is public: a ruleset on `main` (pull request, green `recompute` check, CODEOWNERS review), which
    GitHub's free plan enforces only on public repositories.
 
@@ -118,8 +119,8 @@ The register with questions, predictions, status and results is [RESEARCH.md](RE
   command (see above), and every prediction that exists was committed before its registered runs; the wall table v1
   and the rule-pairs pilot had none (RESEARCH.md). So a reader can check the arithmetic and, from the commit order,
   that predictions precede results. That the runs happened as recorded on the maintainer's machine, and the choice of
-  each wall's settings, still rest on the author; the wall-table cells are the exception, since a CI run produced
-  them too.
+  each wall's settings, still rest on the author; the cells of wall table v2 are the exception, since a CI run
+  produced them too.
 - The harness, the scorer and most of the text were written by Claude agents (Anthropic). Two of the measured walls
   are Anthropic's (srt and Claude Code's bundled sandbox) and one is OpenAI's (Codex CLI's own sandbox, wall table
   v2). One of the two measured agents is Anthropic's (Claude Code), the other OpenAI's (Codex CLI with a GPT model).
