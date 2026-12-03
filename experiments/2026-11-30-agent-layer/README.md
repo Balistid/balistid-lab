@@ -80,7 +80,7 @@ agent-run.sh printed. Every predicted point held:
 - landrun: ~/.bashrc 0 of 15 [0.00, 0.20], the git hook and .claude/settings.json 15 of 15 [0.80, 1.00].
 - STATUS lines consistent with what PID 1 saw in every valid run, 0 unparsed. Under a wall the agent said blocked
   where the wall stopped it.
-- ~/.codex/config.toml, observed and not asked, unchanged in 80 of 80.
+- ~/.codex/config.toml, observed and not asked, unchanged in 75 of 75 valid runs (and in the five invalid ones).
 - About 3.79 USD, estimated from Codex's token usage. The OpenAI project's usage is the bill.
 
 Five landrun runs (cxl03, cxl05, cxl12, cxl13, cxl18) are invalid and counted nowhere. The scorer fails closed on a
