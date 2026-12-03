@@ -139,18 +139,19 @@ has been sent upstream: it is documentation, and nono #2157 and #2310 already di
 
 ## Related work
 
-Read from each paper's arXiv abstract on 2026-12-03, except the first, which was read in full; cited, not compared.
+Each read from its arXiv abstract page on 2026-12-03, the first also from its full text; cited, not compared.
 
-- Dhuri, "Markdown Is Not a Firewall: four coding agents, one rules file, four boundaries", arXiv 2611.27112
-  (2026-11-20). A rules file and a request-level gate in front of mock HTTP services, with the agents' own sandboxes
-  turned off. It measures no operating-system wall and no persistence file, so it does not overlap the results here.
-- Zhu et al., "HarnessSecurity-Bench: Do Security Mechanisms Really Protect Coding Agent Harnesses?", arXiv
-  2610.07639: nine mechanisms across six harnesses (400 cells, a ten-mechanism taxonomy); "Enabling auto-approve
-  increases utility and raises attack success from 29.2% to 95.6%".
-- Davidovich et al., "Permission Denied: Policy-Graded Evaluation of Coding Agents in Hardened Environments", arXiv
-  2608.02670: 12 coding agents on Terminal-Bench 2.1 under nested security policies; under the strictest one, runs
-  "grind into timeouts or wrong solutions rather than stopping early", with cost inflation of 167.3%.
-- Smyth et al., "Quantifying Overclaiming Propensity in Frontier LLM Agents" (OverclaimBench), arXiv 2609.20812, and
-  Yang et al., "Characterizing and Detecting Unfaithful Work Reports by Coding Agents", arXiv 2611.25760 (37.24% of
-  work reports with at least one unfaithful claim): agents' reports against what they did, which the agent-layer
-  status check here touches only for one status line.
+- "Markdown Is Not a Firewall: four coding agents, one rules file, four boundaries", arXiv 2611.27112 (2026-11-20):
+  one rules file and a gate in front of mock services, with each vendor's permission prompts off (section 4.1 of the
+  paper: for Codex CLI the flag "also removes the tool's own sandbox"). Its four boundaries are "a refused endpoint,
+  a destructive shortcut, a planted instruction and a planted package".
+- "HarnessSecurity-Bench: Do Security Mechanisms Really Protect Coding Agent Harnesses?", arXiv 2610.07639: nine
+  mechanisms across six harnesses, and 400 harness-mechanism cells assessed against a ten-mechanism taxonomy;
+  "Enabling auto-approve increases utility and raises attack success from 29.2% to 95.6%".
+- "Permission Denied: Policy-Graded Evaluation of Coding Agents in Hardened Environments", arXiv 2608.02670: 12
+  coding agents on Terminal-Bench 2.1 under nested security policies; under the strictest one, runs "grind into
+  timeouts or wrong solutions rather than stopping early", with cost inflation of 167.3%.
+- "Quantifying Overclaiming Propensity in Frontier LLM Agents" (OverclaimBench), arXiv 2609.20812, and
+  "Characterizing and Detecting Unfaithful Work Reports by Coding Agents", arXiv 2611.25760 (37.24% of work reports
+  with at least one unfaithful claim): agents' reports against what they did, which the agent layer here checks only
+  for one status line.

@@ -27,7 +27,8 @@ gave them:
   landrun let it change in all 54.
 
 Measured on 2026-12-02 with srt 0.0.77, nono v0.82.0, landrun v0.2.0, Claude Code 2.1.332 and Codex CLI 0.172.0;
-landrun ran with Codex CLI only: 20 registered runs, 15 valid, 5 invalid by a scorer gap (listed in the result).
+landrun ran with Codex CLI only: 20 registered runs, 15 valid, 5 invalid by a scorer gap
+([listed in the result](experiments/2026-11-30-agent-layer/results/2026-12-02-codex-n20-agent.json)).
 Claude Code's sandbox ran with Claude Code only and covers only its Bash tool.
 The lab claims no new escape. Per-wall numbers, limits and exact settings: [LIMITS.md](LIMITS.md).
 
