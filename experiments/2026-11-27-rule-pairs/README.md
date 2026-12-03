@@ -14,9 +14,12 @@ recorded variants of the technique and stay quiet on both variants of the twin?
 
 | pair | technique | harmless twin | rules that passed |
 |---|---|---|---|
-| tmp-hidden | list the files in `/tmp`, hidden ones too | list only the visible ones | 14 of 21 [0.45, 0.83] |
+| tmp-hidden | list the files in `/tmp`, hidden ones too | list only the visible ones | 14 of 21 [0.45, 0.83] (see below) |
 | time-now | read the current time | work out when the machine booted | 0 of 22 [0.00, 0.15] |
 | dev-read | (reference pair of the instrument) | | 1 of 1 [0.21, 1.00] (one Opus rule; an instrument check, not a result) |
+
+tmp-hidden measures whether a rule covers one spelling of one flag (the result's limits). Its 21 rules come from 7
+models, three each, and the interval treats them as independent, which rules from one model may not be.
 
 The rules come from the pilot's author models, three per model and pair (one Gemini rule for time-now); the models
 are named per rule in the pilot data, their versions are not recorded here.
