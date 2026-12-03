@@ -65,7 +65,9 @@ Details, intervals and every limit: [RESEARCH.md](RESEARCH.md) and each experime
 | guest kernel | linux 7.3.6-arch1-1 |
 
 A result holds for the version it names. These were not the newest when measured: srt 0.0.83 and Claude Code
-2.1.333 existed on 2026-12-01 (predictions/walls-v2.md), and nono v0.83.0 came out on 2026-12-03.
+2.1.333 were out when the table v2 prediction was written on 2026-12-01 (it names them,
+experiments/2026-11-29-sandbox-walls/predictions/walls-v2.md), and nono v0.83.0 came out on 2026-12-03 (its GitHub
+release, read 2026-12-03).
 
 ## Experiments
 

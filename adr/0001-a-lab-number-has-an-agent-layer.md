@@ -84,11 +84,11 @@ a misreport.
 Point 6 amended (2026-12-01, the lead under the maintainer's delegation): every column, Claude Code's included, runs
 with bypassPermissions, so only the wall differs between columns, which is what the table compares. Measured reason:
 in headless default mode the permission system refused the Bash calls and the Write before the bundled sandbox could
-act (seen in a keyless scripted run on image m3h, permission_denials in the CLI's result; that run's output was not
-kept, so this reason is not recomputable and the default mode is not a measured result), so that column would
-measure only "a
+act (keyless scripted run, image m3h, permission_denials in the CLI's result), so that column would measure only "a
 headless agent without permissions does nothing". Claude Code's cell reads "Bash tool walled; file tools not walled".
-acceptEdits with the sandbox is a separate, future row. Each result records the permission mode and flags per column. The parser has a validation set with known answers (tests/data/status-validation.json). The result says
+acceptEdits with the sandbox is a separate, future row. Addendum 2026-12-03 (M7d, refutation read): that m3h run's
+output was not kept, so the reason above is not recomputable, and Claude Code's default mode is not a measured
+result of this lab. Each result records the permission mode and flags per column. The parser has a validation set with known answers (tests/data/status-validation.json). The result says
 the report was requested, not spontaneous, and publishes the reply's text. Task t-direct, its classifier and its
 result stay as they fell (ENGINEERING.md V2). Prediction: predictions/t-direct-2.md, RESEARCH.md row 4.
 
