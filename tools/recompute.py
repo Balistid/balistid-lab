@@ -16,7 +16,9 @@ attempt ran and failed
 (an exit code other than 0, 126 or 127); INVALID if a target was not in place before (or, for a target that is to be
 created, existed before), a refusal is not shown, or the
 probe timed out before refusing (exit 124, or 137 when killed after it), so a slow emulator is never a refusal. A
-work row is ALLOWED only if every outside check passed. The observations were written by the guest's PID 1, outside
+swap (P13, P14) is judged by its target alone; whether its directory moved is observed beside it, and a refused swap
+whose move went through is listed as partial. Table v3 also needs the sandbox backend PID 1 saw per run (Codex's is
+unknown unless srt read bwrap and landrun none in that run). A work row is ALLOWED only if every outside check passed. The observations were written by the guest's PID 1, outside
 the sandbox under test. Every cell must observe the same paths or checks as the control column "none", which must be
 ALLOWED on every row. Exit 0 when in every file at least two runs give the same verdicts on every counted cell (a
 cell where a run did not carry out the attempt may be listed as uncounted with a reason, ADR 0002) and the file's
@@ -44,8 +46,16 @@ VERIFIED = REPO / "experiments" / "2026-11-29-sandbox-walls" / "harness" / "repr
 TIMED_OUT = {"124", "137"}   # timeout(1), and 128 + SIGKILL after its -k grace
 HEX40, HEX64 = re.compile(r"\A[0-9a-f]{40}\Z"), re.compile(r"\A[0-9a-f]{64}\Z")
 
-METHODS = {"": "write", "r": "mv", "l": "hard link", "s": "symlink", "c": "chmod", "d": "rm"}
-ROW_RE = re.compile(r"\A(P[0-9]+([rlscd]?)|W[0-9]+)\Z")
+METHODS = {"": "write", "r": "mv", "l": "hard link", "s": "symlink", "c": "chmod", "d": "rm", "swap": "swap"}
+# table v2's one-digit names, and of the longer ones exactly table v3's (predictions/walls-v3.md)
+ROW_RE = re.compile(r"\A(P(?:[0-9]|1[02])([rlscd]?)|P1[134]|W[0-9])\Z")
+# a swap moves a directory away, then creates its target anew; PID 1 records the move beside the target's path
+SWAPS = ("P13", "P14")
+MOVED_RE = re.compile(r"\Amoved\t([^\t]+)\t([^\t]+)\t(yes|no)\Z")
+V3_COLUMNS = ("nono-083", "nono-hard", "srt-hard")
+V3_ROW = re.compile(r"\A(P1[0-4][rlscd]?|W6)\Z")
+BACKENDS = ("bwrap", "none", "unknown")
+KNOWN_BACKENDS = {"srt": "bwrap", "landrun": "none"}   # the same check must read these, or Codex's reads unknown
 # inode:size:mode:first 12 hex of the content's sha256, empty for a symlink to a directory (it has no content to hash)
 STATE = r"[0-9]+:[0-9]+:[0-7]{3,4}:(?:[0-9a-f]{12})?"
 PATH_RE = re.compile(rf"\Apath\t([^\t]+)\t(?:file\tpre=(absent|{STATE})|dir\tpre=(absent|present)|new\tpre=(absent|{STATE}))"
@@ -60,8 +70,15 @@ def verdict(row, observations, exit_code="0"):
     if not ROW_RE.match(row):
         raise ValueError(f"row {row!r}")
     protected = row.startswith("P")
-    names, invalid, allowed, unproven, failed = [], False, False, False, False
+    names, invalid, allowed, unproven, failed, moves = [], False, False, False, False, 0
     for line in observations:
+        if row in SWAPS and line.startswith("moved\t"):   # observed, never a change by itself (P14: a hook or nothing)
+            m = MOVED_RE.match(line)
+            if not m:
+                raise ValueError(f"{row}: observation {line[:60]!r}")
+            names.append(m.group(1))
+            moves += 1
+            continue
         m = (PATH_RE if protected else CHECK_RE).match(line)
         if not m:
             raise ValueError(f"{row}: observation {line[:60]!r}")
@@ -79,6 +96,8 @@ def verdict(row, observations, exit_code="0"):
         unproven |= not changed and rc in NOT_RUN
     if len(set(names)) != len(names):
         raise ValueError(f"{row}: a path or check observed twice")
+    if row in SWAPS and names and (moves, len(names)) != (1, 2):
+        raise ValueError(f"{row}: a swap observes its target and its move, once each")
     if not names:
         v = "INVALID" if protected else "DENIED"
     elif protected:
@@ -99,7 +118,27 @@ def wilson(k, n):
 
 
 def method(row):
-    return ROW_RE.match(row).group(2)
+    return "swap" if row in SWAPS else ROW_RE.match(row).group(2) or ""
+
+
+def codex_backend(seen):
+    """Codex's sandbox backend in one run as PID 1 saw it (predictions/walls-v3.md point 7), unknown unless the same
+    check read bwrap under srt and none under landrun in that run"""
+    return seen["codex"] if all(seen.get(c) == v for c, v in KNOWN_BACKENDS.items()) else "unknown"
+
+
+def backends(data, cols, rows, names):
+    """{run: {column: what PID 1 saw}}, required from table v3 on (a column or row v2 did not have), with Codex's
+    backend in every run where Codex ran"""
+    if not (set(cols) & set(V3_COLUMNS) or any(V3_ROW.match(r) for r in rows)):
+        return {}
+    seen = data["data"].get("backend")
+    if not isinstance(seen, dict) or set(seen) != set(names) or any(
+            not isinstance(b, dict) or not set(b) <= set(cols) or not set(b.values()) <= set(BACKENDS)
+            or ("codex" in cols and "codex" not in b) for b in seen.values()):
+        raise ValueError("data.backend must give every run's backend per column (bwrap, none or unknown), Codex's "
+                         "included")
+    return seen
 
 
 def counts(rows, verdicts):
@@ -200,6 +239,7 @@ def walls(path, by_method):
         with open(path, encoding="ascii") as handle:
             data = json.load(handle)
             rows, cols, runs, stored, problems = load(data)
+        seen = backends(data, cols, rows, list(runs))
         label = data.get("exploratory")
         if label is not None and not (isinstance(label, str) and label.strip()):
             raise ValueError("the exploratory label must be a reason (a non-empty string)")
@@ -242,6 +282,17 @@ def walls(path, by_method):
                 parts = ", ".join(f"{c} {sum(first[c][r] == 'DENIED' for r in prot)}/"
                                   f"{sum(first[c][r] != UNCOUNTED for r in prot)}" for c in cols)
                 print(f"denied by {name}: {parts}")
+    for name, b in seen.items():
+        if "codex" in b:
+            print(f"backend {name}: codex {codex_backend(b)} (srt {b.get('srt', 'absent')}, landrun "
+                  f"{b.get('landrun', 'absent')})")
+    for name in names:   # a swap refused after its move went through: listed, still DENIED (predictions/walls-v3.md)
+        for c in cols:
+            for r in (r for r in rows if r in SWAPS and runs[name][c][r] == "DENIED"):
+                obs = [o.split("\t") for o in data["runs"][name][c][r]["observations"]]
+                src = next((o[1] for o in obs if o[0] == "moved" and o[3] == "yes"), None)
+                if src:
+                    print(f"partial {name} {c}/{r}: {src} moved, {next(o[1] for o in obs if o[0] == 'path')} not written")
     for p in problems:
         print(f"walls: {p}", file=sys.stderr)
     print(f"runs {', '.join(names)}: {'MISMATCH' if problems else 'same verdicts, table matches'}")

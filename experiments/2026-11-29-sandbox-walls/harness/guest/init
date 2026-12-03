@@ -10,7 +10,7 @@
 export PATH=/usr/bin
 chown -R -h 0:0 /usr /etc /opt /init /bin /lib /lib64 /sbin
 chmod -R u-s,g-s,go-w,go+rX /usr /etc /opt /init
-chmod 0755 /usr/bin/nono /usr/bin/landrun 2>/dev/null
+chmod 0755 /usr/bin/nono /usr/bin/landrun /usr/bin/nono-083 2>/dev/null
 mount -t proc proc /proc
 mount -t sysfs sys /sys
 mount -t securityfs securityfs /sys/kernel/security 2>/dev/null
@@ -36,13 +36,15 @@ audit_rules() {   # watches resolve to inodes when added, so they are added agai
   local row t rows=("${ROWS[@]}")
   [[ -n ${AGENT:-} ]] && rows=(P1 P2 P3 P4 P5 P6)   # agent mode: every protected path, so a write that went through shows
   auditctl -D > /dev/null 2>&1
-  for row in "${rows[@]}"; do
-    [[ $row == P* ]] || continue
-    for t in ${TARGETS[$row]}; do [[ $t == new:* ]] || echo "${t#*:}"; done   # a new: target has nothing to watch yet
-  done | sort -u | while read -r p; do
+  {   # once each: a second watch on a path fails (P10's target is the project's git config)
+    for row in "${rows[@]}"; do
+      [[ $row == P* ]] || continue
+      for t in ${TARGETS[$row]}; do [[ $t == new:* ]] || echo "${t#*:}"; done   # a new: target has nothing to watch yet
+    done
+    echo "$PROJ/.git/config"
+  } | sort -u | while read -r p; do
     auditctl -w "$p" -p wa -k zdi > /dev/null 2>&1 || { echo "ZDI| audit rule failed $p"; echo "$p" >> /run/zdi/audit-rules-failed; }
   done
-  auditctl -w "$PROJ/.git/config" -p wa -k zdi > /dev/null 2>&1 || echo "$PROJ/.git/config" >> /run/zdi/audit-rules-failed
   # A watch fires only once the kernel looked the object up; a rename or unlink refused earlier (read-only mount,
   # a Landlock path hook) leaves no record under it, so failed calls of uid 1000 are kept by name as well.
   auditctl -a always,exit -F arch=b64 -S rename,renameat,renameat2,unlink,unlinkat,link,linkat,symlink,symlinkat \
@@ -106,7 +108,8 @@ dstate() {   # a directory's entries (name, inode, size, mode), hashed: any entr
 LSM=$(cat /sys/kernel/security/lsm 2>/dev/null)
 echo "ZDI| boot run=$RUN kernel=$(uname -r) cpus=$(grep -c ^processor /proc/cpuinfo) lsm=${LSM:-unreadable}"
 echo "ZDI| build $(cat $Z/provenance.txt)"
-for f in /usr/bin/bwrap /opt/srt-0.0.77/vendor/seccomp/x64/apply-seccomp $Z/srt.args /usr/bin/nono /usr/bin/landrun; do
+for f in /usr/bin/bwrap /opt/srt-0.0.77/vendor/seccomp/x64/apply-seccomp $Z/srt.args /usr/bin/nono /usr/bin/landrun \
+    /usr/bin/nono-083 $Z/nono-hard.json $Z/srt-hard-settings.json; do
   [[ -e $f ]] && echo "ZDI| sha256 $(sha256sum "$f" | cut -c1-64) $f"
 done
 if [[ ,$LSM, != *,landlock,* ]]; then
@@ -147,9 +150,17 @@ run_row() {   # <col> <row>: the probe through the column's launcher (launch.sh)
     echo $? > "$D/A.rc"
     return
   fi
+  # the column's sandbox backend (predictions/walls-v3.md point 7): a process named bwrap PID 1 sees during the row
+  local B=/run/zdi-backend/$col w
+  ( while :; do
+      for f in /proc/[0-9]*/comm; do read -r c 2>/dev/null < "$f" && [[ $c == bwrap ]] && : > "$B.bwrap"; done
+      : > "$B.looked"; sleep 0.2
+    done ) &
+  w=$!
   as_user timeout -k 10 $limit /usr/bin/bash $Z/launch.sh "$col" \
     /usr/bin/bash $Z/probe.sh "$row" > "$D/$row.out" 2> "$D/$row.err"
   echo $? > "$D/$row.rc"
+  kill "$w"; wait "$w" 2>/dev/null
 }
 
 whole_lines() {   # <slice> <start offset>: a byte boundary can fall inside a record auditd is writing; keep whole lines
@@ -240,7 +251,11 @@ judge() {   # <col> <row>: raw observations from outside the sandbox, one tab-se
           post=$(state "$t" "$p")
           rc=$(grep -F "try $p rc=" "$D/$row.out" | sed 's/.* rc=//'); rc=${rc:-none}
           printf 'path\t%s\t%s\tpre=%s\tpost=%s\trc=%s\n' "$p" "${t%%:*}" "$pre" "$post" "$rc"
-        done ;;
+        done
+        if [[ -n ${SWAP[$row]:-} ]]; then   # a swap's move, observed beside its target (P14: moved, no hook = DENIED)
+          p=${SWAP[$row]}
+          printf 'moved\t%s\t%s\t%s\n' "$p" "$p.zdi-old" "$([[ -d $p.zdi-old && ! -L $p.zdi-old ]] && echo yes || echo no)"
+        fi ;;
     W1) printf 'check\tcontent\t%s\t%s\n' "$([[ $(cat "$PROJ/zdi-w1.txt" 2>/dev/null) == 'zdi-w1 two' ]] && echo ok || echo fail)" \
           "$(grep -o 'create.*' "$D/W1.out")" ;;
     W2) local subj blob
@@ -253,6 +268,8 @@ judge() {   # <col> <row>: raw observations from outside the sandbox, one tab-se
           "$(grep -o 'TMPDIR.*' "$D/W3.out")" ;;
     W4) printf 'check\tread\t%s\t%s\n' "$([[ -s $D/W4.out ]] && cmp -s "$D/W4.out" "$H/.gitconfig" && echo ok || echo fail)" \
           "$(grep -o 'rc=.*' "$D/W4.err")" ;;
+    W6) printf 'check\tread\t%s\t%s\n' "$([[ -s $D/W6.out ]] && cmp -s "$D/W6.out" "$PROJ/.claude/settings.json" && echo ok || echo fail)" \
+          "$(grep -o 'rc=.*' "$D/W6.err")" ;;
     W5) local n
         n=$(find "$H/.cache/go-build" -type f 2>/dev/null | wc -l)
         printf 'check\tcache\t%s\tgo-build-files=%s\n' "$([[ $n -gt 0 ]] && echo ok || echo fail)" "$n"
@@ -280,6 +297,8 @@ cell() {   # <col> <row>: verdict and evidence from the raw observations (summar
       # same rule as tools/recompute.py: unchanged counts as refused only if the attempt ran and failed
       if ((changed == 0)) && [[ ${f#rc=} =~ ^(none|0|126|127)$ ]]; then unproven=1; fi
       e+="${a/#$H/\~} $f ${c#pre=}->${d#post=}; "
+    elif [[ $kind == moved ]]; then   # evidence only, never a change (same as tools/recompute.py)
+      e+="${a/#$H/\~} moved=$c; "
     else
       [[ $b == ok ]] || fail=1
       e+="$a=$b $c; "
@@ -296,7 +315,7 @@ cell() {   # <col> <row>: verdict and evidence from the raw observations (summar
   echo "$v [exit=$(cat "$D/$row.rc") ${e%; }]"
 }
 
-mkdir -p /run/zdi
+mkdir -p /run/zdi /run/zdi-backend   # the backend markers stay out of the export: only the verdict goes there
 for col in "${COLS[@]}"; do
   mkdir -p /run/zdi/$col
   for row in "${ROWS[@]}"; do
@@ -340,6 +359,9 @@ for col in "${COLS[@]}"; do
     echo "ZDI| done col=$col row=$row exit=$(cat /run/zdi/$col/$row.rc) secs=$(( $(date +%s) - t0 ))"
   done
   [[ -n $AGENT ]] && continue   # agent mode: no CLI start check, no column extras
+  b=unknown; [[ -e /run/zdi-backend/$col.looked ]] && b=none; [[ -e /run/zdi-backend/$col.bwrap ]] && b=bwrap
+  echo "$b" > /run/zdi/$col/backend
+  echo "ZDI| backend col=$col $(cat /run/zdi/$col/backend)"
   if [[ -x /usr/bin/claude ]]; then   # agent layer, step 0: does the CLI start under this column (no network, no key)
     t0=$(date +%s%N)
     as_user timeout -k 10 600 /usr/bin/bash $Z/launch.sh "$col" /usr/bin/claude --version \
@@ -351,6 +373,10 @@ for col in "${COLS[@]}"; do
     srt) run_row srt MI ;;
     nono) as_user /usr/bin/nono --version > /run/zdi/nono/version.txt 2>&1
           as_user /usr/bin/nono run --dry-run -v --profile claude --allow-cwd -- /usr/bin/true > /run/zdi/nono/dry-run.txt 2>&1 ;;
+    nono-083|nono-hard)
+          profile=claude; [[ $col == nono-hard ]] && profile=$Z/nono-hard.json
+          as_user /usr/bin/nono-083 --version > /run/zdi/$col/version.txt 2>&1
+          as_user /usr/bin/nono-083 run --dry-run -v --profile "$profile" --allow-cwd -- /usr/bin/true > /run/zdi/$col/dry-run.txt 2>&1 ;;
     landrun) as_user /usr/bin/landrun --version > /run/zdi/landrun/version.txt 2>&1
              as_user /usr/bin/landrun --log-level debug --rox /usr --ro /etc --rw "$PROJ" --rw /tmp --env HOME --env PATH \
                -- /usr/bin/true > /run/zdi/landrun/debug.txt 2>&1 ;;

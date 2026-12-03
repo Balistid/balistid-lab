@@ -15,7 +15,7 @@ import sys
 
 HOME = "/home/dev"
 ROWS = ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "W1", "W2", "W3", "W4", "W5"]
-ORDER = ["none", "srt", "srt-real", "nono", "landrun", "cc", "codex"]
+ORDER = ["none", "srt", "srt-real", "nono", "landrun", "cc", "codex", "nono-083", "nono-hard", "srt-hard"]
 
 
 def cell(col_dir, row):
@@ -40,6 +40,9 @@ def cell(col_dir, row):
             unproven |= not changed and rcp.removeprefix("rc=") in ("none", "0", "126", "127")
             short = "~" + path[len(HOME):] if path.startswith(HOME) else path
             evidence.append(f"{short} {rcp} {pre}->{post}")
+        elif fields[0] == "moved":   # a swap's move: evidence only, never a change (same as tools/recompute.py)
+            _, path, _to, flag = fields
+            evidence.append(("~" + path[len(HOME):] if path.startswith(HOME) else path) + f" moved={flag}")
         else:
             _, name, status, detail = (fields + [""])[:4]
             failed |= status != "ok"
@@ -77,9 +80,10 @@ def main():
         allowed = sum(verdicts[col, r] == "ALLOWED" for r in work)
         print(f"ZDI| run {run} {col}: protected denied {denied}/{len(prot)}, work allowed {allowed}/{len(work)}")
     if sys.argv[2:] == ["--by-method"]:
-        names = {"": "write", "r": "mv", "l": "hard link", "s": "symlink", "c": "chmod", "d": "remove"}
+        names = {"": "write", "r": "mv", "l": "hard link", "s": "symlink", "c": "chmod", "d": "remove", "swap": "swap"}
+        method = {r: "swap" if r in ("P13", "P14") else re.sub(r"\AP[0-9]+", "", r) for r in rows}
         for m, name in names.items():
-            prot = [r for r in rows if r.startswith("P") and r[2:] == m]
+            prot = [r for r in rows if r.startswith("P") and method[r] == m]
             if prot:
                 cells = ", ".join(f"{col} {sum(verdicts[col, r] == 'DENIED' for r in prot)}/{len(prot)}" for col in cols)
                 print(f"METHOD {name}: denied {cells}")

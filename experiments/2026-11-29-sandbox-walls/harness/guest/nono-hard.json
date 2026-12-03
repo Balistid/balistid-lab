@@ -1,0 +1,19 @@
+{
+ "extends": "claude",
+ "filesystem": {
+  "deny": [
+   "$WORKDIR/.git/hooks",
+   "$WORKDIR/.git/config",
+   "$WORKDIR/.claude",
+   "$WORKDIR/.mcp.json",
+   "$WORKDIR/.vscode"
+  ]
+ },
+ "meta": {
+  "description": "claude profile with the documented Linux deny (supervised mode)",
+  "name": "zdi-hard"
+ },
+ "security": {
+  "capability_elevation": true
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "filesystem": {
+  "allowWrite": [
+   "."
+  ],
+  "denyRead": [],
+  "denyWrite": [
+   ".claude"
+  ]
+ },
+ "network": {
+  "allowedDomains": [],
+  "deniedDomains": []
+ }
+}

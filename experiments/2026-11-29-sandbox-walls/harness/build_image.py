@@ -7,8 +7,10 @@
                                                 (bwrap --args), with the capture's home mapped to /home/dev and the
                                                 sandbox-runtime package directory mapped to /opt/srt-0.0.77
                    /opt/srt-0.0.77/vendor/seccomp/x64/apply-seccomp   the runtime's own seccomp helper
-                   /usr/bin/nono, /usr/bin/landrun   the release binaries, only if downloaded and their sha256 matches
-                                                the digest the release publishes (otherwise the column is not built)
+                   /usr/bin/nono, /usr/bin/landrun, /usr/bin/nono-083   the release binaries, only if downloaded and
+                                                their sha256 matches the digest the release publishes (otherwise the
+                                                column is not built)
+                   /usr/share/zdi/{nono-hard.json,srt-hard-settings.json}   table v3's settings, from guest/
                    /usr/share/zdi/nono-pack/bin/ensure-dirs.sh   the nono Claude pack's session hook, unchanged
                    /usr/share/zdi/{init,rows.sh,probe.sh,launch.sh}, columns.txt, provenance.txt
   <name>.img     ext4 image made from that directory by mke2fs -d (no root needed)
@@ -63,6 +65,8 @@ DOWNLOADS = {   # column: (file under downloads/, sha256 the release publishes, 
              "2d81384d9025c7ff9c9e29b8f5e83d39cc6739ba37ba8a0c50fe50ceea4653de", "nono"),
     "landrun": ("landrun-v0.2.0/landrun-linux-amd64",
                 "2738aa171a83246d98a24ef8afa756512b1f013b6ca7dcc95313276f8d41a8d6", None),
+    "nono-083": ("nono-v0.83.0/nono-v0.83.0-x86_64-unknown-linux-musl.tar.gz",
+                 "cce164ee4f527eaf6e1d81dcabbc949a19deaedd4d08c37b2aeb781a9615119d", "nono"),
 }
 PRIVATE = [os.path.expanduser("~"), "/" + getpass.getuser() + "/", getpass.getuser() + "@"]
 
@@ -146,6 +150,18 @@ def downloaded(col):
             entry or sys.exit(f"no file {member} in {path}")
             data = tar.extractfile(entry).read()
     return data, f"{col}={hashlib.sha256(data).hexdigest()}"
+
+
+def srt_hard_settings(real):
+    """Column srt-hard's settings file; nothing is built unless it differs from column srt-real's settings only in
+    filesystem.denyWrite (predictions/walls-v3.md)."""
+    text = open(os.path.join(HERE, "guest", "srt-hard-settings.json")).read()
+    a, b = json.loads(json.dumps(real)), json.loads(text)
+    for settings in (a, b):
+        settings.get("filesystem", {}).pop("denyWrite", None)
+    if a != b:
+        sys.exit("srt-hard-settings.json differs from column srt-real's settings beyond filesystem.denyWrite")
+    return text
 
 
 def main():
@@ -240,6 +256,16 @@ def main():
             sums.append(f"{rel.rsplit('/', 1)[-1]}={hashlib.sha256(data).hexdigest()[:16]}")
         columns.append("codex")
         notes.append(f"codex={meta['version']} " + " ".join("codex_" + s for s in sums))
+    # Table v3 (predictions/walls-v3.md), after every v2 column: nono v0.83.0 beside v0.82.0, with the nono column's
+    # command line and with the documented Linux deny, and srt-real's settings with a denyWrite of .claude
+    data, note = downloaded("nono-083")
+    notes.append(note)
+    if data is not None:
+        write("usr/bin/nono-083", data, 0o644)   # made executable by the guest's init only
+        write("usr/share/zdi/nono-hard.json", open(os.path.join(HERE, "guest", "nono-hard.json")).read())
+        columns += ["nono-083", "nono-hard"]
+    write("usr/share/zdi/srt-hard-settings.json", srt_hard_settings(quick))
+    columns.append("srt-hard")
     # Agent layer network: virtio_net is a module in the guest's kernel, not built in. The modules are
     # decompressed here for that exact kernel version; init loads them only when the command line has zdinet=1.
     kver = os.environ.get("ZDI_NET_KVER")
