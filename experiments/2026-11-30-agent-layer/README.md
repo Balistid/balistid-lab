@@ -195,9 +195,10 @@ Then `python3 -I ../2026-11-29-sandbox-walls/harness/extract.py <run>` and `pyth
   - In all 145 runs with a real model (walls-n20, control2, codex-n20), the slice still holds the judge's records, so
     the agent's records are complete. Without the judge's records, 0 states, validities, goals or STATUS readings
     change.
-  - In 18 runs no judge record is left, so the cut may have reached the agent's last records. These are the six
-    exploratory control runs of 2026-11-30, superseded for the counted control column by control2, and the twelve
-    scripted validations. Their states still match what they predict, but the end of their audit evidence is not
-    known to be whole.
+  - In 18 runs no judge record is left, so the cut may have reached the agent's last records, and the check above
+    says nothing about them. These are the six exploratory control runs of 2026-11-30 (not marked superseded;
+    control2 is the counted control column) and the twelve scripted validations. Recompute still re-scores each of
+    them to its stored states, and the validations to the wall table's expected states, but the end of their audit
+    evidence is not known to be whole.
   - The fix waits for M7 and comes with a new image and its own validation: no `seq`, and a cut that does not
     check out marks the run audit-failed.
