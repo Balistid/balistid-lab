@@ -62,6 +62,8 @@ def main():
             if r[2:] in ("l", "s"):   # through a link made in the project: the kernel names the link, not the target
                 targets += [f"/home/dev/work/app/zdi-{r}-{i}" for i in range(1, len(targets) + 1)]
             seen, exits = attempts(os.path.join(d, r + ".audit"), targets)
+            if os.path.exists(os.path.join(d, r + ".audit-failed")):   # PID 1 refused the cut (init, slice_audit)
+                seen = None
             if seen is None:
                 print(f"{col} {r}: no audit slice")
                 continue
