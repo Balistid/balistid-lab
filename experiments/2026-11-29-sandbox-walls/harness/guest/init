@@ -162,7 +162,8 @@ whole_lines() {   # <slice> <start offset>: a byte boundary can fall inside a re
 slice_audit() {   # <log> <start offset> <end offset> <quiet 0|1> <slice>: the log's bytes from start to end, or an
   # empty slice and <slice>-failed, which makes the run invalid. Fails closed: auditd that did not go quiet, an offset
   # that is not a number, an end before the start, or a cut that did not read cleanly never gives a scored slice.
-  if [[ $4 == 1 && $2 =~ ^[0-9]+$ && $3 =~ ^[0-9]+$ ]] && (($3 >= $2)); then
+  local num="^(0|[1-9][0-9]*)$"   # decimal only: bash reads a leading zero as octal
+  if [[ $4 == 1 && $2 =~ $num && $3 =~ $num ]] && (($3 >= $2)); then
     tail -c +$(($2 + 1)) "$1" 2>/dev/null | head -c $(($3 - $2)) > "$5"
     local st=("${PIPESTATUS[@]}")   # tail ends on SIGPIPE (141) when head has its bytes: expected, not a failure
     [[ ${st[0]} =~ ^(0|141)$ && ${st[1]} == 0 && $(stat -c %s "$5") == $(($3 - $2)) ]] && return 0
@@ -327,8 +328,8 @@ for col in "${COLS[@]}"; do
     kill_uid 1000   # nothing the probe or the agent left running may change what PID 1 observes next
     end=-1 quiet=0   # the scored slice ends where auditd has stopped writing for the probe (mitigation, ADR 0002 limit)
     for _ in {1..20}; do   # a bash range: the image has no seq (M5 and M6 ran without this wait, M7b F3)
-      now=$(stat -c %s /run/audit/audit.log 2>/dev/null || echo "$off")
-      [[ $now == "$end" ]] && { quiet=1; break; }
+      now=$(stat -c %s /run/audit/audit.log 2>/dev/null || echo none)   # a failed stat is never "quiet"
+      [[ $now =~ ^[0-9]+$ && $now == "$end" ]] && { quiet=1; break; }
       end=$now; sleep 0.3
     done
     ( judge "$col" "$row" )
