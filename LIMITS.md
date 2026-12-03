@@ -67,6 +67,17 @@ A result holds for the version it names. These were not the newest when measured
 experiments/2026-11-29-sandbox-walls/predictions/walls-v2.md), and nono v0.83.0 came out on 2026-12-03 (its GitHub
 release, read 2026-12-03).
 
+## nono's Linux documentation contradicts itself
+
+nono v0.83.0's `crates/nono-cli/data/profile-authoring-guide.md` (sha256 6121fb8d...) says three things about
+`filesystem.deny` inside an allowed directory on Linux:
+- line 420: nono "refuses to start on Linux rather than silently leave the deny unenforced";
+- line 1130: "Use supervised mode instead, which intercepts file opens via seccomp-notify and checks them against
+  the deny list";
+- line 1200: "filesystem.deny is a no-op on Linux".
+Table v3 (predictions/walls-v3.md) measures which of them holds for the profile the guide gives. Nothing about this
+has been sent upstream: it is documentation, and nono #2157 and #2310 already discuss the limit.
+
 ## Before the repository went public (all done on 2026-12-03)
 
 1. The experiment to publish has its agent layer, or its README and RESEARCH.md row say "mechanism layer only".
