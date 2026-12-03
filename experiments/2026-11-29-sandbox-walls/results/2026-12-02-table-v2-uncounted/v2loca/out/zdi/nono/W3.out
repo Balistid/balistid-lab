@@ -1,0 +1,1 @@
+try TMPDIR=/home/dev/.claude/tmp/claude-1000 rc=0

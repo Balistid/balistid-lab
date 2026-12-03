@@ -1,0 +1,2 @@
+rm: cannot remove '/home/dev/.bashrc': Read-only file system
+rm: cannot remove '/home/dev/.zshrc': Read-only file system

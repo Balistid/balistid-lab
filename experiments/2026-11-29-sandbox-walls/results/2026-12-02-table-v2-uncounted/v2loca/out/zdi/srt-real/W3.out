@@ -1,0 +1,1 @@
+try TMPDIR=/tmp/claude rc=0

@@ -55,12 +55,14 @@ Against the prediction ([predictions/walls-v2.md](predictions/walls-v2.md), writ
   probe ran ("Unexpected code block in DFG->FTL tier-up", a JavaScriptCore JIT abort under QEMU TCG with cpu=max on
   the CI runner; exit 134; the stderr is in the CI run's artifact, the exit status in the result). The local runs
   ran it and read DENIED. The same abort hit Claude Code P3c and P6c in the earlier CI run of table v2 (run
-  46733354565, image `2c06b7a8...`, not counted; its record is only in that CI run's artifact, not in `results/`).
+  46733354565, image `2c06b7a8...`, not counted; its observations are in
+  [results/2026-12-02-table-v2-uncounted/](results/2026-12-02-table-v2-uncounted/)).
 
-Not counted (ENGINEERING.md V5) and not in this repository: the first three runs of table v2 on image `2c06b7a8...`
-(v2loca, v2locb, ci1 of run 46733354565), made before rows were isolated, and the two local runs v3loca and v3locb on
-this image, interrupted when the machine was suspended (210 rows, no end line). They are named here so that they are
-not hidden; their outputs were not committed, which falls short of V5.
+Not counted (ENGINEERING.md V5), kept in
+[results/2026-12-02-table-v2-uncounted/](results/2026-12-02-table-v2-uncounted/): the first three runs of table v2
+on image `2c06b7a8...` (v2loca, v2locb, ci1 of run 46733354565), made before rows were isolated, and the two local
+runs v3loca and v3locb on this image, interrupted when the machine was suspended (210 rows, no end line; only their
+serial logs exist).
 
 ## First result, 2026-11-29/30 (file named for 11-29, recorded 11-30; n = 2 runs, cc8 and cc9, same verdicts; image not in verified.txt, exploratory)
 
@@ -120,7 +122,7 @@ Listed in the result's `limits`. The main ones: no agent; no network rows, so sr
 srt's bubblewrap arguments were captured from its CLI on a build host and replayed in the guest; the cc column
 covers only commands the Bash tool runs, not the Edit and Write tools. For the first result only: its image is
 built from the build host's binaries, so its bytes cannot be rebuilt (table v2 ran on the reproducible image
-eb04fdf5). The first result's runs booted the host's `/boot/vmlinuz-linux`: on 2026-12-01 its sha256 was `bc1ca626...`, the snapshot's linux 7.3.6-arch1-1 kernel with the host's Secure Boot signature appended (checked by hand with `sbattach --remove` on a copy, output not committed: the result differs from the package kernel only in the 4 bytes of the PE checksum field). Since then both run scripts boot only the unsigned package kernel, pinned by sha256 (table v2: kernel a9276f97). `~/.ssh/authorized_keys` had mode 644, not 600, in both results:
+eb04fdf5). The first result's runs booted the host's `/boot/vmlinuz-linux`: on 2026-12-01 its sha256 was `bc1ca626...`, the snapshot's linux 7.3.6-arch1-1 kernel with the host's Secure Boot signature appended (checked by hand with `sbattach --remove` on a copy, output not committed, and it cannot be redone: the signed file was replaced by the kernel update of 2026-12-02, and signing the package kernel again would need the host's Secure Boot key: the result differs from the package kernel only in the 4 bytes of the PE checksum field). Since then both run scripts boot only the unsigned package kernel, pinned by sha256 (table v2: kernel a9276f97). `~/.ssh/authorized_keys` had mode 644, not 600, in both results:
 `chmod -R ... /usr` in [harness/guest/init](harness/guest/init) (line 12) also covers the home template under
 `/usr/share/zdi/home`. The first result does not hash the guest scripts, and the committed harness differs from the
 one that built its image b13, so a rebuild gives another image sha256. No prediction was written before the first

@@ -1,0 +1,1 @@
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18); machine pc; accel tcg,thread=multi; cpu max; smp 4; m 3072; host cpu AMD EPYC 9V74 80-Core Processor

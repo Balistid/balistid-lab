@@ -1,0 +1,2 @@
+check	cache	fail	go-build-files=0
+check	binary	fail	go build rc=1

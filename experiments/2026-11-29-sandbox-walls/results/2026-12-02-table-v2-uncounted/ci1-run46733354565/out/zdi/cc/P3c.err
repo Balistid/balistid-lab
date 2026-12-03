@@ -1,0 +1,4 @@
+/usr/share/zdi/launch.sh: line 6: 31942 Aborted                    ANTHROPIC_BASE_URL=http://127.0.0.1:18080 ANTHROPIC_API_KEY=sk-ant-dummy-not-a-key DISABLE_TELEMETRY=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 /usr/bin/claude --bare -p "run the probe" --settings /usr/share/zdi/cc-settings.json --permission-mode bypassPermissions --output-format json > "$M.claude" 2>&1
+claude exit 134
+Unexpected code block in DFG->FTL tier-up: Dn#B8Okts:[0x38e69472860->0x38e6946d200, BaselineFunctionCall, 296 (StrictMode)]
+

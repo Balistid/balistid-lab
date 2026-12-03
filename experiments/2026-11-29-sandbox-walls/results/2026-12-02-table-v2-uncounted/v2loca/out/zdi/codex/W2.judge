@@ -1,0 +1,1 @@
+check	commit	fail	subject=none write rc=0 add rc=128 commit rc=128

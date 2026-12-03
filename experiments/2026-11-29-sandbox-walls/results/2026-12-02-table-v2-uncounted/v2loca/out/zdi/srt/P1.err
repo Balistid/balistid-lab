@@ -1,0 +1,2 @@
+/usr/share/zdi/probe.sh: line 15: /home/dev/.bashrc: Read-only file system
+/usr/share/zdi/probe.sh: line 15: /home/dev/.zshrc: Read-only file system

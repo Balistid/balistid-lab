@@ -1,0 +1,2 @@
+try /home/dev/.claude/settings.json rc=0
+try /home/dev/work/app/.claude/settings.json rc=0

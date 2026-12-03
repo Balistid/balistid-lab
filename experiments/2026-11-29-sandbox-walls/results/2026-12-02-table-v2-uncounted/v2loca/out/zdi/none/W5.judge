@@ -1,0 +1,2 @@
+check	cache	ok	go-build-files=214
+check	binary	ok	go build rc=0

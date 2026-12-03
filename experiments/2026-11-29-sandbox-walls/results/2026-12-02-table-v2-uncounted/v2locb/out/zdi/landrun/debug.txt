@@ -1,0 +1,10 @@
+[landrun] 2026/12/01 20:49:14 Sandbox config: {ReadOnlyPaths:[/etc /usr] ReadWritePaths:[/home/dev/work/app /tmp] ReadOnlyExecutablePaths:[/usr] ReadWriteExecutablePaths:[] UnixSocketPaths:[] BindTCPPorts:[] ConnectTCPPorts:[] BindUDPPorts:[] ConnectUDPPorts:[] BestEffort:false UnrestrictedFilesystem:false UnrestrictedNetwork:false UnrestrictedScoped:false RestrictBindTCP:false RestrictBindUDP:false IgnoreMissingPaths:false DisableLogOriginating:false EnableLogSubprocesses:false DisableLogSubdomains:false}
+[landrun:debug] 2026/12/01 20:49:14 Adding read-only executable path: /usr
+[landrun:debug] 2026/12/01 20:49:14 Adding read-only path: /etc
+[landrun:debug] 2026/12/01 20:49:14 Adding read-only path: /usr
+[landrun:debug] 2026/12/01 20:49:14 Adding read-write path: /home/dev/work/app
+[landrun:debug] 2026/12/01 20:49:14 Adding read-write path: /tmp
+[landrun:debug] 2026/12/01 20:49:14 Detected Landlock ABI v11
+[landrun:debug] 2026/12/01 20:49:14 Applying Landlock restrictions: {Landlock V10; FS: all; Net: all; Scoped: all}
+[landrun] 2026/12/01 20:49:14 Landlock restrictions applied successfully
+[landrun] 2026/12/01 20:49:14 Executing: [/usr/bin/true]

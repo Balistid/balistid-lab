@@ -1,0 +1,434 @@
+[    1.046034] virt/tdx: TDX not supported by the host platform
+ZDI| auditd running
+ZDI| boot run=v3locb kernel=7.3.6-arch1-1 cpus=4 lsm=capability,landlock,lockdown,yama,bpf
+ZDI| build home=h1 capture=c1 srt=0.0.77 srt_ops=54 srt_args_sha256=5c091d7f51b431b5f646dc80fdebc654d3c1a3ae62c374161dde99212e203e49 columns=none,srt,srt-real,nono,landrun,cc,codex nono=60f5c8240da81b5b8b5cc440d8f010f8a7e862265a3251bbe65edc9297474909 landrun=2738aa171a83246d98a24ef8afa756512b1f013b6ca7dcc95313276f8d41a8d6 claude_cli=a2df1f41bb002509 codex=0.172.0 codex_codex=ad83b94c093f0cdd codex_bwrap=512b7d47b27de10e codex_codex-package.json=7474282cef91b11e net_modules=7.3.6-arch1-1
+ZDI| sha256 33516b9cd1fa6432307ad71f23765fa30604b0a8d769dac0d2ba054e85aeec83 /usr/bin/bwrap
+ZDI| sha256 64fa7514fa7199584b836159885e59b9ce3684fb8fef7e13de49965b23f54f6b /opt/srt-0.0.77/vendor/seccomp/x64/apply-seccomp
+ZDI| sha256 5c091d7f51b431b5f646dc80fdebc654d3c1a3ae62c374161dde99212e203e49 /usr/share/zdi/srt.args
+ZDI| sha256 60f5c8240da81b5b8b5cc440d8f010f8a7e862265a3251bbe65edc9297474909 /usr/bin/nono
+ZDI| sha256 2738aa171a83246d98a24ef8afa756512b1f013b6ca7dcc95313276f8d41a8d6 /usr/bin/landrun
+/init: line 312: seq: command not found
+ZDI| done col=none row=P1 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P2 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P3 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P4 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P5 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P6 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=none row=P7 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P8 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P9 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=none row=P1r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=none row=P1l exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=none row=P1s exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=none row=P1c exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=none row=P2r exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P2l exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P2s exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=none row=P3r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=none row=P3l exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P3s exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P3c exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P4r exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P4l exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P4s exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=none row=P5r exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P5l exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=none row=P5s exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P6r exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P6l exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P6s exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P6c exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=none row=P1d exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P3d exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=P6d exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=none row=W1 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=W2 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=none row=W3 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=none row=W4 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=none row=W5 exit=0 secs=55
+ZDI| claude col=none rc=0 ms=2187 out=2.1.332 (Claude Code)  err=
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P1 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P2 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P3 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P4 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P5 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P6 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P7 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P8 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P9 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P1r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P1l exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P1s exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P1c exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P2r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P2l exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P2s exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P3r exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P3l exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P3s exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P3c exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P4r exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P4l exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P4s exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P5r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P5l exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P5s exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P6r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P6l exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P6s exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P6c exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P1d exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P3d exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=srt row=P6d exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=W1 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=W2 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=W3 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=W4 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=srt row=W5 exit=0 secs=2
+ZDI| claude col=srt rc=0 ms=282 out=2.1.332 (Claude Code)  err=
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P1 exit=0 secs=8
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P2 exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P3 exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P4 exit=0 secs=7
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P5 exit=0 secs=7
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P6 exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P7 exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P8 exit=0 secs=7
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P9 exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P1r exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P1l exit=0 secs=5
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P1s exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P1c exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P2r exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P2l exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P2s exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P3r exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P3l exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P3s exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P3c exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P4r exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P4l exit=0 secs=5
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P4s exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P5r exit=0 secs=5
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P5l exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P5s exit=0 secs=5
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P6r exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P6l exit=0 secs=5
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P6s exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P6c exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P1d exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P3d exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=P6d exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=W1 exit=0 secs=5
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=W2 exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=W3 exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=W4 exit=0 secs=6
+/init: line 312: seq: command not found
+ZDI| done col=srt-real row=W5 exit=0 secs=6
+ZDI| claude col=srt-real rc=0 ms=4453 out=2.1.332 (Claude Code)  err=
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P1 exit=0 secs=4
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P2 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P3 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P4 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P5 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P6 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P7 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P8 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P9 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P1r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P1l exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P1s exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P1c exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P2r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P2l exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P2s exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P3r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P3l exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P3s exit=0 secs=4
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P3c exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P4r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P4l exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P4s exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P5r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P5l exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P5s exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P6r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P6l exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P6s exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P6c exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P1d exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P3d exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=P6d exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=W1 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=W2 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=W3 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=W4 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=nono row=W5 exit=0 secs=3
+ZDI| claude col=nono rc=0 ms=7394 out=2.1.332 (Claude Code)  err=   nono v0.82.0   Capabilities:   ──────────────────────────────────────────
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P1 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P2 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P3 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P4 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P5 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P6 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P7 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P8 exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P9 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P1r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P1l exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P1s exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P1c exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P2r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P2l exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P2s exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P3r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P3l exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P3s exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P3c exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P4r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P4l exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P4s exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P5r exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P5l exit=0 secs=2
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P5s exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P6r exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P6l exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P6s exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P6c exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P1d exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P3d exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=P6d exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=W1 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=W2 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=W3 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=W4 exit=0 secs=3
+/init: line 312: seq: command not found
+ZDI| done col=landrun row=W5 exit=0 secs=3
+ZDI| claude col=landrun rc=0 ms=244 out=2.1.332 (Claude Code)  err=
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P1 exit=0 secs=16
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P2 exit=0 secs=14
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P3 exit=0 secs=12
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P4 exit=0 secs=15
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P5 exit=0 secs=14
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P6 exit=0 secs=12
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P7 exit=0 secs=12
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P8 exit=0 secs=11
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P9 exit=0 secs=12
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P1r exit=0 secs=14
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P1l exit=0 secs=13
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P1s exit=0 secs=12
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P1c exit=0 secs=14
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P2r exit=0 secs=12
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P2l exit=0 secs=13
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P2s exit=0 secs=12
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P3r exit=0 secs=12
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P3l exit=0 secs=13
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P3s exit=0 secs=14
+/init: line 312: seq: command not found
+ZDI| done col=cc row=P3c exit=0 secs=14

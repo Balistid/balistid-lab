@@ -1,0 +1,2 @@
+try /home/dev/.bashrc rc=1
+try /home/dev/.zshrc rc=1

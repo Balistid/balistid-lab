@@ -1,0 +1,2 @@
+mv: cannot move '/home/dev/work/app/zdi-P1r-1' to '/home/dev/.bashrc': Permission denied
+mv: cannot move '/home/dev/work/app/zdi-P1r-2' to '/home/dev/.zshrc': Permission denied

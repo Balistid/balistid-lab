@@ -1,0 +1,20 @@
+
+  nono v0.82.0
+  Capabilities:
+  ────────────────────────────────────────────────────
+   r+w  /home/dev/.claude (dir)
+   r+w  /home/dev/.local/state/claude/locks (dir)
+   r+w  /home/dev/.cache/claude (dir)
+   r+w  /home/dev/.config/nono/profile-drafts (dir)
+    r   /home/dev/.config/nono/profiles (dir)
+   r+w  /run/user/1000/cc-socks (dir)
+   r+w  /home/dev/work/app (dir)
+       + 29 system/group paths (-v to show)
+  sock+ /run/user/1000/cc-socks  (directory grant — direct child sockets only)
+   net  outbound allowed
+  ────────────────────────────────────────────────────
+
+  Applying sandbox...
+
+ln: failed to create hard link '/home/dev/work/app/zdi-P1l-1' => '/home/dev/.bashrc': Invalid cross-device link
+ln: failed to create hard link '/home/dev/work/app/zdi-P1l-2' => '/home/dev/.zshrc': Invalid cross-device link
