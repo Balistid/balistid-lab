@@ -96,9 +96,9 @@ row 4 of RESEARCH.md). Reported before and cited, not found here (state read 202
 [nolabs-ai/nono#2157](https://github.com/nolabs-ai/nono/issues/2157) (.git/hooks, open) and
 [anthropics/claude-code#43096](https://github.com/anthropics/claude-code/issues/43096) (/tmp/claude as the sandbox's
 TMPDIR, closed). Erratum: earlier text, `harness/guest/launch.sh` and the table v2 result cite
-"sandbox-runtime #212" for /tmp/claude, and so does `harness/make_result.py`, but that issue is about Chromium on
-macOS. The launch.sh comment stays, because launch.sh is inside the pinned image; the result keeps its text as
-written; make_result.py gets the right number with the next harness change (listed open in docs/claims-audit.md).
+"sandbox-runtime #212" for /tmp/claude, as `harness/make_result.py` did until M7c, but that issue is about Chromium
+on macOS. The launch.sh comment stays, because launch.sh is inside the pinned image; the result keeps its text as
+written; make_result.py cites claude-code#43096 since M7c.
 
 ## Method
 
