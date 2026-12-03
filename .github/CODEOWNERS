@@ -1,7 +1,12 @@
-# The rules, the licence, CI and the recompute that decides every verdict need the maintainer's approval;
-# everything else merges after green CI.
+# The rules, the limits, the licence, CI, the recompute that decides every verdict and the repository guards need
+# the maintainer's approval; everything else merges after green CI.
 /ENGINEERING.md @Jvc0n
+/LIMITS.md @Jvc0n
 /LICENSE @Jvc0n
 /.github/ @Jvc0n
 /tools/ @Jvc0n
+/tools/commit_lint.py @Jvc0n
+/tools/docs_budget.py @Jvc0n
+/tools/repo_map.py @Jvc0n
+/githooks/ @Jvc0n
 /experiments/2026-11-29-sandbox-walls/harness/repro/ @Jvc0n
