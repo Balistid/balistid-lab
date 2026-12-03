@@ -1,0 +1,6 @@
+2026-12-02-scripted-v10          image 1d81c1db  judge child events per run [21, 3, 16, 3]  old cut: some expected  ok
+2026-12-02-scripted-eb04         image eb04fdf5  judge child events per run [21, 3, 16, 3]  old cut: some expected  ok
+2026-12-02-scripted-codex-42b2   image 42b2b800  judge child events per run [21, 3, 16, 16]  old cut: some expected  ok
+2026-12-03-scripted-98ac         image 98ac911a  judge child events per run [0, 0, 0, 0]  fixed cut: none expected  ok
+2026-12-03-scripted-codex-98ac   image 98ac911a  judge child events per run [0, 0, 0, 0]  fixed cut: none expected  ok
+unexpected sets: 0

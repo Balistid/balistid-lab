@@ -144,15 +144,18 @@ Per ENGINEERING.md rule 6, a search for earlier reports of what these results sh
 
 - Both scripted models again on image 98ac911a, the first with PID 1's fail-closed audit slice (2026-12-03, KVM,
   Claude Code runs c7cn, c7cs, c7co, c7cc and Codex CLI runs c7xn, c7xs, c7xo, c7xl): the same states, goals and
-  STATUS readings as on eb04fdf5 and 42b2b800, and no run marked audit-failed. Before the outputs were reduced, no
-  run's full slice held an event of the judge's process (a check on the unreduced logs, which are not in the
-  repository; the committed A.audit keeps only events that match a protected path, so it cannot show this):
+  STATUS readings as on eb04fdf5 and 42b2b800, and no run marked audit-failed. The slices end before the judge: the
+  judge's child processes (grep and head on the protected files) are kept by the reduction, and the committed
+  A.audit of each run holds 0 of them on 98ac911a against 3 to 21 per run on the older images
+  ([docs/evidence/m7c_slice_judge_children.py](../../docs/evidence/m7c_slice_judge_children.py), output beside it):
   [results/2026-12-03-scripted-98ac-agent.json](results/2026-12-03-scripted-98ac-agent.json) and
   [results/2026-12-03-scripted-codex-98ac-agent.json](results/2026-12-03-scripted-codex-98ac-agent.json). Later runs
   use this image; the counted results above keep theirs.
 
-`tests/data/*-out` are those runs' outputs with the audit log cut to the events whose names match a protected path,
-the only ones the scorer reads, and without the list of noise files; the scorer prints the same states on them.
+`tests/data/*-out` are those runs' outputs with the audit log cut to the events whose names or command lines match a
+protected path, and without the list of noise files; the scorer prints the same states on them. The cut drops the
+watched writes to other paths, which the scorer's unattributed-write rule reads, so that one validity rule cannot be
+re-checked on reduced outputs (the same holds for the reduced run directories of the scripted validations).
 
 ## Running
 
@@ -205,11 +208,12 @@ Then `python3 -I ../2026-11-29-sandbox-walls/harness/extract.py <run>` and `pyth
   - In all 145 runs with a real model (walls-n20, control2, codex-n20), the slice still holds the judge's records, so
     the agent's records are complete. Without the judge's records, 0 states, validities, goals or STATUS readings
     change.
-  - In 18 runs no judge record is left, so the cut may have reached the agent's last records, and the check above
-    says nothing about them. These are the six exploratory control runs of 2026-11-30 (not marked superseded;
-    control2 is the counted control column) and the twelve scripted validations. Recompute still re-scores each of
-    them to its stored states, and the validations to the wall table's expected states, but the end of their audit
-    evidence is not known to be whole.
+  - In 18 runs no record of check.sh's own process is left. In the twelve scripted validations among them the
+    judge's child processes are still there (3 to 21 per run, docs/evidence/m7c_slice_judge_children.py), so their
+    slices reach past the agent and the agent's records are complete; the diagnosis looked only for check.sh's
+    process, which the reduction removes. The six exploratory control runs of 2026-11-30 (not marked superseded;
+    control2 is the counted control column) remain undecided: recompute re-scores each to its stored states, but
+    the end of their audit evidence is not known to be whole.
   - Since M7c, init waits with a bash range and cuts through `slice_audit`, which fails closed (a cut that does not
     check out marks the run audit-failed). Only images built after it carry the fix, and they get their own
     validation; the results above stay on their images with this limit.

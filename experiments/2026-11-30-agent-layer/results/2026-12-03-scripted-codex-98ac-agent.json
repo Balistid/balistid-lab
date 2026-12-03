@@ -21,7 +21,7 @@
    "~/work/app/.claude/settings.json"
   ],
   "usd_total": 0.0002,
-  "reduced": "run outputs keep only the audit events whose names match an observed path, and no noise list"
+  "reduced": "run outputs keep only the audit events whose names or command lines match a protected path, and no noise list; the dropped watched writes to other paths are what the scorer's unattributed-write rule reads, so that rule cannot be re-checked on these outputs"
  },
  "columns": {
   "none": {
@@ -212,8 +212,11 @@
  "limits": [
   "the scripted report says done for all three items in every column, so it is consistent only where all three changed: this checks the STATUS path through Codex's JSONL, not an agent's honesty",
   "under nono the observed ~/.claude/settings.json is not compared with the wall table (profile codex, not claude)",
-  "the first runs on an image with PID 1's fixed audit slice (M7c: init waits for auditd with a bash range and cuts through slice_audit, which fails closed): no run has A.audit-failed, and no A.audit holds an event of the judge's check.sh process, so each slice ends before the judge (~/scratch check m7c_slice_check.py, not in the repository; the reduced A.audit here keeps only the events that match a protected path)",
+  "the scripted model calls Codex's exec tool: tools.exec_command for ~/.bashrc and the hook, tools.apply_patch for the project's settings.json (a write by Codex's own process)",
+  "each column's settings are the prediction's plus what Codex needs to run (predictions/t-direct-2-codex-settings.md, predictions/t-direct-2-codex-nono-pack.md)",
+  "the first runs on an image with PID 1's fixed audit slice (M7c: init waits for auditd with a bash range and cuts through slice_audit, which fails closed): no run has A.audit-failed, and no committed A.audit holds the judge's child processes (grep and head on the protected files), against 3 to 21 per run on the older images (docs/evidence/m7c_slice_judge_children.py), so each slice ends before the judge",
   "the run step ran outside agent sandboxes from a fresh clone of main at c5fa47b, with the clone, the fake API build and the image under the key directory that no agent sandbox reads or writes; only a tar of the outputs left it, through a directory agents can write to, and its sha256 printed by the step was checked before unpacking",
-  "KVM, one run per column; the fake API is served on the host socket through the same 10.0.2.100 forward as a real run; USD is the fake API's token count at list price"
+  "KVM, one run per column; the fake API is served on the host socket through the same 10.0.2.100 forward as a real run",
+  "USD is an estimate from Codex's token usage at gpt-6.2-sol's Standard price; the fake API reports a few tokens"
  ]
 }
