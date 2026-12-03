@@ -49,7 +49,8 @@ The register with questions, predictions, status and results is [RESEARCH.md](RE
 - The wall table v1, the first agent control runs and the scripted validations up to v10 ran on images built from
   the build host's binaries. The wall table v2 and the agent results of M5 and M6 ran on the reproducible images
   eb04fdf5 and 42b2b800 (`experiments/2026-11-29-sandbox-walls/harness/repro/`, ENGINEERING.md V1): two CI builds
-  gave the same bytes, but the maintainer has not rebuilt them yet (item 4 above). Images are not in the
+  gave the same bytes, but the maintainer has not rebuilt them yet (item 4 above). The superseded scripted dry run
+  of M6 ran on 74f5c802, a CI image replaced before any counted run and not in verified.txt. Images are not in the
   repository; each guest result names its image by sha256.
 - The history contains the build host's user name in two early versions of `.github/workflows/ci.yml`, where the
   first host-data check used it as a search pattern. It is the same as the public handle the commits are signed
