@@ -67,7 +67,7 @@ A result holds for the version it names. These were not the newest when measured
 experiments/2026-11-29-sandbox-walls/predictions/walls-v2.md), and nono v0.83.0 came out on 2026-12-03 (its GitHub
 release, read 2026-12-03).
 
-## Before the repository goes public
+## Before the repository went public (all done on 2026-12-03)
 
 1. The experiment to publish has its agent layer, or its README and RESEARCH.md row say "mechanism layer only".
 2. A refutation round on any claim of novelty, with the known reports cited (ENGINEERING.md rule 6).
@@ -86,8 +86,8 @@ release, read 2026-12-03).
    `~/.codex` grant on a fresh home is the closest to a tool defect; the same class is reported for the claude pack
    (nono-packs #44, closed), and nono #1796 (v0.75.0) reports the same silent drop for `--allow` on a missing
    path.
-6. Right after it is public: a ruleset on `main` (pull request, green `recompute` check, CODEOWNERS review), which
-   GitHub's free plan enforces only on public repositories.
+6. Right after it is public: a ruleset on `main` (pull request, green `recompute`, `commit-lint` and `docs` checks,
+   CODEOWNERS review, rebase merges only), which GitHub's free plan enforces only on public repositories.
 
 ## Conflicts of interest
 
@@ -122,5 +122,6 @@ release, read 2026-12-03).
 - 26 commits in the history carry attribution trailers (Co-Authored-By, Claude-Session) that the agent tooling added
   before `tools/commit_lint.py` rejected them on pull requests; the history is not rewritten, because the ledger and
   `verified.txt` cite commit SHAs.
-- The repository is private on GitHub's free plan, which has no rulesets: "main only through a reviewed pull
-  request with green CI" is kept by hand, not enforced.
+- The repository went public on 2026-12-03; since then a ruleset on `main` enforces "main only through a reviewed
+  pull request with green CI". Before that it was private on GitHub's free plan, which has no rulesets, and the rule
+  was kept by hand.

@@ -1,6 +1,7 @@
 # Engineering rules
 
-Binding for humans and agents. Rule IDs (1–10, V1–V9) are stable: results, ADRs and reviews cite them.
+Binding for humans and agents. Rule IDs (1–10, V1–V9) are stable: results, ADRs and reviews cite them; 9 and 10
+were unnumbered until 2026-12-03. Where a rule links its mechanics ("how"), the linked text is part of the rule.
 
 ## 1. Definition of done
 
@@ -16,7 +17,7 @@ closed, and the pull request template is filled in honestly.
 | 2 | Prediction and threshold go into RESEARCH.md before the run, never tuned afterwards; each result states n. Without them a result is exploratory, claiming nothing beyond what it observed. |
 | 4 | Each result lists tool versions, sha256, settings with their documentation source, and its limits. |
 | 6 | Novelty is claimed only after a refutation round; known reports and neighbours are cited. |
-| V1 | Repeatable at two levels: without an agent, from pinned inputs and two identical image builds; with an agent, a claim reads "observed k of n on <date>" ([how](experiments/2026-11-29-sandbox-walls/harness/repro/README.md)). |
+| V1 | Repeatable at two levels: without an agent, from pinned inputs and two identical image builds; with an agent, a claim reads "observed k of n on <date>" ([image](experiments/2026-11-29-sandbox-walls/harness/repro/README.md), [agent](experiments/2026-11-30-agent-layer/harness/README.md)). |
 | V2 | Every scorer has a validation set with known answers, apart from the scored runs; a changed scorer or prompt is a new task with its own prediction ([how](experiments/2026-11-30-agent-layer/harness/README.md)). |
 | V3 | Repeated trials carry n and a 95% Wilson interval; a census of designed probes states its set, without one. A small n claims only that something happens ([how](experiments/2026-11-30-agent-layer/harness/README.md)). |
 | V4 | Each registered agent run has a prediction file committed to main before the run and never edited; the run script refuses otherwise ([how](experiments/2026-11-30-agent-layer/harness/README.md)). |
