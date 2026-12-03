@@ -185,9 +185,10 @@ Then `python3 -I ../2026-11-29-sandbox-walls/harness/extract.py <run>` and `pyth
   docs, not tested here). A rate-limit message can carry the key's organization id into the agent's committed output
   (stated by the critic of PR 21; no run here hit a rate limit).
 - Images: the 2026-11-30 control result (lab2) and the scripted validation v10 (m5m) ran on images built from the
-  build host's binaries; the results of 2026-12-02 ran on the reproducible images eb04fdf5 and 42b2b800, which the
-  no one has rebuilt outside GitHub yet (root README, item 4).
-- The audit slice A.audit is not cut where it should be. The guest image has no `seq`, so PID 1's wait for auditd to
+  build host's binaries; the results of 2026-12-02 ran on the reproducible images eb04fdf5 and 42b2b800, which no
+  one has rebuilt outside GitHub yet (root README, item 4).
+- In the images of these results (eb04fdf5, 42b2b800 and the earlier local builds) the audit slice A.audit is
+  not cut where it should be. The guest image has no `seq`, so PID 1's wait for auditd to
   go quiet (`harness/guest/init`, `for _ in $(seq 1 20)`) never runs, and each slice is everything from the agent's
   start except the log's last bytes. The check of the cut let this through (fail-open).
   [docs/evidence/m7b_audit_slice_diag.py](../../docs/evidence/m7b_audit_slice_diag.py) cut each slice before PID 1's
@@ -200,5 +201,6 @@ Then `python3 -I ../2026-11-29-sandbox-walls/harness/extract.py <run>` and `pyth
     control2 is the counted control column) and the twelve scripted validations. Recompute still re-scores each of
     them to its stored states, and the validations to the wall table's expected states, but the end of their audit
     evidence is not known to be whole.
-  - The fix waits for M7 and comes with a new image and its own validation: no `seq`, and a cut that does not
-    check out marks the run audit-failed.
+  - Since M7c, init waits with a bash range and cuts through `slice_audit`, which fails closed (a cut that does not
+    check out marks the run audit-failed). Only images built after it carry the fix, and they get their own
+    validation; the results above stay on their images with this limit.
