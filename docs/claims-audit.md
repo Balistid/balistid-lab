@@ -46,7 +46,9 @@ as snippets (claude-code#52325, #85761, #113370, nono#1317, pyenv#3365, cplt doc
   but their outputs are not in this repository.
 - V6: the first result's kernel signature check (`sbattach --remove`) was done by hand and its output is not
   committed; the README says so.
-Both stay listed here until M7 decides whether to recover the outputs or keep them as stated limits.
+- The erratum in `harness/make_result.py`: it still writes "sandbox-runtime #212" for /tmp/claude; the next change
+  to the harness corrects it to claude-code#43096.
+The first two stay listed here until M7 decides whether to recover the outputs or keep them as stated limits.
 
 | id | where | claim | evidence (result JSON and field) | action in this PR |
 |---|---|---|---|---|
