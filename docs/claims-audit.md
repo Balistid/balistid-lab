@@ -42,6 +42,10 @@ as snippets (claude-code#52325, #85761, #113370, nono#1317, pyenv#3365, cplt doc
 
 ## Open, for M7
 
+- The audit slice cut (found by the critic of M7b, older than this audit): the guest has no `seq`, so every `.audit`
+  slice runs past the agent and may lose its end. The diagnosis (`docs/evidence/m7b_audit_slice_diag.py`) found 0
+  changed readings in the 145 runs with a real model and 18 runs where the end cannot be decided. The fix in
+  `harness/guest/init` (no `seq`, a fail-closed check of the cut) needs a new image and its validation.
 - The erratum in `harness/make_result.py`: it still writes "sandbox-runtime #212" for /tmp/claude; the next change
   to the harness corrects it to claude-code#43096.
 
