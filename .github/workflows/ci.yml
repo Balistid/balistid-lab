@@ -26,3 +26,31 @@ jobs:
       - name: No host data or keys (ENGINEERING.md rule 3)
         # /home/dev (the guest's home) passes anywhere, five guest lookups only inside a run's exported observations
         run: python3 -I tools/host_data.py
+
+  commit-lint:
+    # main's history before this job carries trailers the lint rejects, so only a pull request's commits are linted
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Lint every commit of the pull request (ENGINEERING.md rule 8)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 -I tools/commit_lint.py --range "$BASE_SHA..$HEAD_SHA"
+
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prose caps on the committed files
+        run: python3 -I tools/docs_budget.py
+      - name: The README's repository map matches the tree
+        run: python3 -I tools/repo_map.py
