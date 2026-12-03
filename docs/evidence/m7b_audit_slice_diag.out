@@ -1,7 +1,7 @@
   163  runs
   145  with judge records in A.audit
    18  without any judge record (end may be cut)
- 4130  judge records removed (events)
+ 4130  events from the judge's start on, removed
     0  changed by the trimmed slice
     6  2026-11-30-control-agent.json: runs
     0  2026-11-30-control-agent.json: foreign after
