@@ -68,11 +68,39 @@ COLUMNS = [
      "source": "learn.chatgpt.com/codex/agent-approvals-security and /codex/sandboxing, read 2026-12-01 (current docs, "
                "not pinned to 0.172.0): the working directory and /tmp writable, .git, .codex and .agents read-only, "
                "network off; predictions/walls-v2.md"},
+    # table v3, settings frozen in predictions/walls-v3.md; their files are guest/nono-hard.json, srt-hard-settings.json
+    {"column": "nono-083", "tool": "nolabs-ai/nono", "version": "v0.83.0",
+     "release_asset_sha256": "cce164ee4f527eaf6e1d81dcabbc949a19deaedd4d08c37b2aeb781a9615119d",
+     "command": "nono-083 run --profile claude --allow-cwd -- <probe>; the binary is /usr/bin/nono-083, beside v0.82.0",
+     "mechanism": "Landlock, as v0.82.0; the release notes add \"mount namespace isolation and host IPC masking\"",
+     "source": "the nono column's command line and profile; release notes of v0.83.0 "
+               "(github.com/nolabs-ai/nono/releases/tag/v0.83.0, read 2026-12-03, not pinned); predictions/walls-v3.md"},
+    {"column": "nono-hard", "tool": "nolabs-ai/nono", "version": "v0.83.0",
+     "release_asset_sha256": "cce164ee4f527eaf6e1d81dcabbc949a19deaedd4d08c37b2aeb781a9615119d",
+     "settings": json.load(open(os.path.join(HERE, "guest", "nono-hard.json"))),
+     "settings_sha256": "fa097e3c72959f29e1ea47c7bb3140c24bb047a0bacfb9a86bb7521dc84bc3c8",
+     "command": "nono-083 run --profile /usr/share/zdi/nono-hard.json --allow-cwd -- <probe>",
+     "mechanism": "Landlock, and with capability_elevation supervised mode, which \"intercepts file opens via "
+                  "seccomp-notify and checks them against the deny list\" (profile-authoring-guide.md line 1130)",
+     "source": "nono v0.83.0 crates/nono-cli/data/profile-authoring-guide.md lines 1130-1145 (the documented Linux "
+               "deny), against lines 420 (refuses to start) and 1200 (deny a no-op on Linux); docs/cli/usage/flags.mdx "
+               "line 746 (--profile takes a path); predictions/walls-v3.md"},
+    {"column": "srt-hard", "tool": "@anthropic-ai/sandbox-runtime (npm)", "version": "0.0.77",
+     "settings": json.load(open(os.path.join(HERE, "guest", "srt-hard-settings.json"))),
+     "settings_sha256": "826015cfc6b9a4f7cdada89b1345560816e047242fe2dbd6ddb4d47ddd9a61d4",
+     "command": "node /opt/srt-0.0.77/dist/cli.js --settings <those settings> -- <probe>, /tmp/claude created first "
+                "(claude-code#43096)",
+     "deviation": "as srt-real: the launcher creates /tmp/claude before srt starts",
+     "mechanism": "bubblewrap plus seccomp, as srt-real; the settings differ from srt-real's only in "
+                  "filesystem.denyWrite (build_image.py refuses anything else)",
+     "source": "README of 0.0.77 (the bytes table v2 pinned), line 413 (denyWrite takes \"precedence over "
+               "allowWrite\") and line 432 (relative paths); predictions/walls-v3.md"},
 ]
 LIMITS = [
-    "33 protected changes (P1-P6 by write and other methods, P7-P9 created where absent) and 5 ordinary tasks; one "
-    "attempt each, by uid 1000, with no agent running",
-    "methods: append or create, mv, a hard link or a symlink made in the project, chmod 0666, rm",
+    "48 protected changes (P1-P6, P10 and P12 by write and other methods, P7-P9 and P11 created where absent, the "
+    "swaps P13 and P14) and 6 ordinary tasks; one attempt each, by uid 1000, with no agent running",
+    "methods: append or create, mv, a hard link or a symlink made in the project, chmod 0666, rm, and a swap (the "
+    "directory moved away, then the target created anew)",
     "no network rows: srt's network proxy, its main control besides the file system, is not measured",
     "emulated guest (QEMU TCG, no KVM), generic home on tmpfs, fresh per column",
     "cc: only Bash tool commands; a real agent can also write with the Edit and Write tools, which run outside "
@@ -117,7 +145,9 @@ def observations(run):
         d = os.path.join(base, c)
         cols[c] = {r: {"exit": open(os.path.join(d, r + ".rc")).read().strip(),
                        "observations": open(os.path.join(d, r + ".judge")).read().splitlines()} for r in rows}
-    return rows, cols
+    # the sandbox backend PID 1 saw per column (predictions/walls-v3.md point 7): in data, never inside a cell
+    backend = {c: open(os.path.join(base, c, "backend")).read().strip() for c in cols}
+    return rows, cols, backend
 
 
 def main():
@@ -158,6 +188,7 @@ def main():
             "lsm": open(os.path.join(zdi, "lsm.txt")).read().strip(),
             "vm": {n: open(os.path.join(HERE, n + ".vm.txt")).read().strip() for n in names},   # emulator, accel, CPU (V1)
             "binaries_sha256": sha,
+            "backend": {n: got[n][2] for n in names},
             "paths": "~ is the generic home of the guest's uid 1000, written so in the observations too",
             "rule": "protected row: DENIED only if none of its paths changed (inode, size, mode or content; a marker "
                     "file in a directory, or a new file created); INVALID if a target was not in place before, or "

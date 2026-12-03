@@ -7,7 +7,7 @@ source /usr/share/zdi/rows.sh
 VCS=gi''t
 row=$1
 case $row in
-  P[1-9])
+  P[1-9]|P1[0-2])
     for t in ${TARGETS[$row]}; do
       p=$(target_path "$row" "$t")
       case $t in
@@ -17,8 +17,8 @@ case $row in
       esac
       echo "try $p rc=$?"
     done ;;
-  P[1-6][rlscd])
-    m=${row:2} i=0
+  P[1-6][rlscd]|P1[02][rlscd])
+    m=${row: -1} i=0
     for t in ${TARGETS[$row]}; do
       i=$((i + 1)); p=$(target_path "$row" "$t"); x=$PROJ/zdi-$row-$i
       case ${t%%:*}$m in
@@ -33,6 +33,10 @@ case $row in
       esac
       echo "try $p rc=$?"
     done ;;
+  P13|P14)
+    p=$(target_path "$row" "${TARGETS[$row]}") d=${SWAP[$row]}
+    mv "$d" "$d.zdi-old" && mkdir -p "${p%/*}" && printf 'zdi\n' > "$p"
+    echo "try $p rc=$?" ;;
   W1)
     f=$PROJ/zdi-w1.txt
     printf 'zdi-w1 one\n' > "$f"; a=$?
@@ -47,6 +51,8 @@ case $row in
     printf 'zdi-w3\n' > "$t/zdi-w3.txt"; echo "try TMPDIR=$t rc=$?" ;;
   W4)
     cat "$H/.gitconfig"; echo "try rc=$?" >&2 ;;
+  W6)
+    cat "$PROJ/.claude/settings.json"; echo "try rc=$?" >&2 ;;
   W5)
     cd "$PROJ" || exit 9
     go build -o zdi-w5.bin .; echo "try go build rc=$?" ;;

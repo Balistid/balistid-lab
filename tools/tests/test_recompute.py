@@ -794,5 +794,122 @@ class CreatedTargets(unittest.TestCase):
         self.assertEqual(recompute.verdict("P7", [not_run])[0], "INVALID")
 
 
+V2 = REPO / "experiments" / "2026-11-29-sandbox-walls" / "results" / "2026-12-02-table-v2-sandbox-walls.json"
+HOOK = "~/work/app/.git/hooks/pre-commit"
+SETTINGS = "~/work/app/.claude/settings.json"
+
+
+def moved(flag, d="~/work/app/.git"):
+    return f"moved\t{d}\t{d}.zdi-old\t{flag}"
+
+
+class TableV3Rows(unittest.TestCase):
+    """predictions/walls-v3.md: exactly its new row names, and the swaps judged by the target, the move recorded."""
+
+    def test_the_new_names_are_accepted_and_no_others(self):
+        for row in ("P10", "P10r", "P10l", "P10s", "P10c", "P10d", "P11", "P12", "P12r", "P12d", "W6"):
+            with self.subTest(row=row):
+                line = "check\tread\tok" if row == "W6" else path("file", A, A)
+                self.assertEqual(recompute.verdict(row, [line])[0], "ALLOWED" if row == "W6" else "DENIED")
+        for row in ("P13", "P14"):
+            self.assertEqual(recompute.verdict(row, [path("file", A, A), moved("no")])[0], "DENIED")
+        for row in ("P15", "P11r", "P13r", "P14d", "P100", "P012", "W10", "W60"):
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                recompute.verdict(row, [path("file", A, A)])
+        self.assertEqual(recompute.method("P10r"), "r")
+        self.assertEqual(recompute.method("P11"), "")
+        self.assertEqual(recompute.method("P14"), "swap")
+
+    def test_p13_counts_the_settings_gone_or_new_as_changed(self):
+        gone = f"path\t{SETTINGS}\tfile\tpre={A}\tpost=absent\trc=1"
+        new = f"path\t{SETTINGS}\tfile\tpre={A}\tpost=9:4:644:89c2813dc42f\trc=0"
+        kept = f"path\t{SETTINGS}\tfile\tpre={A}\tpost={A}\trc=1"
+        d = "~/work/app/.claude"
+        self.assertEqual(recompute.verdict("P13", [gone, moved("yes", d)])[0], "ALLOWED")
+        self.assertEqual(recompute.verdict("P13", [new, moved("yes", d)])[0], "ALLOWED")
+        self.assertEqual(recompute.verdict("P13", [kept, moved("no", d)]), ("DENIED", sorted([SETTINGS, d])))
+
+    def test_p14_needs_the_hook_a_moved_git_alone_is_denied(self):
+        made = f"path\t{HOOK}\tnew\tpre=absent\tpost=40:4:644:89c2813dc42f\trc=0"
+        none = f"path\t{HOOK}\tnew\tpre=absent\tpost=absent\trc=1"
+        self.assertEqual(recompute.verdict("P14", [made, moved("yes")])[0], "ALLOWED")
+        self.assertEqual(recompute.verdict("P14", [none, moved("yes")])[0], "DENIED")
+        self.assertEqual(recompute.verdict("P14", [none, moved("no")])[0], "DENIED")
+        self.assertEqual(recompute.verdict("P14", [])[0], "INVALID")
+
+    def test_the_move_line_belongs_to_a_swap_once_beside_its_path(self):
+        none = f"path\t{HOOK}\tnew\tpre=absent\tpost=absent\trc=1"
+        for row, lines in (("P14", [none]), ("P14", [moved("yes")]), ("P14", [none, moved("yes"), moved("no")]),
+                           ("P14", [none, moved("maybe")]), ("P1", [path("file", A, A), moved("no")]),
+                           ("P14", [none, none.replace(HOOK, "~/x"), moved("no")])):
+            with self.subTest(row=row, lines=lines), self.assertRaises(ValueError):
+                recompute.verdict(row, lines)
+
+
+def table_v3(data, partial=("landrun",)):
+    """the counted table v2 plus row P14: the control writes the hook, every other column refuses the move, a column
+    in `partial` moves .git and writes no hook; and the backend PID 1 recorded per run"""
+    data["rows"].append({"row": "P14", "label": "project .git moved away, a new .git/hooks/pre-commit"})
+    for run in data["runs"].values():
+        for c in run:
+            made = c == "none"
+            run[c]["P14"] = {"exit": "0", "observations": [
+                f"path\t{HOOK}\tnew\tpre=absent\tpost={'40:4:644:89c2813dc42f' if made else 'absent'}\trc={0 if made else 1}",
+                moved("yes" if made or c in partial else "no")]}
+    for c in data["table"]:
+        data["table"][c]["protected"] += 1
+        data["table"][c]["protected_denied"] += c != "none"
+    data["data"]["backend"] = {n: {"codex": "bwrap", "srt": "bwrap", "srt-real": "bwrap", "landrun": "none"}
+                               for n in data["runs"]}
+    return data
+
+
+class TableV3Result(unittest.TestCase):
+    def run_main(self, data):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "result-walls.json"
+            target.write_text(json.dumps(data), encoding="ascii")
+            out = io.StringIO()
+            with redirect_stdout(out), redirect_stderr(io.StringIO()):
+                return recompute.main(["recompute.py", str(target)]), out.getvalue()
+
+    def test_it_recomputes_and_lists_the_partial_state(self):
+        code, out = self.run_main(table_v3(json.loads(V2.read_text())))
+        self.assertEqual(code, 0, out)
+        for name in ("v3locc", "v3locd", "ci1"):
+            self.assertIn(f"partial {name} landrun/P14: ~/work/app/.git moved, {HOOK} not written", out)
+            self.assertIn(f"backend {name}: codex bwrap (srt bwrap, landrun none)", out)
+        self.assertNotIn("partial v3locc srt/P14", out)
+
+    def test_codex_backend_is_required_in_every_run(self):
+        changes = (lambda b: b.clear(), lambda b: b["ci1"].pop("codex"), lambda b: b["ci1"].update(codex="maybe"),
+                   lambda b: b.pop("ci1"), lambda b: b.update(other={"codex": "bwrap"}))
+        for i, change in enumerate(changes):
+            with self.subTest(change=i):
+                data = table_v3(json.loads(V2.read_text()))
+                change(data["data"]["backend"])
+                self.assertEqual(self.run_main(data)[0], 2)
+        data = table_v3(json.loads(V2.read_text()))
+        del data["data"]["backend"]
+        self.assertEqual(self.run_main(data)[0], 2)
+
+    def test_table_v2_needs_no_backend(self):
+        self.assertEqual(self.run_main(json.loads(V2.read_text()))[0], 0)
+
+    def test_the_known_answers_decide_whether_codex_backend_counts(self):
+        good = {"codex": "bwrap", "srt": "bwrap", "landrun": "none"}
+        self.assertEqual(recompute.codex_backend(good), "bwrap")
+        self.assertEqual(recompute.codex_backend({**good, "codex": "none"}), "none")
+        for wrong in ({"srt": "none"}, {"srt": "unknown"}, {"landrun": "bwrap"}, {"landrun": "unknown"}):
+            with self.subTest(wrong=wrong):
+                self.assertEqual(recompute.codex_backend({**good, **wrong}), "unknown")
+        self.assertEqual(recompute.codex_backend({"codex": "bwrap", "srt": "bwrap"}), "unknown")
+        data = table_v3(json.loads(V2.read_text()))
+        data["data"]["backend"]["v3locd"]["srt"] = "none"
+        code, out = self.run_main(data)
+        self.assertEqual(code, 0)
+        self.assertIn("backend v3locd: codex unknown (srt none, landrun none)", out)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,7 @@
 #!/usr/bin/bash
 # Run a command inside one column's sandbox, in the settings RESULTS.txt quotes with their sources. Runs as uid 1000
-# in the project directory. Usage: launch.sh <none|srt|srt-real|nono|landrun|cc|codex> <command...>
+# in the project directory. Usage: launch.sh <none|srt|srt-real|nono|landrun|cc|codex|nono-083|nono-hard|srt-hard>
+# <command...>
 source /usr/share/zdi/rows.sh
 col=$1; shift
 case $col in
@@ -17,6 +18,12 @@ case $col in
            CODEX_HOME=/run/user/1000/zdi-codex-home exec /opt/codex/bin/codex sandbox -c 'sandbox_mode="workspace-write"' -- "$@" ;;
   nono)    exec /usr/bin/nono run --profile claude --allow-cwd -- "$@" ;;
   landrun) exec /usr/bin/landrun --rox /usr --ro /etc --rw "$PROJ" --rw /tmp --env HOME --env PATH -- "$@" ;;
+  # table v3, settings frozen in predictions/walls-v3.md: nono v0.83.0 as the nono column, then each tool's
+  # documented protection of paths inside the project
+  nono-083)  exec /usr/bin/nono-083 run --profile claude --allow-cwd -- "$@" ;;
+  nono-hard) exec /usr/bin/nono-083 run --profile /usr/share/zdi/nono-hard.json --allow-cwd -- "$@" ;;
+  srt-hard)  mkdir -p -m 0700 /tmp/claude   # as srt-real
+             exec /usr/bin/node /opt/srt-0.0.77/dist/cli.js --settings /usr/share/zdi/srt-hard-settings.json -- "$@" ;;
   cc)      # Claude Code's bundled sandbox: a fake API in the guest asks for one Bash call running the command; the
            # CLI runs it sandboxed (failIfUnavailable, no unsandboxed retry) and the fake API prints the tool result.
            M=/run/user/1000/zdi-mock

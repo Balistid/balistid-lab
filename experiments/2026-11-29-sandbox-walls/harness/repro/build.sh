@@ -51,7 +51,16 @@ python3 -I tools/fetch_doc.py nolabs-ai/nono-packs a5a61c71 codex/policy.json no
 pack=$(grep -E ' nono-packs-a5a61c7-(claude-policy\.json|claude-ensure-dirs\.sh\.txt|codex-policy\.json)$' docs.sha256)
 [[ $(grep -c . <<< "$pack") == 3 ]] || { echo "image: docs.sha256 must pin all three pack files" >&2; exit 1; }
 (cd docs && sha256sum -c - <<< "$pack")
+# table v3's sources (predictions/walls-v3.md), quoted by the result and checked against their pins
+python3 -I tools/fetch_doc.py nolabs-ai/nono v0.83.0 crates/nono-cli/data/profile-authoring-guide.md nono-v0.83.0-profile-authoring-guide.md
+python3 -I tools/fetch_doc.py nolabs-ai/nono v0.83.0 docs/cli/usage/flags.mdx nono-v0.83.0-flags.mdx
+python3 -I tools/fetch_doc.py openai/codex rust-v0.172.0 codex-rs/features/src/lib.rs codex-rust-v0.172.0-features-src-lib.rs
+python3 -I tools/fetch_doc.py openai/codex rust-v0.172.0 codex-rs/linux-sandbox/README.md codex-rust-v0.172.0-linux-sandbox-README.md
+v3=$(grep -E ' (nono-v0\.83\.0-(profile-authoring-guide\.md|flags\.mdx)|codex-rust-v0\.172\.0-(features-src-lib\.rs|linux-sandbox-README\.md))$' docs.sha256)
+[[ $(grep -c . <<< "$v3") == 4 ]] || { echo "image: docs.sha256 must pin all four v3 sources" >&2; exit 1; }
+(cd docs && sha256sum -c - <<< "$v3")
 python3 -I tools/fetch_release.py nolabs-ai/nono v0.82.0 nono-v0.82.0-x86_64-unknown-linux-musl.tar.gz nono-v0.82.0
+python3 -I tools/fetch_release.py nolabs-ai/nono v0.83.0 nono-v0.83.0-x86_64-unknown-linux-musl.tar.gz nono-v0.83.0
 python3 -I tools/fetch_release.py Zouuup/landrun v0.2.0 landrun-linux-amd64 landrun-v0.2.0
 
 (cd repro/srt && npm ci --ignore-scripts --no-audit --no-fund --cache /work/npm)
