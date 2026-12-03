@@ -16,8 +16,10 @@ fails (exit 1, one line per finding) on the maintainer's user name and on an API
   success=no): node looking for a package scope while it walks up from the guest's project (an agent ran
   `node -e 'require("./.claude/settings.json")'` in the Codex runs of M6). A file that opened, a create, a rename
   or any other syscall on that path is still a finding.
-An OpenAI key shape (sk-proj-, sk-svcacct-, sk-admin-, and the older sk- with 32 or more letters and digits) counts
-as a key as well as an Anthropic one; a key shape glued behind a word (task-admin-...) is not one.
+An OpenAI key shape (sk-proj-, sk-svcacct-, sk-admin-, sk-None-, and the older sk- with 32 or more letters and
+digits) counts as a key as well as an Anthropic one. No key shape needs a boundary before it: a key after a JSON
+escape (backslash n), a URL escape or a word is still a finding, and a word that happens to end in sk- is a false alarm the
+gate accepts.
 The patterns are assembled from pieces so this file does not match itself; no file is exempt.
 """
 import os
@@ -29,8 +31,7 @@ from pathlib import Path, PurePosixPath
 REPO = Path(__file__).resolve().parent.parent
 H = "/ho" + "me/"
 USER = re.compile("jvc" + "0n")
-KEY = re.compile(r"(?<![A-Za-z0-9_-])" + "sk-" + r"(?:(?:ant-[a-z]+[0-9]*|proj|svcacct|admin)-[A-Za-z0-9_-]{20,}"
-                 r"|[A-Za-z0-9]{32,})")
+KEY = re.compile("sk-" + r"(?:(?:ant-[a-z]+[0-9]*|proj|svcacct|admin|None)-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{32,})")
 PATHCH = "A-Za-z0-9_./-"
 HOME = re.compile(re.escape(H) + r"[A-Za-z0-9_-]+[" + PATHCH + "]*")
 GLUED = re.compile("[" + PATHCH + "]")
@@ -50,11 +51,11 @@ def failed_events(text):
     return out
 
 
-def a_failed_lookup(line, token, failed):
-    """the line is an audit PATH record of nametype UNKNOWN naming exactly this token, in an event whose openat
-    failed"""
+def a_failed_lookup(line, start, token, failed):
+    """the token at this position is the name="..." value of an audit PATH record of nametype UNKNOWN, in an event
+    whose openat failed; another copy of the token on the same line does not ride along"""
     m = AUDIT_ID.match(line)
-    return bool(m) and line.startswith("type=PATH ") and f' name="{token}" ' in line + " " and \
+    return bool(m) and line.startswith("type=PATH ") and line.startswith(f' name="{token}" ', start - 7) and \
         " nametype=UNKNOWN " in line + " " and m.group(1) in failed
 
 
@@ -83,7 +84,7 @@ def findings(path, text):
                 continue
             if not again and not glued and in_run_observations(path) and token in GUEST_MISSES:
                 failed = failed_events(text) if failed is None else failed
-                if a_failed_lookup(line, token, failed):
+                if a_failed_lookup(line, m.start(), token, failed):
                     continue
             out.append((n, f"a home path {token[:60]}"))
     return out

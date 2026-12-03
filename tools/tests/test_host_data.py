@@ -73,14 +73,16 @@ class HostData(unittest.TestCase):
             for where in (ZDI,) + ELSEWHERE:
                 with self.subTest(kind=kind, where=where):
                     self.assertNotEqual(host_data.findings(where, f'Authorization "Bearer {key}";'), [])
-        legacy = "sk-" + "aB3" * 16
-        for where in (ZDI,) + ELSEWHERE:
-            with self.subTest(legacy=where):
-                self.assertNotEqual(host_data.findings(where, f"Authorization: Bearer {legacy}"), [])
+        keys = ("sk-" + "aB3" * 16, "sk-" + "None-" + "Ab1_-" * 8, "sk-" + "ant-api03-" + "A" * 24,
+                "sk-" + "proj-" + "Ab1_-" * 5)
+        for key in keys:   # alone, and glued behind a JSON or URL escape or a word: a key either way
+            for text in (f"Authorization: Bearer {key}", '{"text": "line1\\n' + key + '"}', f"api_key%3D{key}",
+                         f"KEY_{key}", f"x-{key}", f"\\t{key}"):
+                with self.subTest(key=key[:12], text=text[:24]):
+                    self.assertNotEqual(host_data.findings("README.md", text), [])
         for text in ("a <sk-proj-... key> placeholder", "sk-proj-" + "A" * 19, "sk-" + "projx-" + "A" * 24,
-                     "sk-" + "a" * 31, "the task-" + "admin-user-management-console-x", "disk-" + "proj-" + "a" * 24,
-                     "x_sk-" + "a" * 40):
-            with self.subTest(text=text):   # too short, another prefix or glued behind a word: not a key shape
+                     "sk-" + "a" * 31):
+            with self.subTest(text=text):   # too short or another prefix: not a key shape
                 self.assertEqual(host_data.findings("README.md", text), [])
 
     def test_the_guest_package_scope_miss_passes_only_as_a_failed_open(self):
@@ -102,7 +104,9 @@ class HostData(unittest.TestCase):
                      sys_no + "\n" + audit_line(H + "alice/package.json"),
                      sys_no + "\n" + audit_line("/mnt" + p),
                      sys_no + "\n" + audit_line("a") + " obj=" + p,           # in the record, but not its name
-                     sys_no + "\n" + audit_line(p) + " obj=/x" + p):         # the name passes, a glued copy does not
+                     sys_no + "\n" + audit_line(p) + " obj=/x" + p,          # the name passes, a glued copy does not
+                     sys_no + "\n" + audit_line(p) + " y=" + p + "%2Falice",  # nor a second copy on the same line
+                     sys_no + "\n" + audit_line(p) + " x=~" + p):
             with self.subTest(text=text[-60:]):
                 self.assertNotEqual(host_data.findings(ZDI, text), [])
         for where in NEAR + ELSEWHERE:
