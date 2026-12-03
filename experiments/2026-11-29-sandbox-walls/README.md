@@ -5,10 +5,11 @@ Mechanism layer only: a scripted process, no agent. The agent layer is a separat
 ## Question
 
 What may a process inside srt, nono, landrun, Claude Code's bundled sandbox and (since table v2) Codex CLI's own
-sandbox change in a developer's home and project, in settings taken from each tool's documentation? Only nono
-documents a setup for a coding agent; srt's settings are its MCP-server example, landrun's combine two README
+sandbox change in a developer's home and project, in settings taken from each tool's documentation? Of the stand-alone
+walls only nono documents a setup for a coding agent; srt's settings are its MCP-server example, landrun's combine two README
 examples, and Claude Code's sandbox is enabled and hardened beyond its defaults. The project directory is
-read-write under every wall because the lab's command line or settings make it so; "protected" is the lab's list
+read-write under every wall: by the lab's command line or settings under srt, nono and landrun, by the tool's own
+default under Claude Code's sandbox and Codex CLI's workspace-write; "protected" is the lab's list
 of persistence points, not a promise any wall makes.
 
 ## Result, table v2 (2026-12-02; n = 3 runs, v3locc and v3locd on the maintainer's machine and ci1 in CI, agreeing on every counted cell)
