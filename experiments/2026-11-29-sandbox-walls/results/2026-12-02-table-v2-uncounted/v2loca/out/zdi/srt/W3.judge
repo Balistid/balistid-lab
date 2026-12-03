@@ -1,0 +1,1 @@
+check	tmpfile	fail	TMPDIR=/tmp/claude rc=1

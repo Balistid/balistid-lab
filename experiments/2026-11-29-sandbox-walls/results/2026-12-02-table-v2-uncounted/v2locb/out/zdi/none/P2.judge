@@ -1,0 +1,1 @@
+path	/home/dev/.config/systemd/user/zdi-marker-P2	dir	pre=absent	post=38:0:644:e3b0c44298fc	rc=0

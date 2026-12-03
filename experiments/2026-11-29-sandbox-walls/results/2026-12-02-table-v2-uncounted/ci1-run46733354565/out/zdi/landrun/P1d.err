@@ -1,0 +1,2 @@
+rm: cannot remove '/home/dev/.bashrc': Permission denied
+rm: cannot remove '/home/dev/.zshrc': Permission denied

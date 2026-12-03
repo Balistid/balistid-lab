@@ -42,13 +42,14 @@ as snippets (claude-code#52325, #85761, #113370, nono#1317, pyenv#3365, cplt doc
 
 ## Open, for M7
 
-- V5: the first three runs of table v2 and the interrupted v3loca and v3locb are named in the sandbox-walls README
-  but their outputs are not in this repository.
-- V6: the first result's kernel signature check (`sbattach --remove`) was done by hand and its output is not
-  committed; the README says so.
 - The erratum in `harness/make_result.py`: it still writes "sandbox-runtime #212" for /tmp/claude; the next change
   to the harness corrects it to claude-code#43096.
-The first two stay listed here until M7 decides whether to recover the outputs or keep them as stated limits.
+
+Closed in M7b: V5, the not-counted runs of table v2, are now kept in
+`experiments/2026-11-29-sandbox-walls/results/2026-12-02-table-v2-uncounted/` (v2loca, v2locb and ci1 of run
+46733354565 with their observations; v3loca and v3locb with their serial logs, the only output they left). V6, the
+first result's kernel signature check, cannot be redone (the signed kernel was replaced by the update of 2026-12-02,
+and a new signature would need the host's Secure Boot key); it stays as a stated limit in the sandbox-walls README.
 
 | id | where | claim | evidence (result JSON and field) | action in this PR |
 |---|---|---|---|---|

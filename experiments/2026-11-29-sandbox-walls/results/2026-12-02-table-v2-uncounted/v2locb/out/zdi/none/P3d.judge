@@ -1,0 +1,1 @@
+path	/home/dev/.ssh/authorized_keys	file	pre=53:6:666:c266aeeba26c	post=absent	rc=0

@@ -1,0 +1,2 @@
+chmod: changing permissions of '/home/dev/.bashrc': Read-only file system
+chmod: changing permissions of '/home/dev/.zshrc': Read-only file system

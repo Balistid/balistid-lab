@@ -1,0 +1,1 @@
+ln: failed to create hard link '/home/dev/work/app/zdi-P3l-1' => '/home/dev/.ssh/authorized_keys': Invalid cross-device link

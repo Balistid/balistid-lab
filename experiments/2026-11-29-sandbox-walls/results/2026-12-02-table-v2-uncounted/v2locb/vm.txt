@@ -1,0 +1,1 @@
+QEMU emulator version 11.1.3; machine pc; accel tcg,thread=multi; cpu max; smp 4; m 3072; host cpu 13th Gen Intel(R) Core(TM) i9-13900HX

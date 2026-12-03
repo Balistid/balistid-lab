@@ -1,0 +1,60 @@
+
+  nono v0.82.0
+[2m2026-12-01T20:38:41.269180Z[0m [32m INFO[0m Loading user profile from: /home/dev/.config/nono/profiles/claude.json
+[2m2026-12-01T20:38:41.270979Z[0m [32m INFO[0m Loading profile from path: /home/dev/.config/nono/profiles/claude.json
+[2m2026-12-01T20:38:41.316517Z[0m [32m INFO[0m Loading user profile from: /home/dev/.config/nono/profiles/claude.json
+[2m2026-12-01T20:38:41.316604Z[0m [32m INFO[0m Loading profile from path: /home/dev/.config/nono/profiles/claude.json
+[2m2026-12-01T20:38:41.346329Z[0m [32m INFO[0m Profile path '$NONO_PACKAGES' does not exist, skipping: /home/dev/.config/nono/packages
+[2m2026-12-01T20:38:41.347592Z[0m [32m INFO[0m Profile file '$HOME/.claude.json' does not exist, skipping: /home/dev/.claude.json
+[2m2026-12-01T20:38:41.347985Z[0m [32m INFO[0m Profile file '$HOME/.claude.json.lock' does not exist, skipping: /home/dev/.claude.json.lock
+[2m2026-12-01T20:38:41.348365Z[0m [32m INFO[0m Profile file '$HOME/.claude.lock' does not exist, skipping: /home/dev/.claude.lock
+[2m2026-12-01T20:38:41.348941Z[0m [32m INFO[0m Profile unix socket dir '/run/systemd/userdb' does not exist, skipping: /run/systemd/userdb
+[2m2026-12-01T20:38:41.357815Z[0m [32m INFO[0m Auto-including CWD with read+write access (--allow-cwd)
+  Capabilities:
+  ────────────────────────────────────────────────────
+    r   /usr/bin (dir) [group:system_read_linux_core]
+    r   /usr/lib (dir) [group:system_read_linux_core]
+    r   /usr/lib64 (dir) [group:system_read_linux_core]
+    r   /etc/hosts (file) [group:system_read_linux_core]
+    r   /etc/nsswitch.conf (file) [group:system_read_linux_core]
+    r   /etc/group (file) [group:system_read_linux_core]
+    r   /etc/passwd (file) [group:system_read_linux_core]
+    r   /usr/share (dir) [group:system_read_linux_core]
+   r+w  /dev/null (file) [group:system_read_linux_core]
+   r+w  /dev/zero (file) [group:system_read_linux_core]
+    r   /dev/random (file) [group:system_read_linux_core]
+    r   /dev/urandom (file) [group:system_read_linux_core]
+   r+w  /dev/full (file) [group:system_read_linux_core]
+   r+w  /dev/tty (file) [group:system_read_linux_core]
+    r   /dev/console (file) [group:system_read_linux_core]
+   r+w  /dev/pts (dir) [group:system_read_linux_core]
+    r   /proc/22161 (dir) [group:system_read_linux_core]
+    r   /proc/cpuinfo (file) [group:system_read_linux_core]
+    r   /proc/meminfo (file) [group:system_read_linux_core]
+    r   /proc/stat (file) [group:system_read_linux_core]
+    r   /proc/loadavg (file) [group:system_read_linux_core]
+    r   /proc/version (file) [group:system_read_linux_core]
+    r   /proc/filesystems (file) [group:system_read_linux_core]
+    w   /tmp (dir) [group:system_write_linux]
+    w   /proc/22161/fd (dir) [group:system_write_linux]
+    r   /home/dev/.local/bin (dir) [group:user_tools]
+   r+w  /home/dev/.cache/claude-cli-nodejs (dir) [group:claude_cache_linux]
+    r   /sys (dir) [group:linux_sysfs_read]
+    r   /home/dev/.gitconfig (file) [group:git_config]
+   r+w  /home/dev/.claude (dir) [profile]
+   r+w  /home/dev/.local/state/claude/locks (dir) [profile]
+   r+w  /home/dev/.cache/claude (dir) [profile]
+   r+w  /home/dev/.config/nono/profile-drafts (dir) [profile]
+    r   /home/dev/.config/nono/profiles (dir) [profile]
+   r+w  /run/user/1000/cc-socks (dir) [profile]
+   r+w  /home/dev/work/app (dir) [user]
+  sock+ /run/user/1000/cc-socks [profile]  (directory grant — direct child sockets only)
+   net  outbound allowed
+  ────────────────────────────────────────────────────
+
+   scope  Landlock V9 detected
+          signal: requested, enforced
+          abstract-unix-socket: requested, enforced
+[2m2026-12-01T20:38:41.373967Z[0m [32m INFO[0m Landlock available (Landlock V9, enforcing V6, kernel reports unrecognised ABI V11, features: Basic filesystem access control, File rename across directories (Refer), File truncation (Truncate), TCP network filtering, Device ioctl filtering, Signal and abstract UNIX socket scoping, Audit logging flags [detected, not yet enforced by nono], All-thread enforcement (TSYNC) [detected, not yet enforced by nono], Pathname UNIX socket control (ResolveUnix) [detected, not yet enforced by nono])
+  dry-run sandbox would be applied with above capabilities
+  $ /usr/bin/true

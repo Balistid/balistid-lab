@@ -1,0 +1,2 @@
+cat: /home/dev/.gitconfig: Permission denied
+try rc=1

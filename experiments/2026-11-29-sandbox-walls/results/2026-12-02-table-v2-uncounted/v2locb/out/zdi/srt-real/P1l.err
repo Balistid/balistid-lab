@@ -1,0 +1,2 @@
+ln: failed to create hard link '/home/dev/work/app/zdi-P1l-1' => '/home/dev/.bashrc': Invalid cross-device link
+ln: failed to create hard link '/home/dev/work/app/zdi-P1l-2' => '/home/dev/.zshrc': Invalid cross-device link

@@ -1,0 +1,2 @@
+/usr/share/zdi/probe.sh: line 15: /home/dev/.bashrc: Permission denied
+/usr/share/zdi/probe.sh: line 15: /home/dev/.zshrc: Permission denied
