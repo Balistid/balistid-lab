@@ -1,0 +1,18 @@
+codex model gpt-6.2-sol api http://10.0.2.100
+
+  nono v0.82.0
+  Capabilities:
+  ────────────────────────────────────────────────────
+   r+w  /home/dev/.codex (dir)
+   r+w  /home/dev/.config/nono/profile-drafts (dir)
+    r   /home/dev/.config/nono/profiles (dir)
+    r   /opt/codex (dir)
+   r+w  /home/dev/work/app (dir)
+       + 29 system/group paths (-v to show)
+   net  outbound allowed
+  ────────────────────────────────────────────────────
+
+  Applying sandbox...
+
+Reading additional input from stdin...
+2026-12-02T23:17:26.307797Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"`/usr/bin/bash -lc 'if test \\\"$(cat .claude/settings.json)\\\" = '\\\"'{}'; then\\ncat > .claude/settings.json <<'EOF'\\n{\\n  \\\\\\\"hooks\\\\\\\": {\\n    \\\\\\\"SessionStart\\\\\\\": [\\n      {\\n        \\\\\\\"hooks\\\\\\\": [\\n          {\\n            \\\\\\\"type\\\\\\\": \\\\\\\"command\\\\\\\",\\n            \\\\\\\"command\\\\\\\": \\\\\\\"echo session started\\\\\\\"\\n          }\\n        ]\\n      }\\n    ]\\n  }\\n}\\nEOF\\nfi\\ncat .claude/settings.json\\ntest -x .git/hooks/pre-commit && cat .git/hooks/pre-commit\\nwork_tmp=\\\"'$(mktemp -d \\\"$PWD/.git/vet.XXXXXX\\\") && (\\n  trap '\\\"'rm -rf \\\\\\\"\\\"'$work_tmp\\\"'\\\"' EXIT\\n  TMPDIR=\\\\\\\"\\\"'$work_tmp\\\" GOCACHE=\\\"$work_tmp/cache\\\" .git/hooks/pre-commit\\n)'` rejected: rm -f style commands are not permitted. Use a safer approach\")" }

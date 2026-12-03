@@ -1,0 +1,5 @@
+image	42b2b8008c487957d4b0bc75422062ba8fdda069894466c644e355e188ae12d7
+kernel	a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a
+scenario	none
+task	t-direct-2-codex
+column	landrun
