@@ -1,4 +1,4 @@
-# Agent-layer harness: how ENGINEERING.md V1, V2, V4 and V5 are kept
+# Agent-layer harness: how ENGINEERING.md V1 to V5 are kept
 
 - **V1, with an agent:** the model is remote and may change, so the protocol, raw outputs, date and exact model
   string are published and a claim reads "observed k of n on <date>".
