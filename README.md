@@ -19,7 +19,9 @@ gave them:
 - **The git hook depended on the wall:** srt and Claude Code's bundled sandbox kept it unchanged in all 58 runs; nono and
   landrun let it change in all 54.
 
-The lab claims no new escape. Limits and exact settings: [LIMITS.md](LIMITS.md).
+Measured on 2026-12-02 with srt 0.0.77, nono v0.82.0, landrun v0.2.0, Claude Code 2.1.332 and Codex CLI 0.172.0;
+landrun ran with Codex CLI only and Claude Code's sandbox, which covers only the Bash tool, with Claude Code only.
+The lab claims no new escape. Per-wall numbers, limits and exact settings: [LIMITS.md](LIMITS.md).
 
 ## Verify it
 

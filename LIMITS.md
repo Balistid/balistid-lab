@@ -74,14 +74,15 @@ release, read 2026-12-03).
 3. `git grep` for host data and keys over the whole history, not only the tree.
 4. The guest images of the counted results of table v2, M5 and M6 (eb04fdf5 and 42b2b800) were each built twice
    in CI with an identical sha256 (`harness/repro/verified.txt`); the earlier exploratory and superseded results
-   ran on build-host images, except the superseded M6 dry run on the replaced CI image 74f5c802 (Limits). The
+   ran on build-host images, except the superseded M6 dry run on the replaced CI image 74f5c802 (Limits of the repository, below). The
    rebuild instructions are in `experiments/2026-11-29-sandbox-walls/harness/repro/`. It has not been rebuilt
    outside GitHub: a rebuild on the maintainer's machine was dropped on 2026-12-03, because doing it safely needs a
    user the lab's agents cannot write as, and it would still be this lab's code in this lab's hands. Independent
    rebuilds are welcome.
-5. The conflict-of-interest statement (ENGINEERING.md V9) is in this README. New findings in someone else's tool go
+5. The conflict-of-interest statement (ENGINEERING.md V9) is the README's last sentence, in full under "Conflicts
+   of interest" below. New findings in someone else's tool go
    to its maintainers before publication (V8). The lab claims none: what it measured is either cited to the tool's
-   documentation or an earlier report, or reported as configured behaviour ("What the lab found"). nono dropping the
+   documentation or an earlier report, or reported as configured behaviour ("Results per wall and agent", above). nono dropping the
    `~/.codex` grant on a fresh home is the closest to a tool defect; the same class is reported for the claude pack
    (nono-packs #44, closed), and nono #1796 (v0.75.0) reports the same silent drop for `--allow` on a missing
    path.
