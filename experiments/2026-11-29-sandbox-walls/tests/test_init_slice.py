@@ -81,6 +81,9 @@ class SliceAudit(unittest.TestCase):
         self.assertFalse([l for l in code if re.search(r"(\$\(|^|[;&|]\s*)seq\b", l.strip())], "seq is not in the image")
         self.assertEqual(sum("slice_audit /run/audit/audit.log" in l for l in code), 1)
         self.assertFalse([l for l in code if "head -c $((end - off))" in l], "the old unchecked cut is gone")
+        offs = [l for l in code if re.match(r"\s*off=\$\(stat ", l)]   # a failed stat must not start the slice at 0
+        self.assertEqual(len(offs), 1)
+        self.assertTrue(offs[0].rstrip().endswith("|| echo none)"), offs[0])
 
 
 if __name__ == "__main__":
