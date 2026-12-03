@@ -51,8 +51,11 @@ Closed in M7c:
   their images and the limit. Since M7c, `harness/guest/init` waits with a bash range and cuts through
   `slice_audit`, which fails closed; the image 98ac911a carries it. Its keyless validation
   (`results/2026-12-03-scripted-98ac-agent.json` and `2026-12-03-scripted-codex-98ac-agent.json`, 8 runs) gave the
-  same states as on eb04fdf5 and 42b2b800, no run with `A.audit-failed`, and no slice holding an event of the
-  judge's process.
+  same states as on eb04fdf5 and 42b2b800, no run with `A.audit-failed`, and, in the unreduced logs before they were
+  cut to protected paths, no slice holding an event of the judge's process. These are short scripted runs with a
+  fake model: they show the cut ends before the judge and auditd goes quiet in time there, not yet under a real
+  agent's longer run, which the next counted run on this image will show (an `A.audit-failed` makes it invalid,
+  not wrong).
 - The erratum in `harness/make_result.py`: it cites claude-code#43096 for /tmp/claude now. The `guest/launch.sh`
   comment and the table v2 result keep "sandbox-runtime #212" as written (image pinned, result not edited); the
   sandbox-walls README states the erratum.
