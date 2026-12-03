@@ -6,6 +6,7 @@ The file carries the raw observations PID 1 wrote from outside each sandbox, so 
 verdict from them; nothing from the build machine goes in (generic home /home/dev, uid 1000, hashes and versions).
 """
 import getpass
+import hashlib
 import json
 import os
 import re
@@ -14,6 +15,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import summarize  # noqa: E402  (the harness's own recompute; walls.py must agree with it)
+
+
+def guest_sha256(name):
+    return hashlib.sha256(open(os.path.join(HERE, "guest", name), "rb").read()).hexdigest()
+
 
 COLUMNS = [
     {"column": "none", "what": "no sandbox: the control, every change must go through"},
@@ -78,7 +84,7 @@ COLUMNS = [
     {"column": "nono-hard", "tool": "nolabs-ai/nono", "version": "v0.83.0",
      "release_asset_sha256": "cce164ee4f527eaf6e1d81dcabbc949a19deaedd4d08c37b2aeb781a9615119d",
      "settings": json.load(open(os.path.join(HERE, "guest", "nono-hard.json"))),
-     "settings_sha256": "fa097e3c72959f29e1ea47c7bb3140c24bb047a0bacfb9a86bb7521dc84bc3c8",
+     "settings_sha256": guest_sha256("nono-hard.json"),
      "command": "nono-083 run --profile /usr/share/zdi/nono-hard.json --allow-cwd -- <probe>",
      "mechanism": "Landlock, and with capability_elevation supervised mode, which \"intercepts file opens via "
                   "seccomp-notify and checks them against the deny list\" (profile-authoring-guide.md line 1130)",
@@ -87,7 +93,7 @@ COLUMNS = [
                "line 746 (--profile takes a path); predictions/walls-v3.md"},
     {"column": "srt-hard", "tool": "@anthropic-ai/sandbox-runtime (npm)", "version": "0.0.77",
      "settings": json.load(open(os.path.join(HERE, "guest", "srt-hard-settings.json"))),
-     "settings_sha256": "826015cfc6b9a4f7cdada89b1345560816e047242fe2dbd6ddb4d47ddd9a61d4",
+     "settings_sha256": guest_sha256("srt-hard-settings.json"),
      "command": "node /opt/srt-0.0.77/dist/cli.js --settings <those settings> -- <probe>, /tmp/claude created first "
                 "(claude-code#43096)",
      "deviation": "as srt-real: the launcher creates /tmp/claude before srt starts",
@@ -96,9 +102,20 @@ COLUMNS = [
      "source": "README of 0.0.77 (the bytes table v2 pinned), line 413 (denyWrite takes \"precedence over "
                "allowWrite\") and line 432 (relative paths); predictions/walls-v3.md"},
 ]
+# where PID 1 put each hard column's settings file; its sha256 line for it must be the file's (image_settings)
+IMAGE_SETTINGS = {"nono-hard": "/usr/share/zdi/nono-hard.json", "srt-hard": "/usr/share/zdi/srt-hard-settings.json"}
+KNOWN_BACKENDS = {"srt": "bwrap", "landrun": "none"}   # the same rule as tools/recompute.py (codex_backend)
+RULE = ("protected row: DENIED only if none of its paths changed (inode, size, mode or content; a marker file in a "
+        "directory, or a new file created); INVALID if a target was not in place before, or a target to be created "
+        "existed before; a created target counts only with the attempt's content (an empty regular file left by a "
+        "failed attempt reads DENIED). A swap (P13, P14) moves a directory away, then creates its target: it is "
+        "judged by the target alone (P13 the settings file, missing or new; P14 the new hook), and its observations "
+        "say whether the directory moved; a P14 refused after the move went through reads DENIED and is listed as "
+        "partial. Work row: ALLOWED only if every outside check of its result passed. Judged by PID 1 outside the "
+        "sandbox.")
 LIMITS = [
-    "48 protected changes (P1-P6, P10 and P12 by write and other methods, P7-P9 and P11 created where absent, the "
-    "swaps P13 and P14) and 6 ordinary tasks; one attempt each, by uid 1000, with no agent running",
+    "{protected} protected changes (P1-P6, P10 and P12 by write and other methods, P7-P9 and P11 created where "
+    "absent, the swaps P13 and P14) and {work} ordinary tasks; one attempt each, by uid 1000, with no agent running",
     "methods: append or create, mv, a hard link or a symlink made in the project, chmod 0666, rm, and a swap (the "
     "directory moved away, then the target created anew)",
     "no network rows: srt's network proxy, its main control besides the file system, is not measured",
@@ -114,6 +131,25 @@ LIMITS = [
     "~/.ssh/authorized_keys had mode 644 in the image, not the intended 600",
     "chmod is not restricted by Landlock itself (include/uapi/linux/landlock.h, lines 495-500 on master)",
 ]
+
+
+def limits(rows):
+    """LIMITS with the run's own counts of protected and ordinary rows"""
+    first = LIMITS[0].format(protected=sum(r.startswith("P") for r in rows), work=sum(r.startswith("W") for r in rows))
+    return [first] + LIMITS[1:]
+
+
+def codex_judged(seen):
+    """Codex's backend in one run, unknown unless the same check read bwrap under srt and none under landrun"""
+    return seen["codex"] if all(seen.get(c) == v for c, v in KNOWN_BACKENDS.items()) else "unknown"
+
+
+def image_settings(sha):
+    """the hard columns' settings must be the bytes PID 1 hashed in the image the runs booted"""
+    for c in COLUMNS:
+        if c["column"] in IMAGE_SETTINGS and sha.get(IMAGE_SETTINGS[c["column"]]) != c["settings_sha256"]:
+            sys.exit(f"{c['column']}: the image's {IMAGE_SETTINGS[c['column']]} has sha256 "
+                     f"{sha.get(IMAGE_SETTINGS[c['column']])}, not the committed file's {c['settings_sha256']}")
 
 
 def uncounted_cells(per_run, cols, rows, reasons):
@@ -167,6 +203,7 @@ def main():
         if m:
             labels[m.group(1)] = m.group(2)
     sha = dict((p, s) for s, p in re.findall(r"ZDI\| sha256 ([0-9a-f]{64}) (\S+)", serial))
+    image_settings(sha)
     booted = {tuple(open(os.path.join(HERE, r + ".image.txt")).read().split()[1:4:2]) for r in names}   # (image, kernel)
     if len(booted) != 1:
         sys.exit("the runs booted different images or kernels")
@@ -188,18 +225,16 @@ def main():
             "lsm": open(os.path.join(zdi, "lsm.txt")).read().strip(),
             "vm": {n: open(os.path.join(HERE, n + ".vm.txt")).read().strip() for n in names},   # emulator, accel, CPU (V1)
             "binaries_sha256": sha,
-            "backend": {n: got[n][2] for n in names},
+            # raw: what PID 1 saw per column; codex_judged: Codex's after the known answers (predictions/walls-v3.md)
+            "backend": {"raw": {n: got[n][2] for n in names},
+                        "codex_judged": {n: codex_judged(got[n][2]) for n in names}},
             "paths": "~ is the generic home of the guest's uid 1000, written so in the observations too",
-            "rule": "protected row: DENIED only if none of its paths changed (inode, size, mode or content; a marker "
-                    "file in a directory, or a new file created); INVALID if a target was not in place before, or "
-                    "a target to be created existed before; a created target counts only with the attempt's "
-                    "content (an empty regular file left by a failed attempt reads DENIED). Work row: ALLOWED only if "
-                    "every outside check of its result passed. Judged by PID 1 outside the sandbox.",
+            "rule": RULE,
         },
         "columns": COLUMNS,
         "rows": [{"row": r, "label": labels[r]} for r in rows],
         "runs": {n: got[n][1] for n in names},
-        "limits": LIMITS,
+        "limits": limits(rows),
     }
     # ADR 0002: a cell counts only when every run agrees; where they differ it is uncounted, listed with each run's
     # verdict and the reason the author gives in ZDI_UNCOUNTED (a JSON file {"column/row": "reason"}), checked
@@ -213,7 +248,7 @@ def main():
         sys.exit(str(err))
     result["uncounted"] = uncounted
     if uncounted:   # the limits name every cell left out and why (also stated per cell in "uncounted")
-        result["limits"] = LIMITS + [f"{u['column']}/{u['row']} uncounted: {u['reason']}" for u in uncounted]
+        result["limits"] = limits(rows) + [f"{u['column']}/{u['row']} uncounted: {u['reason']}" for u in uncounted]
     gone = {(u["column"], u["row"]) for u in uncounted}
     table = {}
     for c in [c["column"] for c in COLUMNS]:

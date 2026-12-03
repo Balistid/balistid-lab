@@ -245,33 +245,55 @@ class SwapJudge(unittest.TestCase):
 class Backend(unittest.TestCase):
     """PID 1 records a column's sandbox backend from the processes it sees while the column's rows run."""
 
-    def seen(self, comms, rows=("P1",)):
-        """run_row with a fake /proc holding `comms`, then the column's export: (backend, the rows' exit codes)"""
+    def seen(self, procs, rows=("P1",)):
+        """run_row with a fake /proc holding (comm, executable) per process, then the column's export: (backend, each
+        row's exit code, run_row's own status); the executables stand for /usr/bin/bwrap, Codex's bundled bwrap or
+        another program"""
         with tempfile.TemporaryDirectory() as tmp:
-            for pid, comm in enumerate(comms, 2):
+            bins = {"system": Path(tmp) / "usr-bin-bwrap", "codex": Path(tmp) / "codex-bwrap",
+                    "other": Path(tmp) / "renamed"}
+            for b in bins.values():
+                b.write_text(b.name)
+            for pid, (comm, exe) in enumerate(procs, 2):
                 (Path(tmp) / "proc" / str(pid)).mkdir(parents=True)
                 (Path(tmp) / "proc" / str(pid) / "comm").write_text(comm + "\n")
+                (Path(tmp) / "proc" / str(pid) / "exe").symlink_to(bins[exe])
             for d in ("zdi/c", "zdi-backend"):
                 (Path(tmp) / d).mkdir(parents=True)
             init = (GUEST / "init").read_text()
             export = init[init.index("  b=unknown; "):]
             export = export[:export.index("/backend\n") + 9]
             script = ("as_user() { sleep 0.5; return 3; }\n" + init_function("run_row") + "col=c\n"
-                      + "".join(f"run_row c {r}\n" for r in rows) + export + "cat /run/zdi/c/backend\n")
-            script = script.replace("/proc/", tmp + "/proc/").replace("/run/", tmp + "/")
+                      + "".join(f"run_row c {r}; echo status=$?\n" for r in rows) + export + "cat /run/zdi/c/backend\n")
+            script = (script.replace("/proc/", tmp + "/proc/").replace("/run/", tmp + "/")
+                      .replace("/usr/bin/bwrap", str(bins["system"]))
+                      .replace("/opt/codex/codex-resources/bwrap", str(bins["codex"])))
             out = subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=60, check=True)
-            return out.stdout.strip(), [(Path(tmp) / "zdi" / "c" / f"{r}.rc").read_text() for r in rows]
+            lines = out.stdout.split()
+            return (lines[-1], [(Path(tmp) / "zdi" / "c" / f"{r}.rc").read_text() for r in rows],
+                    [x for x in lines if x.startswith("status=")])
 
-    def test_a_bwrap_process_reads_bwrap_and_none_reads_none(self):
-        self.assertEqual(self.seen(["bash", "bwrap", "sh"]), ("bwrap", ["3\n"]))
-        self.assertEqual(self.seen(["bash", "landrun", "bwrapper"]), ("none", ["3\n"]))
-        self.assertEqual(self.seen(["bash"], rows=()), ("unknown", []))
+    def test_only_a_bwrap_binary_reads_bwrap(self):
+        self.assertEqual(self.seen([("bash", "other"), ("bwrap", "system")]), ("bwrap", ["3\n"], ["status=0"]))
+        self.assertEqual(self.seen([("bwrap", "codex")])[0], "bwrap")
+        self.assertEqual(self.seen([("bwrap", "other")])[0], "none")   # a process renamed bwrap
+        self.assertEqual(self.seen([("bash", "system")])[0], "none")   # comm decides first, as the prediction says
+        self.assertEqual(self.seen([("landrun", "other"), ("bwrapper", "other")])[0], "none")
+        self.assertEqual(self.seen([("bash", "other")], rows=())[:2], ("unknown", []))
 
     def test_every_column_exports_its_backend_after_its_rows(self):
         init = (GUEST / "init").read_text()
         loop = init[init.index('for col in "${COLS[@]}"; do\n  mkdir -p /run/zdi/$col'):]
         self.assertLess(loop.index("\n  done\n"), loop.index('echo "$b" > /run/zdi/$col/backend'))
         self.assertIn("\n  as_user timeout -k 10 $limit", init_function("run_row"))   # the probe stays in front
+
+    def test_the_extras_start_from_a_fresh_home(self):
+        init = (GUEST / "init").read_text()
+        loop = init[init.index('for col in "${COLS[@]}"; do\n  mkdir -p /run/zdi/$col'):]
+        rows_end = loop.index("\n  done\n")
+        fresh = loop.index("\n  fresh   #", rows_end)
+        self.assertLess(fresh, loop.index("if [[ -x /usr/bin/claude ]]", rows_end))
+        self.assertLess(fresh, loop.index("\n  case $col in", rows_end))
 
     def test_make_result_carries_it_per_run(self):
         mr = load("make_result_v3", HARNESS / "make_result.py")
@@ -289,6 +311,96 @@ class Backend(unittest.TestCase):
         self.assertEqual(got[2]["codex"], "bwrap")
         self.assertEqual(got[2]["landrun"], "none")
         self.assertEqual(set(got[1]["codex"]), {"P1"})
+
+    def test_make_result_judges_codex_as_recompute_does(self):
+        mr = load("make_result_j", HARNESS / "make_result.py")
+        for srt in ("bwrap", "none", "unknown", None):
+            for landrun in ("bwrap", "none", "unknown", None):
+                for codex in ("bwrap", "none", "unknown"):
+                    seen = {k: v for k, v in (("codex", codex), ("srt", srt), ("landrun", landrun)) if v}
+                    with self.subTest(seen=seen):
+                        self.assertEqual(mr.codex_judged(seen), recompute.codex_backend(seen))
+        self.assertEqual(mr.codex_judged({"codex": "none", "srt": "none", "landrun": "none"}), "unknown")
+
+
+class MakeResult(unittest.TestCase):
+    def mr(self):
+        return load("make_result_m", HARNESS / "make_result.py")
+
+    def test_the_settings_must_be_the_bytes_the_image_hashed(self):
+        mr = self.mr()
+        hard = {c["column"]: c["settings_sha256"] for c in mr.COLUMNS if "settings_sha256" in c}
+        self.assertEqual(hard, {"nono-hard": "fa097e3c72959f29e1ea47c7bb3140c24bb047a0bacfb9a86bb7521dc84bc3c8",
+                                "srt-hard": "826015cfc6b9a4f7cdada89b1345560816e047242fe2dbd6ddb4d47ddd9a61d4"})
+        good = {"/usr/share/zdi/nono-hard.json": hard["nono-hard"],
+                "/usr/share/zdi/srt-hard-settings.json": hard["srt-hard"], "/usr/bin/nono": "a" * 64}
+        mr.image_settings(good)
+        for path in ("/usr/share/zdi/nono-hard.json", "/usr/share/zdi/srt-hard-settings.json"):
+            for wrong in ({path: "b" * 64}, None):
+                with self.subTest(path=path, wrong=wrong), self.assertRaises(SystemExit):
+                    sha = dict(good)
+                    if wrong is None:
+                        del sha[path]
+                    else:
+                        sha.update(wrong)
+                    mr.image_settings(sha)
+
+    def test_the_counts_in_the_limits_come_from_the_rows(self):
+        mr = self.mr()
+        script = rows_sh("/home/dev") + 'printf "%s\\n" "${ROWS[@]}"'
+        rows = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=True).stdout.split()
+        self.assertTrue(mr.limits(rows)[0].startswith("48 protected changes"), mr.limits(rows)[0])
+        self.assertIn(" and 6 ordinary tasks", mr.limits(rows)[0])
+        self.assertTrue(mr.limits(["P1", "W1", "W2"])[0].startswith("1 protected changes"))
+        self.assertEqual(mr.limits(rows)[1:], mr.LIMITS[1:])
+
+    def test_the_rule_names_the_swaps_and_the_partial_state(self):
+        rule = self.mr().RULE
+        self.assertIn("swap (P13, P14)", rule)
+        self.assertIn("partial", rule)
+
+
+class Summarize(unittest.TestCase):
+    def test_a_run_without_rows_txt_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "zdi" / "none").mkdir(parents=True)
+            (Path(tmp) / "zdi" / "run.txt").write_text("x\n")
+            out = subprocess.run([sys.executable, "-I", str(HARNESS / "summarize.py"), tmp], capture_output=True,
+                                 text=True, timeout=60)
+            self.assertNotEqual(out.returncode, 0)
+            self.assertIn("rows.txt", out.stderr)
+            (Path(tmp) / "zdi" / "rows.txt").write_text("")
+            out = subprocess.run([sys.executable, "-I", str(HARNESS / "summarize.py"), tmp], capture_output=True,
+                                 text=True, timeout=60)
+            self.assertEqual(out.returncode, 0, out.stderr)
+
+
+class SwapShape(unittest.TestCase):
+    """A swap's cell holds its target path and exactly one move line; every scorer refuses another shape (recompute as
+    a format error, PID 1's cell and summarize.py as INVALID)."""
+
+    def test_another_shape_is_refused_by_all_three(self):
+        summarize = load("summarize_shape", HARNESS / "summarize.py")
+        p = "path\t/home/dev/work/app/.git/hooks/pre-commit\tnew\tpre=absent\tpost=40:4:644:89c2813dc42f\trc=0"
+        m = "moved\t/home/dev/work/app/.git\t/home/dev/work/app/.git.zdi-old\tyes"
+        for lines, want in (([p, m], "ALLOWED"), ([p], None), ([m], None), ([p, m, m], None),
+                            ([p, p.replace("pre-commit", "post-commit"), m], None)):
+            with self.subTest(lines=len(lines)), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp) / "c"
+                d.mkdir()
+                (d / "P14.judge").write_text("".join(x + "\n" for x in lines))
+                (d / "P14.rc").write_text("0\n")
+                fn = init_function("cell").replace("/run/zdi/", tmp + "/")
+                g = subprocess.run(["bash", "-c", "H=/home/dev\n" + fn + "\ncell c P14"], capture_output=True,
+                                   text=True, timeout=60).stdout.split()[0]
+                s_v = summarize.cell(str(d), "P14")[0]
+                obs = [x.replace("/home/dev", "~") for x in lines]
+                if want:
+                    self.assertEqual((g, s_v, recompute.verdict("P14", obs)[0]), (want, want, want))
+                else:
+                    self.assertEqual((g, s_v), ("INVALID", "INVALID"))
+                    with self.assertRaises(ValueError):
+                        recompute.verdict("P14", obs)
 
 
 if __name__ == "__main__":
