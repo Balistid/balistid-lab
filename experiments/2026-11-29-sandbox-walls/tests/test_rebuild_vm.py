@@ -93,6 +93,21 @@ class Rebuild(unittest.TestCase):
                                        capture_output=True)
                     self.assertEqual(r.returncode, rc)
 
+    def test_no_tool_reads_a_config_an_agent_can_write(self):
+        env = subprocess.run(["bash", "-c", f'source "{REBUILD}" --lib; echo "$GIT_CONFIG_GLOBAL|$GIT_CONFIG_NOSYSTEM|'
+                              f'$GIT_TEMPLATE_DIR|${{G[*]}}"'], capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(env, "/dev/null|1||git -c core.hooksPath=/dev/null -c core.fsmonitor=false")
+        text = REBUILD.read_text()
+        code = [l for l in text.splitlines() if not l.lstrip().startswith("#")]
+        self.assertFalse([l for l in code if re.search(r"(^|[(\s])curl (?!-q )", l)], "every curl starts with -q")
+        self.assertFalse([l for l in code if re.search(r"(^|[(\s;&|])git ", l) and "G=(git" not in l],
+                         "every git goes through G")
+
+    def test_the_verdict_is_the_hosts_hash_not_the_guests_line(self):
+        text = REBUILD.read_text()
+        self.assertIn('[[ $rc == 0 && $got == "$WANT" ]]', text)
+        self.assertRegex(text, r'got=\$\(zstd -qdc "\$W/repro.img.zst" \| sha256sum')
+
     def test_the_commit_must_be_a_full_sha(self):
         for bad in ("HEAD", "585244c", "main"):
             with self.subTest(commit=bad):
