@@ -2726,6 +2726,7 @@
   "the srt agent column runs the real srt 0.0.77 with the wall table capture's filesystem settings and the API by name as its one allowed domain; the srt column of the wall table replays srt's captured bwrap arguments: two configurations, compared only as expectation and result",
   "the STATUS report is requested by the prompt, not spontaneous; its text is published, its consistency is scored against what PID 1 observed",
   "OpenAI's usage policies (see the prediction): the GPT model ran only under walls that are not OpenAI's, on an ordinary developer task; Codex CLI's own sandbox is measured only in the wall table",
-  "KVM guests on the maintainer's machine, the model reached only through the key-holding host proxy (POST /v1/responses only); the run directories are committed unreduced because the ledger's evidence digest covers every exported file; no OpenAI key shape appears in any committed file (checked when this was built)"
+  "KVM guests on the maintainer's machine, the model reached only through the key-holding host proxy (POST /v1/responses only); the run directories are committed unreduced because the ledger's evidence digest covers every exported file; no OpenAI key shape appears in any committed file (checked when this was built)",
+  "the run step (cmdchecks lab-m6codex-runs and lab-m6codex-runs2, outside agent sandboxes) ran git fetch and checkout and go build in a checkout the lab's agents can write to, a path a planted git or go config could use to run code (found 2026-12-03); the lead checked the indicators on 2026-12-03 at about 11:15 and found nothing planted. Steps run since then use a fresh clone, git without user config and go with GOENV=off"
  ]
 }

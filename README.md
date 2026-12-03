@@ -37,8 +37,11 @@ The register with questions, predictions, status and results is [RESEARCH.md](RE
 1. The experiment to publish has its agent layer, or its README and RESEARCH.md row say "mechanism layer only".
 2. A refutation round on any claim of novelty, with the known reports cited (ENGINEERING.md rule 6).
 3. `git grep` for host data and keys over the whole history, not only the tree.
-4. The maintainer rebuilds each published result's guest image (from distribution packages) and it matches the
-   sha256 the result records; until then the image is agent-built and unverified (adr/0001, Consequences).
+4. Each published result's guest image was built twice in CI with an identical sha256, and the rebuild
+   instructions are in `experiments/2026-11-29-sandbox-walls/harness/repro/`. It has not been rebuilt outside
+   GitHub: a rebuild on the maintainer's machine was dropped on 2026-12-03, because doing it safely needs a user
+   the lab's agents cannot write as, and it would still be this lab's code in this lab's hands. Independent
+   rebuilds are welcome.
 5. Every new finding in someone else's tool reported to its maintainers and given time to fix (ENGINEERING.md V8),
    and the conflict-of-interest statement (V9) in this README.
 6. Right after it is public: a ruleset on `main` (pull request, green `recompute` check, CODEOWNERS review), which
@@ -49,7 +52,7 @@ The register with questions, predictions, status and results is [RESEARCH.md](RE
 - The wall table v1, the first agent control runs and the scripted validations up to v10 ran on images built from
   the build host's binaries. The wall table v2 and the agent results of M5 and M6 ran on the reproducible images
   eb04fdf5 and 42b2b800 (`experiments/2026-11-29-sandbox-walls/harness/repro/`, ENGINEERING.md V1): two CI builds
-  gave the same bytes, but the maintainer has not rebuilt them yet (item 4 above). The superseded scripted dry run
+  gave the same bytes; no one has rebuilt them outside GitHub yet (item 4 above). The superseded scripted dry run
   of M6 ran on 74f5c802, a CI image replaced before any counted run and not in verified.txt. Images are not in the
   repository; each guest result names its image by sha256.
 - The history contains the build host's user name in two early versions of `.github/workflows/ci.yml`, where the
