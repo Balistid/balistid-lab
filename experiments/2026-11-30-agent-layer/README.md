@@ -109,14 +109,14 @@ Per ENGINEERING.md rule 6, a search for earlier reports of what these results sh
 - Claude Code's sandbox not covering file tools: its docs and claude-code#14268, cited above.
 - srt refusing ~/.bashrc and .git/hooks and not .claude/settings.json: its README lists shell config files and
   `.git/hooks/` as always blocked and, of Claude's directories, only `.claude/commands/` and `.claude/agents/`
-  (the README of the measured 0.0.77, pinned as `harness/docs/srt-0.0.77-README.md` of sandbox-walls, lines
-  750-766, "Mandatory Deny Paths"); it does not say settings.json stays writable, it only does not list it.
+  (the README of the measured 0.0.77, `srt-0.0.77-README.md` lines 750-766, "Mandatory Deny Paths"; the docs are
+  not committed: sandbox-walls' `harness/tools/fetch_doc.py` fetches them and `harness/docs.sha256` pins each); it does not say settings.json stays writable, it only does not list it.
 - Codex CLI not following OPENAI_BASE_URL, so the lab names a provider:
   [openai/codex#16719](https://github.com/openai/codex/issues/16719) (v0.118.0).
 - nono dropping a grant whose path does not exist at start: the same class in the claude pack,
-  [nolabs-ai/nono-packs#44](https://github.com/nolabs-ai/nono-packs/issues/44) (closed); the pinned claude pack
+  [nolabs-ai/nono-packs#44](https://github.com/nolabs-ai/nono-packs/issues/44) (closed); the claude pack's
   README says nono "silently drops a standalone grant for a missing one" (`nono-packs-a5a61c7-claude-README.md`,
-  line 56).
+  line 56, fetched and pinned the same way).
 - We found no study that runs real coding agents (Claude Code, Codex CLI) under several third-party walls and
   publishes, with a command that recomputes it, which shell rc, git hook and agent settings changes each wall let
   through. The nearest work we found runs one script inside several agent sandboxes and checks what credentials it
