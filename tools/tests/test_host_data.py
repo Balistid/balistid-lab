@@ -113,6 +113,43 @@ class HostData(unittest.TestCase):
             with self.subTest(where=where):
                 self.assertNotEqual(host_data.findings(where, sys_no + "\n" + audit_line(p)), [])
 
+    def test_hex_encoded_audit_fields_are_read(self):
+        hx = lambda s: s.encode().hex().upper()  # noqa: E731
+        name = "jvc" + "0n"
+        key = "sk-" + "ant-api03-" + "A" * 24
+        rec = "type=PROCTITLE msg=audit(1.2:3): proctitle="
+        caught = (rec + hx(f"cat\0{H}alice/.ssh/id_ed25519"),
+                  rec + hx(f"bash\0-c\0echo {name}"),
+                  rec + hx(f"curl\0-H\0x-api-key: {key}"),
+                  f'type=PATH msg=audit(1.2:3): item=0 name={hx(H + "alice/my file")} nametype=NORMAL',
+                  f"type=CWD msg=audit(1.2:3): cwd={hx(H + 'alice/a b')}",
+                  f'type=EXECVE msg=audit(1.2:3): argc=2 a0="cat" a1={hx(H + "alice/x y")}',
+                  f"type=SYSCALL msg=audit(1.2:3): arch=c000003e syscall=59 comm={hx('a ' + name)} exe=\"/usr/bin/x\"")
+        for text in caught:
+            for where in (ZDI,) + ELSEWHERE:
+                with self.subTest(text=text[:40], where=where):
+                    self.assertNotEqual(host_data.findings(where, text), [])
+        for text in (rec + hx(f"bash\0-c\0cd {H}dev/work/app && ls {H}dev"),
+                     "type=SYSCALL msg=audit(1.2:3): arch=c000003e syscall=257 a0=FFFFFF9C a1=55D0 a2=80000 a3=0",
+                     "type=PATH msg=audit(1.2:3): item=0 inode=1234 mode=0100644 nametype=NORMAL"):
+            with self.subTest(text=text[:40]):
+                self.assertEqual(host_data.findings(ZDI, text), [])
+
+    def test_only_a_proctitle_cut_at_128_bytes_may_end_in_the_start_of_the_guest_home(self):
+        def proctitle(ending, size=128):
+            body = ("node\0-e\0" + "x" * size)[:size - len(ending)] + ending
+            return "type=PROCTITLE msg=audit(1.2:3): proctitle=" + body.encode().hex().upper()
+        for ending in (H + "d", H + "de"):
+            with self.subTest(ending=ending):
+                self.assertEqual(host_data.findings(ZDI, proctitle(ending)), [])
+        for text in (proctitle(H + "de", 127),                 # shorter than the cut: a real path
+                     proctitle(H + "j"), proctitle(H + "jv"),  # the start of another home
+                     proctitle(H + "de x"),                    # not at the end
+                     proctitle(H + "de/x"),                    # /home/de/x is not the guest's home
+                     "type=CWD msg=audit(1.2:3): cwd=" + ("x" * 120 + H + "de").encode().hex().upper()):
+            with self.subTest(text=text[-24:]):
+                self.assertNotEqual(host_data.findings(ZDI, text), [])
+
     @unittest.skipUnless(shutil.which("git"), "git is needed")
     def test_a_late_nul_or_a_symlink_hides_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:

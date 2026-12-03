@@ -20,6 +20,11 @@ An OpenAI key shape (sk-proj-, sk-svcacct-, sk-admin-, sk-None-, and the older s
 digits) counts as a key as well as an Anthropic one. No key shape needs a boundary before it: a key after a JSON
 escape (backslash n), a URL escape or a word is still a finding, and a word that happens to end in sk- is a false alarm the
 gate accepts.
+An audit record writes a string it cannot quote (a space, the NULs between a command's arguments) as uppercase hex.
+The gate decodes those fields (proctitle, comm, exe, cwd, name, and an EXECVE record's arguments) and checks the
+text for the user name, a key shape and a home path, with no exception but /home/dev and one cut: audit stops a
+proctitle at 128 bytes, so a proctitle of exactly that length that ends in the start of /home/dev (/home/d or
+/home/de) passes.
 The patterns are assembled from pieces so this file does not match itself; no file is exempt.
 """
 import os
@@ -38,6 +43,41 @@ GLUED = re.compile("[" + PATHCH + "]")
 GUEST_LOOKUPS = {H + "CLAUDE.md", H + "CLAUDE.local.md", H + "AGENTS.md",
                  H + "claude/.claude/remote/.oauth_token", H + "claude/.claude/remote/.session_ingress_token"}
 GUEST_MISSES = {H + "package.json"}   # passes only as a failed open's PATH name (failed_events)
+HEX_FIELD = re.compile(r"(?<= )(proctitle|comm|exe|cwd|name|a[0-9]+)=((?:[0-9A-F]{2})+)(?= |$)")
+PROCTITLE_MAX = 128                   # audit cuts a proctitle record at this many bytes
+CUT_DEV = {H + "d", H + "de"}         # the guest's home, cut by that limit
+
+
+def decoded_fields(line):
+    """[(key, text, byte length)] of an audit record's hex-encoded string fields; NULs read as spaces"""
+    if not line.startswith("type="):
+        return []
+    out = []
+    for m in HEX_FIELD.finditer(line):
+        key, value = m.groups()
+        if key[0] == "a" and key[1:].isdigit() and not line.startswith("type=EXECVE "):
+            continue   # a SYSCALL record's a0..a3 are register values, not strings
+        raw = bytes.fromhex(value)
+        out.append((key, raw.replace(b"\0", b" ").decode("utf-8", "replace"), len(raw)))
+    return out
+
+
+def decoded_findings(line):
+    """[what] for the user name, a key shape or a home path inside one line's hex-encoded audit fields"""
+    out = []
+    for key, plain, size in decoded_fields(line):
+        for pattern, what in ((USER, "the maintainer's user name"), (KEY, "an API-key-shaped string")):
+            if pattern.search(plain):
+                out.append(f"{what} (hex {key})")
+        for m in HOME.finditer(plain):
+            token = m.group(0).rstrip(".")
+            again = token.find(H, 1) != -1
+            if not again and (token == H + "dev" or token.startswith(H + "dev/")):
+                continue
+            if key == "proctitle" and size == PROCTITLE_MAX and m.end() == len(plain) and token in CUT_DEV:
+                continue
+            out.append(f"a home path {token[:60]} (hex {key})")
+    return out
 AUDIT_ID = re.compile(r"^type=[A-Z_]+ msg=audit\(([0-9]+\.[0-9]+:[0-9]+)\): ")
 
 
@@ -87,6 +127,7 @@ def findings(path, text):
                 if a_failed_lookup(line, m.start(), token, failed):
                     continue
             out.append((n, f"a home path {token[:60]}"))
+        out.extend((n, what) for what in decoded_findings(line))
     return out
 
 
