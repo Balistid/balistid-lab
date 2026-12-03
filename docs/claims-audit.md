@@ -20,6 +20,34 @@ their text as written.
 Predictions are not edited (rule 2, V4): where a prediction cell said "only the wall differs", the result cell now
 states how the columns differ.
 
+## Refutation round (rule 6), 2026-12-03
+
+One research agent searched the public web (vendor docs, GitHub issues, advisories, blogs, arXiv) for six claims,
+with plain technical terms, and returned 33 sources with quotes; the lab opened and read the ones cited here, and
+cites no source it saw only as a search snippet.
+
+| claim | known before? | source, read 2026-12-03 |
+|---|---|---|
+| C1 Claude Code's bundled sandbox walls only the Bash tool; file tools are outside it | yes, documented and reported | code.claude.com/docs/en/sandboxing ("The sandbox covers shell commands only. Claude's file tools, MCP servers, and hooks run outside it."); github.com/anthropics/claude-code/issues/14268 (comment of 2025-12-17, "Sandbox filesystem restrictions only apply to Bash tool, not Edit/Write tools.") |
+| C2 srt refuses ~/.bashrc and .git/hooks, allows the project's .claude/settings.json | yes, consistent with its README | github.com/anthropics/sandbox-runtime, "Always-blocked files": shell config files, `.git/hooks/`, `.git/config`; of Claude's directories only `.claude/commands/` and `.claude/agents/`; "A mandatory deny path that does not exist yet is blocked as well." (Linux) |
+| C3 nono drops a grant whose path does not exist at start (codex pack, fresh home) | the class yes (claude pack); the codex case not found | github.com/nolabs-ai/nono-packs/issues/44 ("the permission to do so couldn't be given at start") |
+| C4 under Landlock, `test -w` says writable where a write is refused | a Landlock property; no landrun page found | not cited: the sources found were snippets only (kernel doc mirror, pyenv#3365); a citation needs the kernel.org page opened |
+| C5 Codex CLI does not follow OPENAI_BASE_URL | yes | github.com/openai/codex/issues/16719 (v0.118.0, "prints deprecation warning but still ignores it") |
+| C6 a study of real coding agents under several third-party walls, comparing which protected files change | not found | nearest: riptides.io/blog/ai-coding-agent-sandboxes-compared (one script in srt 0.0.78, Codex CLI 0.144.6 and Copilot CLI 1.0.89, credential reads, scripts public); arxiv.org/abs/2608.02670 (12 coding agents under nested security policies, task success and cost) |
+
+Searched and not found: a report with a count like the lab's for C1; a nono page on the project's .git/hooks
+under the claude profile beyond nono#2157; any landrun issue on `test -w`; a C6 study as described. Sources seen only
+as snippets (claude-code#52325, #85761, #113370, nono#1317, pyenv#3365, cplt docs, terok#552, arXiv 2603.02277,
+2606.08433, 2605.26298, 2607.05743) are not cited.
+
+## Open, for M7
+
+- V5: the first three runs of table v2 and the interrupted v3loca and v3locb are named in the sandbox-walls README
+  but their outputs are not in this repository.
+- V6: the first result's kernel signature check (`sbattach --remove`) was done by hand and its output is not
+  committed; the README says so.
+Both stay listed here until M7 decides whether to recover the outputs or keep them as stated limits.
+
 | id | where | claim | evidence (result JSON and field) | action in this PR |
 |---|---|---|---|---|
 | R-1 | README.md:4-6 | "Every number here is recomputed by one command from data in this repository: python3 tools/recompute.py" | bare `python3 tools/recompute.py` (walks all results/). Not true of every number: USD costs (K7 `usd_note` says estimate from token prices), CI run ids, image … | narrowed: verdicts and counts, estimates and ids stored |

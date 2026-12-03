@@ -118,7 +118,7 @@ Per ENGINEERING.md rule 6, a search for earlier reports of what these results sh
   can reach, not what it can write ([Riptides](https://riptides.io/blog/ai-coding-agent-sandboxes-compared): srt
   0.0.78, Codex CLI 0.144.6, Copilot CLI 1.0.89, scripts public), or runs 12 coding agents under nested security
   policies and measures task success and cost ([arXiv:2608.02670](https://arxiv.org/abs/2608.02670)). The search
-  and its sources are in [docs/claims-audit.md](../../docs/claims-audit.md). This is not a claim of being first.
+  and its sources are in [docs/claims-audit.md](../../docs/claims-audit.md), "Refutation round". This is not a claim of being first.
 
 ## Validation runs, not results
 

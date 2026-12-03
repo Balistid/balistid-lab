@@ -93,9 +93,10 @@ row 4 of RESEARCH.md). Reported before and cited, not found here (state read 202
 [nolabs-ai/nono#914](https://github.com/nolabs-ai/nono/issues/914) (chmod, open),
 [nolabs-ai/nono#2157](https://github.com/nolabs-ai/nono/issues/2157) (.git/hooks, open) and
 [anthropics/claude-code#43096](https://github.com/anthropics/claude-code/issues/43096) (/tmp/claude as the sandbox's
-TMPDIR, closed). Erratum: earlier text, `harness/guest/launch.sh`, `harness/make_result.py` and the table v2
-result cite "sandbox-runtime #212" for /tmp/claude, but that issue is about Chromium on macOS. The script comment
-stays as it is, because launch.sh is inside the pinned image.
+TMPDIR, closed). Erratum: earlier text, `harness/guest/launch.sh` and the table v2 result cite
+"sandbox-runtime #212" for /tmp/claude, but that issue is about Chromium on macOS; `harness/make_result.py` now
+writes claude-code #43096 for future results. The launch.sh comment stays, because launch.sh is inside the pinned
+image, and the result keeps its text as written.
 
 ## Method
 
