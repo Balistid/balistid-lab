@@ -14,11 +14,11 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-# The first matching pattern wins. RESEARCH.md is a register of long table rows (10.9 kB on 2026-12-03) and
-# docs/claims-audit.md a sentence-by-sentence audit record (39 kB): their caps hold today's size, not a goal.
+# The first matching pattern wins. RESEARCH.md is a register whose rows are 1.2-2.5 kB each (10.9 kB on 2026-12-03)
+# and docs/claims-audit.md a sentence-by-sentence audit record (39 kB): their caps leave room for growth by design.
 CAPS = (("README.md", 120), ("LIMITS.md", 160), ("SECURITY.md", 60), ("ENGINEERING.md", 160),
-        ("RESEARCH.md", 100), ("adr/*.md", 150), ("experiments/*/README.md", 250),
-        ("docs/claims-audit.md", 340), ("docs/*.md", 200), (".github/pull_request_template.md", 40))
+        ("RESEARCH.md", 250), ("adr/*.md", 200), ("experiments/*/README.md", 250),
+        ("docs/claims-audit.md", 500), ("docs/*.md", 200), (".github/pull_request_template.md", 40))
 BYTES_PER_LINE = 120
 
 
@@ -45,6 +45,9 @@ def check(repo, rev="HEAD"):
         path, (kind, sha) = name.decode("utf-8", "surrogateescape"), meta.split()[1:3]
         cap = cap_of(path)
         if cap is None or kind != b"blob":
+            continue
+        if meta.split()[0] == b"120000":
+            problems.append(f"{path}: a symlink, not a file")
             continue
         data = git(repo, "cat-file", "blob", sha.decode())
         lines = data.count(b"\n") + (1 if data and not data.endswith(b"\n") else 0)

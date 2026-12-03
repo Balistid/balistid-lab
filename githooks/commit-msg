@@ -1,3 +1,5 @@
 #!/bin/sh
-# Opt in with: git config core.hooksPath githooks
+# Only for an agent worktree inside the sandbox, enabled per process by the agent's launcher:
+#   GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=githooks
+# Never `git config core.hooksPath`: it writes the shared .git/config and every checkout would run agent-written hooks.
 exec python3 -I "$(git rev-parse --show-toplevel)/tools/commit_lint.py" --message-file "$1"

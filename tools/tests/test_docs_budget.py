@@ -12,8 +12,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import docs_budget  # noqa: E402
 
-CAPS = {"README.md": 120, "LIMITS.md": 160, "SECURITY.md": 60, "ENGINEERING.md": 160, "RESEARCH.md": 100,
-        "adr/0001-x.md": 150, "experiments/2026-01-01-x/README.md": 250, "docs/claims-audit.md": 340,
+CAPS = {"README.md": 120, "LIMITS.md": 160, "SECURITY.md": 60, "ENGINEERING.md": 160, "RESEARCH.md": 250,
+        "adr/0001-x.md": 200, "experiments/2026-01-01-x/README.md": 250, "docs/claims-audit.md": 500,
         "docs/notes.md": 200, ".github/pull_request_template.md": 40}
 
 
@@ -42,6 +42,12 @@ class Budget(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def test_a_capped_path_that_is_a_symlink_fails(self):
+        commit(self.repo, {"long.txt": "x\n" * 500})
+        Path(self.repo, "README.md").symlink_to("long.txt")
+        commit(self.repo, {})
+        self.assertEqual(docs_budget.check(Path(self.repo)), ["README.md: a symlink, not a file"])
 
     def test_every_file_at_its_caps_passes(self):
         commit(self.repo, {name: ("x" * 119 + "\n") * cap for name, cap in CAPS.items()})

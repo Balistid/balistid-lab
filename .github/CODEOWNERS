@@ -5,8 +5,5 @@
 /LICENSE @Jvc0n
 /.github/ @Jvc0n
 /tools/ @Jvc0n
-/tools/commit_lint.py @Jvc0n
-/tools/docs_budget.py @Jvc0n
-/tools/repo_map.py @Jvc0n
 /githooks/ @Jvc0n
 /experiments/2026-11-29-sandbox-walls/harness/repro/ @Jvc0n

@@ -28,8 +28,8 @@ jobs:
         run: python3 -I tools/host_data.py
 
   commit-lint:
-    # main's history before this job carries trailers the lint rejects, so only a pull request's commits are linted
-    if: github.event_name == 'pull_request'
+    # main's history before this job carries trailers the lint rejects (LIMITS.md), so only new commits are linted:
+    # a pull request's base..head, and on a push to main the pushed range (after the fact, but it shows)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -38,10 +38,19 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Lint every commit of the pull request (ENGINEERING.md rule 8)
+        if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 -I tools/commit_lint.py --range "$BASE_SHA..$HEAD_SHA"
+      - name: Lint every commit pushed to main (ENGINEERING.md rule 8)
+        if: github.event_name == 'push'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          case "$BEFORE_SHA" in *[!0]*) ;; *) echo "no earlier main to compare with"; exit 1 ;; esac
+          python3 -I tools/commit_lint.py --range "$BEFORE_SHA..$AFTER_SHA"
 
   docs:
     runs-on: ubuntu-24.04
