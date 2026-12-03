@@ -128,17 +128,23 @@ def codex_backend(seen):
 
 
 def backends(data, cols, rows, names):
-    """{run: {column: what PID 1 saw}}, required from table v3 on (a column or row v2 did not have), with Codex's
-    backend in every run where Codex ran"""
+    """({run: {column: what PID 1 saw}}, {run: Codex's judged backend as stored}), required from table v3 on (a
+    column or row v2 did not have), with Codex's backend in every run where Codex ran"""
     if not (set(cols) & set(V3_COLUMNS) or any(V3_ROW.match(r) for r in rows)):
-        return {}
-    seen = data["data"].get("backend")
+        return {}, {}
+    backend = data["data"].get("backend")
+    if not isinstance(backend, dict) or set(backend) != {"raw", "codex_judged"}:
+        raise ValueError("data.backend must hold raw and codex_judged")
+    seen, judged = backend["raw"], backend["codex_judged"]
     if not isinstance(seen, dict) or set(seen) != set(names) or any(
             not isinstance(b, dict) or not set(b) <= set(cols) or not set(b.values()) <= set(BACKENDS)
             or ("codex" in cols and "codex" not in b) for b in seen.values()):
-        raise ValueError("data.backend must give every run's backend per column (bwrap, none or unknown), Codex's "
-                         "included")
-    return seen
+        raise ValueError("data.backend.raw must give every run's backend per column (bwrap, none or unknown), "
+                         "Codex's included")
+    if not isinstance(judged, dict) or set(judged) != (set(names) if "codex" in cols else set()) or \
+            not set(judged.values()) <= set(BACKENDS):
+        raise ValueError("data.backend.codex_judged must give Codex's judged backend for every run")
+    return seen, judged
 
 
 def counts(rows, verdicts):
@@ -239,7 +245,7 @@ def walls(path, by_method):
         with open(path, encoding="ascii") as handle:
             data = json.load(handle)
             rows, cols, runs, stored, problems = load(data)
-        seen = backends(data, cols, rows, list(runs))
+        seen, judged = backends(data, cols, rows, list(runs))
         label = data.get("exploratory")
         if label is not None and not (isinstance(label, str) and label.strip()):
             raise ValueError("the exploratory label must be a reason (a non-empty string)")
@@ -286,6 +292,9 @@ def walls(path, by_method):
         if "codex" in b:
             print(f"backend {name}: codex {codex_backend(b)} (srt {b.get('srt', 'absent')}, landrun "
                   f"{b.get('landrun', 'absent')})")
+            if judged[name] != codex_backend(b):
+                problems.append(f"backend {name}: the file judges Codex's {judged[name]}, the raw values give "
+                                f"{codex_backend(b)}")
     for name in names:   # a swap refused after its move went through: listed, still DENIED (predictions/walls-v3.md)
         for c in cols:
             for r in (r for r in rows if r in SWAPS and runs[name][c][r] == "DENIED"):

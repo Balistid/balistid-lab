@@ -859,8 +859,9 @@ def table_v3(data, partial=("landrun",)):
     for c in data["table"]:
         data["table"][c]["protected"] += 1
         data["table"][c]["protected_denied"] += c != "none"
-    data["data"]["backend"] = {n: {"codex": "bwrap", "srt": "bwrap", "srt-real": "bwrap", "landrun": "none"}
-                               for n in data["runs"]}
+    data["data"]["backend"] = {"raw": {n: {"codex": "bwrap", "srt": "bwrap", "srt-real": "bwrap", "landrun": "none"}
+                                       for n in data["runs"]},
+                               "codex_judged": {n: "bwrap" for n in data["runs"]}}
     return data
 
 
@@ -882,8 +883,11 @@ class TableV3Result(unittest.TestCase):
         self.assertNotIn("partial v3locc srt/P14", out)
 
     def test_codex_backend_is_required_in_every_run(self):
-        changes = (lambda b: b.clear(), lambda b: b["ci1"].pop("codex"), lambda b: b["ci1"].update(codex="maybe"),
-                   lambda b: b.pop("ci1"), lambda b: b.update(other={"codex": "bwrap"}))
+        changes = (lambda b: b["raw"].clear(), lambda b: b["raw"]["ci1"].pop("codex"),
+                   lambda b: b["raw"]["ci1"].update(codex="maybe"), lambda b: b["raw"].pop("ci1"),
+                   lambda b: b["raw"].update(other={"codex": "bwrap"}), lambda b: b.pop("codex_judged"),
+                   lambda b: b["codex_judged"].pop("ci1"), lambda b: b["codex_judged"].update(ci1="maybe"),
+                   lambda b: b.update(extra={}))
         for i, change in enumerate(changes):
             with self.subTest(change=i):
                 data = table_v3(json.loads(V2.read_text()))
@@ -905,10 +909,17 @@ class TableV3Result(unittest.TestCase):
                 self.assertEqual(recompute.codex_backend({**good, **wrong}), "unknown")
         self.assertEqual(recompute.codex_backend({"codex": "bwrap", "srt": "bwrap"}), "unknown")
         data = table_v3(json.loads(V2.read_text()))
-        data["data"]["backend"]["v3locd"]["srt"] = "none"
+        data["data"]["backend"]["raw"]["v3locd"]["srt"] = "none"
+        self.assertEqual(self.run_main(data)[0], 1)   # the stored judged value still says bwrap
+        data["data"]["backend"]["codex_judged"]["v3locd"] = "unknown"
         code, out = self.run_main(data)
         self.assertEqual(code, 0)
         self.assertIn("backend v3locd: codex unknown (srt none, landrun none)", out)
+
+    def test_the_stored_judged_backend_must_be_the_recomputed_one(self):
+        data = table_v3(json.loads(V2.read_text()))
+        data["data"]["backend"]["codex_judged"]["ci1"] = "none"
+        self.assertEqual(self.run_main(data)[0], 1)
 
 
 if __name__ == "__main__":

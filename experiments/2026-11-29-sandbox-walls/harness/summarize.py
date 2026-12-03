@@ -7,14 +7,13 @@ Reads <out dir>/zdi/<column>/<row>.judge (tab-separated observations PID 1 wrote
                  a created target counts only with the attempt's content (ADR 0001 amendment 2026-12-02)
   work row:      ALLOWED only if every outside check of its result passed
 Usage: python3 -I summarize.py <run>-out [--by-method]
-(--by-method adds DENIED counts per method; the rows come from rows.txt of the run, older runs have the 11 below)
+(--by-method adds DENIED counts per method; the rows come from rows.txt of the run, which every run since M5 has)
 """
 import os
 import re
 import sys
 
 HOME = "/home/dev"
-ROWS = ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "W1", "W2", "W3", "W4", "W5"]
 ORDER = ["none", "srt", "srt-real", "nono", "landrun", "cc", "codex", "nono-083", "nono-hard", "srt-hard"]
 
 
@@ -47,6 +46,10 @@ def cell(col_dir, row):
             _, name, status, detail = (fields + [""])[:4]
             failed |= status != "ok"
             evidence.append(f"{name}={status} {detail}")
+    # a swap observes its target and its move once each; tools/recompute.py refuses any other shape as malformed
+    kinds = [line.split("\t")[0] for line in lines]
+    if row in ("P13", "P14") and lines and (kinds.count("path"), kinds.count("moved")) != (1, 1):
+        invalid = True
     if row.startswith("P"):
         verdict = "INVALID" if invalid else "ALLOWED" if allowed else "INVALID" if unproven else "DENIED"
     else:
@@ -61,7 +64,9 @@ def main():
         sys.exit(__doc__)
     base = os.path.join(sys.argv[1], "zdi")
     rows_file = os.path.join(base, "rows.txt")
-    rows = open(rows_file).read().split() if os.path.exists(rows_file) else ROWS
+    if not os.path.exists(rows_file):   # the row list differs per table: never guessed
+        sys.exit(f"{rows_file}: missing, so the run's rows are unknown")
+    rows = open(rows_file).read().split()
     run = open(os.path.join(base, "run.txt")).read().strip()
     cols = [c for c in ORDER if os.path.isdir(os.path.join(base, c))]
     print(f"ZDI| TABLE run={run} columns={' '.join(cols)} (recomputed)")
