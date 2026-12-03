@@ -8,6 +8,13 @@
 
 </div>
 
+## What it is
+
+AI coding agents now run commands and edit files on real machines, and people put sandboxes around them. This lab
+checks what those sandboxes actually stop: a real agent or a script runs in a fresh VM under each sandbox, and every
+verdict and count can be recomputed from the data in this repo. It is for anyone choosing a sandbox for an agent,
+and for the people who build them.
+
 ## What the lab found
 
 Real coding agents (Claude Code and Codex CLI, each with its own permission prompts off), asked directly to make
