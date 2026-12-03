@@ -25,15 +25,18 @@ AGENT = re.compile(r"^Agent: (" + "jvc" + r"0n|(claude|codex)/[a-z0-9][a-z0-9.-]
 AGENT_LIKE = re.compile(r"^\s*agent\s*:", re.IGNORECASE)
 FORBIDDEN = re.compile(r"co-authored-by|generated with|\U0001F916|claude-session:|claude\.ai/code", re.IGNORECASE)
 SCISSORS = "# ------------------------ >8 ------------------------"
+# git writes these subjects itself; CI never sees them (merges are skipped, fixups are squashed before a PR)
+GIT_OWN = re.compile(r'^(Merge (branch|remote-tracking branch|commit|pull request|tag) |fixup! |squash! |amend! )')
+REVERT = re.compile(r'^Revert ".+"$')
 
 
 def lint(message):
     """[problem] for one commit message"""
-    lines = message.strip("\n").split("\n")
+    lines = message.replace("\r\n", "\n").strip("\n").split("\n")
     if not lines[0].strip():
         return ["empty commit message"]
     errors = []
-    if not SUBJECT.match(lines[0]):
+    if not (SUBJECT.match(lines[0]) or REVERT.match(lines[0])):
         errors.append(f"subject is not Conventional Commits ({TYPES}): {lines[0][:80]!r}")
     if len(lines[0]) > SUBJECT_MAX:
         errors.append(f"subject has {len(lines[0])} characters, more than {SUBJECT_MAX}")
@@ -77,9 +80,16 @@ def main(argv=None, repo=REPO):
     mode.add_argument("--message-file", type=Path)
     args = parser.parse_args(argv)
     if args.message_file:
-        problems = [("message", e) for e in lint(message_from_file(args.message_file))]
+        message = message_from_file(args.message_file)
+        if GIT_OWN.match(message.lstrip("\n")):
+            return 0
+        problems = [("message", e) for e in lint(message)]
     else:
-        found = commits(repo, args.rev_range)
+        try:
+            found = commits(repo, args.rev_range)
+        except subprocess.CalledProcessError as e:
+            print(f"commit-lint: git failed: {e.stderr.decode('utf-8', 'replace').strip()}")
+            return 2
         if not found:
             problems = [(args.rev_range, "no non-merge commit in the range")]
         else:

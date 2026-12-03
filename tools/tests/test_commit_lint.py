@@ -96,6 +96,29 @@ class MessageFile(unittest.TestCase):
         text = CLEAN + "\n# Please enter the commit message.\n# Co-Authored-By: in a comment\n#\n"
         self.assertEqual(self.run_file(text), (0, ""))
 
+    def test_git_own_merge_fixup_and_squash_messages_pass_the_hook(self):
+        for text in ("Merge branch 'side'\n", "Merge remote-tracking branch 'origin/main'\n",
+                     "fixup! fix: a subject\n", "squash! docs: x\n", "amend! fix: y\n"):
+            with self.subTest(text=text):
+                self.assertEqual(self.run_file(text), (0, ""))
+        self.assertEqual(self.run_file("Merging things by hand\n")[0], 1)   # only git's own subjects
+
+    def test_a_git_revert_subject_passes_but_still_needs_its_agent_line(self):
+        self.assertEqual(commit_lint.lint('Revert "fix: a subject"\n\nThis reverts x.\n\nAgent: claude/opus-5.5'), [])
+        self.assertTrue(commit_lint.lint('Revert "fix: a subject"\n\nThis reverts x.'))
+
+    def test_crlf_line_endings_are_read_as_lines(self):
+        self.assertEqual(commit_lint.lint(CLEAN.replace("\n", "\r\n") + "\r\n"), [])
+
+    def test_a_git_failure_is_one_line_and_exit_2(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            git(tmp, "init", "-q", "-b", "main")
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = commit_lint.main(["--range", "deadbeef..HEAD"], repo=Path(tmp))
+            self.assertEqual(code, 2)
+            self.assertTrue(out.getvalue().startswith("commit-lint: git failed: "))
+
     def test_the_diff_below_the_scissors_is_ignored(self):
         text = CLEAN + "\n" + commit_lint.SCISSORS + "\n# Do not modify the line above.\ndiff --git a/x b/x\n+x\n"
         self.assertEqual(self.run_file(text)[0], 0)
