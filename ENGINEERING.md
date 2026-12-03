@@ -1,7 +1,7 @@
 # Engineering rules
 
-Binding for humans and agents. Rule IDs (1–10, V1–V10) are stable: results, ADRs and reviews cite them; 9 and 10
-were unnumbered until 2026-12-03. Where a rule links its mechanics ("how"), the linked text is part of the rule.
+Binding for humans and agents. Rule IDs (1–10, V1–V10) are stable: results, ADRs and reviews cite them, the V
+rules always with their V; 9 and 10 were unnumbered until 2026-12-03. Where a rule links its mechanics ("how"), the linked text is part of the rule.
 
 ## 1. Definition of done
 
@@ -24,6 +24,7 @@ closed, and the pull request template is filled in honestly.
 | V5 | Each registered run has a start and an end line in a ledger agents cannot write; without it a result is exploratory; invalid runs stay listed ([how](experiments/2026-11-30-agent-layer/harness/README.md)). |
 | V6 | Every claim about a measurement has the command that recomputes it, or it is struck. |
 | V7 | A claim states its bounds: tool version, settings, threat and n. Never "X is unsafe". |
+| V10 | The lab publishes a result that shows Balistid Blue worse than another tool the same way as any other result. |
 
 ## 3. Commits and pull requests
 
@@ -46,7 +47,6 @@ closed, and the pull request template is filled in honestly.
 | 10 | Every top-level path in the tree has a row in the README's repository map ([repo_map.py](tools/repo_map.py)). |
 | V8 | A finding in someone else's tool goes to its maintainers first, under their security policy, with time to fix; what is reported already is only cited. |
 | V9 | The README states the conflict of interest in one sentence: the lab belongs to the author of Balistid, which competes with the tools it measures. |
-| V10 | The lab publishes a result that shows Balistid Blue worse than another tool the same way as any other result. |
 
 ## 6. Data and secrets
 
