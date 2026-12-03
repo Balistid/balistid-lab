@@ -186,7 +186,7 @@ Then `python3 -I ../2026-11-29-sandbox-walls/harness/extract.py <run>` and `pyth
   (stated by the critic of PR 21; no run here hit a rate limit).
 - Images: the 2026-11-30 control result (lab2) and the scripted validation v10 (m5m) ran on images built from the
   build host's binaries; the results of 2026-12-02 ran on the reproducible images eb04fdf5 and 42b2b800, which the
-  maintainer has not rebuilt yet (root README, item 4).
+  no one has rebuilt outside GitHub yet (root README, item 4).
 - The audit slice A.audit is not cut where it should be. The guest image has no `seq`, so PID 1's wait for auditd to
   go quiet (`harness/guest/init`, `for _ in $(seq 1 20)`) never runs, and each slice is everything from the agent's
   start except the log's last bytes. The check of the cut let this through (fail-open).

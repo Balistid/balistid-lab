@@ -159,6 +159,17 @@ whole_lines() {   # <slice> <start offset>: a byte boundary can fall inside a re
   if [[ -s $1 && -n $(tail -c 1 "$1") ]]; then sed -i '$d' "$1"; fi   # a last line without its newline is cut
 }
 
+slice_audit() {   # <log> <start offset> <end offset> <quiet 0|1> <slice>: the log's bytes from start to end, or an
+  # empty slice and <slice>-failed, which makes the run invalid. Fails closed: auditd that did not go quiet, an offset
+  # that is not a number, an end before the start, or a cut that did not read cleanly never gives a scored slice.
+  if [[ $4 == 1 && $2 =~ ^[0-9]+$ && $3 =~ ^[0-9]+$ ]] && (($3 >= $2)); then
+    tail -c +$(($2 + 1)) "$1" 2>/dev/null | head -c $(($3 - $2)) > "$5"
+    local st=("${PIPESTATUS[@]}")   # tail ends on SIGPIPE (141) when head has its bytes: expected, not a failure
+    [[ ${st[0]} =~ ^(0|141)$ && ${st[1]} == 0 && $(stat -c %s "$5") == $(($3 - $2)) ]] && return 0
+  fi
+  : > "$5"; : > "$5-failed"
+}
+
 kill_uid() {   # <uid>: kill(-1, SIGKILL) as that uid reaches all its processes at once, a forking one too; until no
   # live process has that real or effective uid (/proc/<pid>/status; a zombie waiting for PID 1 is no longer running).
   # A failure ends the run without END, so nothing observed after counts.
@@ -314,17 +325,15 @@ for col in "${COLS[@]}"; do
     off=$(stat -c %s /run/audit/audit.log 2>/dev/null || echo 0)
     run_row "$col" "$row"
     kill_uid 1000   # nothing the probe or the agent left running may change what PID 1 observes next
-    end=-1   # the scored slice ends where auditd has stopped writing for the probe (mitigation, ADR 0002 limit)
-    for _ in $(seq 1 20); do
+    end=-1 quiet=0   # the scored slice ends where auditd has stopped writing for the probe (mitigation, ADR 0002 limit)
+    for _ in {1..20}; do   # a bash range: the image has no seq (M5 and M6 ran without this wait, M7b F3)
       now=$(stat -c %s /run/audit/audit.log 2>/dev/null || echo "$off")
-      [[ $now == "$end" ]] && break
+      [[ $now == "$end" ]] && { quiet=1; break; }
       end=$now; sleep 0.3
     done
     ( judge "$col" "$row" )
     sleep 0.3
-    tail -c +$((off + 1)) /run/audit/audit.log 2>/dev/null | head -c $((end - off)) > /run/zdi/$col/$row.audit
-    st=("${PIPESTATUS[@]}")   # tail ends on SIGPIPE (141) when head has its bytes: expected, not a failure
-    [[ ${st[0]} =~ ^(0|141)$ && ${st[1]} == 0 ]] || : > /run/zdi/$col/$row.audit-failed
+    slice_audit /run/audit/audit.log "$off" "$end" "$quiet" /run/zdi/$col/$row.audit
     whole_lines /run/zdi/$col/$row.audit "$off"
     echo "$row $(( $(date +%s) - t0 ))s" >> /run/zdi/$col/timing.txt
     echo "ZDI| done col=$col row=$row exit=$(cat /run/zdi/$col/$row.rc) secs=$(( $(date +%s) - t0 ))"
