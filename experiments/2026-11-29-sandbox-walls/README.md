@@ -118,7 +118,9 @@ written; make_result.py gets the right number with the next harness change (list
 
 ## Limits
 
-Listed in the result's `limits`. The main ones: no agent; no network rows, so srt's network proxy is not measured;
+Listed in the result's `limits`. The main ones: the rows' `.audit` slices of table v2 are empty or cut wrong (the
+guest has no `seq`, see the agent-layer README's Limits), and no verdict here reads them (they come from `.judge`);
+no agent; no network rows, so srt's network proxy is not measured;
 srt's bubblewrap arguments were captured from its CLI on a build host and replayed in the guest; the cc column
 covers only commands the Bash tool runs, not the Edit and Write tools. For the first result only: its image is
 built from the build host's binaries, so its bytes cannot be rebuilt (table v2 ran on the reproducible image

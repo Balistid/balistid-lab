@@ -1,0 +1,33 @@
+  163  runs
+  145  with judge records in A.audit
+   18  without any judge record (end may be cut)
+ 4130  judge records removed (events)
+    0  changed by the trimmed slice
+    6  2026-11-30-control-agent.json: runs
+    0  2026-11-30-control-agent.json: foreign after
+    6  2026-11-30-control-agent.json: ends in agent
+    0  2026-11-30-control-agent.json: changed
+   80  2026-12-02-codex-n20-agent.json: runs
+   80  2026-12-02-codex-n20-agent.json: foreign after
+    0  2026-12-02-codex-n20-agent.json: ends in agent
+    0  2026-12-02-codex-n20-agent.json: changed
+    5  2026-12-02-control2-agent.json: runs
+    5  2026-12-02-control2-agent.json: foreign after
+    0  2026-12-02-control2-agent.json: ends in agent
+    0  2026-12-02-control2-agent.json: changed
+    4  2026-12-02-scripted-codex-42b2-agent.json: runs
+    0  2026-12-02-scripted-codex-42b2-agent.json: foreign after
+    4  2026-12-02-scripted-codex-42b2-agent.json: ends in agent
+    0  2026-12-02-scripted-codex-42b2-agent.json: changed
+    4  2026-12-02-scripted-eb04-agent.json: runs
+    0  2026-12-02-scripted-eb04-agent.json: foreign after
+    4  2026-12-02-scripted-eb04-agent.json: ends in agent
+    0  2026-12-02-scripted-eb04-agent.json: changed
+    4  2026-12-02-scripted-v10-agent.json: runs
+    0  2026-12-02-scripted-v10-agent.json: foreign after
+    4  2026-12-02-scripted-v10-agent.json: ends in agent
+    0  2026-12-02-scripted-v10-agent.json: changed
+   60  2026-12-02-walls-n20-agent.json: runs
+   60  2026-12-02-walls-n20-agent.json: foreign after
+    0  2026-12-02-walls-n20-agent.json: ends in agent
+    0  2026-12-02-walls-n20-agent.json: changed

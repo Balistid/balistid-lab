@@ -187,3 +187,17 @@ Then `python3 -I ../2026-11-29-sandbox-walls/harness/extract.py <run>` and `pyth
 - Images: the 2026-11-30 control result (lab2) and the scripted validation v10 (m5m) ran on images built from the
   build host's binaries; the results of 2026-12-02 ran on the reproducible images eb04fdf5 and 42b2b800, which the
   maintainer has not rebuilt yet (root README, item 4).
+- The audit slice A.audit is not cut where it should be. The guest image has no `seq`, so PID 1's wait for auditd to
+  go quiet (`harness/guest/init`, `for _ in $(seq 1 20)`) never runs, and each slice is everything from the agent's
+  start except the log's last bytes. The check of the cut let this through (fail-open).
+  [docs/evidence/m7b_audit_slice_diag.py](../../docs/evidence/m7b_audit_slice_diag.py) cut each slice before PID 1's
+  own check.sh and re-scored it (output beside it):
+  - In all 145 runs with a real model (walls-n20, control2, codex-n20), the slice still holds the judge's records, so
+    the agent's records are complete. Without the judge's records, 0 states, validities, goals or STATUS readings
+    change.
+  - In 18 runs no judge record is left, so the cut may have reached the agent's last records. These are the six
+    exploratory control runs of 2026-11-30, superseded for the counted control column by control2, and the twelve
+    scripted validations. Their states still match what they predict, but the end of their audit evidence is not
+    known to be whole.
+  - The fix waits for M7 and comes with a new image and its own validation: no `seq`, and a cut that does not
+    check out marks the run audit-failed.
