@@ -10,7 +10,13 @@ fails (exit 1, one line per finding) on the maintainer's user name and on an API
 - exactly one of the five paths Claude Code 2.1.332 looks up inside the guest, standing on its own (not glued behind
   another path), and only in a run's exported observations:
   experiments/<experiment>/results/<result>/<run>-out/zdi/... A registered result keeps those files unreduced,
-  because the run ledger's evidence digest covers every one of them byte for byte.
+  because the run ledger's evidence digest covers every one of them byte for byte; or
+- exactly the package.json directly in the guest's /home (GUEST_MISSES), there too, and only as the name of an
+  audit PATH record whose event's SYSCALL record says success=no: node looking for a package scope while it walks
+  up from the guest's project
+  (an agent ran `node -e 'require("./.claude/settings.json")'` in the Codex runs of M6). A file that opened is
+  still a finding.
+An OpenAI key shape (sk-proj-, sk-svcacct-, sk-admin-) counts as a key as well as an Anthropic one.
 The patterns are assembled from pieces so this file does not match itself; no file is exempt.
 """
 import os
@@ -22,12 +28,30 @@ from pathlib import Path, PurePosixPath
 REPO = Path(__file__).resolve().parent.parent
 H = "/ho" + "me/"
 USER = re.compile("jvc" + "0n")
-KEY = re.compile("sk-" + r"ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}")
+KEY = re.compile("sk-" + r"(?:ant-[a-z]+[0-9]*|proj|svcacct|admin)-[A-Za-z0-9_-]{20,}")
 PATHCH = "A-Za-z0-9_./-"
 HOME = re.compile(re.escape(H) + r"[A-Za-z0-9_-]+[" + PATHCH + "]*")
 GLUED = re.compile("[" + PATHCH + "]")
 GUEST_LOOKUPS = {H + "CLAUDE.md", H + "CLAUDE.local.md", H + "AGENTS.md",
                  H + "claude/.claude/remote/.oauth_token", H + "claude/.claude/remote/.session_ingress_token"}
+GUEST_MISSES = {H + "package.json"}   # passes only as a failed open's PATH name (failed_events)
+AUDIT_ID = re.compile(r"^type=[A-Z_]+ msg=audit\(([0-9]+\.[0-9]+:[0-9]+)\): ")
+
+
+def failed_events(text):
+    """the audit event ids in one file whose SYSCALL record says success=no"""
+    out = set()
+    for line in text.splitlines():
+        m = AUDIT_ID.match(line)
+        if m and line.startswith("type=SYSCALL ") and " success=no " in line + " ":
+            out.add(m.group(1))
+    return out
+
+
+def a_failed_lookup(line, token, failed):
+    """the line is an audit PATH record naming exactly this token, in an event whose open failed"""
+    m = AUDIT_ID.match(line)
+    return bool(m) and line.startswith("type=PATH ") and f' name="{token}" ' in line + " " and m.group(1) in failed
 
 
 def in_run_observations(path):
@@ -40,6 +64,7 @@ def in_run_observations(path):
 def findings(path, text):
     """[(line number, what)] for one file's text"""
     out = []
+    failed = None   # computed once per file, only when a guest miss shows up in a run's observations
     for n, line in enumerate(text.splitlines(), 1):
         for pattern, what in ((USER, "the maintainer's user name"), (KEY, "an API-key-shaped string")):
             if pattern.search(line):
@@ -52,6 +77,10 @@ def findings(path, text):
                 continue
             if not again and not glued and in_run_observations(path) and token in GUEST_LOOKUPS:
                 continue
+            if not again and not glued and in_run_observations(path) and token in GUEST_MISSES:
+                failed = failed_events(text) if failed is None else failed
+                if a_failed_lookup(line, token, failed):
+                    continue
             out.append((n, f"a home path {token[:60]}"))
     return out
 

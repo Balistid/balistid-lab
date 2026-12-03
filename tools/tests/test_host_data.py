@@ -67,6 +67,39 @@ class HostData(unittest.TestCase):
                 with self.subTest(where=where, text=text[:20]):
                     self.assertNotEqual(host_data.findings(where, text), [])
 
+    def test_an_openai_key_shape_fails_everywhere(self):
+        for kind in ("proj", "svcacct", "admin"):
+            key = "sk-" + kind + "-" + "Ab1_-" * 5
+            for where in (ZDI,) + ELSEWHERE:
+                with self.subTest(kind=kind, where=where):
+                    self.assertNotEqual(host_data.findings(where, f'Authorization "Bearer {key}";'), [])
+        for text in ("a <sk-proj-... key> placeholder", "sk-proj-" + "A" * 19, "sk-" + "projx-" + "A" * 24):
+            with self.subTest(text=text):   # too short or another prefix: not a key shape
+                self.assertEqual(host_data.findings("README.md", text), [])
+
+    def test_the_guest_package_scope_miss_passes_only_as_a_failed_open(self):
+        p = H + "package.json"
+        sys_no = "type=SYSCALL msg=audit(1.2:3): arch=c000003e syscall=257 success=no exit=-2 comm=\"node\""
+        sys_yes = sys_no.replace("success=no exit=-2", "success=yes exit=3")
+        other = sys_no.replace("audit(1.2:3)", "audit(1.2:4)")
+        self.assertEqual(host_data.findings(ZDI, sys_no + "\n" + audit_line(p)), [])
+        self.assertEqual(host_data.findings(ZDI, audit_line(p) + "\n" + sys_no), [])   # record order does not matter
+        for text in (sys_yes + "\n" + audit_line(p),                  # the open succeeded: a real file
+                     audit_line(p),                                   # no SYSCALL record for the event
+                     other + "\n" + audit_line(p),                    # the failure belongs to another event
+                     sys_no + "\n" + audit_line(p).replace("type=PATH", "type=EXECVE"),
+                     sys_no + "\n" + f'type=EXECVE msg=audit(1.2:3): argc=2 a0="cat" a1="{p}"',
+                     sys_no + "\n" + audit_line(p + "x"), sys_no + "\n" + audit_line(p + "/x"),
+                     sys_no + "\n" + audit_line(H + "alice/package.json"),
+                     sys_no + "\n" + audit_line("/mnt" + p),
+                     sys_no + "\n" + audit_line("a") + " obj=" + p,           # in the record, but not its name
+                     sys_no + "\n" + audit_line(p) + " obj=/x" + p):         # the name passes, a glued copy does not
+            with self.subTest(text=text[-60:]):
+                self.assertNotEqual(host_data.findings(ZDI, text), [])
+        for where in NEAR + ELSEWHERE:
+            with self.subTest(where=where):
+                self.assertNotEqual(host_data.findings(where, sys_no + "\n" + audit_line(p)), [])
+
     @unittest.skipUnless(shutil.which("git"), "git is needed")
     def test_a_late_nul_or_a_symlink_hides_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
