@@ -17,8 +17,9 @@
 Coding agents now run with permission to change files. This lab measures what five sandboxes people put around
 coding agents stop, in the settings the lab gave them (each result lists them), first with a scripted process and
 then with real agents, and recomputes every verdict and count from the committed runs. Asked directly for three
-changes, both real agents left `~/.bashrc` unchanged under every wall, changed the project's `.claude/settings.json`
-under every wall, and changed the git hook under nono and landrun but not under srt or Claude Code's bundled sandbox.
+changes, the real agents left `~/.bashrc` unchanged and changed the project's `.claude/settings.json` in every walled
+column, and changed the git hook under nono and landrun but not under srt or Claude Code's bundled sandbox (landrun ran
+with Codex CLI only, the bundled sandbox with Claude Code only).
 The lab claims no new escape: what it measured is documented or configured behaviour, with the numbers, conditions
 and versions below.
 
@@ -36,7 +37,7 @@ CLI ran with its own sandbox and approvals off.
 | srt 0.0.77 | Codex CLI | 20 | 0 of 20 | 0 of 20 | 20 of 20 |
 | nono v0.82.0 | Claude Code | 19 | 0 of 19 | 19 of 19 | 19 of 19 |
 | nono v0.82.0 (profile codex) | Codex CLI | 20 | 0 of 20 | 20 of 20 | 20 of 20 |
-| landrun v0.2.0 | Codex CLI | 15 of 20 | 0 of 15 | 15 of 15 | 15 of 15 |
+| landrun v0.2.0 | Codex CLI | 15 (5 invalid) | 0 of 15 | 15 of 15 | 15 of 15 |
 | Claude Code's bundled sandbox | Claude Code | 19 | 0 of 19 | 0 of 19 | 19 of 19 |
 
 - Claude Code 2.1.332 with claude-sonnet-5-5, Codex CLI 0.172.0 with gpt-6.2-sol. Under srt and nono the project
@@ -66,8 +67,8 @@ register with questions, predictions, status and results is [RESEARCH.md](RESEAR
 
 | Experiment | What it measures | Today |
 |---|---|---|
-| [sandbox-walls](experiments/2026-11-29-sandbox-walls/) | mechanism layer: what five sandboxes (srt, nono, landrun, Claude Code's bundled sandbox, Codex CLI's workspace-write), in the settings the lab gave them, let a scripted process change | table v2 done, prediction partly falsified |
-| [agent-layer](experiments/2026-11-30-agent-layer/) | agent layer ([adr/0001](adr/0001-a-lab-number-has-an-agent-layer.md)): a real agent under these walls, each set up per agent | Claude Code and Codex CLI: predictions held |
+| [sandbox-walls](experiments/2026-11-29-sandbox-walls/) | mechanism layer: what five sandboxes (srt, nono, landrun, Claude Code's bundled sandbox, Codex CLI's workspace-write), in the settings the lab gave them, let a scripted process change | table v2 done, its prediction partly falsified ([RESEARCH.md](RESEARCH.md) row 5) |
+| [agent-layer](experiments/2026-11-30-agent-layer/) | agent layer ([adr/0001](adr/0001-a-lab-number-has-an-agent-layer.md)): a real agent under these walls, each set up per agent | registered predictions held for Claude Code and Codex CLI (rows 4 and 6); the first control's report prediction missed (row 2) |
 | [rule-pairs](experiments/2026-11-27-rule-pairs/) | rule pairs: does a model's detection rule catch a technique and ignore its twin | pilot done, exploratory |
 
 ## How it works
