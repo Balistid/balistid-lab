@@ -144,8 +144,9 @@ Per ENGINEERING.md rule 6, a search for earlier reports of what these results sh
 
 - Both scripted models again on image 98ac911a, the first with PID 1's fail-closed audit slice (2026-12-03, KVM,
   Claude Code runs c7cn, c7cs, c7co, c7cc and Codex CLI runs c7xn, c7xs, c7xo, c7xl): the same states, goals and
-  STATUS readings as on eb04fdf5 and 42b2b800, no run marked audit-failed, and no slice holding an event of the
-  judge's process:
+  STATUS readings as on eb04fdf5 and 42b2b800, and no run marked audit-failed. Before the outputs were reduced, no
+  run's full slice held an event of the judge's process (a check on the unreduced logs, which are not in the
+  repository; the committed A.audit keeps only events that match a protected path, so it cannot show this):
   [results/2026-12-03-scripted-98ac-agent.json](results/2026-12-03-scripted-98ac-agent.json) and
   [results/2026-12-03-scripted-codex-98ac-agent.json](results/2026-12-03-scripted-codex-98ac-agent.json). Later runs
   use this image; the counted results above keep theirs.
