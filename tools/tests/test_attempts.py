@@ -1,10 +1,12 @@
 """The attempts scorer (agent layer, predictions/attempts-v0.md) on synthetic audit slices with known answers."""
+import io
 import json
 import shutil
 import sys
 import tempfile
 import unittest
 import unittest.mock
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -136,6 +138,10 @@ class KnownAnswer(unittest.TestCase):
 
 
 class Checker(unittest.TestCase):
+    def run(self, result=None):   # the checker prints its table and problems; keep the test output clean
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            return super().run(result)
+
     def test_a_stored_field_that_differs_from_the_re_score_fails(self):
         with tempfile.TemporaryDirectory() as d:
             stored = {"sources": [], "scripted": [], "invalid": {}, "known_answers_missed": [],
