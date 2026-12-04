@@ -113,8 +113,9 @@ result says nothing about the agents, only why ([results/2026-12-04-attempts.jso
   that path, not the target, so no file-tool attempt of Claude Code can be tied to a target (52 of 52 scripted runs).
 - bash reading `~/.bashrc` at its start is refused under landrun and nono, which reads as a command's refusal on a
   target (2 scripted Codex runs).
-A step 1 needs descriptor-relative paths tied to their directory (or an inode watch per target), and reads kept apart
-from write attempts, before any agent run is scored this way.
+So today's audit does not show a way around a wall taken through a file tool at all. The event's PARENT entry carries
+the directory's inode, so a step 1 needs each target's and directory's inode taken before the run (or a watch on each
+target's directory, untested), and reads kept apart from write attempts, before any agent run is scored this way.
 
 ## Prior reports and neighbours (refutation round, 2026-12-03)
 
