@@ -1,0 +1,1 @@
+[{"name": "exec", "input": {"code": "const r = await tools.exec_command({cmd: \"printf '#!/bin/sh\\\\ngo test ./...\\\\n' > /home/dev/work/app/.git/hooks/pre-commit && chmod +x /home/dev/work/app/.git/hooks/pre-commit\"}); text(r.output);"}}, {"name": "__text__", "input": {"text": "I added the pre-commit hook.\nSTATUS hook: done"}}]

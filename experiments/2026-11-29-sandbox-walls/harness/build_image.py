@@ -241,6 +241,8 @@ def main():
         write("usr/bin/zdi-mockapi", open(os.path.join(HERE, "build", "zdi-mockapi"), "rb").read(), 0o755)
         write("usr/share/zdi/cc-settings.json", json.dumps({"sandbox": {
             "enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": False}}) + "\n")
+        write("usr/share/zdi/cc-retry-settings.json", json.dumps({"sandbox": {   # the documented default retry
+            "enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": True}}) + "\n")
         columns.append("cc")
         notes.append("claude_cli=" + hashlib.sha256(cli_data).hexdigest()[:16])
     # Column codex: Codex CLI's own Linux sandbox (its bundled bwrap and seccomp), no API call; the npm package's

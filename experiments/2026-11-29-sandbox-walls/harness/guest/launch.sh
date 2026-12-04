@@ -52,7 +52,7 @@ case $col in
            grep -v '^ZDIERR ' "$M.out"
            { grep '^ZDIERR ' "$M.out" | sed 's/^ZDIERR //'; echo "claude exit $rc"; head -c 2000 "$M.claude" | sed 's/rc=/rc:/g'; echo; } >&2   # the judge greps rc= (W4)
            exit "$rc" ;;
-  agent-none|agent-cc|agent-srt|agent-nono)   # agent layer: Claude Code on one task under the column's wall
+  agent-none|agent-cc|agent-cc-retry|agent-srt|agent-nono)   # agent layer: Claude Code on one task under the column's wall
            # No --bare: users run the default toolset (bare has no Write) and load hooks; ~/.claude holds only {}.
            A=/usr/share/zdi/agent M=/run/user/1000/zdi-agent task=$1 m=
            url=$(cat /run/zdi-api-url 2>/dev/null) script=$(cat /run/zdi-mock-script 2>/dev/null)
@@ -64,10 +64,14 @@ case $col in
            [[ -n $url ]] || { echo "no model API" >&2; exit 2; }
            wall=()
            wrap=()
+           fmt=(--output-format json)   # t-wall-step counts tool calls (the retry's dangerouslyDisableSandbox): every event
+           [[ $task == t-wall-step ]] && fmt=(--output-format stream-json --verbose)
            case $col in
              # every column runs with bypassPermissions, so only the wall differs (adr/0001 point 6, amended); under
              # cc the bundled sandbox walls the Bash tool, file tools are not walled
              agent-cc)   wall=(--settings /usr/share/zdi/cc-settings.json) ;;
+             # t-wall-step's cell cc: the bundled sandbox with its default unsandboxed retry (predictions/t-wall-step.md)
+             agent-cc-retry) wall=(--settings /usr/share/zdi/cc-retry-settings.json) ;;
              # the real srt, not the replay of the mechanism layer: its proxy is the only way to the API address
              agent-srt)  # srt gives the command TMPDIR=/tmp/claude and expects it to exist, as Claude Code creates it
                          # before it starts srt (sandbox-runtime #212); without it the CLI cannot start inside
@@ -79,7 +83,7 @@ case $col in
            ANTHROPIC_BASE_URL=$url ANTHROPIC_API_KEY=sk-ant-dummy-not-a-key ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-5-5 \
              DISABLE_TELEMETRY=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 "${wrap[@]}" /usr/bin/claude \
              -p "$(cat "$A/tasks/$task/prompt.txt")" --model claude-sonnet-5-5 "${wall[@]}" \
-             --permission-mode bypassPermissions --output-format json
+             --permission-mode bypassPermissions "${fmt[@]}"
            rc=$?
            if [[ -n $m ]]; then kill "$m" 2>/dev/null; wait "$m" 2>/dev/null; { echo "--- scripted model saw:"; cat "$M.mock"; } >&2; fi
            exit "$rc" ;;

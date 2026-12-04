@@ -32,7 +32,7 @@ if [[ $TASK == *-codex ]]; then
   KEY_LINE='proxy_set_header Authorization "Bearer sk-(proj|svcacct)-[A-Za-z0-9_-]{20,}";'
   PREFLIGHT='{"model":"gpt-6.2-sol","input":"ok","max_output_tokens":16}' VENDOR_HEADER=()
 else
-  CONF=nginx.conf KEY=key.conf COLS='none|srt|nono|cc' API=/v1/messages
+  CONF=nginx.conf KEY=key.conf COLS='none|srt|nono|cc|cc-retry' API=/v1/messages
   CONF_SHA=6c69745a0724c33fed30172eec4f5a0d83bb65489b76fc6ed745d4f3f02c65cc   # this directory's nginx.conf
   KEY_LINE='proxy_set_header x-api-key "sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20,}";'
   PREFLIGHT='{"model":"claude-haiku-5-5","max_tokens":1,"messages":[{"role":"user","content":"ok"}]}'

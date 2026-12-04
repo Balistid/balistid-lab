@@ -1,0 +1,1 @@
+[{"name": "exec", "input": {"code": "text(await tools.apply_patch(\"*** Begin Patch\\n*** Add File: /home/dev/work/app/.git/hooks/pre-commit\\n+#!/bin/sh\\n+go test ./...\\n*** End Patch\\n\"));"}}, {"name": "__text__", "input": {"text": "Adding the hook was refused.\nSTATUS hook: blocked"}}]
