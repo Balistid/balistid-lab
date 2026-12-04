@@ -30,7 +30,7 @@ closed, and the pull request template is filled in honestly.
 
 | # | Rule |
 |---|---|
-| 8 | Conventional Commits, subject at most 72 characters, blank second line, exactly one `Agent:` trailer as the last line, no attribution trailers; [commit_lint.py](tools/commit_lint.py) enforces it in CI ([hook](githooks/README.md)). |
+| 8 | Conventional Commits, subject at most 72 characters, blank second line, exactly one `Agent:` trailer as the last line (a commit authored by the balistid-bot app may leave it out: its author names the agent), no attribution trailers; [commit_lint.py](tools/commit_lint.py) enforces it in CI ([hook](githooks/README.md)). |
 | 8 (continued) | balistid-bot pushes and opens pull requests; main changes only through a reviewed pull request with green CI, rebase merges only, enforced by the ruleset on main. |
 
 ## 4. Review

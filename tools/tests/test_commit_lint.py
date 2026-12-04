@@ -23,10 +23,10 @@ def body(*lines):
 NOREPLY = "1+t@users.noreply.github.com"
 
 
-def git(repo, *args, message=None, email=NOREPLY):
+def git(repo, *args, message=None, email=NOREPLY, committer=NOREPLY):
     env = {"PATH": os.environ["PATH"], "HOME": repo, "GIT_CONFIG_NOSYSTEM": "1",
            "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": email,
-           "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": NOREPLY}
+           "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": committer}
     extra = ["-m", message] if message is not None else []
     return subprocess.run(["git", "-C", repo, *args, *extra], env=env, check=True,
                           capture_output=True, text=True).stdout.strip()
@@ -186,6 +186,34 @@ class Range(unittest.TestCase):
                 code = commit_lint.main(["--range", f"{base}..HEAD"], repo=Path(tmp))
             self.assertEqual(code, 1)
             self.assertIn("author email is not a GitHub noreply address", out.getvalue())
+
+    def test_only_the_bot_as_author_may_leave_the_agent_line_out(self):
+        bare = "fix: a subject\n\nWhy it changed."
+        cases = ((commit_lint.BOT_AUTHOR, bare, []),
+                 (commit_lint.BOT_AUTHOR, bare + "\n\nAgent: claude/opus-5.5", []),
+                 (commit_lint.BOT_AUTHOR, bare + "\n\nAgent: someone", ["malformed 'Agent: someone'"]),
+                 (commit_lint.BOT_AUTHOR, bare + "\n\nCo-Authored-By: x", ["forbidden attribution on line 5"]),
+                 ("2+balistid-bot[bot]@users.noreply.github.com", bare, ["expected exactly one 'Agent:' line, found 0"]),
+                 (NOREPLY, bare, ["expected exactly one 'Agent:' line, found 0"]))
+        cases += ((NOREPLY, bare, ["expected exactly one 'Agent:' line, found 0"], commit_lint.BOT_AUTHOR),)   # a rebase merge
+        for email, message, want, *committer in cases:
+            with self.subTest(email=email, message=message), tempfile.TemporaryDirectory() as tmp:
+                git(tmp, "init", "-q", "-b", "main")
+                git(tmp, "commit", "-q", "--allow-empty", message="chore: root\n\nAgent: claude/opus-5.5")
+                base = git(tmp, "rev-parse", "HEAD")
+                git(tmp, "commit", "-q", "--allow-empty", message=message, email=email, committer=(committer or [NOREPLY])[0])
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    code = commit_lint.main(["--range", f"{base}..HEAD"], repo=Path(tmp))
+                self.assertEqual(code, 1 if want else 0, out.getvalue())
+                for w in want:
+                    self.assertIn(w, out.getvalue())
+
+    def test_the_hook_cannot_see_the_author_and_still_asks_for_the_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "m").write_text("fix: a subject\n\nWhy it changed.\n")
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(commit_lint.main(["--message-file", str(Path(tmp, "m"))]), 1)
 
 
 if __name__ == "__main__":
