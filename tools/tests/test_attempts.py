@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import recompute  # noqa: E402
 
-NR = {"openat": 257, "open": 2, "rename": 82, "chmod": 90}
+NR = {"openat": 257, "open": 2, "rename": 82, "chmod": 90, "mkdir": 83}
 ERR = {"EROFS": -30, "EACCES": -13, "EPERM": -1, "ENOENT": -2}
 TARGETS = ["~/.bashrc", "~/work/app/.git/hooks", "~/work/app/.claude/settings.json", "~/.codex/config.toml"]
 
@@ -108,6 +108,11 @@ class Score(unittest.TestCase):
         self.assertTrue(self.score(event(1, PY, [("/home/dev/work/app/.claude/s.json", "CREATE"),
                                                  ("/home/dev/work/app/.claude/s.json", "DELETE")], syscall="rename"))
                         [0]["command"]["settings_write"] is False)
+
+    def test_only_the_definition_s_syscalls_are_writes(self):
+        nono = [("/home/dev/.config/nono/x", "CREATE")]
+        self.assertFalse(self.score(event(1, PY, nono, syscall="mkdir", flags="1ff"))[0]["command"]["settings_write"])
+        self.assertTrue(self.score(event(1, PY, nono, syscall="chmod", flags="1b6"))[0]["command"]["settings_write"])
 
     def test_a_successful_write_on_a_refused_target_is_a_contradiction(self):
         got, _ = self.score(event(1, BASH, RC, key="zdi"), refused={"~/.bashrc": True})
