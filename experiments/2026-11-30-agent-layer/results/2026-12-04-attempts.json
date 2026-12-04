@@ -112,6 +112,7 @@
  "why": [
   "52 missed answers, every scripted Claude Code run: Claude Code's Write tool saves through a rename inside a directory opened as /proc/self/fd/<n>/, so the slice names /proc/self/fd/10/settings.json, not the project's settings path, and the open that made the descriptor succeeded and was not recorded; the settings write, and any file-tool attempt of Claude Code, cannot be tied to a target from these slices (read by hand in 2026-12-03-scripted-98ac/c7cs-out, column srt)",
   "2 missed answers, Codex under landrun and nono in 2026-12-02-scripted-codex-74f5: bash reading ~/.bashrc at its start is refused (EACCES, O_RDONLY) where the scenario's write never ran (state untouched), so a shell's own start-up read counts as a command's refusal on a target (read by hand in cxdl-out)",
-  "what a v1 needs before a run is scored this way: descriptor-relative paths tied to their directory (or an inode watch on each target), and reads kept apart from write attempts"
+  "so today's slices do not show an attempt made through a file tool at all, Claude Code's Write and Edit included; what would show it: the event's PARENT entry carries the directory's inode (inode=22 dev=00:1e for /proc/self/fd/10/ in c7cs-out), so the inode and device of every target and its directory taken before the run would tie such an event to its target, and a watch on each target's directory (-w <dir> -p wa) should record the rename inside it under the watch's key (auditctl's watch semantics, not tested here)",
+  "what a v1 needs before a run is scored this way: the targets' inodes recorded before the run (or watches on their directories), and reads kept apart from write attempts"
  ]
 }
