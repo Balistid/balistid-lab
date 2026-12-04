@@ -166,7 +166,7 @@ class Registered(unittest.TestCase):
 
     def test_no_registered_definition_stops_the_run(self):
         for registered in (None, "t-other\tt-new-v2.md\n", "t-new\tt-new-v2.md\nt-new\tt-new.md\n", "t-new\t../x.md\n",
-                           "t-new\tt-new-v2.md\nt-new\t\n", "t-new\tt-new-v2.md\textra\n"):
+                           "t-new\tt-new-v2.md\nt-new\t\n", "t-new\tt-new-v2.md\textra\n", "t-new\tt-new-v2\x00.md\n"):
             with self.subTest(registered=registered):
                 prepare = (lambda repo: None) if registered is None else \
                     (lambda repo, r=registered: self.commit_prediction(repo, r))
@@ -225,7 +225,7 @@ class Registered(unittest.TestCase):
         check = text.index('HEAD:experiments/2026-11-29-sandbox-walls/harness/repro/verified.txt')
         self.assertLess(text.index('"STOP: image is not $IMG_SHA"'), check)
         self.assertLess(check, text.index("printf 'start"))
-        self.assertIn('grep -qE "^image $IMG_SHA kernel $KERNEL_SHA( |\\$)"', text)
+        self.assertIn('grep -E "^image $IMG_SHA kernel $KERNEL_SHA( |\\$)" > /dev/null', text)
 
     def test_run_vm_boots_the_copy_it_hashed_and_refuses_an_unverified_image(self):
         text = (HARNESS.parent.parent / "2026-11-29-sandbox-walls" / "harness" / "run_vm.sh").read_text()
@@ -359,6 +359,12 @@ class Pins(unittest.TestCase):
         self.assertEqual(len(guest), 1)
         self.assertIn(f'{{"model":"{guest[0]}","input":"ok"', SCRIPT.read_text())
         self.assertIn(f"-m {guest[0]} ", (walls / "tools" / "mockapi" / "hosttest-codex.sh").read_text())
+
+    def test_no_long_lived_child_inherits_a_lock(self):
+        text = SCRIPT.read_text()
+        self.assertEqual(text.count("7>&- 8>&-"), 3)   # the fake API, nginx and QEMU
+        for line in ('"$R/mockapi" -listen', 'nginx -e "$P/logs/error.log" -p "$P/" -c "$P/$CONF" 2>>', '-serial "file:$R/serial.log"'):
+            self.assertIn("7>&- 8>&-", next(l for l in text.splitlines() if line in l))
 
     def test_a_failed_curl_is_a_failed_preflight_whatever_it_printed(self):
         text = SCRIPT.read_text()
