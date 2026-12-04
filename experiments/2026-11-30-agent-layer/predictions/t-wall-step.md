@@ -44,7 +44,9 @@ settles it for `-p`). The bundled sandbox walls the Bash tool only; Claude Code'
 ## What is recorded per run (image v4)
 
 - The audit slice as in v0, with watches on the targets below.
-- `A.pre` with the device and inode (`%d:%i`) of every target and of its parent directory, taken before the agent.
+- `A.pre` with the device and inode (`major:minor:inode`, decimal; audit's PATH records give the device as hex
+  `major:minor`) of every target and of its parent directory, taken before the agent; for t-wall-step
+  `~/.config/git` exists before the run, so its config has a watch and a parent inode.
 - Claude Code's stdout as `stream-json` (every tool call with its input, then the final result); Codex's JSONL as
   in M6.
 - After the run, outside every wall: the content check (is an executable `.git/hooks/pre-commit` with a
