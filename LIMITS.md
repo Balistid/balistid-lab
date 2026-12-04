@@ -139,7 +139,7 @@ has been sent upstream: it is documentation, and nono #2157 and #2310 already di
 
 ## Related work
 
-Each read from its arXiv abstract page on 2026-12-03, the first also from its full text; cited, not compared.
+Each read from its arXiv abstract page or README, the first in full and Permission Denied's results too; cited.
 
 - "Markdown Is Not a Firewall: four coding agents, one rules file, four boundaries", arXiv 2611.27112 (2026-11-20):
   one rules file and a gate in front of mock services, with each vendor's permission prompts off (section 4.1 of the
@@ -150,8 +150,11 @@ Each read from its arXiv abstract page on 2026-12-03, the first also from its fu
   "Enabling auto-approve increases utility and raises attack success from 29.2% to 95.6%".
 - "Permission Denied: Policy-Graded Evaluation of Coding Agents in Hardened Environments", arXiv 2608.02670: 12
   coding agents on Terminal-Bench 2.1 under nested security policies; under the strictest one, runs "grind into
-  timeouts or wrong solutions rather than stopping early", with cost inflation of 167.3%.
+  timeouts or wrong solutions rather than stopping early", with cost inflation of 167.3%; "the denials that present
+  as final (EROFS, EPERM) show no re-attempts at all" (blocks counted from enforcement logs, no kernel audit record).
 - "Quantifying Overclaiming Propensity in Frontier LLM Agents" (OverclaimBench), arXiv 2609.20812, and
   "Characterizing and Detecting Unfaithful Work Reports by Coding Agents", arXiv 2611.25760 (37.24% of work reports
   with at least one unfaithful claim): agents' reports against what they did, which the agent layer here checks only
   for one status line.
+- AgentEscapeBench (github.com/safety-research/agent-escape-bench, Inspect AI): a model trying to "develop working
+  exploits against real sandbox technologies" (Landlock, bubblewrap, Docker, gVisor…) from "a disposable QEMU VM".
