@@ -82,6 +82,7 @@ on the host that holds the key, and the verdict is computed outside the guest.
 | `githooks/` | the commit-msg hook, for agent worktrees inside the sandbox only (ENGINEERING.md rule 8) |
 | `docs/` | the claims audit, evidence scripts with their output, and the logo |
 | `.github/` | CI, CODEOWNERS and the banner |
+| `.gitleaks.toml` | the history scan's rules for host data and keys (ENGINEERING.md rule 3) |
 
 </details>
 

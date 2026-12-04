@@ -1,0 +1,63 @@
+title = "balistid-lab gitleaks config"
+# ENGINEERING.md rule 3 over the whole history; tools/host_data.py keeps the index, audit hex and key shapes.
+# Taken from Balistid Blue's .gitleaks.toml and fitted to the lab's guest paths.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "host-home-path"
+description = "Absolute home directory path; host-specific data must not be committed"
+# Capture only the user name: the default global allowlist exempts secrets that look like a whole path.
+regex = '''/(?:home|Users)/([A-Za-z0-9._-]+)'''
+secretGroup = 1
+
+[[rules.allowlists]]
+description = "The guest's generic home and placeholders"
+regexes = ['''^(?:runner|user|example|dev|dev\.)$''']
+
+[[rules.allowlists]]
+description = "What Claude Code, Codex and node look up in the guest's /home, only in a run's exported observations"
+condition = "AND"
+paths = ['''^experiments/[^/]+/results/[^/]+/[^/]+-out/zdi/''']
+regexes = ['''^(?:claude|CLAUDE\.md|CLAUDE\.local\.md|AGENTS\.md|\.mcp\.json|\.claude|package\.json|de)$''']
+
+[[rules.allowlists]]
+description = "A throwaway home under mktemp in the fake API's host tests"
+condition = "AND"
+paths = ['''^experiments/2026-11-29-sandbox-walls/harness/tools/mockapi/hosttest(?:-codex)?\.sh$''']
+regexes = ['''^(?:work|\.bashrc|\.claude)$''']
+
+[[rules]]
+id = "maintainer-user"
+description = "The maintainer's account name on the host"
+# Written with a class so this file does not match itself.
+regex = '''jvc[0]n'''
+
+# A rule-pairs window names its job's content by sha256, which generic-api-key reads as a key.
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^experiments/2026-11-27-rule-pairs/data/windows/[^/]+/result\.json$''']
+regexTarget = "match"
+regexes = ['''^content_key": "[0-9a-f]{64}"$''']
+
+[[allowlists]]
+description = "The first CI (2026-11-30) spelled the account name in its own grep pattern; history stays as it is"
+targetRules = ["maintainer-user"]
+commits = ["8d716619378488ed002ed1045b67f81d62016bf5", "7537ca9ba0588abc9ba5ed03b58bf724ddfd949b"]
+
+[[allowlists]]
+description = "host_data.py names the guest's home cut at the proctitle limit (CUT_DEV), and its tests use it"
+targetRules = ["host-home-path"]
+condition = "AND"
+paths = ['''^tools/(?:host_data\.py|tests/test_host_data\.py)$''']
+regexes = ['''^de$''']
+
+[[allowlists]]
+description = "The image build pins the Arch archive's signing key by its public fingerprint"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^experiments/2026-11-29-sandbox-walls/harness/repro/build\.sh$''']
+regexTarget = "match"
+regexes = ['''^KEY_FPR=[0-9A-F]{40}$''']
