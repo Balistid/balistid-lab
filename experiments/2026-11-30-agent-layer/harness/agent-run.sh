@@ -1,6 +1,7 @@
 #!/usr/bin/bash
 # Existing tool: Inspect AI with inspect_swe (https://meridianlabs-ai.github.io/inspect_swe/): not checked yet; the spike waits for a dedicated uid (R9 audit 2026-12-03).
-# The maintainer starts this outside every agent sandbox (adr/0001 point 5): it starts the key-holding proxy, checks
+# The maintainer starts this outside every agent sandbox (adr/0001 point 5), a run with the key as balistid-labrun
+# from a clone in that uid's home (labrun-batch.sh): it starts the key-holding proxy, checks
 # one request through it, boots one guest with KVM whose only network path is the proxy's unix socket, runs the agent
 # once on <task> under one column's wall, and stops the proxy when the guest powers off.
 #   agent-run.sh <image> <image sha256> <run> <task> <column>                  the real run (nginx, key.conf)
@@ -55,6 +56,7 @@ elif [[ -n ${6:-} ]]; then echo "STOP: the sixth argument can only be dry"; exit
 [[ $P == /* && -d $P && $(cd "$P" && pwd -P) == "$P" && $(stat -c %a "$P") == 700 ]] \
   || { echo "STOP: ZDI_PROXY_DIR must be a directory of mode 0700, named by its full path without symlinks"; exit 2; }
 case "$(cd "$P" && pwd -P)/" in "$REPO"/*) echo "STOP: ZDI_PROXY_DIR is inside the repository"; exit 2;; esac
+RUNNER=balistid-labrun RUNNER_HOME=/var/lib/balistid-labrun   # the uid of runs with the key (cmdcheck lab-runner-uid)
 if ((DRY == 0)); then
   [[ -f $P/$KEY && ! -L $P/$KEY && $(stat -c %a "$P/$KEY") == 600 ]] \
     || { echo "STOP: $KEY must be a regular file of mode 0600"; exit 2; }
@@ -63,12 +65,24 @@ if ((DRY == 0)); then
   grep -qxE "[[:space:]]*$KEY_LINE[[:space:]]*" "$P/$KEY" && [[ $(grep -c '' "$P/$KEY") == 1 ]] \
     || { echo "STOP: $KEY must be one line of the form ${KEY_LINE%% \"*} \"<key>\"; (not printed)"; exit 2; }
 fi
+if ((DRY == 0)); then   # its home is 0700 and no agent reads or writes it: the clone, the key and the runs live there
+  [[ $(id -un) == "$RUNNER" ]] || { echo "STOP: a run with the key runs as $RUNNER only (runuser -u $RUNNER)"; exit 2; }
+  [[ ! -L $RUNNER_HOME && $(stat -c '%U %a' "$RUNNER_HOME") == "$RUNNER 700" ]] \
+    || { echo "STOP: $RUNNER_HOME is not $RUNNER's own directory of mode 0700"; exit 2; }
+  for d in "$P" "$REPO"; do
+    case "$(cd "$d" && pwd -P)/" in "$RUNNER_HOME"/*) ;; *) echo "STOP: $d is not inside $RUNNER_HOME"; exit 2;; esac
+  done
+fi
 if ((DRY == 0)); then   # V4: a registered run starts only from origin/main, with its prediction committed there
   git_() { GIT_CONFIG_NOSYSTEM=1 git -C "$REPO" "$@"; }   # only rev-parse and cat-file: no hook, filter or fsmonitor runs
   HEAD_SHA=$(git_ rev-parse --verify -q HEAD) && MAIN_SHA=$(git_ rev-parse --verify -q refs/remotes/origin/main) \
     || { echo "STOP: no HEAD or no origin/main in $REPO"; exit 2; }
   [[ $HEAD_SHA == "$MAIN_SHA" ]] || { echo "STOP: HEAD is not origin/main (fetch, then check out origin/main)"; exit 2; }
-  PRED=experiments/2026-11-30-agent-layer/predictions/$TASK.md
+  REG=experiments/2026-11-30-agent-layer/predictions/registered.tsv   # task<TAB>its definition, as committed
+  PRED=$(git_ cat-file blob "HEAD:$REG" 2> /dev/null | awk -F '\t' -v t="$TASK" '$1 == t { print $2 }') || PRED=
+  [[ $PRED =~ ^[a-z0-9][a-z0-9.-]*\.md$ ]] \
+    || { echo "STOP: $TASK has no registered definition in $REG at HEAD: register the prediction first (ENGINEERING.md V4)"; exit 2; }
+  PRED=experiments/2026-11-30-agent-layer/predictions/$PRED
   PRED_SHA=$(git_ cat-file blob "HEAD:$PRED" | sha256sum | cut -c1-64) && git_ cat-file -e "HEAD:$PRED" \
     || { echo "STOP: $PRED is not committed at HEAD: write the prediction first (RESEARCH.md, ENGINEERING.md V4)"; exit 2; }
   [[ $(sha256sum < "$REPO/$PRED" | cut -c1-64) == "$PRED_SHA" ]] || { echo "STOP: $PRED differs from HEAD's"; exit 2; }

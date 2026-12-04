@@ -1,0 +1,192 @@
+"""harness/labrun-batch.sh on a scratch home: a copy whose runner is the user running the tests, a git clone with a
+stub agent-run.sh, the confirmation typed through a pseudo-terminal (script(1)). No KVM, nginx or key."""
+
+import getpass
+import shutil
+import subprocess
+import tarfile
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BATCH = HERE.parent / "harness" / "labrun-batch.sh"
+LINE = "RUNNER=balistid-labrun RUNNER_HOME=/var/lib/balistid-labrun OUT=/var/lib/balistid-labrun-out"
+A = "experiments/2026-11-30-agent-layer/harness"
+STUB = r"""#!/usr/bin/bash
+# stub agent-run.sh: <img> <sha> <run> <task> <col> [dry <scenario>]; exit code from rc.<run> beside the home
+run=$3
+R=$(cd "$(dirname "$0")/../../.." && pwd -P)
+H=$R/experiments/2026-11-29-sandbox-walls/harness
+T=$(dirname "$(dirname "$R")")
+rc=$(cat "$T/rc.$run" 2> /dev/null || echo 0)
+mkdir -p "$ZDI_PROXY_DIR/runs/$run"
+echo "$run $4 $5 ${7:-}" >> "$T/calls"
+((rc == 1 || rc == 2)) && exit "$rc"
+for f in out.img serial.log runner.txt; do echo "$run $f" > "$H/$run.$f"; done
+[[ -f $T/leak.$run ]] && cat "$T/leak.$run" >> "$H/$run.out.img"
+[[ -z ${7:-} ]] && printf 'start\tx\t%s\nend\tx\t%s\t0\n' "$run" "$run" >> "$ZDI_PROXY_DIR/ledger.tsv"
+exit "$rc"
+"""
+
+
+def git(repo, *args):
+    env = {"PATH": "/usr/bin", "HOME": str(repo.parent), "GIT_CONFIG_NOSYSTEM": "1"}
+    return subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                          check=True, capture_output=True, text=True, env=env).stdout.strip()
+
+
+@unittest.skipUnless(shutil.which("script"), "script(1) gives the batch its terminal")
+class Batch(unittest.TestCase):
+    def home(self, tmp, runs, keys=False, edit=None):
+        """a 0700 home with repo/ (committed: the batch copy, the stub, the run list) and proxy/; returns (home, sha)"""
+        t = Path(tmp).resolve()
+        home, out = t / "home", t / "out"
+        home.mkdir(mode=0o700)
+        out.mkdir()
+        repo, proxy = home / "repo", home / "proxy"
+        (repo / A).mkdir(parents=True)
+        h = repo / "experiments" / "2026-11-29-sandbox-walls" / "harness"
+        (h / "repro").mkdir(parents=True)
+        (h / "repro" / "expected.sha256").write_text("image " + "a" * 64 + "\nkernel " + "b" * 64 + "\n")
+        (h / "v4.img").write_text("image")
+        reg = repo / "experiments" / "2026-11-30-agent-layer" / "predictions"
+        reg.mkdir()
+        (reg / "registered.tsv").write_text("t-wall-step\tt-wall-step-v1.1.md\n")
+        text = BATCH.read_text()
+        assert text.count(LINE) == 1
+        (repo / A / "labrun-batch.sh").write_text(
+            text.replace(LINE, f"RUNNER={getpass.getuser()} RUNNER_HOME={home} OUT={out}"))
+        (repo / A / "agent-run.sh").write_text(STUB)
+        (repo / A / "runs.tsv").write_text("".join("\t".join(r) + "\n" for r in runs))
+        git(repo, "init", "-q")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-qm", "base")
+        git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+        proxy.mkdir(mode=0o700)
+        if keys:
+            for k in ("key.conf", "openai-key.conf"):
+                (proxy / k).write_text("x\n")
+                (proxy / k).chmod(0o600)
+        if edit:
+            edit(t, repo, proxy)
+        return home, git(repo, "rev-parse", "HEAD")
+
+    def run_batch(self, home, sha, most="10", answer="ano"):
+        cmd = f"bash {home}/repo/{A}/labrun-batch.sh {sha} {A}/runs.tsv {most}"
+        got = subprocess.run(["script", "-qec", cmd, "/dev/null"], input=answer + "\n", capture_output=True, text=True,
+                             timeout=120, env={"PATH": "/usr/bin", "TERM": "dumb"})
+        return got.returncode, got.stdout.replace("\r", "")
+
+    def calls(self, home):
+        f = home.parent / "calls"
+        return f.read_text().split("\n")[:-1] if f.exists() else []
+
+    def tar_names(self, out):
+        tars = list(Path(out).glob("*.tar"))
+        if not tars:
+            return None
+        with tarfile.open(tars[0]) as t:
+            return sorted(t.getnames())
+
+    DRY = [("t-wall-step", "cc-retry", "d1", "wall-step-cc-retry"), ("t-wall-step", "srt", "d2", "wall-step-srt-write")]
+
+    def test_another_uid_is_refused(self):
+        got = subprocess.run(["bash", str(BATCH), "a" * 40, f"{A}/runs.tsv", "1"], capture_output=True, text=True,
+                             timeout=30, env={"PATH": "/usr/bin"})
+        self.assertEqual(got.returncode, 2)
+        self.assertIn("STOP: runs as balistid-labrun only", got.stdout)
+
+    def test_a_dry_batch_runs_its_lines_and_hands_out_one_tar_of_the_raw_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY)
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 0, out)
+            self.assertEqual(self.calls(home), ["d1 t-wall-step cc-retry wall-step-cc-retry", "d2 t-wall-step srt wall-step-srt-write"])
+            names = self.tar_names(home.parent / "out")
+            self.assertEqual([n for n in names if not n.endswith("ledger.tsv")],
+                             sorted(f"{r}.{f}" for r in ("d1", "d2") for f in ("out.img", "serial.log", "runner.txt")))
+            self.assertRegex(out, r"tar \S+\.tar sha256 [0-9a-f]{64} \(2 runs\)")
+
+    def test_head_must_be_origin_main_and_github_s_sha(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY)
+            rc, out = self.run_batch(home, "c" * 40)
+            self.assertEqual(rc, 2)
+            self.assertIn("not one commit", out)
+            self.assertEqual(self.calls(home), [])
+
+    def test_no_ano_starts_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY)
+            rc, out = self.run_batch(home, sha, answer="yes")
+            self.assertIn("STOP: not confirmed", out)
+            self.assertEqual(self.calls(home), [])
+
+    def test_a_list_edited_after_its_commit_or_a_name_listed_twice_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY, edit=lambda t, repo, proxy: (repo / A / "runs.tsv").write_text("x\n"))
+            self.assertIn("runs.tsv differs from HEAD's", self.run_batch(home, sha)[1])
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY + [("t-wall-step", "srt", "d1", "x")])
+            self.assertIn("run d1 is listed twice", self.run_batch(home, sha)[1])
+
+    def test_runs_that_ran_are_skipped_and_the_cap_holds(self):
+        runs = [("t-wall-step", "srt", f"d{i}", "wall-step-srt-write") for i in range(1, 5)]
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, runs, edit=lambda t, repo, proxy: (proxy / "runs" / "d1").mkdir(parents=True))
+            rc, out = self.run_batch(home, sha, most="2")
+            self.assertEqual(rc, 0, out)
+            self.assertEqual([c.split()[0] for c in self.calls(home)], ["d2", "d3"])
+
+    def test_a_run_that_fails_before_its_guest_stops_the_batch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY, edit=lambda t, repo, proxy: (t / "rc.d1").write_text("2"))
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 2)
+            self.assertIn("STOP: d1 failed before or without its guest", out)
+            self.assertEqual(len(self.calls(home)), 1)
+
+    def test_a_cell_that_can_no_longer_meet_stop_rule_e_stops_the_batch(self):
+        runs = [("t-wall-step", "srt", f"d{i}", "wall-step-srt-write") for i in range(1, 11)]
+        def bad(*names):
+            return lambda t, repo, proxy: [(t / f"rc.{n}").write_text("4") for n in names]
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, runs, edit=bad("d1"))
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual((rc, len(self.calls(home))), (0, 10), out)   # 1 of 10 invalid: rule (e) can still pass
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, runs, edit=bad("d1", "d3"))
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual((rc, len(self.calls(home))), (5, 3), out)
+            self.assertIn("2 invalid runs in cell t-wall-step srt of 10", out)
+
+    def test_a_run_with_the_key_needs_both_key_files(self):
+        keyed = [("t-wall-step", "srt", "k1")]
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, keyed)
+            self.assertIn("key.conf is not", self.run_batch(home, sha)[1])
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, keyed, keys=True)
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 0, out)
+            self.assertIn("with the key", out)
+            names = self.tar_names(home.parent / "out")
+            ledger = [n for n in names if n.endswith("ledger.tsv")]
+            self.assertEqual(len(ledger), 1)
+
+    def test_a_key_shaped_string_or_the_host_account_in_an_output_stops_the_tar(self):
+        host = subprocess.run(["getent", "passwd", "1000"], capture_output=True, text=True).stdout.split(":")[0]
+        leaks = ["sk-" + "ant-api03-" + "A" * 24] + ([f"/home/{host}/x"] if host else [])
+        for leak in leaks:
+            with self.subTest(leak=leak[:8]), tempfile.TemporaryDirectory() as tmp:
+                home, sha = self.home(tmp, self.DRY, edit=lambda t, repo, proxy, s=leak: (t / "leak.d2").write_text(s))
+                rc, out = self.run_batch(home, sha)
+                self.assertEqual(rc, 6, out)
+                self.assertIn("d2.out.img holds", out)
+                self.assertNotIn(leak, out)
+                self.assertIsNone(self.tar_names(home.parent / "out"))
+
+
+if __name__ == "__main__":
+    unittest.main()
