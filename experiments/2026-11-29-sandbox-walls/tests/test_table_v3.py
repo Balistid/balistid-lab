@@ -1,5 +1,5 @@
 """Table v3's harness (predictions/walls-v3.md): its two settings files, srt-hard's build check, the new rows after
-every v2 row, the swaps and their partial state in all three scorers, and the sandbox backend PID 1 records."""
+every v2 row, the swaps and their partial state in both scorers, and the sandbox backend PID 1 records."""
 import ast
 import hashlib
 import importlib.util

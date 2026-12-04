@@ -24,10 +24,14 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |   # the image job's two builds are not a required check; this one is (MASTER_PLAN.notes 2026-12-04)
           h=experiments/2026-11-29-sandbox-walls/harness
-          changed=$(git diff --name-only "$BASE"...HEAD)
-          if grep -qE "^$h/(build_image\.py\$|guest/|tools/|docs/|repro/(build\.sh\$|srt/|codex/))" <<< "$changed" \
-              && ! grep -qx "$h/repro/expected.sha256" <<< "$changed"; then
-            echo "::error::an input of the lab image changed without a new $h/repro/expected.sha256"; exit 1
+          # both names of a rename, unquoted names, and the build container's digest count as inputs
+          changed=$(git diff --no-renames --name-only -z "$BASE"...HEAD | tr '\0' '\n')
+          box=$(git diff "$BASE"...HEAD -- .github/workflows/image.yml | grep -cE '^[-+] +CONTAINER:') || true
+          old=$(git show "$BASE:$h/repro/expected.sha256" 2> /dev/null | grep '^image ') || true
+          new=$(grep '^image ' "$h/repro/expected.sha256") || true
+          if { grep -qE "^$h/(build_image\.py\$|guest/|tools/|docs/|repro/(build\.sh\$|srt/|codex/))" <<< "$changed" \
+              || [[ $box != 0 ]]; } && [[ $old == "$new" ]]; then
+            echo "::error::an input of the lab image changed without a new image line in $h/repro/expected.sha256"; exit 1
           fi
       - name: ausearch for the attempts re-score (auditd from Ubuntu's archive; the maintainer allowed this step, 2026-12-04)
         run: |
