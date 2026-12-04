@@ -5,8 +5,9 @@
 # the maintainer read on GitHub), the key files and the run list, prints what will run and asks for "ano" on the
 # terminal. It runs agent-run.sh once per pending line, stops early when a cell can no longer meet stop rule (e) or
 # when a run fails before its guest, and hands the raw outputs and the batch's ledger lines out as one tar in
-# /var/lib/balistid-labrun-out, refused if any file holds a key-shaped string. Guest outputs are never parsed here:
-# the uid that reads the key does not unpack what an agent under test wrote.
+# /var/lib/balistid-labrun-out, refused if any file holds a key-shaped string or the host account's name. Guest
+# outputs are only grepped here and never unpacked; agent-run.sh's ledger digest reads the guest's tar headers under a
+# memory bound (a residual: it runs as this uid).
 #   labrun-batch.sh <HEAD sha from GitHub> <run list, repository path> <most runs this batch>
 # A run list line is task<TAB>column<TAB>run, or task<TAB>column<TAB>run<TAB>scenario for a keyless dry run.
 set -euo pipefail
@@ -32,10 +33,15 @@ for f in "$LIST" "$A/labrun-batch.sh" "$A/agent-run.sh"; do   # what runs here i
   [[ $(git_ cat-file blob "HEAD:$f" | sha256sum | cut -c1-64) == $(sha256sum < "$REPO/$f" | cut -c1-64) ]] || stop "$f differs from HEAD's"
 done
 IMG=v4 IMG_SHA=$(sed -n 's/^image \([0-9a-f]\{64\}\)$/\1/p' "$H/repro/expected.sha256")
-[[ -f $H/$IMG.img ]] || stop "no $H/$IMG.img (cmdcheck labrun-setup copies it)"
+KSHA=$(sed -n 's/^KERNEL_SHA=\([0-9a-f]\{64\}\)$/\1/p' "$REPO/$A/agent-run.sh")
+[[ -f $H/$IMG.img && $(sha256sum < "$H/$IMG.img" | cut -c1-64) == "$IMG_SHA" ]] \
+  || stop "$H/$IMG.img is not expected.sha256's image $IMG_SHA (cmdcheck labrun-setup copies it)"
+git_ cat-file blob HEAD:experiments/2026-11-29-sandbox-walls/harness/repro/verified.txt | grep -qE "^image $IMG_SHA kernel $KSHA( |\$)" \
+  || stop "image $IMG_SHA with kernel $KSHA is not in repro/verified.txt at HEAD"
+[[ -f $P/vmlinuz-$KSHA && $(sha256sum < "$P/vmlinuz-$KSHA" | cut -c1-64) == "$KSHA" ]] || stop "$P/vmlinuz-$KSHA is not the kernel $KSHA"
 declare -A cell_n=() cell_bad=() seen=() need=() ended=()
 while IFS=$'\t' read -r kind _ run rc _; do   # invalid runs of earlier batches count toward rule (e) too
-  [[ $kind == end ]] && ended[$run]=$rc
+  [[ $kind == end ]] && ended[$run]=$rc   # rc 1 and 2: stopped before or without its guest, not invalid
 done < <(cat "$P/ledger.tsv" 2> /dev/null)
 pending=() keyed=0 dry=0
 while IFS=$'\t' read -r task col run scen extra; do
@@ -44,14 +50,20 @@ while IFS=$'\t' read -r task col run scen extra; do
   [[ -z ${seen[$run]:-} ]] || stop "run $run is listed twice"
   seen[$run]=1
   cell_n["$task $col"]=$(( ${cell_n["$task $col"]:-0} + 1 ))
-  if [[ -n ${ended[$run]:-} && ${ended[$run]} != 0 ]]; then cell_bad["$task $col"]=$(( ${cell_bad["$task $col"]:-0} + 1 )); fi
-  [[ -e $P/runs/$run ]] && continue   # ran in an earlier batch: agent-run.sh refuses a second run of a name
+  if [[ -n ${ended[$run]:-} && ! ${ended[$run]} =~ ^[012]$ ]]; then cell_bad["$task $col"]=$(( ${cell_bad["$task $col"]:-0} + 1 )); fi
+  if [[ -e $P/runs/$run ]]; then   # ran in an earlier batch: agent-run.sh refuses a second run of a name
+    [[ -n $scen || -n ${ended[$run]:-} ]] || stop "run $run has a run directory but no ledger end: it stopped before its ledger start; list it under a new name"
+    continue
+  fi
   pending+=("$task"$'\t'"$col"$'\t'"$run"$'\t'"$scen")
   [[ -n $scen ]] && dry=1
   if [[ -z $scen ]]; then keyed=1; if [[ $task == *-codex ]]; then need[openai-key.conf]=1; else need[key.conf]=1; fi; fi
 done < "$REPO/$LIST"
 ((${#pending[@]})) || stop "every run of $LIST has run"
 ((keyed + dry == 1)) || stop "$LIST mixes dry lines and lines with the key: a list is one or the other"
+for c in "${!cell_n[@]}"; do   # stop rule (e) already lost in a cell: no further run in it
+  (( ${cell_bad[$c]:-0} * 10 > ${cell_n[$c]} )) && stop "cell $c has ${cell_bad[$c]} invalid runs of ${cell_n[$c]}: rule (e) is lost"
+done
 if ((keyed)); then
   for k in "${!need[@]}"; do
     [[ -f $P/$k && ! -L $P/$k && $(stat -c '%U %a' "$P/$k") == "$RUNNER 600" ]] || stop "$P/$k is not $RUNNER's file of mode 0600"
@@ -78,7 +90,7 @@ for line in "${pending[@]:0:$take}"; do
   r=0
   ZDI_PROXY_DIR=$P bash "$REPO/$A/agent-run.sh" "$IMG" "$IMG_SHA" "$run" "$task" "$col" ${scen:+dry "$scen"} || r=$?
   [[ -e $H/$run.out.img ]] && done_runs+=("$run")
-  if ((r == 1 || r == 2)); then echo "STOP: $run failed before or without its guest (rc $r)"; rc=$r; break; fi
+  if ((r == 1 || r == 2)); then echo "STOP: $run failed before or without its guest (rc $r)"; rc=$r; break; fi   # not invalid (F6)
   if ((r != 0)); then
     cell_bad["$task $col"]=$(( ${cell_bad["$task $col"]:-0} + 1 ))
     if (( ${cell_bad["$task $col"]} * 10 > ${cell_n["$task $col"]} )); then   # stop rule (e) can no longer pass
@@ -86,24 +98,24 @@ for line in "${pending[@]:0:$take}"; do
     fi
   fi
 done
-((${#done_runs[@]})) || { echo "no run produced output"; exit $(( rc ? rc : 2 )); }
+declare -A handed=()
+while IFS= read -r run; do handed[$run]=1; done < <(cat "$P/handed.tsv" 2> /dev/null)
+out_runs=()   # this batch's runs and any earlier run whose outputs no tar holds yet
+for run in "${!seen[@]}"; do [[ -e $H/$run.out.img && -z ${handed[$run]:-} ]] && out_runs+=("$run"); done
+((${#out_runs[@]})) || { echo "no run output to hand out"; exit $(( rc ? rc : 2 )); }
+mapfile -t out_runs < <(printf '%s\n' "${out_runs[@]}" | sort)
 files=()
-for run in "${done_runs[@]}"; do for f in out.img serial.log runner.txt; do files+=("$run.$f"); done; done
-awk -F '\t' 'NR == FNR { want[$1] = 1; next } ($3 in want)' <(printf '%s\n' "${done_runs[@]}") "$P/ledger.tsv" \
+for run in "${out_runs[@]}"; do for f in out.img serial.log runner.txt; do files+=("$run.$f"); done; done
+awk -F '\t' 'NR == FNR { want[$1] = 1; next } ($3 in want)' <(printf '%s\n' "${out_runs[@]}") "$P/ledger.tsv" \
   > "$H/$BATCH.ledger.tsv" 2> /dev/null || : > "$H/$BATCH.ledger.tsv"
 files+=("$BATCH.ledger.tsv")
 host=$(getent passwd 1000 | cut -d: -f1) || host=
 [[ $host =~ ^[a-z_][a-z0-9_-]*$ ]] || stop "no host account name to scan for (getent passwd 1000)"
-found() {   # <file>: grep's 0 (found) and 2 (error) both keep the tar in; the key values go to grep, not to a variable
+found() {   # <file>: grep's 0 (found) and 2 (error) both keep the tar in; every key agent-run.sh accepts has this shape
   local g
-  for k in key.conf openai-key.conf; do
-    [[ -f $P/$k ]] || continue
-    g=0; grep -aqF -f <(sed -n 's/^[^"]*"\([^"]\{20,\}\)".*/\1/p' "$P/$k") -- "$1" || g=$?
-    ((g == 1)) || return 0
-  done
   g=0; grep -aqE -- 'sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20}|sk-(proj|svcacct)-[A-Za-z0-9_-]{20}' "$1" || g=$?
   ((g == 1)) || return 0
-  g=0; grep -aqE -- "(^|[^A-Za-z0-9_])$host([^A-Za-z0-9_]|\$)" "$1" || g=$?
+  g=0; grep -aqiE -- "(^|[^A-Za-z0-9_])$host([^A-Za-z0-9_]|\$)" "$1" || g=$?
   ((g == 1)) || return 0
   return 1
 }
@@ -117,5 +129,6 @@ TAR=$OUT/$BATCH.tar
 [[ ! -e $TAR && ! -L $TAR ]] || stop "$TAR exists"
 tar --sparse -C "$H" -cf "$TAR" -- "${files[@]}"
 chmod 0644 "$TAR"
-echo "tar $TAR sha256 $(sha256sum < "$TAR" | cut -c1-64) (${#done_runs[@]} runs)"
+printf '%s\n' "${out_runs[@]}" >> "$P/handed.tsv"
+echo "tar $TAR sha256 $(sha256sum < "$TAR" | cut -c1-64) (${#out_runs[@]} runs)"
 exit "$rc"
