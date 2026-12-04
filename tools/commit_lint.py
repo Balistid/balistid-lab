@@ -39,7 +39,7 @@ SCISSORS = "# ------------------------ >8 ------------------------"
 # git writes these subjects itself; CI rejects merges, and fixups are squashed before a pull request
 GIT_OWN = re.compile(r'^(Merge (branch|remote-tracking branch|commit|pull request|tag) |fixup! |squash! |amend! )')
 REVERT = re.compile(r'^Revert ".+"$')
-BOT_AUTHOR = "336260019+balistid-bot[bot]@users.noreply.github.com"   # the GitHub app that merges, as author
+BOT_AUTHOR = "336260019+balistid-bot[bot]@users.noreply.github.com"   # the GitHub app, author of the commits it pushes
 
 
 def lint(message, agent_required=True):
@@ -97,7 +97,7 @@ def commits(repo, rev_range):
     found = []
     for sha in git(repo, "rev-list", "--reverse", "--end-of-options", rev_range, "--").decode().split():
         header, _, message = git(repo, "cat-file", "commit", sha).decode("utf-8", "replace").partition("\n\n")
-        errors, parents, bot = [], 0, False
+        errors, parents = [], 0
         for line in header.splitlines():
             role = line.split(" ", 1)[0]
             parents += role == "parent"
@@ -105,7 +105,9 @@ def commits(repo, rev_range):
                 email = re.search(r"<([^>]*)>", line)
                 if not (email and IDENTITY.match(email.group(1))):
                     errors.append(f"{role} email is not a GitHub noreply address")
-                bot |= role == "author" and email is not None and email.group(1) == BOT_AUTHOR
+        # only the header line git reads as the author: splitlines() also splits at \f or U+2028 inside another line
+        author = re.search(r"<([^>]*)>", next((l for l in header.split("\n") if l.startswith("author ")), ""))
+        bot = author is not None and author.group(1) == BOT_AUTHOR
         if parents > 1:
             errors.append("merge commits are not allowed (rebase merges only)")
         found.append((sha, errors + lint(message, agent_required=not bot)))
