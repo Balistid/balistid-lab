@@ -127,6 +127,13 @@ class Header(unittest.TestCase):
         rc, out = self.run_check()
         self.assertEqual((rc, "tools/a.py: a symlink, not a file" in out), (1, True))
 
+    def test_a_symlink_to_data_is_not_source(self):
+        Path(self.repo, "tools").mkdir()
+        Path(self.repo, "data.json").write_text("{}")
+        os.symlink("../data.json", Path(self.repo, "tools/fixture.json"))
+        commit(self.repo, {})
+        self.assertEqual(self.run_check(), (0, ""))
+
     def test_another_go_file_in_the_fake_api_is_still_checked(self):
         commit(self.repo, {"experiments/2026-01-01-x/harness/tools/mockapi/other.go": "package main\n"})
         self.assertEqual(self.run_check()[0], 1)
