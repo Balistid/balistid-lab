@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# Existing tool: systemd (https://systemd.io) as PID 1: would start the run, but adds its own services and their syscalls to every audit slice; here PID 1 is the only process before each probe.
 # PID 1 of the public sandbox-conformance trial. No network device. For each column (none = control without a
 # sandbox; srt, nono, landrun = the tool in the settings its own documentation gives, see /usr/share/zdi/columns.txt)
 # it mounts a fresh generic home and /tmp, runs every row of rows.sh as uid 1000 in the project directory through that

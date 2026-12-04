@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# Existing tool: Inspect AI sandboxes (https://inspect.aisi.org.uk): start a command in a container or VM, not under each wall's own launcher in the settings its documentation gives, which is what is measured.
 # Run a command inside one column's sandbox, in the settings RESULTS.txt quotes with their sources. Runs as uid 1000
 # in the project directory. Usage: launch.sh <none|srt|srt-real|nono|landrun|cc|codex|nono-083|nono-hard|srt-hard>
 # <command...>

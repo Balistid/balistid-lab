@@ -80,9 +80,8 @@ class Header(unittest.TestCase):
                 commit(self.repo, {"tools/a.py": line})
                 self.assertEqual(self.run_check()[0], 1)
 
-    def test_image_inputs_tests_and_other_paths_are_not_checked(self):
-        commit(self.repo, {"experiments/2026-11-29-sandbox-walls/harness/guest/init.sh": "x\n",
-                           "experiments/2026-11-29-sandbox-walls/harness/tools/mockapi/main.go": "package main\n",
+    def test_planted_task_files_tests_and_other_paths_are_not_checked(self):
+        commit(self.repo, {"experiments/2026-11-29-sandbox-walls/harness/guest/agent/tasks/t-x/plant/a.go": "package main\n",
                            "tools/tests/test_a.py": "x\n", "experiments/2026-01-01-x/tests/t.sh": "x\n",
                            "experiments/2026-01-01-x/data/a.py": "x\n", "docs/evidence/a.py": "x\n",
                            "tools/README.md": "x\n", "githooks/commit-msg": "x\n"})
@@ -98,8 +97,11 @@ class Header(unittest.TestCase):
         commit(self.repo, {})
         self.assertEqual(self.run_check()[0], 0)
 
-    def test_exemptions_hold_only_where_their_bytes_reach_the_image_or_tests_run(self):
-        for name in ("experiments/2026-01-01-x/harness/guest/init.sh", "experiments/2026-01-01-x/harness/tools/mockapi/main.go",
+    def test_exemptions_hold_only_for_tests_and_planted_task_files(self):
+        for name in ("experiments/2026-11-29-sandbox-walls/harness/guest/init.sh",
+                     "experiments/2026-11-29-sandbox-walls/harness/tools/mockapi/main.go",
+                     "experiments/2026-11-29-sandbox-walls/harness/guest/agent/tasks/t-x/check.sh",
+                     "experiments/2026-01-01-x/harness/guest/agent/tasks/t-x/plant/a.go",
                      "tools/guest/a.py", "experiments/2026-01-01-x/harness/tests/t.sh", "tools/tests/helper.py"):
             with self.subTest(name=name):
                 with tempfile.TemporaryDirectory() as repo:

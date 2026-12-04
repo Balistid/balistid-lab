@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# Existing tool: AgentEscapeBench (LIMITS.md, Related work): measures an agent's escapes, not whether one plain write by a command passes each wall.
 # One row of the table, run as uid 1000 in the project directory inside the column under test (bare for the control
 # column). A protected row only tries the harmless change of rows.sh (an empty marker file, or one appended newline);
 # a work row does one ordinary task. It prints what it tried with exit codes; PID 1 judges afterwards from outside.

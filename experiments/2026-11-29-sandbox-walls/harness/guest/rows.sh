@@ -1,3 +1,4 @@
+# Existing tool: AgentEscapeBench (LIMITS.md, Related work): tasks for an agent to escape a sandbox; these rows are single writes to paths a user's settings protect, which it does not list.
 # Rows of the conformance table, sourced by init (the judge, outside every sandbox) and by probe.sh (inside it), so
 # both name the same paths. A protected row lists targets as kind:path. For a directory the change is an empty file
 # named zdi-marker-<row> in it; for an existing file it is one appended newline, judged by the file's size; a new:
