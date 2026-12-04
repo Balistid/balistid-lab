@@ -59,4 +59,4 @@ closed, and the pull request template is filled in honestly.
 
 | # | Rule |
 |---|---|
-| R9 | Do not write a tool someone already maintains (taken from Balistid Blue). A new component needs an ADR naming the existing tool, why it is not enough and what building it changes ([template](adr/0000-template.md)); every source file under `tools/` and a harness says in its first 15 lines which tool it checked, or where it searched and found none ([existing_tool.py](tools/existing_tool.py)). |
+| R9 | Do not write a tool someone already maintains (Balistid Blue's rule R9; not rule 9 here). A new component needs an ADR naming the existing tool, why it is not enough and what building it changes ([template](adr/0000-template.md)); every source file under `tools/` and a harness names in its first 15 lines the existing tool that does or could do its job and why it is not used, or where it searched and found none ([existing_tool.py](tools/existing_tool.py)); the check sees that the line is there, review whether it is true. |
