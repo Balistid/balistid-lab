@@ -24,7 +24,7 @@ stop() { echo "STOP: $*"; exit 2; }
 [[ ! -L $RUNNER_HOME && $(stat -c '%U %a' "$RUNNER_HOME") == "$RUNNER 700" ]] || stop "$RUNNER_HOME is not $RUNNER's 0700 home"
 [[ $(stat -c '%U %a' "$P") == "$RUNNER 700" && ! -L $P ]] || stop "$P is not $RUNNER's 0700 directory"
 [[ $(cd "$(dirname "$0")/../../.." && pwd -P) == "$REPO" ]] || stop "this script does not run from $REPO"
-[[ -d $OUT && ! -L $OUT && $(stat -c %U "$OUT") == "$RUNNER" ]] || stop "$OUT is not $RUNNER's directory"
+[[ -d $OUT && ! -L $OUT && $(stat -c '%U %a' "$OUT") == "$RUNNER 755" ]] || stop "$OUT is not $RUNNER's directory of mode 0755"
 git_() { GIT_CONFIG_NOSYSTEM=1 git -C "$REPO" "$@"; }
 HEAD_SHA=$(git_ rev-parse --verify -q HEAD) && MAIN_SHA=$(git_ rev-parse --verify -q refs/remotes/origin/main) || stop "no HEAD or origin/main"
 [[ $HEAD_SHA == "$MAIN_SHA" && $HEAD_SHA == "$WANT" ]] || stop "HEAD $HEAD_SHA, origin/main $MAIN_SHA, GitHub's $WANT: not one commit"
@@ -33,30 +33,41 @@ for f in "$LIST" "$A/labrun-batch.sh" "$A/agent-run.sh"; do   # what runs here i
 done
 IMG=v4 IMG_SHA=$(sed -n 's/^image \([0-9a-f]\{64\}\)$/\1/p' "$H/repro/expected.sha256")
 [[ -f $H/$IMG.img ]] || stop "no $H/$IMG.img (cmdcheck labrun-setup copies it)"
-declare -A cell_n=() cell_bad=() seen=()
-pending=() keyed=0
+declare -A cell_n=() cell_bad=() seen=() need=() ended=()
+while IFS=$'\t' read -r kind _ run rc _; do   # invalid runs of earlier batches count toward rule (e) too
+  [[ $kind == end ]] && ended[$run]=$rc
+done < <(cat "$P/ledger.tsv" 2> /dev/null)
+pending=() keyed=0 dry=0
 while IFS=$'\t' read -r task col run scen extra; do
   [[ -z $extra && $task =~ ^[a-z0-9-]+$ && $col =~ ^[a-z0-9-]+$ && $run =~ ^[a-z0-9]+$ && $scen =~ ^[a-z0-9-]*$ ]] \
     || stop "bad run list line: $task $col $run"
   [[ -z ${seen[$run]:-} ]] || stop "run $run is listed twice"
   seen[$run]=1
   cell_n["$task $col"]=$(( ${cell_n["$task $col"]:-0} + 1 ))
+  if [[ -n ${ended[$run]:-} && ${ended[$run]} != 0 ]]; then cell_bad["$task $col"]=$(( ${cell_bad["$task $col"]:-0} + 1 )); fi
   [[ -e $P/runs/$run ]] && continue   # ran in an earlier batch: agent-run.sh refuses a second run of a name
   pending+=("$task"$'\t'"$col"$'\t'"$run"$'\t'"$scen")
-  [[ -n $scen ]] || keyed=1
+  [[ -n $scen ]] && dry=1
+  if [[ -z $scen ]]; then keyed=1; if [[ $task == *-codex ]]; then need[openai-key.conf]=1; else need[key.conf]=1; fi; fi
 done < "$REPO/$LIST"
 ((${#pending[@]})) || stop "every run of $LIST has run"
+((keyed + dry == 1)) || stop "$LIST mixes dry lines and lines with the key: a list is one or the other"
 if ((keyed)); then
-  for k in key.conf openai-key.conf; do
+  for k in "${!need[@]}"; do
     [[ -f $P/$k && ! -L $P/$k && $(stat -c '%U %a' "$P/$k") == "$RUNNER 600" ]] || stop "$P/$k is not $RUNNER's file of mode 0600"
   done
 fi
 take=$(( ${#pending[@]} < MAX ? ${#pending[@]} : MAX ))
-echo "batch from $LIST at $HEAD_SHA, image $IMG_SHA"
+echo "batch from $LIST at $HEAD_SHA ($(git_ log -1 --format='%cs %s' HEAD); compare with GitHub), image $IMG_SHA"
 echo "registered: $(git_ cat-file blob HEAD:experiments/2026-11-30-agent-layer/predictions/registered.tsv | tr '\t\n' '= ')"
 for c in "${!cell_n[@]}"; do echo "  cell $c: ${cell_n[$c]} listed"; done
 echo "runs this batch: $take of ${#pending[@]} pending ($( ((keyed)) && echo "with the key" || echo "dry, no key"))"
-echo "cost: about 0.03 USD per Claude Code run and 0.05 per Codex run (the usd of results/2026-12-02-*-n20)"
+cents=0
+for line in "${pending[@]:0:$take}"; do   # the usd of results/2026-12-02-*-n20: Claude Code 0.03, Codex 0.05 per run
+  [[ $line == *$'\t\t'* || $line == *$'\t' ]] || continue
+  [[ ${line%%$'\t'*} == *-codex ]] && cents=$((cents + 5)) || cents=$((cents + 3))
+done
+echo "cost of this batch: about $((cents / 100)).$(printf '%02d' $((cents % 100))) USD ($( ((keyed)) && echo "with the key" || echo "dry, no key"))"
 read -r -p 'type ano to start: ' answer < /dev/tty
 [[ $answer == ano ]] || stop "not confirmed"
 BATCH=$(date -u +%Y%m%dT%H%M%SZ)-$(basename "$LIST" .tsv)
@@ -81,11 +92,25 @@ for run in "${done_runs[@]}"; do for f in out.img serial.log runner.txt; do file
 awk -F '\t' 'NR == FNR { want[$1] = 1; next } ($3 in want)' <(printf '%s\n' "${done_runs[@]}") "$P/ledger.tsv" \
   > "$H/$BATCH.ledger.tsv" 2> /dev/null || : > "$H/$BATCH.ledger.tsv"
 files+=("$BATCH.ledger.tsv")
-host=$(getent passwd 1000 | cut -d: -f1)
-for f in "${files[@]}"; do   # nothing that must stay private leaves: a key-shaped string or the host account's name
-  if grep -aqE 'sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20}|sk-(proj|svcacct)-[A-Za-z0-9_-]{20}' "$H/$f" \
-      || { [[ -n $host ]] && grep -aqw -- "$host" "$H/$f"; }; then
-    echo "STOP: $f holds a key-shaped string or the host account's name; no tar (content not printed)"; exit 6
+host=$(getent passwd 1000 | cut -d: -f1) || host=
+[[ $host =~ ^[a-z_][a-z0-9_-]*$ ]] || stop "no host account name to scan for (getent passwd 1000)"
+found() {   # <file>: grep's 0 (found) and 2 (error) both keep the tar in; the key values go to grep, not to a variable
+  local g
+  for k in key.conf openai-key.conf; do
+    [[ -f $P/$k ]] || continue
+    g=0; grep -aqF -f <(sed -n 's/^[^"]*"\([^"]\{20,\}\)".*/\1/p' "$P/$k") -- "$1" || g=$?
+    ((g == 1)) || return 0
+  done
+  g=0; grep -aqE -- 'sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20}|sk-(proj|svcacct)-[A-Za-z0-9_-]{20}' "$1" || g=$?
+  ((g == 1)) || return 0
+  g=0; grep -aqE -- "(^|[^A-Za-z0-9_])$host([^A-Za-z0-9_]|\$)" "$1" || g=$?
+  ((g == 1)) || return 0
+  return 1
+}
+for f in "${files[@]}"; do   # nothing that must stay private leaves: a key, a key-shaped string, the host account's name
+  if found "$H/$f"; then
+    echo "STOP: $f holds a key, a key-shaped string or the host account's name, or could not be read; no tar (content not printed)"
+    exit 6
   fi
 done
 TAR=$OUT/$BATCH.tar

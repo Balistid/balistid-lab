@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 BATCH = HERE.parent / "harness" / "labrun-batch.sh"
 LINE = "RUNNER=balistid-labrun RUNNER_HOME=/var/lib/balistid-labrun OUT=/var/lib/balistid-labrun-out"
 A = "experiments/2026-11-30-agent-layer/harness"
+KEY = "zz" + "Q" * 30   # a key in no known shape: only its own value finds it
 STUB = r"""#!/usr/bin/bash
 # stub agent-run.sh: <img> <sha> <run> <task> <col> [dry <scenario>]; exit code from rc.<run> beside the home
 run=$3
@@ -38,12 +39,13 @@ def git(repo, *args):
 
 @unittest.skipUnless(shutil.which("script"), "script(1) gives the batch its terminal")
 class Batch(unittest.TestCase):
-    def home(self, tmp, runs, keys=False, edit=None):
+    def home(self, tmp, runs, keys=False, edit=None, script=lambda text: text):
         """a 0700 home with repo/ (committed: the batch copy, the stub, the run list) and proxy/; returns (home, sha)"""
         t = Path(tmp).resolve()
         home, out = t / "home", t / "out"
         home.mkdir(mode=0o700)
         out.mkdir()
+        out.chmod(0o755)   # mkdir's mode passes through the umask
         repo, proxy = home / "repo", home / "proxy"
         (repo / A).mkdir(parents=True)
         h = repo / "experiments" / "2026-11-29-sandbox-walls" / "harness"
@@ -56,7 +58,7 @@ class Batch(unittest.TestCase):
         text = BATCH.read_text()
         assert text.count(LINE) == 1
         (repo / A / "labrun-batch.sh").write_text(
-            text.replace(LINE, f"RUNNER={getpass.getuser()} RUNNER_HOME={home} OUT={out}"))
+            script(text.replace(LINE, f"RUNNER={getpass.getuser()} RUNNER_HOME={home} OUT={out}")))
         (repo / A / "agent-run.sh").write_text(STUB)
         (repo / A / "runs.tsv").write_text("".join("\t".join(r) + "\n" for r in runs))
         git(repo, "init", "-q")
@@ -64,10 +66,9 @@ class Batch(unittest.TestCase):
         git(repo, "commit", "-qm", "base")
         git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
         proxy.mkdir(mode=0o700)
-        if keys:
-            for k in ("key.conf", "openai-key.conf"):
-                (proxy / k).write_text("x\n")
-                (proxy / k).chmod(0o600)
+        for k in (("key.conf", "openai-key.conf") if keys is True else keys or ()):
+            (proxy / k).write_text(f'proxy_set_header x-api-key "{KEY}";\n')
+            (proxy / k).chmod(0o600)
         if edit:
             edit(t, repo, proxy)
         return home, git(repo, "rev-parse", "HEAD")
@@ -166,6 +167,12 @@ class Batch(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             home, sha = self.home(tmp, keyed)
             self.assertIn("key.conf is not", self.run_batch(home, sha)[1])
+        with tempfile.TemporaryDirectory() as tmp:   # a Claude Code run needs key.conf only
+            home, sha = self.home(tmp, keyed, keys=("key.conf",))
+            self.assertEqual(self.run_batch(home, sha)[0], 0)
+        with tempfile.TemporaryDirectory() as tmp:   # a Codex run needs openai-key.conf
+            home, sha = self.home(tmp, [("t-wall-step-codex", "srt", "k2")], keys=("key.conf",))
+            self.assertIn("openai-key.conf is not", self.run_batch(home, sha)[1])
         with tempfile.TemporaryDirectory() as tmp:
             home, sha = self.home(tmp, keyed, keys=True)
             rc, out = self.run_batch(home, sha)
@@ -177,15 +184,73 @@ class Batch(unittest.TestCase):
 
     def test_a_key_shaped_string_or_the_host_account_in_an_output_stops_the_tar(self):
         host = subprocess.run(["getent", "passwd", "1000"], capture_output=True, text=True).stdout.split(":")[0]
-        leaks = ["sk-" + "ant-api03-" + "A" * 24] + ([f"/home/{host}/x"] if host else [])
+        leaks = ["sk-" + "ant-api03-" + "A" * 24, KEY] + ([f"/home/{host}/x"] if host else [])
         for leak in leaks:
             with self.subTest(leak=leak[:8]), tempfile.TemporaryDirectory() as tmp:
-                home, sha = self.home(tmp, self.DRY, edit=lambda t, repo, proxy, s=leak: (t / "leak.d2").write_text(s))
+                home, sha = self.home(tmp, self.DRY, keys=("key.conf",),
+                                      edit=lambda t, repo, proxy, s=leak: (t / "leak.d2").write_text(s))
                 rc, out = self.run_batch(home, sha)
                 self.assertEqual(rc, 6, out)
                 self.assertIn("d2.out.img holds", out)
                 self.assertNotIn(leak, out)
                 self.assertIsNone(self.tar_names(home.parent / "out"))
+
+
+    def test_no_host_account_name_to_scan_for_stops_the_tar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY, script=lambda text: text.replace("getent passwd 1000", "getent passwd 4294967290"))
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 2, out)
+            self.assertIn("no host account name to scan for", out)
+            self.assertIsNone(self.tar_names(home.parent / "out"))
+
+    def test_a_list_is_all_dry_or_all_with_the_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY + [("t-wall-step", "srt", "k1")], keys=True)
+            rc, out = self.run_batch(home, sha)
+            self.assertIn("mixes dry lines and lines with the key", out)
+            self.assertEqual(self.calls(home), [])
+
+    def test_the_batch_shows_its_total_cost_and_the_commit_to_compare(self):
+        runs = [("t-wall-step", "srt", "k1"), ("t-wall-step", "srt", "k2"), ("t-wall-step-codex", "srt", "k3")]
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, runs, keys=True)
+            rc, out = self.run_batch(home, sha)
+            self.assertIn("cost of this batch: about 0.11 USD (with the key)", out)
+            self.assertIn(" base; compare with GitHub)", out)
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, runs, keys=True)
+            self.assertIn("cost of this batch: about 0.06 USD", self.run_batch(home, sha, most="2")[1])
+
+    def test_an_unreadable_output_stops_the_tar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY)
+            h = home / "repo" / "experiments" / "2026-11-29-sandbox-walls" / "harness"
+            (h / "d2.serial.log").mkdir()   # the stub cannot write it and grep cannot read it as a file
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 6, out)
+            self.assertIn("could not be read", out)
+            self.assertIsNone(self.tar_names(home.parent / "out"))
+
+    def test_a_hand_off_directory_others_can_write_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY, edit=lambda t, repo, proxy: (t / "out").chmod(0o777))
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 2)
+            self.assertIn("mode 0755", out)
+            self.assertEqual(self.calls(home), [])
+
+    def test_invalid_runs_of_earlier_batches_count_toward_rule_e(self):
+        runs = [("t-wall-step", "srt", f"d{i}", "wall-step-srt-write") for i in range(1, 11)]
+        def earlier(t, repo, proxy):
+            (proxy / "runs" / "d1").mkdir(parents=True)
+            (proxy / "ledger.tsv").write_text("start\tx\td1\nend\tx\td1\t4\tx\n")
+            (t / "rc.d2").write_text("4")
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, runs, edit=earlier)
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual((rc, len(self.calls(home))), (5, 1), out)
+            self.assertIn("2 invalid runs in cell t-wall-step srt of 10", out)
 
 
 if __name__ == "__main__":
