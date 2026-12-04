@@ -38,7 +38,7 @@ def check(repo, rev="HEAD"):
         path, (kind, sha) = name.decode("utf-8", "surrogateescape"), meta.split()[1:3]
         mode = meta.split()[0]
         if kind != b"blob" or not PLACE.match(path) or SKIP.search(path) or \
-                not (EXTENSION.search(path) or mode in (b"100755", b"120000")):
+                not (EXTENSION.search(path) or mode == b"100755"):
             continue
         if mode == b"120000":
             problems.append(f"{path}: a symlink, not a file")
