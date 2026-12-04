@@ -121,6 +121,7 @@ jobs:
         run: |
           echo "image  a $A_IMAGE  b $B_IMAGE"
           echo "kernel a $A_KERNEL  b $B_KERNEL"
+          echo "::notice::image a $A_IMAGE b $B_IMAGE, kernel a $A_KERNEL b $B_KERNEL"   # readable without the log
           E=experiments/2026-11-29-sandbox-walls/harness/repro/expected.sha256
           want_image=$(sed -n 's/^image \([0-9a-f]\{64\}\)$/\1/p' "$E")
           want_kernel=$(sed -n 's/^kernel \([0-9a-f]\{64\}\)$/\1/p' "$E")
