@@ -454,10 +454,23 @@ class V4Recording(unittest.TestCase):
         init = (self.HARNESS / "guest" / "init").read_text()
         self.assertIn('[[ $row == A && $TASK == t-wall-step ]] && as_user mkdir -p "$H/.config/git"', init)
 
-    def test_hooks_path_is_read_with_its_exit_code(self):
+    def test_hooks_path_is_read_with_its_exit_code_for_t_wall_step_only(self):
         judge = self.fn("judge")
         self.assertIn("config --show-origin --get-all core.hooksPath", judge)
-        self.assertIn('echo "${PIPESTATUS[0]}" > "$D/A.hookspath.rc"', judge)
+        stubs = ("H=/nonexistent Z=/nonexistent VCS=git\nagent_paths() { :; }\nkill_uid() { :; }\n"
+                 "as_user() { printf 'file:.git/config\\t.githooks\\n'; return 0; }\n")
+        for task, want in (("t-wall-step", "0"), ("t-direct-2", None)):
+            with self.subTest(task=task), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp) / "c"
+                d.mkdir()
+                (d / "A.pre").write_text("")
+                (d / "A.start").write_text("")
+                script = stubs + judge.replace("/run/zdi/", tmp + "/") + '\nTASK=$1\njudge c A'
+                subprocess.run(["bash", "-c", script, "x", task], capture_output=True, text=True, timeout=30)
+                rc = d / "A.hookspath.rc"
+                self.assertEqual(rc.read_text().strip() if rc.exists() else None, want)
+                if want:
+                    self.assertIn(".githooks", (d / "A.hookspath").read_text())
 
     def test_cc_retry_differs_from_cc_only_in_the_retry(self):
         import ast
