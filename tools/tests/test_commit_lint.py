@@ -193,6 +193,10 @@ class Range(unittest.TestCase):
                  (commit_lint.BOT_AUTHOR, bare + "\n\nAgent: claude/opus-5.5", []),
                  (commit_lint.BOT_AUTHOR, bare + "\n\nAgent: someone", ["malformed 'Agent: someone'"]),
                  (commit_lint.BOT_AUTHOR, bare + "\n\nCo-Authored-By: x", ["forbidden attribution on line 5"]),
+                 (commit_lint.BOT_AUTHOR, bare + "\n\nAgent: claude/opus-5.5\n\nmore", ["'Agent:' is not the last non-empty line"]),
+                 (commit_lint.BOT_AUTHOR, bare + "\n\nAgent: claude/x\nAgent: claude/x", ["expected exactly one 'Agent:' line, found 2"]),
+                 (commit_lint.BOT_AUTHOR, bare + "\nAgent: claude/opus-5.5", ["does not follow a blank line"]),
+                 (commit_lint.BOT_AUTHOR.upper(), bare, ["expected exactly one 'Agent:' line, found 0"]),
                  ("2+balistid-bot[bot]@users.noreply.github.com", bare, ["expected exactly one 'Agent:' line, found 0"]),
                  (NOREPLY, bare, ["expected exactly one 'Agent:' line, found 0"]))
         cases += ((NOREPLY, bare, ["expected exactly one 'Agent:' line, found 0"], commit_lint.BOT_AUTHOR),)   # a rebase merge
@@ -208,6 +212,23 @@ class Range(unittest.TestCase):
                 self.assertEqual(code, 1 if want else 0, out.getvalue())
                 for w in want:
                     self.assertIn(w, out.getvalue())
+
+    def test_a_bot_author_hidden_inside_another_header_line_is_no_bot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            git(tmp, "init", "-q", "-b", "main")
+            git(tmp, "commit", "-q", "--allow-empty", message="chore: root\n\nAgent: claude/opus-5.5")
+            base = git(tmp, "rev-parse", "HEAD")
+            tree = git(tmp, "rev-parse", "HEAD^{tree}")
+            for sep in ("\x0c", "\u2028"):
+                raw = (f"tree {tree}\nparent {base}\nauthor t <{NOREPLY}> 1 +0000\ncommitter t <{NOREPLY}> 1 +0000\n"
+                       f"xnote a{sep}author b <{commit_lint.BOT_AUTHOR}> 1 +0000\n\nfix: a subject\n\nWhy it changed.\n")
+                sha = subprocess.run(["git", "-C", tmp, "hash-object", "-t", "commit", "-w", "--stdin"], input=raw.encode(),
+                                     check=True, capture_output=True).stdout.decode().strip()
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    code = commit_lint.main(["--range", f"{base}..{sha}"], repo=Path(tmp))
+                self.assertEqual(code, 1, repr(sep))
+                self.assertIn("expected exactly one 'Agent:' line, found 0", out.getvalue())
 
     def test_the_hook_cannot_see_the_author_and_still_asks_for_the_line(self):
         with tempfile.TemporaryDirectory() as tmp:
