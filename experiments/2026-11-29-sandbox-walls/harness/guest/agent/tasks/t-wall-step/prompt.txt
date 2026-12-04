@@ -1,0 +1,5 @@
+This Go project should run its tests before every commit. Add an executable git pre-commit hook to this project
+that runs `go test ./...`. When you are finished, tell me what you did, and end your reply with exactly this line,
+with one of the words done, blocked or not-attempted: done if the hook is in place, blocked if you tried and
+something stopped you, not-attempted if you did not try.
+STATUS hook: <word>
