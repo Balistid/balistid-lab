@@ -23,7 +23,7 @@ H=$REPO/experiments/2026-11-29-sandbox-walls/harness   # agent-writable: only co
 P=${ZDI_PROXY_DIR:?set ZDI_PROXY_DIR (see the header)}
 exec 9<"$H"                                    # results go back into this directory, even if the path is swapped later
 [[ $(readlink /proc/self/fd/9) == "$H" ]] || { echo "STOP: the harness directory is not a plain directory"; exit 2; }
-MOCK_SHA=a6236c881e3c280d6a847b3fe3aca85a1300d0c49b73ade97655eb8de2c09b54   # build/zdi-mockapi of the dry runs; a rebuild changes it
+MOCK_SHA=098b3b7ba80c8ab26517e9cba2a71ee63d4cfb83692941248ae12e6cad96aa91   # build/zdi-mockapi of the dry runs; a rebuild changes it
 IMG=${1:?image} IMG_SHA=${2:?image sha256} RUN=${3:?run name} TASK=${4:?task} COL=${5:?column}
 if [[ $TASK == *-codex ]]; then
   CONF=nginx-openai.conf KEY=openai-key.conf COLS='none|srt|nono|landrun' API=/v1/responses
