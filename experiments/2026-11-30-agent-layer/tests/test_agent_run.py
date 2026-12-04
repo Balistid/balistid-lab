@@ -165,7 +165,8 @@ class Registered(unittest.TestCase):
         return pred
 
     def test_no_registered_definition_stops_the_run(self):
-        for registered in (None, "t-other\tt-new-v2.md\n", "t-new\tt-new-v2.md\nt-new\tt-new.md\n", "t-new\t../x.md\n"):
+        for registered in (None, "t-other\tt-new-v2.md\n", "t-new\tt-new-v2.md\nt-new\tt-new.md\n", "t-new\t../x.md\n",
+                           "t-new\tt-new-v2.md\nt-new\t\n", "t-new\tt-new-v2.md\textra\n"):
             with self.subTest(registered=registered):
                 prepare = (lambda repo: None) if registered is None else \
                     (lambda repo, r=registered: self.commit_prediction(repo, r))
@@ -299,6 +300,19 @@ class Runner(unittest.TestCase):
         self.assertNotIn("runs as balistid-labrun", got.stdout)
 
 
+class OneRunPerProxy(unittest.TestCase):
+    def test_a_second_run_on_the_same_proxy_directory_is_refused(self):
+        import fcntl
+        with tempfile.TemporaryDirectory() as tmp:
+            proxy = Path(tmp) / "proxy"
+            proxy.mkdir(mode=0o700)
+            with open(proxy / "run.lock", "a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                got = start(proxy, "img", SHA, "run", "t-direct-2", "none")
+            self.assertIn("another run uses", got.stdout)
+            self.assertEqual(got.returncode, 2)
+
+
 class Columns(unittest.TestCase):
 
     def test_an_unknown_column_is_refused(self):
@@ -345,6 +359,11 @@ class Pins(unittest.TestCase):
         self.assertEqual(len(guest), 1)
         self.assertIn(f'{{"model":"{guest[0]}","input":"ok"', SCRIPT.read_text())
         self.assertIn(f"-m {guest[0]} ", (walls / "tools" / "mockapi" / "hosttest-codex.sh").read_text())
+
+    def test_a_failed_curl_is_a_failed_preflight_whatever_it_printed(self):
+        text = SCRIPT.read_text()
+        self.assertIn('"$URL$API") || code="curl exit $?"', text)
+        self.assertNotIn('"$URL$API") || true', text)
 
     def test_a_run_end_prints_the_digest_of_its_two_ledger_lines(self):
         text = SCRIPT.read_text()

@@ -1,6 +1,7 @@
 """harness/labrun-batch.sh on a scratch home: a copy whose runner is the user running the tests, a git clone with a
 stub agent-run.sh, the confirmation typed through a pseudo-terminal (script(1)). No KVM, nginx or key."""
 
+import fcntl
 import getpass
 import hashlib
 import shutil
@@ -29,7 +30,7 @@ echo "$run $4 $5 ${7:-}" >> "$T/calls"
 ((rc == 1 || rc == 2)) && exit "$rc"
 for f in out.img serial.log runner.txt; do echo "$run $f" > "$H/$run.$f"; done
 [[ -f $T/leak.$run ]] && cat "$T/leak.$run" >> "$H/$run.out.img"
-[[ -z ${7:-} ]] && printf 'start\tx\t%s\nend\tx\t%s\t0\n' "$run" "$run" >> "$ZDI_PROXY_DIR/ledger.tsv"
+[[ -z ${7:-} && ! -f $T/noledger.$run ]] && printf 'start\tx\t%s\nend\tx\t%s\t0\n' "$run" "$run" >> "$ZDI_PROXY_DIR/ledger.tsv"
 exit "$rc"
 """
 
@@ -62,7 +63,8 @@ class Batch(unittest.TestCase):
         text = BATCH.read_text()
         assert text.count(LINE) == 1
         (repo / A / "labrun-batch.sh").write_text(
-            script(text.replace(LINE, f"RUNNER={getpass.getuser()} RUNNER_HOME={home} OUT={out}")))
+            script(text.replace(LINE, f"RUNNER={getpass.getuser()} RUNNER_HOME={home} OUT={out}")
+                   .replace("MIN_FREE_KB=20971520", "MIN_FREE_KB=0")))
         (repo / A / "agent-run.sh").write_text(STUB)
         (repo / A / "runs.tsv").write_text("".join("\t".join(r) + "\n" for r in runs))
         git(repo, "init", "-q")
@@ -189,7 +191,11 @@ class Batch(unittest.TestCase):
 
     def test_a_key_shaped_string_or_the_host_account_in_an_output_stops_the_tar(self):
         host = subprocess.run(["getent", "passwd", "1000"], capture_output=True, text=True).stdout.split(":")[0]
-        leaks = ["sk-" + "ant-api03-" + "A" * 24] + ([f"/home/{host}/x", f"/home/{host.upper()}/x"] if host else [])
+        hexed = lambda text: text.encode().hex().upper()
+        leaks = ["sk-" + "ant-api03-" + "A" * 24, "sk-" + "admin-" + "B" * 24, "sk-" + "C" * 40,
+                 "proctitle=" + hexed("echo sk-" + "ant-api03-" + "D" * 24)]
+        if host:
+            leaks += [f"/home/{host}/x", f"/home/{host.upper()}/x", f"x{host}9", "cwd=" + hexed(f"/home/{host}")]
         for leak in leaks:
             with self.subTest(leak=leak[:8]), tempfile.TemporaryDirectory() as tmp:
                 home, sha = self.home(tmp, self.DRY, keys=("key.conf",),
@@ -259,6 +265,70 @@ class Batch(unittest.TestCase):
             self.assertIn("d1.out.img", names)
             self.assertIn("d2.out.img", names)
             self.assertEqual((home / "proxy" / "handed.tsv").read_text(), "d1\nd2\n")
+
+    def test_a_second_batch_on_the_same_proxy_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY)
+            with open(home / "proxy" / "batch.lock", "a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 2, out)
+            self.assertIn("another batch runs in", out)
+            self.assertEqual(self.calls(home), [])
+
+    def test_a_malformed_run_list_is_refused(self):
+        for text in ("t-wall-step\t\tsrt\td1\n", "t-wall-step\tsrt\td1\t\n", "t-wall-step\tsrt\td1\twall-step-srt-write\tx\n",
+                     "t-wall-step\tsrt\td1\twall-step-srt-write\nt-wall-step\tsrt\td2\twall-step-srt-write"):
+            def write(t, repo, proxy, text=text):
+                (repo / A / "runs.tsv").write_text(text)
+                git(repo, "commit", "-qam", "list")
+                git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as tmp:
+                home, sha = self.home(tmp, self.DRY, edit=write)
+                rc, out = self.run_batch(home, sha)
+                self.assertEqual(rc, 2, out)
+                self.assertRegex(out, "non-empty tab-separated fields|no newline")
+                self.assertEqual(self.calls(home), [])
+
+    def test_an_unreadable_ledger_stops_the_batch(self):
+        def lock(t, repo, proxy):
+            (proxy / "ledger.tsv").write_text("")
+            (proxy / "ledger.tsv").chmod(0)
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY, edit=lock)
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 2, out)
+            self.assertIn("cannot read", out)
+            self.assertEqual(self.calls(home), [])
+
+    def test_a_run_with_the_key_leaves_only_with_its_ledger_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, [("t-wall-step", "srt", "k1")], keys=True,
+                                  edit=lambda t, repo, proxy: (t / "noledger.k1").write_text(""))
+            rc, out = self.run_batch(home, sha)
+            self.assertIn("has no ledger end line; no tar", out)
+            self.assertIsNone(self.tar_names(home.parent / "out"))
+
+    def test_the_image_digest_comes_from_the_confirmed_commit(self):
+        def swap(t, repo, proxy):
+            h = repo / "experiments" / "2026-11-29-sandbox-walls" / "harness"
+            other = b"other image"
+            (h / "v4.img").write_bytes(other)
+            (h / "repro" / "expected.sha256").write_text(f"image {hashlib.sha256(other).hexdigest()}\nkernel {KSHA}\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY, edit=swap)
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 2, out)
+            self.assertIn(f"is not expected.sha256's image {ISHA}", out)
+            self.assertEqual(self.calls(home), [])
+
+    def test_too_little_free_space_stops_before_a_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY, script=lambda text: text.replace("MIN_FREE_KB=0", "MIN_FREE_KB=999999999999"))
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 2, out)
+            self.assertIn("KiB free, less than", out)
+            self.assertEqual(self.calls(home), [])
 
     def test_no_host_account_name_to_scan_for_stops_the_tar(self):
         with tempfile.TemporaryDirectory() as tmp:

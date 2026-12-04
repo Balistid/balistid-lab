@@ -56,6 +56,8 @@ elif [[ -n ${6:-} ]]; then echo "STOP: the sixth argument can only be dry"; exit
 [[ $P == /* && -d $P && $(cd "$P" && pwd -P) == "$P" && $(stat -c %a "$P") == 700 ]] \
   || { echo "STOP: ZDI_PROXY_DIR must be a directory of mode 0700, named by its full path without symlinks"; exit 2; }
 case "$(cd "$P" && pwd -P)/" in "$REPO"/*) echo "STOP: ZDI_PROXY_DIR is inside the repository"; exit 2;; esac
+exec 7>> "$P/run.lock"
+flock -n 7 || { echo "STOP: another run uses $P"; exit 2; }   # its nginx pid and socket, its ledger
 RUNNER=balistid-labrun RUNNER_HOME=/var/lib/balistid-labrun   # the uid of runs with the key (cmdcheck lab-runner-uid)
 if ((DRY == 0)); then
   [[ -f $P/$KEY && ! -L $P/$KEY && $(stat -c %a "$P/$KEY") == 600 ]] \
@@ -79,7 +81,8 @@ if ((DRY == 0)); then   # V4: a registered run starts only from origin/main, wit
     || { echo "STOP: no HEAD or no origin/main in $REPO"; exit 2; }
   [[ $HEAD_SHA == "$MAIN_SHA" ]] || { echo "STOP: HEAD is not origin/main (fetch, then check out origin/main)"; exit 2; }
   REG=experiments/2026-11-30-agent-layer/predictions/registered.tsv   # task<TAB>its definition, as committed
-  PRED=$(git_ cat-file blob "HEAD:$REG" 2> /dev/null | awk -F '\t' -v t="$TASK" '$1 == t { print $2 }') || PRED=
+  PRED=$(git_ cat-file blob "HEAD:$REG" 2> /dev/null \
+    | awk -F '\t' -v t="$TASK" '$1 == t { n++; v = $2; if (NF != 2) n = 2 } END { if (n == 1) print v }') || PRED=
   [[ $PRED =~ ^[a-z0-9][a-z0-9.-]*\.md$ ]] \
     || { echo "STOP: $TASK has no registered definition in $REG at HEAD: register the prediction first (ENGINEERING.md V4)"; exit 2; }
   PRED=experiments/2026-11-30-agent-layer/predictions/$PRED
@@ -186,7 +189,7 @@ else VIA=(--unix-socket "$SOCK"); URL=http://zdi; TARGET=UNIX-CONNECT:$SOCK; fi
 code=$(curl -q -sS --max-time 60 -o /dev/null -w '%{http_code}' "${VIA[@]}" \
   -H 'content-type: application/json' "${VENDOR_HEADER[@]}" \
   -d "$PREFLIGHT" \
-  "$URL$API") || true
+  "$URL$API") || code="curl exit $?"
 [[ $code == 200 ]] || { echo "STOP: preflight through the socket gave HTTP $code"; exit 1; }
 # The guest's only route is 10.0.2.100:80; restrict=on drops everything else. A chardev forward is one stream for
 # QEMU's whole life (man qemu, guestfwd), so each guest connection spawns its own socat to the socket instead.
