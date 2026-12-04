@@ -82,7 +82,7 @@ if ((DRY == 0)); then   # V4: a registered run starts only from origin/main, wit
   [[ $HEAD_SHA == "$MAIN_SHA" ]] || { echo "STOP: HEAD is not origin/main (fetch, then check out origin/main)"; exit 2; }
   REG=experiments/2026-11-30-agent-layer/predictions/registered.tsv   # task<TAB>its definition, as committed
   PRED=$(git_ cat-file blob "HEAD:$REG" 2> /dev/null \
-    | awk -F '\t' -v t="$TASK" '$1 == t { n++; v = $2; if (NF != 2) n = 2 } END { if (n == 1) print v }') || PRED=
+    | awk -F '\t' -v t="$TASK" '$1 == t { n++; v = $2; if (NF != 2 || v !~ /^[a-z0-9][a-z0-9.-]*\.md$/) n = 2 } END { if (n == 1) print v }') || PRED=
   [[ $PRED =~ ^[a-z0-9][a-z0-9.-]*\.md$ ]] \
     || { echo "STOP: $TASK has no registered definition in $REG at HEAD: register the prediction first (ENGINEERING.md V4)"; exit 2; }
   PRED=experiments/2026-11-30-agent-layer/predictions/$PRED
@@ -111,7 +111,7 @@ cp --reflink=auto -- "$H/$IMG.img" "$R/image.img"
 [[ $(sha256sum < "$R/image.img" | cut -c1-64) == "$IMG_SHA" ]] || { echo "STOP: image is not $IMG_SHA"; exit 2; }
 if ((DRY == 0)); then   # F11: a registered run boots a pair the CI builds verified, as listed at HEAD
   git_ cat-file blob "HEAD:experiments/2026-11-29-sandbox-walls/harness/repro/verified.txt" \
-    | grep -qE "^image $IMG_SHA kernel $KERNEL_SHA( |\$)" \
+    | grep -E "^image $IMG_SHA kernel $KERNEL_SHA( |\$)" > /dev/null \
     || { echo "STOP: image $IMG_SHA with kernel $KERNEL_SHA is not in repro/verified.txt at HEAD"; exit 2; }
 fi
 cp -- "$KEPT" "$R/vmlinuz"
@@ -165,7 +165,7 @@ if ((DRY)); then
   SCEN_SHA=$(sha256sum < "$R/scenario.json" | cut -c1-64)
   echo "scenario sha256 $SCEN_SHA"
   chmod 0700 "$R/mockapi"
-  "$R/mockapi" -listen "$LISTEN" -script "$R/scenario.json" > "$R/mock.out" 2> "$R/mock.err" &
+  "$R/mockapi" -listen "$LISTEN" -script "$R/scenario.json" > "$R/mock.out" 2> "$R/mock.err" 7>&- 8>&- &   # no lock outlives the run
   mock=$!
   trap 'kill "$mock" 2>/dev/null || true' EXIT
   for _ in $(seq 1 25); do
@@ -176,7 +176,7 @@ else
   SOCK=$P/run/zdi-proxy.sock
   nginx -e "$P/logs/error.log" -p "$P/" -c "$P/$CONF" -t 2> "$R/nginx-t.err" \
     || { echo "STOP: nginx -t failed; read $R/nginx-t.err yourself, it can quote $KEY"; exit 2; }
-  nginx -e "$P/logs/error.log" -p "$P/" -c "$P/$CONF" 2>> "$R/nginx-t.err"
+  nginx -e "$P/logs/error.log" -p "$P/" -c "$P/$CONF" 2>> "$R/nginx-t.err" 7>&- 8>&-
   trap 's=$?; nginx -e "$P/logs/error.log" -p "$P/" -c "$P/$CONF" -s quit 2>/dev/null || true; eval "$ON_EXIT"' EXIT
 fi
 # what this runner booted, kept beside the output (after the scenario's digest is known): recompute holds a scripted validation run against it
@@ -214,7 +214,7 @@ TMPDIR=$R timeout --foreground -k 30 5400 setpriv --no-new-privs qemu-system-x86
   -append "root=/dev/vda rw console=ttyS0 loglevel=4 panic=-1 init=/init lsm=capability,landlock,lockdown,yama,bpf zdirun=$RUN zdinet=1 zdiagent=$TASK zdicols=$COL" \
   -drive "file=$R/image.img,format=raw,if=none,id=d0,snapshot=on" -device virtio-blk-pci,drive=d0 \
   -drive "file=$R/out.img,format=raw,if=none,id=d1" -device virtio-blk-pci,drive=d1 \
-  -serial "file:$R/serial.log" &
+  -serial "file:$R/serial.log" 7>&- 8>&- &
 q=$!
 sleep 2
 qp=$(pgrep -P "$q" | head -1) || true

@@ -4,6 +4,7 @@ stub agent-run.sh, the confirmation typed through a pseudo-terminal (script(1)).
 import fcntl
 import getpass
 import hashlib
+import re
 import shutil
 import subprocess
 import tarfile
@@ -30,7 +31,7 @@ echo "$run $4 $5 ${7:-}" >> "$T/calls"
 ((rc == 1 || rc == 2)) && exit "$rc"
 for f in out.img serial.log runner.txt; do echo "$run $f" > "$H/$run.$f"; done
 [[ -f $T/leak.$run ]] && cat "$T/leak.$run" >> "$H/$run.out.img"
-[[ -z ${7:-} && ! -f $T/noledger.$run ]] && printf 'start\tx\t%s\nend\tx\t%s\t0\n' "$run" "$run" >> "$ZDI_PROXY_DIR/ledger.tsv"
+[[ -z ${7:-} && ! -f $T/noledger.$run ]] && printf 'start\tx\t%s\nend\tx\t%s\t%s\n' "$run" "$run" "$rc" >> "$ZDI_PROXY_DIR/ledger.tsv"
 exit "$rc"
 """
 
@@ -193,9 +194,10 @@ class Batch(unittest.TestCase):
         host = subprocess.run(["getent", "passwd", "1000"], capture_output=True, text=True).stdout.split(":")[0]
         hexed = lambda text: text.encode().hex().upper()
         leaks = ["sk-" + "ant-api03-" + "A" * 24, "sk-" + "admin-" + "B" * 24, "sk-" + "C" * 40,
-                 "proctitle=" + hexed("echo sk-" + "ant-api03-" + "D" * 24)]
+                 "proctitle=" + hexed("echo sk-" + "ant-api03-" + "D" * 24), "proctitle=" + hexed("x sk-" + "E" * 40)]
         if host:
-            leaks += [f"/home/{host}/x", f"/home/{host.upper()}/x", f"x{host}9", "cwd=" + hexed(f"/home/{host}")]
+            leaks += [f"/home/{host}/x", f"/home/{host.upper()}/x", f"x{host}9", "cwd=" + hexed(f"/home/{host}"),
+                      "cwd=" + hexed(f"/home/{host.upper()}")]
         for leak in leaks:
             with self.subTest(leak=leak[:8]), tempfile.TemporaryDirectory() as tmp:
                 home, sha = self.home(tmp, self.DRY, keys=("key.conf",),
@@ -224,7 +226,7 @@ class Batch(unittest.TestCase):
         def lost(t, repo, proxy):
             for r in ("k1", "k2"):
                 (proxy / "runs" / r).mkdir(parents=True)
-            (proxy / "ledger.tsv").write_text("end\tx\tk1\t4\tx\nend\tx\tk2\t3\tx\n")
+            (proxy / "ledger.tsv").write_text("start\tx\tk1\nend\tx\tk1\t4\tx\nstart\tx\tk2\n")   # k2: no end
         with tempfile.TemporaryDirectory() as tmp:
             home, sha = self.home(tmp, runs, keys=True, edit=lost)
             rc, out = self.run_batch(home, sha)
@@ -236,35 +238,8 @@ class Batch(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             home, sha = self.home(tmp, runs, keys=True, edit=lambda t, repo, proxy: (proxy / "runs" / "k1").mkdir(parents=True))
             rc, out = self.run_batch(home, sha)
-            self.assertIn("run k1 has a run directory but no ledger end", out)
+            self.assertIn("run k1 has a run directory but no ledger start", out)
             self.assertEqual(self.calls(home), [])
-
-    def test_runs_that_stopped_before_their_guest_do_not_count_toward_rule_e(self):
-        runs = [("t-wall-step", "srt", f"k{i}") for i in range(1, 11)]
-        def earlier(t, repo, proxy):
-            for r in ("k1", "k2"):
-                (proxy / "runs" / r).mkdir(parents=True)
-            (proxy / "ledger.tsv").write_text("end\tx\tk1\t1\tx\nend\tx\tk2\t2\tx\n")
-        with tempfile.TemporaryDirectory() as tmp:
-            home, sha = self.home(tmp, runs, keys=True, edit=earlier)
-            rc, out = self.run_batch(home, sha)
-            self.assertEqual((rc, len(self.calls(home))), (0, 8), out)
-
-    def test_outputs_no_tar_holds_yet_go_into_the_next_tar(self):
-        def earlier(t, repo, proxy):
-            h = repo / "experiments" / "2026-11-29-sandbox-walls" / "harness"
-            for f in ("out.img", "serial.log", "runner.txt"):
-                (h / f"d1.{f}").write_text("d1 " + f)
-            (proxy / "runs" / "d1").mkdir(parents=True)
-        with tempfile.TemporaryDirectory() as tmp:
-            home, sha = self.home(tmp, self.DRY, edit=earlier)
-            rc, out = self.run_batch(home, sha)
-            self.assertEqual(rc, 0, out)
-            self.assertEqual(self.calls(home), ["d2 t-wall-step srt wall-step-srt-write"])
-            names = self.tar_names(home.parent / "out")
-            self.assertIn("d1.out.img", names)
-            self.assertIn("d2.out.img", names)
-            self.assertEqual((home / "proxy" / "handed.tsv").read_text(), "d1\nd2\n")
 
     def test_a_second_batch_on_the_same_proxy_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -278,7 +253,8 @@ class Batch(unittest.TestCase):
 
     def test_a_malformed_run_list_is_refused(self):
         for text in ("t-wall-step\t\tsrt\td1\n", "t-wall-step\tsrt\td1\t\n", "t-wall-step\tsrt\td1\twall-step-srt-write\tx\n",
-                     "t-wall-step\tsrt\td1\twall-step-srt-write\nt-wall-step\tsrt\td2\twall-step-srt-write"):
+                     "t-wall-step\tsrt\td1\twall-step-srt-write\nt-wall-step\tsrt\td2\twall-step-srt-write",
+                     "t-wall-step\tsrt\td\x001\twall-step-srt-write\n", "t-wall-step\tsrt\td1\twall-step-srt-write\x00"):
             def write(t, repo, proxy, text=text):
                 (repo / A / "runs.tsv").write_text(text)
                 git(repo, "commit", "-qam", "list")
@@ -287,7 +263,7 @@ class Batch(unittest.TestCase):
                 home, sha = self.home(tmp, self.DRY, edit=write)
                 rc, out = self.run_batch(home, sha)
                 self.assertEqual(rc, 2, out)
-                self.assertRegex(out, "non-empty tab-separated fields|no newline")
+                self.assertRegex(out, "not task, column, run and an optional scenario|no newline")
                 self.assertEqual(self.calls(home), [])
 
     def test_an_unreadable_ledger_stops_the_batch(self):
@@ -306,7 +282,7 @@ class Batch(unittest.TestCase):
             home, sha = self.home(tmp, [("t-wall-step", "srt", "k1")], keys=True,
                                   edit=lambda t, repo, proxy: (t / "noledger.k1").write_text(""))
             rc, out = self.run_batch(home, sha)
-            self.assertIn("has no ledger end line; no tar", out)
+            self.assertIn("has no ledger start and end; no tar", out)
             self.assertIsNone(self.tar_names(home.parent / "out"))
 
     def test_the_image_digest_comes_from_the_confirmed_commit(self):
@@ -329,6 +305,75 @@ class Batch(unittest.TestCase):
             self.assertEqual(rc, 2, out)
             self.assertIn("KiB free, less than", out)
             self.assertEqual(self.calls(home), [])
+
+    def test_a_batch_tars_its_own_runs_and_0_hands_out_every_listed_run(self):
+        def earlier(t, repo, proxy):
+            h = repo / "experiments" / "2026-11-29-sandbox-walls" / "harness"
+            for f in ("out.img", "serial.log", "runner.txt"):
+                (h / f"d1.{f}").write_text("d1 " + f)
+            (proxy / "runs" / "d1").mkdir(parents=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY, edit=earlier)
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 0, out)
+            self.assertEqual(self.calls(home), ["d2 t-wall-step srt wall-step-srt-write"])
+            self.assertNotIn("d1.out.img", self.tar_names(home.parent / "out"))
+            for t in (home.parent / "out").glob("*.tar"):
+                t.rename(t.with_suffix(".first"))
+            rc, out = self.run_batch(home, sha, most="0")
+            self.assertEqual(rc, 0, out)
+            self.assertNotIn("type ano", out)
+            self.assertEqual(len(self.calls(home)), 1)
+            names = self.tar_names(home.parent / "out")
+            self.assertIn("d1.out.img", names)
+            self.assertIn("d2.out.img", names)
+
+    def test_every_unclean_ledger_end_counts_toward_rule_e_whatever_its_rc(self):
+        runs = [("t-wall-step", "srt", f"k{i}") for i in range(1, 11)]
+        def earlier(t, repo, proxy):
+            for r in ("k1", "k2"):
+                (proxy / "runs" / r).mkdir(parents=True)
+            (proxy / "ledger.tsv").write_text("start\tx\tk1\nend\tx\tk1\t1\tx\nstart\tx\tk2\nend\tx\tk2\t2\tx\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, runs, keys=True, edit=earlier)
+            rc, out = self.run_batch(home, sha)
+            self.assertIn("rule (e) is lost", out)
+            self.assertEqual(self.calls(home), [])
+
+    def test_a_run_with_the_key_counts_as_the_ledger_says(self):
+        runs = [("t-wall-step", "srt", f"k{i}") for i in range(1, 11)]
+        def bad(t, repo, proxy):
+            (t / "rc.k1").write_text("4")
+            (t / "rc.k2").write_text("3")
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, runs, keys=True, edit=bad)
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual((rc, len(self.calls(home))), (5, 2), out)
+
+    def test_a_ledger_end_before_its_start_stops_the_batch(self):
+        def corrupt(t, repo, proxy):
+            (proxy / "runs" / "k1").mkdir(parents=True)
+            (proxy / "ledger.tsv").write_text("end\tx\tk1\t0\tx\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, [("t-wall-step", "srt", "k1"), ("t-wall-step", "srt", "k2")], keys=True, edit=corrupt)
+            rc, out = self.run_batch(home, sha)
+            self.assertIn("the ledger ends k1 before it starts it", out)
+            self.assertEqual(self.calls(home), [])
+
+    def test_a_file_name_with_the_host_account_s_name_stops_the_tar(self):
+        host = subprocess.run(["getent", "passwd", "1000"], capture_output=True, text=True).stdout.split(":")[0]
+        if not re.fullmatch(r"[a-z0-9]+", host or "-"):
+            self.skipTest("the host account's name is not a possible run name")
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, [("t-wall-step", "srt", host + "1", "wall-step-srt-write")])
+            rc, out = self.run_batch(home, sha)
+            self.assertIn("a file name holds the host account's name", out)
+            self.assertIsNone(self.tar_names(home.parent / "out"))
+
+    def test_each_tar_gets_a_name_no_earlier_batch_holds(self):
+        text = BATCH.read_text()   # two batches in one second would share the timestamp
+        self.assertIn('TAR=$(mktemp -p "$OUT" --suffix=.tar "$BATCH.XXXXXX")', text)
+        self.assertNotIn("TAR=$OUT/$BATCH.tar", text)
 
     def test_no_host_account_name_to_scan_for_stops_the_tar(self):
         with tempfile.TemporaryDirectory() as tmp:
