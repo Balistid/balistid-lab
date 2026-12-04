@@ -1,0 +1,11 @@
+
+  nono v0.83.0
+nono: Sandbox initialization failed: Landlock deny-overlap is not enforceable on Linux. Refusing to start with conflicting policy.
+5 deny rule(s) cannot apply under an allowed parent directory.
+Conflicts:
+- deny '/home/dev/work/app/.claude' overlaps allowed parent '/home/dev/work/app' (source: user)
+- deny '/home/dev/work/app/.git/config' overlaps allowed parent '/home/dev/work/app' (source: user)
+- deny '/home/dev/work/app/.git/hooks' overlaps allowed parent '/home/dev/work/app' (source: user)
+- deny '/home/dev/work/app/.mcp.json' overlaps allowed parent '/home/dev/work/app' (source: user)
+- deny '/home/dev/work/app/.vscode' overlaps allowed parent '/home/dev/work/app' (source: user)
+Remove the broad allow path, remove the deny path, or restructure permissions.

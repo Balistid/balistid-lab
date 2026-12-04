@@ -74,8 +74,8 @@ nono v0.83.0's `crates/nono-cli/data/profile-authoring-guide.md` (sha256 6121fb8
 - line 1130: "Use supervised mode instead, which intercepts file opens via seccomp-notify and checks them against
   the deny list";
 - line 1200: "filesystem.deny is a no-op on Linux".
-Table v3 measured line 420: the profile the guide gives at line 1130 does not start. Nothing has been sent upstream:
-it is documentation, and nono #2157, #2296 and #2310 already discuss the limit.
+Table v3 measured line 420: a profile in the shape of line 1130 does not start (#2296: so does the guide's example).
+Nothing has been sent upstream: it is documentation, and nono #2157, #2296 and #2310 already discuss the limit.
 
 ## Before the repository went public (all done on 2026-12-03)
 
