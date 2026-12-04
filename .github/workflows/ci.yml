@@ -35,7 +35,8 @@ jobs:
         # /home/dev (the guest's home) passes anywhere, five guest lookups only inside a run's exported observations
         run: python3 -I tools/host_data.py
       - name: No host data or keys in the whole history (rule 3, gitleaks; host_data.py keeps audit hex and key shapes)
-        run: gitleaks git --config .gitleaks.toml --redact --no-banner .   # every commit reachable from HEAD
+        # HEAD's history only: without --log-opts gitleaks reads every ref, other branches fetched here included
+        run: gitleaks git --config .gitleaks.toml --redact --no-banner --log-opts="--full-history HEAD" .
 
   commit-lint:
     # main's history before this job carries trailers the lint rejects (LIMITS.md), so only new commits are linted:

@@ -52,5 +52,5 @@ closed, and the pull request template is filled in honestly.
 
 | # | Rule |
 |---|---|
-| 3 | No data from the maintainer's machine (user names, home paths, host names), no secrets; an API key is only ever read by the host proxy from outside the repo ([host_data.py](tools/host_data.py) on the index, gitleaks with [.gitleaks.toml](.gitleaks.toml) over the whole history). |
+| 3 | No data from the maintainer's machine (user names, home paths, host names), no secrets; an API key is only ever read by the host proxy from outside the repo ([host_data.py](tools/host_data.py) on the index, gitleaks with [.gitleaks.toml](.gitleaks.toml) over what every commit added, images and commit messages aside). |
 | 5 | Downloaded or untrusted binaries run only inside the guest VM, never on the host. |
