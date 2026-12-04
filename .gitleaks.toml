@@ -1,5 +1,6 @@
 title = "balistid-lab gitleaks config"
-# ENGINEERING.md rule 3 over the whole history; tools/host_data.py keeps the index, audit hex and key shapes.
+# ENGINEERING.md rule 3 over the lines every commit added; tools/host_data.py keeps the index, audit hex and key
+# shapes. Not read here: commit messages, and the paths gitleaks' default allowlist skips (images, svg, pdf).
 # Taken from Balistid Blue's .gitleaks.toml and fitted to the lab's guest paths.
 
 [extend]
@@ -31,7 +32,7 @@ regexes = ['''^(?:work|\.bashrc|\.claude)$''']
 [[rules]]
 id = "maintainer-user"
 description = "The maintainer's account name on the host"
-# Written with a class so this file does not match itself.
+# Written with a class so tools/host_data.py, which reads this file in the index, does not match it.
 regex = '''jvc[0]n'''
 
 # A rule-pairs window names its job's content by sha256, which generic-api-key reads as a key.
