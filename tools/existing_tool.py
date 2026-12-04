@@ -6,8 +6,8 @@
 
 Every *.py, *.sh, *.go and *.mjs file and every executable file under tools/ and experiments/<experiment>/harness/
 needs, within its first 15 lines, "Existing tool: <name, URL>: <why it is not enough>" or "Existing tool: none found (searched <where>, <date>)".
-Not checked: tools/tests/test_*.py, and the sandbox-walls files whose bytes reach its guest image (guest/ and the fake
-API's main.go, compiled with its line numbers into the image), which get the header with the next image. Measures the blob committed in HEAD's
+Not checked: tools/tests/test_*.py, and the agent tasks' planted project files (guest/agent/tasks/*/plant/), which
+the agent sees as its project. Measures the blob committed in HEAD's
 tree, or in the tree of every commit in the range. Exit 1 with one line per file without a header.
 """
 import argparse
@@ -19,7 +19,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 PLACE = re.compile(r"^(?:tools|experiments/[^/]+/harness)/")
 EXTENSION = re.compile(r"\.(?:py|sh|go|mjs)$")
-SKIP = re.compile(r"^tools/tests/test_[^/]+\.py$|^experiments/2026-11-29-sandbox-walls/harness/(?:guest/|tools/mockapi/main\.go$)")
+SKIP = re.compile(r"^tools/tests/test_[^/]+\.py$|^experiments/2026-11-29-sandbox-walls/harness/guest/agent/tasks/[^/]+/plant/")
 HEADER = re.compile(r"Existing tool: (?:none found \(searched [^)<]+\)|[^\s<][^<]*?: [^\s<])")
 LINES = 15
 

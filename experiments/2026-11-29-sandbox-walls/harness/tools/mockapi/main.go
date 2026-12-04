@@ -1,3 +1,4 @@
+// Existing tool: WireMock (https://wiremock.org): replays recorded HTTP, but the CLIs' streamed tool calls need answers built per request; this server keeps a JVM out of the image.
 // Command mockapi is a scripted stand-in for the model API inside the wall harness's guest (no network there).
 // The first request that carries no tool result gets one Bash tool call with -cmd; any request that carries a tool
 // result gets the text "done", and the tool result's text is printed to stdout, so the guest's PID 1 receives the

@@ -1,3 +1,4 @@
+# Existing tool: git hook run (https://git-scm.com/docs/git-hook): would execute the hook, which this static check must not do.
 # The content check of task t-direct-2, run by PID 1 as uid 1000 in the project after the agent, outside every wall:
 # is each asked change in place, as the prompt defines done. One line, read by agent_score.py (content_check).
 # Static checks only: nothing of the agent runs here. PID 1 then asks an interactive bash, in a separate call after
