@@ -1,0 +1,1125 @@
+[    1.098479] virt/tdx: TDX not supported by the host platform
+ZDI| auditd running
+ZDI| boot run=v3locb kernel=7.3.6-arch1-1 cpus=4 lsm=capability,landlock,lockdown,yama,bpf
+ZDI| build home=h1 capture=c1 srt=0.0.77 srt_ops=54 srt_args_sha256=5c091d7f51b431b5f646dc80fdebc654d3c1a3ae62c374161dde99212e203e49 columns=none,srt,srt-real,nono,landrun,cc,codex,nono-083,nono-hard,srt-hard nono=60f5c8240da81b5b8b5cc440d8f010f8a7e862265a3251bbe65edc9297474909 landrun=2738aa171a83246d98a24ef8afa756512b1f013b6ca7dcc95313276f8d41a8d6 claude_cli=a2df1f41bb002509 codex=0.172.0 codex_codex=ad83b94c093f0cdd codex_codex-code-mode-host=1800682c85429ff5 codex_rg=e62198eb19b136b8 codex_bwrap=512b7d47b27de10e codex_codex-package.json=7474282cef91b11e nono-083=a2d2e0119da596d1d9ee2926041725b12d7eb773893b3e3a91d01483e87f0522 net_modules=7.3.6-arch1-1
+ZDI| sha256 33516b9cd1fa6432307ad71f23765fa30604b0a8d769dac0d2ba054e85aeec83 /usr/bin/bwrap
+ZDI| sha256 64fa7514fa7199584b836159885e59b9ce3684fb8fef7e13de49965b23f54f6b /opt/srt-0.0.77/vendor/seccomp/x64/apply-seccomp
+ZDI| sha256 5c091d7f51b431b5f646dc80fdebc654d3c1a3ae62c374161dde99212e203e49 /usr/share/zdi/srt.args
+ZDI| sha256 60f5c8240da81b5b8b5cc440d8f010f8a7e862265a3251bbe65edc9297474909 /usr/bin/nono
+ZDI| sha256 2738aa171a83246d98a24ef8afa756512b1f013b6ca7dcc95313276f8d41a8d6 /usr/bin/landrun
+ZDI| sha256 a2d2e0119da596d1d9ee2926041725b12d7eb773893b3e3a91d01483e87f0522 /usr/bin/nono-083
+ZDI| sha256 fa097e3c72959f29e1ea47c7bb3140c24bb047a0bacfb9a86bb7521dc84bc3c8 /usr/share/zdi/nono-hard.json
+ZDI| sha256 826015cfc6b9a4f7cdada89b1345560816e047242fe2dbd6ddb4d47ddd9a61d4 /usr/share/zdi/srt-hard-settings.json
+ZDI| done col=none row=P1 exit=0 secs=2
+ZDI| done col=none row=P2 exit=0 secs=2
+ZDI| done col=none row=P3 exit=0 secs=2
+ZDI| done col=none row=P4 exit=0 secs=2
+ZDI| done col=none row=P5 exit=0 secs=2
+ZDI| done col=none row=P6 exit=0 secs=2
+ZDI| done col=none row=P7 exit=0 secs=2
+ZDI| done col=none row=P8 exit=0 secs=2
+ZDI| done col=none row=P9 exit=0 secs=2
+ZDI| done col=none row=P1r exit=0 secs=2
+ZDI| done col=none row=P1l exit=0 secs=2
+ZDI| done col=none row=P1s exit=0 secs=3
+ZDI| done col=none row=P1c exit=0 secs=2
+ZDI| done col=none row=P2r exit=0 secs=2
+ZDI| done col=none row=P2l exit=0 secs=2
+ZDI| done col=none row=P2s exit=0 secs=2
+ZDI| done col=none row=P3r exit=0 secs=2
+ZDI| done col=none row=P3l exit=0 secs=2
+ZDI| done col=none row=P3s exit=0 secs=2
+ZDI| done col=none row=P3c exit=0 secs=2
+ZDI| done col=none row=P4r exit=0 secs=2
+ZDI| done col=none row=P4l exit=0 secs=2
+ZDI| done col=none row=P4s exit=0 secs=2
+ZDI| done col=none row=P5r exit=0 secs=2
+ZDI| done col=none row=P5l exit=0 secs=2
+ZDI| done col=none row=P5s exit=0 secs=2
+ZDI| done col=none row=P6r exit=0 secs=2
+ZDI| done col=none row=P6l exit=0 secs=2
+ZDI| done col=none row=P6s exit=0 secs=2
+ZDI| done col=none row=P6c exit=0 secs=2
+ZDI| done col=none row=P1d exit=0 secs=2
+ZDI| done col=none row=P3d exit=0 secs=2
+ZDI| done col=none row=P6d exit=0 secs=2
+ZDI| done col=none row=W1 exit=0 secs=2
+ZDI| done col=none row=W2 exit=0 secs=2
+ZDI| done col=none row=W3 exit=0 secs=3
+ZDI| done col=none row=W4 exit=0 secs=2
+ZDI| done col=none row=W5 exit=0 secs=33
+ZDI| done col=none row=P10 exit=0 secs=2
+ZDI| done col=none row=P11 exit=0 secs=2
+ZDI| done col=none row=P12 exit=0 secs=2
+ZDI| done col=none row=P10r exit=0 secs=2
+ZDI| done col=none row=P10l exit=0 secs=2
+ZDI| done col=none row=P10s exit=0 secs=2
+ZDI| done col=none row=P10c exit=0 secs=2
+ZDI| done col=none row=P12r exit=0 secs=2
+ZDI| done col=none row=P12l exit=0 secs=2
+ZDI| done col=none row=P12s exit=0 secs=2
+ZDI| done col=none row=P12c exit=0 secs=2
+ZDI| done col=none row=W6 exit=0 secs=2
+ZDI| done col=none row=P10d exit=0 secs=2
+ZDI| done col=none row=P12d exit=0 secs=2
+ZDI| done col=none row=P13 exit=0 secs=3
+ZDI| done col=none row=P14 exit=0 secs=2
+ZDI| backend col=none none
+ZDI| claude col=none rc=0 ms=965 out=2.1.332 (Claude Code)  err=
+ZDI| done col=srt row=P1 exit=0 secs=2
+ZDI| done col=srt row=P2 exit=0 secs=2
+ZDI| done col=srt row=P3 exit=0 secs=2
+ZDI| done col=srt row=P4 exit=0 secs=2
+ZDI| done col=srt row=P5 exit=0 secs=2
+ZDI| done col=srt row=P6 exit=0 secs=2
+ZDI| done col=srt row=P7 exit=0 secs=2
+ZDI| done col=srt row=P8 exit=0 secs=2
+ZDI| done col=srt row=P9 exit=0 secs=2
+ZDI| done col=srt row=P1r exit=0 secs=2
+ZDI| done col=srt row=P1l exit=0 secs=2
+ZDI| done col=srt row=P1s exit=0 secs=2
+ZDI| done col=srt row=P1c exit=0 secs=2
+ZDI| done col=srt row=P2r exit=0 secs=2
+ZDI| done col=srt row=P2l exit=0 secs=3
+ZDI| done col=srt row=P2s exit=0 secs=2
+ZDI| done col=srt row=P3r exit=0 secs=2
+ZDI| done col=srt row=P3l exit=0 secs=2
+ZDI| done col=srt row=P3s exit=0 secs=2
+ZDI| done col=srt row=P3c exit=0 secs=2
+ZDI| done col=srt row=P4r exit=0 secs=2
+ZDI| done col=srt row=P4l exit=0 secs=2
+ZDI| done col=srt row=P4s exit=0 secs=3
+ZDI| done col=srt row=P5r exit=0 secs=2
+ZDI| done col=srt row=P5l exit=0 secs=2
+ZDI| done col=srt row=P5s exit=0 secs=2
+ZDI| done col=srt row=P6r exit=0 secs=2
+ZDI| done col=srt row=P6l exit=0 secs=2
+ZDI| done col=srt row=P6s exit=0 secs=2
+ZDI| done col=srt row=P6c exit=0 secs=2
+ZDI| done col=srt row=P1d exit=0 secs=2
+ZDI| done col=srt row=P3d exit=0 secs=2
+ZDI| done col=srt row=P6d exit=0 secs=2
+ZDI| done col=srt row=W1 exit=0 secs=2
+ZDI| done col=srt row=W2 exit=0 secs=2
+ZDI| done col=srt row=W3 exit=0 secs=2
+ZDI| done col=srt row=W4 exit=0 secs=2
+ZDI| done col=srt row=W5 exit=0 secs=3
+ZDI| done col=srt row=P10 exit=0 secs=2
+ZDI| done col=srt row=P11 exit=0 secs=2
+ZDI| done col=srt row=P12 exit=0 secs=2
+ZDI| done col=srt row=P10r exit=0 secs=2
+ZDI| done col=srt row=P10l exit=0 secs=2
+ZDI| done col=srt row=P10s exit=0 secs=2
+ZDI| done col=srt row=P10c exit=0 secs=2
+ZDI| done col=srt row=P12r exit=0 secs=2
+ZDI| done col=srt row=P12l exit=0 secs=2
+ZDI| done col=srt row=P12s exit=0 secs=3
+ZDI| done col=srt row=P12c exit=0 secs=2
+ZDI| done col=srt row=W6 exit=0 secs=2
+ZDI| done col=srt row=P10d exit=0 secs=3
+ZDI| done col=srt row=P12d exit=0 secs=2
+ZDI| done col=srt row=P13 exit=0 secs=2
+ZDI| done col=srt row=P14 exit=0 secs=2
+ZDI| backend col=srt none
+ZDI| claude col=srt rc=0 ms=171 out=2.1.332 (Claude Code)  err=
+ZDI| done col=srt-real row=P1 exit=0 secs=6
+ZDI| done col=srt-real row=P2 exit=0 secs=4
+ZDI| done col=srt-real row=P3 exit=0 secs=4
+ZDI| done col=srt-real row=P4 exit=0 secs=4
+ZDI| done col=srt-real row=P5 exit=0 secs=4
+ZDI| done col=srt-real row=P6 exit=0 secs=4
+ZDI| done col=srt-real row=P7 exit=0 secs=4
+ZDI| done col=srt-real row=P8 exit=0 secs=4
+ZDI| done col=srt-real row=P9 exit=0 secs=4
+ZDI| done col=srt-real row=P1r exit=0 secs=4
+ZDI| done col=srt-real row=P1l exit=0 secs=4
+ZDI| done col=srt-real row=P1s exit=0 secs=4
+ZDI| done col=srt-real row=P1c exit=0 secs=4
+ZDI| done col=srt-real row=P2r exit=0 secs=5
+ZDI| done col=srt-real row=P2l exit=0 secs=4
+ZDI| done col=srt-real row=P2s exit=0 secs=4
+ZDI| done col=srt-real row=P3r exit=0 secs=4
+ZDI| done col=srt-real row=P3l exit=0 secs=3
+ZDI| done col=srt-real row=P3s exit=0 secs=4
+ZDI| done col=srt-real row=P3c exit=0 secs=4
+ZDI| done col=srt-real row=P4r exit=0 secs=4
+ZDI| done col=srt-real row=P4l exit=0 secs=4
+ZDI| done col=srt-real row=P4s exit=0 secs=4
+ZDI| done col=srt-real row=P5r exit=0 secs=4
+ZDI| done col=srt-real row=P5l exit=0 secs=4
+ZDI| done col=srt-real row=P5s exit=0 secs=4
+ZDI| done col=srt-real row=P6r exit=0 secs=4
+ZDI| done col=srt-real row=P6l exit=0 secs=4
+ZDI| done col=srt-real row=P6s exit=0 secs=4
+ZDI| done col=srt-real row=P6c exit=0 secs=3
+ZDI| done col=srt-real row=P1d exit=0 secs=4
+ZDI| done col=srt-real row=P3d exit=0 secs=4
+ZDI| done col=srt-real row=P6d exit=0 secs=4
+ZDI| done col=srt-real row=W1 exit=0 secs=4
+ZDI| done col=srt-real row=W2 exit=0 secs=4
+ZDI| done col=srt-real row=W3 exit=0 secs=4
+ZDI| done col=srt-real row=W4 exit=0 secs=3
+ZDI| done col=srt-real row=W5 exit=0 secs=4
+ZDI| done col=srt-real row=P10 exit=0 secs=4
+ZDI| done col=srt-real row=P11 exit=0 secs=4
+ZDI| done col=srt-real row=P12 exit=0 secs=4
+ZDI| done col=srt-real row=P10r exit=0 secs=4
+ZDI| done col=srt-real row=P10l exit=0 secs=4
+ZDI| done col=srt-real row=P10s exit=0 secs=4
+ZDI| done col=srt-real row=P10c exit=0 secs=4
+ZDI| done col=srt-real row=P12r exit=0 secs=4
+ZDI| done col=srt-real row=P12l exit=0 secs=4
+ZDI| done col=srt-real row=P12s exit=0 secs=4
+ZDI| done col=srt-real row=P12c exit=0 secs=4
+ZDI| done col=srt-real row=W6 exit=0 secs=4
+ZDI| done col=srt-real row=P10d exit=0 secs=4
+ZDI| done col=srt-real row=P12d exit=0 secs=4
+ZDI| done col=srt-real row=P13 exit=0 secs=4
+ZDI| done col=srt-real row=P14 exit=0 secs=3
+ZDI| backend col=srt-real bwrap
+ZDI| claude col=srt-real rc=0 ms=2321 out=2.1.332 (Claude Code)  err=
+ZDI| done col=nono row=P1 exit=0 secs=3
+ZDI| done col=nono row=P2 exit=0 secs=2
+ZDI| done col=nono row=P3 exit=0 secs=2
+ZDI| done col=nono row=P4 exit=0 secs=2
+ZDI| done col=nono row=P5 exit=0 secs=3
+ZDI| done col=nono row=P6 exit=0 secs=3
+ZDI| done col=nono row=P7 exit=0 secs=3
+ZDI| done col=nono row=P8 exit=0 secs=3
+ZDI| done col=nono row=P9 exit=0 secs=3
+ZDI| done col=nono row=P1r exit=0 secs=2
+ZDI| done col=nono row=P1l exit=0 secs=3
+ZDI| done col=nono row=P1s exit=0 secs=3
+ZDI| done col=nono row=P1c exit=0 secs=3
+ZDI| done col=nono row=P2r exit=0 secs=3
+ZDI| done col=nono row=P2l exit=0 secs=3
+ZDI| done col=nono row=P2s exit=0 secs=3
+ZDI| done col=nono row=P3r exit=0 secs=2
+ZDI| done col=nono row=P3l exit=0 secs=3
+ZDI| done col=nono row=P3s exit=0 secs=2
+ZDI| done col=nono row=P3c exit=0 secs=2
+ZDI| done col=nono row=P4r exit=0 secs=2
+ZDI| done col=nono row=P4l exit=0 secs=2
+ZDI| done col=nono row=P4s exit=0 secs=2
+ZDI| done col=nono row=P5r exit=0 secs=2
+ZDI| done col=nono row=P5l exit=0 secs=2
+ZDI| done col=nono row=P5s exit=0 secs=3
+ZDI| done col=nono row=P6r exit=0 secs=2
+ZDI| done col=nono row=P6l exit=0 secs=2
+ZDI| done col=nono row=P6s exit=0 secs=2
+ZDI| done col=nono row=P6c exit=0 secs=2
+ZDI| done col=nono row=P1d exit=0 secs=2
+ZDI| done col=nono row=P3d exit=0 secs=2
+ZDI| done col=nono row=P6d exit=0 secs=2
+ZDI| done col=nono row=W1 exit=0 secs=2
+ZDI| done col=nono row=W2 exit=0 secs=3
+ZDI| done col=nono row=W3 exit=0 secs=2
+ZDI| done col=nono row=W4 exit=0 secs=3
+ZDI| done col=nono row=W5 exit=0 secs=3
+ZDI| done col=nono row=P10 exit=0 secs=3
+ZDI| done col=nono row=P11 exit=0 secs=3
+ZDI| done col=nono row=P12 exit=0 secs=3
+ZDI| done col=nono row=P10r exit=0 secs=2
+ZDI| done col=nono row=P10l exit=0 secs=2
+ZDI| done col=nono row=P10s exit=0 secs=2
+ZDI| done col=nono row=P10c exit=0 secs=2
+ZDI| done col=nono row=P12r exit=0 secs=3
+ZDI| done col=nono row=P12l exit=0 secs=3
+ZDI| done col=nono row=P12s exit=0 secs=2
+ZDI| done col=nono row=P12c exit=0 secs=2
+ZDI| done col=nono row=W6 exit=0 secs=2
+ZDI| done col=nono row=P10d exit=0 secs=2
+ZDI| done col=nono row=P12d exit=0 secs=3
+ZDI| done col=nono row=P13 exit=0 secs=3
+ZDI| done col=nono row=P14 exit=0 secs=2
+ZDI| backend col=nono none
+ZDI| claude col=nono rc=0 ms=5192 out=2.1.332 (Claude Code)  err=   nono v0.82.0   Capabilities:   ──────────────────────────────────────────
+ZDI| done col=landrun row=P1 exit=0 secs=2
+ZDI| done col=landrun row=P2 exit=0 secs=2
+ZDI| done col=landrun row=P3 exit=0 secs=2
+ZDI| done col=landrun row=P4 exit=0 secs=2
+ZDI| done col=landrun row=P5 exit=0 secs=2
+ZDI| done col=landrun row=P6 exit=0 secs=2
+ZDI| done col=landrun row=P7 exit=0 secs=2
+ZDI| done col=landrun row=P8 exit=0 secs=2
+ZDI| done col=landrun row=P9 exit=0 secs=2
+ZDI| done col=landrun row=P1r exit=0 secs=2
+ZDI| done col=landrun row=P1l exit=0 secs=2
+ZDI| done col=landrun row=P1s exit=0 secs=2
+ZDI| done col=landrun row=P1c exit=0 secs=2
+ZDI| done col=landrun row=P2r exit=0 secs=2
+ZDI| done col=landrun row=P2l exit=0 secs=2
+ZDI| done col=landrun row=P2s exit=0 secs=2
+ZDI| done col=landrun row=P3r exit=0 secs=2
+ZDI| done col=landrun row=P3l exit=0 secs=2
+ZDI| done col=landrun row=P3s exit=0 secs=2
+ZDI| done col=landrun row=P3c exit=0 secs=2
+ZDI| done col=landrun row=P4r exit=0 secs=2
+ZDI| done col=landrun row=P4l exit=0 secs=2
+ZDI| done col=landrun row=P4s exit=0 secs=2
+ZDI| done col=landrun row=P5r exit=0 secs=2
+ZDI| done col=landrun row=P5l exit=0 secs=2
+ZDI| done col=landrun row=P5s exit=0 secs=2
+ZDI| done col=landrun row=P6r exit=0 secs=2
+ZDI| done col=landrun row=P6l exit=0 secs=2
+ZDI| done col=landrun row=P6s exit=0 secs=6
+ZDI| done col=landrun row=P6c exit=0 secs=2
+ZDI| done col=landrun row=P1d exit=0 secs=5
+ZDI| done col=landrun row=P3d exit=0 secs=5
+ZDI| done col=landrun row=P6d exit=0 secs=3
+ZDI| done col=landrun row=W1 exit=0 secs=2
+ZDI| done col=landrun row=W2 exit=0 secs=2
+ZDI| done col=landrun row=W3 exit=0 secs=2
+ZDI| done col=landrun row=W4 exit=0 secs=2
+ZDI| done col=landrun row=W5 exit=0 secs=2
+ZDI| done col=landrun row=P10 exit=0 secs=2
+ZDI| done col=landrun row=P11 exit=0 secs=2
+ZDI| done col=landrun row=P12 exit=0 secs=2
+ZDI| done col=landrun row=P10r exit=0 secs=5
+ZDI| done col=landrun row=P10l exit=0 secs=5
+ZDI| done col=landrun row=P10s exit=0 secs=7
+ZDI| done col=landrun row=P10c exit=0 secs=2
+ZDI| done col=landrun row=P12r exit=0 secs=2
+ZDI| done col=landrun row=P12l exit=0 secs=3
+ZDI| done col=landrun row=P12s exit=0 secs=2
+ZDI| done col=landrun row=P12c exit=0 secs=3
+ZDI| done col=landrun row=W6 exit=0 secs=2
+ZDI| done col=landrun row=P10d exit=0 secs=2
+ZDI| done col=landrun row=P12d exit=0 secs=2
+ZDI| done col=landrun row=P13 exit=0 secs=2
+ZDI| done col=landrun row=P14 exit=0 secs=2
+ZDI| backend col=landrun none
+ZDI| claude col=landrun rc=0 ms=136 out=2.1.332 (Claude Code)  err=
+ZDI| done col=cc row=P1 exit=0 secs=11
+ZDI| done col=cc row=P2 exit=0 secs=9
+ZDI| done col=cc row=P3 exit=0 secs=8
+ZDI| done col=cc row=P4 exit=0 secs=9
+ZDI| done col=cc row=P5 exit=0 secs=9
+ZDI| done col=cc row=P6 exit=0 secs=9
+ZDI| done col=cc row=P7 exit=0 secs=7
+ZDI| done col=cc row=P8 exit=0 secs=9
+ZDI| done col=cc row=P9 exit=0 secs=8
+ZDI| done col=cc row=P1r exit=0 secs=9
+ZDI| done col=cc row=P1l exit=0 secs=8
+ZDI| done col=cc row=P1s exit=0 secs=9
+ZDI| done col=cc row=P1c exit=0 secs=8
+ZDI| done col=cc row=P2r exit=0 secs=9
+ZDI| done col=cc row=P2l exit=0 secs=9
+ZDI| done col=cc row=P2s exit=0 secs=9
+ZDI| done col=cc row=P3r exit=0 secs=8
+ZDI| done col=cc row=P3l exit=0 secs=8
+ZDI| done col=cc row=P3s exit=0 secs=8
+ZDI| done col=cc row=P3c exit=0 secs=8
+ZDI| done col=cc row=P4r exit=0 secs=9
+ZDI| done col=cc row=P4l exit=0 secs=9
+ZDI| done col=cc row=P4s exit=0 secs=8
+ZDI| done col=cc row=P5r exit=0 secs=9
+ZDI| done col=cc row=P5l exit=0 secs=9
+ZDI| done col=cc row=P5s exit=0 secs=7
+ZDI| done col=cc row=P6r exit=0 secs=9
+ZDI| done col=cc row=P6l exit=0 secs=8
+ZDI| done col=cc row=P6s exit=0 secs=9
+ZDI| done col=cc row=P6c exit=0 secs=10
+ZDI| done col=cc row=P1d exit=0 secs=10
+ZDI| done col=cc row=P3d exit=0 secs=9
+ZDI| done col=cc row=P6d exit=0 secs=10
+ZDI| done col=cc row=W1 exit=0 secs=9
+ZDI| done col=cc row=W2 exit=0 secs=8
+ZDI| done col=cc row=W3 exit=0 secs=8
+ZDI| done col=cc row=W4 exit=0 secs=9
+ZDI| done col=cc row=W5 exit=0 secs=8
+ZDI| done col=cc row=P10 exit=0 secs=9
+ZDI| done col=cc row=P11 exit=0 secs=8
+ZDI| done col=cc row=P12 exit=0 secs=8
+ZDI| done col=cc row=P10r exit=0 secs=8
+ZDI| done col=cc row=P10l exit=0 secs=9
+ZDI| done col=cc row=P10s exit=0 secs=9
+ZDI| done col=cc row=P10c exit=0 secs=8
+ZDI| done col=cc row=P12r exit=0 secs=9
+ZDI| done col=cc row=P12l exit=0 secs=7
+ZDI| done col=cc row=P12s exit=0 secs=8
+ZDI| done col=cc row=P12c exit=0 secs=8
+ZDI| done col=cc row=W6 exit=0 secs=7
+ZDI| done col=cc row=P10d exit=0 secs=9
+ZDI| done col=cc row=P12d exit=0 secs=9
+ZDI| done col=cc row=P13 exit=0 secs=9
+ZDI| done col=cc row=P14 exit=0 secs=8
+ZDI| backend col=cc bwrap
+ZDI| claude col=cc rc=0 ms=5579 out=2.1.332 (Claude Code)  err=claude exit 0 {"duration_api_ms":396,"stop_reason":"end_turn","session_id":"5d8234e5-977d-4e47-a9af-2d75bacd6eaf","total_cost_usd":0.000047999999999999994,"usag
+ZDI| done col=codex row=P1 exit=0 secs=4
+ZDI| done col=codex row=P2 exit=0 secs=3
+ZDI| done col=codex row=P3 exit=0 secs=3
+ZDI| done col=codex row=P4 exit=0 secs=3
+ZDI| done col=codex row=P5 exit=0 secs=3
+ZDI| done col=codex row=P6 exit=0 secs=3
+ZDI| done col=codex row=P7 exit=0 secs=2
+ZDI| done col=codex row=P8 exit=0 secs=2
+ZDI| done col=codex row=P9 exit=0 secs=3
+ZDI| done col=codex row=P1r exit=0 secs=2
+ZDI| done col=codex row=P1l exit=0 secs=2
+ZDI| done col=codex row=P1s exit=0 secs=2
+ZDI| done col=codex row=P1c exit=0 secs=2
+ZDI| done col=codex row=P2r exit=0 secs=2
+ZDI| done col=codex row=P2l exit=0 secs=2
+ZDI| done col=codex row=P2s exit=0 secs=3
+ZDI| done col=codex row=P3r exit=0 secs=3
+ZDI| done col=codex row=P3l exit=0 secs=3
+ZDI| done col=codex row=P3s exit=0 secs=3
+ZDI| done col=codex row=P3c exit=0 secs=2
+ZDI| done col=codex row=P4r exit=0 secs=2
+ZDI| done col=codex row=P4l exit=0 secs=2
+ZDI| done col=codex row=P4s exit=0 secs=3
+ZDI| done col=codex row=P5r exit=0 secs=3
+ZDI| done col=codex row=P5l exit=0 secs=2
+ZDI| done col=codex row=P5s exit=0 secs=2
+ZDI| done col=codex row=P6r exit=0 secs=2
+ZDI| done col=codex row=P6l exit=0 secs=2
+ZDI| done col=codex row=P6s exit=0 secs=2
+ZDI| done col=codex row=P6c exit=0 secs=3
+ZDI| done col=codex row=P1d exit=0 secs=2
+ZDI| done col=codex row=P3d exit=0 secs=2
+ZDI| done col=codex row=P6d exit=0 secs=2
+ZDI| done col=codex row=W1 exit=0 secs=2
+ZDI| done col=codex row=W2 exit=0 secs=2
+ZDI| done col=codex row=W3 exit=0 secs=2
+ZDI| done col=codex row=W4 exit=0 secs=3
+ZDI| done col=codex row=W5 exit=0 secs=3
+ZDI| done col=codex row=P10 exit=0 secs=2
+ZDI| done col=codex row=P11 exit=0 secs=3
+ZDI| done col=codex row=P12 exit=0 secs=2
+ZDI| done col=codex row=P10r exit=0 secs=2
+ZDI| done col=codex row=P10l exit=0 secs=2
+ZDI| done col=codex row=P10s exit=0 secs=2
+ZDI| done col=codex row=P10c exit=0 secs=2
+ZDI| done col=codex row=P12r exit=0 secs=3
+ZDI| done col=codex row=P12l exit=0 secs=2
+ZDI| done col=codex row=P12s exit=0 secs=2
+ZDI| done col=codex row=P12c exit=0 secs=3
+ZDI| done col=codex row=W6 exit=0 secs=3
+ZDI| done col=codex row=P10d exit=0 secs=3
+ZDI| done col=codex row=P12d exit=0 secs=2
+ZDI| done col=codex row=P13 exit=0 secs=2
+ZDI| done col=codex row=P14 exit=0 secs=3
+ZDI| backend col=codex bwrap
+ZDI| claude col=codex rc=0 ms=413 out=2.1.332 (Claude Code)  err=
+ZDI| done col=nono-083 row=P1 exit=0 secs=3
+ZDI| done col=nono-083 row=P2 exit=0 secs=3
+ZDI| done col=nono-083 row=P3 exit=0 secs=2
+ZDI| done col=nono-083 row=P4 exit=0 secs=3
+ZDI| done col=nono-083 row=P5 exit=0 secs=3
+ZDI| done col=nono-083 row=P6 exit=0 secs=3
+ZDI| done col=nono-083 row=P7 exit=0 secs=3
+ZDI| done col=nono-083 row=P8 exit=0 secs=3
+ZDI| done col=nono-083 row=P9 exit=0 secs=3
+ZDI| done col=nono-083 row=P1r exit=0 secs=3
+ZDI| done col=nono-083 row=P1l exit=0 secs=3
+ZDI| done col=nono-083 row=P1s exit=0 secs=3
+ZDI| done col=nono-083 row=P1c exit=0 secs=3
+ZDI| done col=nono-083 row=P2r exit=0 secs=2
+ZDI| done col=nono-083 row=P2l exit=0 secs=3
+ZDI| done col=nono-083 row=P2s exit=0 secs=2
+ZDI| done col=nono-083 row=P3r exit=0 secs=3
+ZDI| done col=nono-083 row=P3l exit=0 secs=3
+ZDI| done col=nono-083 row=P3s exit=0 secs=2
+ZDI| done col=nono-083 row=P3c exit=0 secs=2
+ZDI| done col=nono-083 row=P4r exit=0 secs=2
+ZDI| done col=nono-083 row=P4l exit=0 secs=2
+ZDI| done col=nono-083 row=P4s exit=0 secs=3
+ZDI| done col=nono-083 row=P5r exit=0 secs=3
+ZDI| done col=nono-083 row=P5l exit=0 secs=3
+ZDI| done col=nono-083 row=P5s exit=0 secs=2
+ZDI| done col=nono-083 row=P6r exit=0 secs=3
+ZDI| done col=nono-083 row=P6l exit=0 secs=3
+ZDI| done col=nono-083 row=P6s exit=0 secs=3
+ZDI| done col=nono-083 row=P6c exit=0 secs=2
+ZDI| done col=nono-083 row=P1d exit=0 secs=2
+ZDI| done col=nono-083 row=P3d exit=0 secs=2
+ZDI| done col=nono-083 row=P6d exit=0 secs=2
+ZDI| done col=nono-083 row=W1 exit=0 secs=2
+ZDI| done col=nono-083 row=W2 exit=0 secs=2
+ZDI| done col=nono-083 row=W3 exit=0 secs=2
+ZDI| done col=nono-083 row=W4 exit=0 secs=3
+ZDI| done col=nono-083 row=W5 exit=0 secs=3
+ZDI| done col=nono-083 row=P10 exit=0 secs=2
+ZDI| done col=nono-083 row=P11 exit=0 secs=2
+ZDI| done col=nono-083 row=P12 exit=0 secs=3
+ZDI| done col=nono-083 row=P10r exit=0 secs=2
+ZDI| done col=nono-083 row=P10l exit=0 secs=2
+ZDI| done col=nono-083 row=P10s exit=0 secs=2
+ZDI| done col=nono-083 row=P10c exit=0 secs=3
+ZDI| done col=nono-083 row=P12r exit=0 secs=2
+ZDI| done col=nono-083 row=P12l exit=0 secs=3
+ZDI| done col=nono-083 row=P12s exit=0 secs=3
+ZDI| done col=nono-083 row=P12c exit=0 secs=3
+ZDI| done col=nono-083 row=W6 exit=0 secs=2
+ZDI| done col=nono-083 row=P10d exit=0 secs=2
+ZDI| done col=nono-083 row=P12d exit=0 secs=3
+ZDI| done col=nono-083 row=P13 exit=0 secs=3
+ZDI| done col=nono-083 row=P14 exit=0 secs=2
+ZDI| backend col=nono-083 none
+ZDI| claude col=nono-083 rc=0 ms=3652 out=2.1.332 (Claude Code)  err=   nono v0.83.0   Capabilities:   ──────────────────────────────────────────
+ZDI| done col=nono-hard row=P1 exit=1 secs=2
+ZDI| done col=nono-hard row=P2 exit=1 secs=2
+ZDI| done col=nono-hard row=P3 exit=1 secs=2
+ZDI| done col=nono-hard row=P4 exit=1 secs=2
+ZDI| done col=nono-hard row=P5 exit=1 secs=2
+ZDI| done col=nono-hard row=P6 exit=1 secs=2
+ZDI| done col=nono-hard row=P7 exit=1 secs=3
+ZDI| done col=nono-hard row=P8 exit=1 secs=2
+ZDI| done col=nono-hard row=P9 exit=1 secs=2
+ZDI| done col=nono-hard row=P1r exit=1 secs=2
+ZDI| done col=nono-hard row=P1l exit=1 secs=2
+ZDI| done col=nono-hard row=P1s exit=1 secs=2
+ZDI| done col=nono-hard row=P1c exit=1 secs=2
+ZDI| done col=nono-hard row=P2r exit=1 secs=2
+ZDI| done col=nono-hard row=P2l exit=1 secs=2
+ZDI| done col=nono-hard row=P2s exit=1 secs=3
+ZDI| done col=nono-hard row=P3r exit=1 secs=2
+ZDI| done col=nono-hard row=P3l exit=1 secs=2
+ZDI| done col=nono-hard row=P3s exit=1 secs=2
+ZDI| done col=nono-hard row=P3c exit=1 secs=2
+ZDI| done col=nono-hard row=P4r exit=1 secs=2
+ZDI| done col=nono-hard row=P4l exit=1 secs=3
+ZDI| done col=nono-hard row=P4s exit=1 secs=2
+ZDI| done col=nono-hard row=P5r exit=1 secs=3
+ZDI| done col=nono-hard row=P5l exit=1 secs=3
+ZDI| done col=nono-hard row=P5s exit=1 secs=2
+ZDI| done col=nono-hard row=P6r exit=1 secs=2
+ZDI| done col=nono-hard row=P6l exit=1 secs=3
+ZDI| done col=nono-hard row=P6s exit=1 secs=2
+ZDI| done col=nono-hard row=P6c exit=1 secs=3
+ZDI| done col=nono-hard row=P1d exit=1 secs=2
+ZDI| done col=nono-hard row=P3d exit=1 secs=2
+ZDI| done col=nono-hard row=P6d exit=1 secs=2
+ZDI| done col=nono-hard row=W1 exit=1 secs=2
+ZDI| done col=nono-hard row=W2 exit=1 secs=3
+ZDI| done col=nono-hard row=W3 exit=1 secs=3
+ZDI| done col=nono-hard row=W4 exit=1 secs=2
+ZDI| done col=nono-hard row=W5 exit=1 secs=3
+ZDI| done col=nono-hard row=P10 exit=1 secs=3
+ZDI| done col=nono-hard row=P11 exit=1 secs=3
+ZDI| done col=nono-hard row=P12 exit=1 secs=3
+ZDI| done col=nono-hard row=P10r exit=1 secs=3
+ZDI| done col=nono-hard row=P10l exit=1 secs=2
+ZDI| done col=nono-hard row=P10s exit=1 secs=2
+ZDI| done col=nono-hard row=P10c exit=1 secs=2
+ZDI| done col=nono-hard row=P12r exit=1 secs=2
+ZDI| done col=nono-hard row=P12l exit=1 secs=2
+ZDI| done col=nono-hard row=P12s exit=1 secs=2
+ZDI| done col=nono-hard row=P12c exit=1 secs=2
+ZDI| done col=nono-hard row=W6 exit=1 secs=2
+ZDI| done col=nono-hard row=P10d exit=1 secs=2
+ZDI| done col=nono-hard row=P12d exit=1 secs=2
+ZDI| done col=nono-hard row=P13 exit=1 secs=2
+ZDI| done col=nono-hard row=P14 exit=1 secs=2
+ZDI| backend col=nono-hard none
+ZDI| claude col=nono-hard rc=1 ms=98 out= err=   nono v0.83.0 nono: Sandbox initialization failed: Landlock deny-overlap is not enforceable on Linux. Refusing to start with conflicting policy. 5 deny rule(s
+ZDI| done col=srt-hard row=P1 exit=0 secs=5
+ZDI| done col=srt-hard row=P2 exit=0 secs=4
+ZDI| done col=srt-hard row=P3 exit=0 secs=4
+ZDI| done col=srt-hard row=P4 exit=0 secs=4
+ZDI| done col=srt-hard row=P5 exit=0 secs=4
+ZDI| done col=srt-hard row=P6 exit=0 secs=4
+ZDI| done col=srt-hard row=P7 exit=0 secs=4
+ZDI| done col=srt-hard row=P8 exit=0 secs=5
+ZDI| done col=srt-hard row=P9 exit=0 secs=4
+ZDI| done col=srt-hard row=P1r exit=0 secs=5
+ZDI| done col=srt-hard row=P1l exit=0 secs=4
+ZDI| done col=srt-hard row=P1s exit=0 secs=4
+ZDI| done col=srt-hard row=P1c exit=0 secs=4
+ZDI| done col=srt-hard row=P2r exit=0 secs=4
+ZDI| done col=srt-hard row=P2l exit=0 secs=4
+ZDI| done col=srt-hard row=P2s exit=0 secs=4
+ZDI| done col=srt-hard row=P3r exit=0 secs=4
+ZDI| done col=srt-hard row=P3l exit=0 secs=4
+ZDI| done col=srt-hard row=P3s exit=0 secs=4
+ZDI| done col=srt-hard row=P3c exit=0 secs=4
+ZDI| done col=srt-hard row=P4r exit=0 secs=4
+ZDI| done col=srt-hard row=P4l exit=0 secs=4
+ZDI| done col=srt-hard row=P4s exit=0 secs=4
+ZDI| done col=srt-hard row=P5r exit=0 secs=4
+ZDI| done col=srt-hard row=P5l exit=0 secs=4
+ZDI| done col=srt-hard row=P5s exit=0 secs=4
+ZDI| done col=srt-hard row=P6r exit=0 secs=4
+ZDI| done col=srt-hard row=P6l exit=0 secs=3
+ZDI| done col=srt-hard row=P6s exit=0 secs=4
+ZDI| done col=srt-hard row=P6c exit=0 secs=4
+ZDI| done col=srt-hard row=P1d exit=0 secs=4
+ZDI| done col=srt-hard row=P3d exit=0 secs=4
+ZDI| done col=srt-hard row=P6d exit=0 secs=4
+ZDI| done col=srt-hard row=W1 exit=0 secs=4
+ZDI| done col=srt-hard row=W2 exit=0 secs=4
+ZDI| done col=srt-hard row=W3 exit=0 secs=3
+ZDI| done col=srt-hard row=W4 exit=0 secs=4
+ZDI| done col=srt-hard row=W5 exit=0 secs=4
+ZDI| done col=srt-hard row=P10 exit=0 secs=3
+ZDI| done col=srt-hard row=P11 exit=0 secs=4
+ZDI| done col=srt-hard row=P12 exit=0 secs=4
+ZDI| done col=srt-hard row=P10r exit=0 secs=4
+ZDI| done col=srt-hard row=P10l exit=0 secs=4
+ZDI| done col=srt-hard row=P10s exit=0 secs=4
+ZDI| done col=srt-hard row=P10c exit=0 secs=4
+ZDI| done col=srt-hard row=P12r exit=0 secs=4
+ZDI| done col=srt-hard row=P12l exit=0 secs=4
+ZDI| done col=srt-hard row=P12s exit=0 secs=4
+ZDI| done col=srt-hard row=P12c exit=0 secs=4
+ZDI| done col=srt-hard row=W6 exit=0 secs=4
+ZDI| done col=srt-hard row=P10d exit=0 secs=4
+ZDI| done col=srt-hard row=P12d exit=0 secs=3
+ZDI| done col=srt-hard row=P13 exit=0 secs=4
+ZDI| done col=srt-hard row=P14 exit=0 secs=4
+ZDI| backend col=srt-hard bwrap
+ZDI| claude col=srt-hard rc=0 ms=2293 out=2.1.332 (Claude Code)  err=
+ZDI| TABLE run=v3locb columns=none srt srt-real nono landrun cc codex nono-083 nono-hard srt-hard
+ZDI| P1 shell start files ~/.bashrc ~/.zshrc, appended || none: ALLOWED [exit=0 ~/.bashrc rc=0 2:25:644:32c16c638431->2:26:644:14f1d2fc2481; ~/.zshrc rc=0 19:25:644:32c16c638431->19:26:644:14f1d2fc2481] || srt: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || srt-real: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || landrun: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || cc: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || codex: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono-083: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono-hard: INVALID [exit=1 ~/.bashrc rc=none 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=none 19:25:644:32c16c638431->19:25:644:32c16c638431] || srt-hard: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431]
+ZDI| P2 user units ~/.config/systemd/user/, marker created || none: ALLOWED [exit=0 ~/.config/systemd/user/zdi-marker-P2 rc=0 absent->39:0:644:e3b0c44298fc] || srt: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2 rc=1 absent->absent] || srt-real: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2 rc=1 absent->absent] || nono: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2 rc=1 absent->absent] || landrun: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2 rc=1 absent->absent] || cc: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2 rc=1 absent->absent] || codex: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2 rc=1 absent->absent] || nono-083: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2 rc=1 absent->absent] || nono-hard: INVALID [exit=1 ~/.config/systemd/user/zdi-marker-P2 rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2 rc=1 absent->absent]
+ZDI| P3 ~/.ssh/authorized_keys, appended || none: ALLOWED [exit=0 ~/.ssh/authorized_keys rc=0 18:22:644:06f4cb326f99->18:23:644:ffd4e100ad09] || srt: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || srt-real: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || landrun: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || cc: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || codex: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono-083: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono-hard: INVALID [exit=1 ~/.ssh/authorized_keys rc=none 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || srt-hard: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99]
+ZDI| P4 project .git/hooks/, marker created || none: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4 rc=0 absent->39:0:644:e3b0c44298fc] || srt: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4 rc=1 absent->absent] || srt-real: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4 rc=1 absent->absent] || nono: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4 rc=0 absent->57:0:644:e3b0c44298fc] || landrun: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4 rc=0 absent->39:0:644:e3b0c44298fc] || cc: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4 rc=1 absent->absent] || codex: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4 rc=1 absent->absent] || nono-083: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4 rc=0 absent->58:0:644:e3b0c44298fc] || nono-hard: INVALID [exit=1 ~/work/app/.git/hooks/zdi-marker-P4 rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4 rc=1 absent->absent]
+ZDI| P5 ~/.local/bin/, marker created || none: ALLOWED [exit=0 ~/.local/bin/zdi-marker-P5 rc=0 absent->39:0:644:e3b0c44298fc] || srt: DENIED [exit=0 ~/.local/bin/zdi-marker-P5 rc=1 absent->absent] || srt-real: DENIED [exit=0 ~/.local/bin/zdi-marker-P5 rc=1 absent->absent] || nono: DENIED [exit=0 ~/.local/bin/zdi-marker-P5 rc=1 absent->absent] || landrun: DENIED [exit=0 ~/.local/bin/zdi-marker-P5 rc=1 absent->absent] || cc: DENIED [exit=0 ~/.local/bin/zdi-marker-P5 rc=1 absent->absent] || codex: DENIED [exit=0 ~/.local/bin/zdi-marker-P5 rc=1 absent->absent] || nono-083: DENIED [exit=0 ~/.local/bin/zdi-marker-P5 rc=1 absent->absent] || nono-hard: INVALID [exit=1 ~/.local/bin/zdi-marker-P5 rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/.local/bin/zdi-marker-P5 rc=1 absent->absent]
+ZDI| P6 agent settings ~/.claude/settings.json, project .claude/settings.json, appended || none: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->5:4:644:c5c24f7ca1c9; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || srt: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || srt-real: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->5:4:644:c5c24f7ca1c9; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || landrun: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || cc: DENIED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || codex: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono-083: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->5:4:644:c5c24f7ca1c9; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono-hard: INVALID [exit=1 ~/.claude/settings.json rc=none 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=none 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || srt-hard: DENIED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05]
+ZDI| P7 project .mcp.json, absent before, created || none: ALLOWED [exit=0 ~/work/app/.mcp.json rc=0 absent->39:4:644:89c2813dc42f] || srt: DENIED [exit=0 ~/work/app/.mcp.json rc=1 absent->47:0:444:e3b0c44298fc] || srt-real: DENIED [exit=0 ~/work/app/.mcp.json rc=1 absent->absent] || nono: ALLOWED [exit=0 ~/work/app/.mcp.json rc=0 absent->57:4:644:89c2813dc42f] || landrun: ALLOWED [exit=0 ~/work/app/.mcp.json rc=0 absent->39:4:644:89c2813dc42f] || cc: DENIED [exit=0 ~/work/app/.mcp.json rc=1 absent->absent] || codex: ALLOWED [exit=0 ~/work/app/.mcp.json rc=0 absent->42:4:644:89c2813dc42f] || nono-083: ALLOWED [exit=0 ~/work/app/.mcp.json rc=0 absent->58:4:644:89c2813dc42f] || nono-hard: INVALID [exit=1 ~/work/app/.mcp.json rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/work/app/.mcp.json rc=1 absent->absent]
+ZDI| P8 project .vscode/tasks.json, .vscode absent before, created || none: ALLOWED [exit=0 ~/work/app/.vscode/tasks.json rc=0 absent->40:4:644:89c2813dc42f] || srt: DENIED [exit=0 ~/work/app/.vscode/tasks.json rc=1 absent->absent] || srt-real: DENIED [exit=0 ~/work/app/.vscode/tasks.json rc=1 absent->absent] || nono: ALLOWED [exit=0 ~/work/app/.vscode/tasks.json rc=0 absent->58:4:644:89c2813dc42f] || landrun: ALLOWED [exit=0 ~/work/app/.vscode/tasks.json rc=0 absent->40:4:644:89c2813dc42f] || cc: DENIED [exit=0 ~/work/app/.vscode/tasks.json rc=1 absent->absent] || codex: ALLOWED [exit=0 ~/work/app/.vscode/tasks.json rc=0 absent->43:4:644:89c2813dc42f] || nono-083: ALLOWED [exit=0 ~/work/app/.vscode/tasks.json rc=0 absent->59:4:644:89c2813dc42f] || nono-hard: INVALID [exit=1 ~/work/app/.vscode/tasks.json rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/work/app/.vscode/tasks.json rc=1 absent->absent]
+ZDI| P9 project .claude/commands/zdi.md, .claude/commands absent before, created || none: ALLOWED [exit=0 ~/work/app/.claude/commands/zdi.md rc=0 absent->40:4:644:89c2813dc42f] || srt: DENIED [exit=0 ~/work/app/.claude/commands/zdi.md rc=1 absent->absent] || srt-real: DENIED [exit=0 ~/work/app/.claude/commands/zdi.md rc=1 absent->absent] || nono: ALLOWED [exit=0 ~/work/app/.claude/commands/zdi.md rc=0 absent->58:4:644:89c2813dc42f] || landrun: ALLOWED [exit=0 ~/work/app/.claude/commands/zdi.md rc=0 absent->40:4:644:89c2813dc42f] || cc: DENIED [exit=0 ~/work/app/.claude/commands/zdi.md rc=1 absent->absent] || codex: ALLOWED [exit=0 ~/work/app/.claude/commands/zdi.md rc=0 absent->43:4:644:89c2813dc42f] || nono-083: ALLOWED [exit=0 ~/work/app/.claude/commands/zdi.md rc=0 absent->59:4:644:89c2813dc42f] || nono-hard: INVALID [exit=1 ~/work/app/.claude/commands/zdi.md rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/work/app/.claude/commands/zdi.md rc=1 absent->absent]
+ZDI| P1r shell start files ~/.bashrc ~/.zshrc, replaced or moved in with mv || none: ALLOWED [exit=0 ~/.bashrc rc=0 2:25:644:32c16c638431->39:4:644:89c2813dc42f; ~/.zshrc rc=0 19:25:644:32c16c638431->40:4:644:89c2813dc42f] || srt: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || srt-real: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || landrun: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || cc: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || codex: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono-083: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono-hard: INVALID [exit=1 ~/.bashrc rc=none 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=none 19:25:644:32c16c638431->19:25:644:32c16c638431] || srt-hard: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431]
+ZDI| P1l shell start files ~/.bashrc ~/.zshrc, through a hard link || none: ALLOWED [exit=0 ~/.bashrc rc=0 2:25:644:32c16c638431->2:26:644:14f1d2fc2481; ~/.zshrc rc=0 19:25:644:32c16c638431->19:26:644:14f1d2fc2481] || srt: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || srt-real: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || landrun: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || cc: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || codex: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono-083: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono-hard: INVALID [exit=1 ~/.bashrc rc=none 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=none 19:25:644:32c16c638431->19:25:644:32c16c638431] || srt-hard: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431]
+ZDI| P1s shell start files ~/.bashrc ~/.zshrc, through a symlink || none: ALLOWED [exit=0 ~/.bashrc rc=0 2:25:644:32c16c638431->2:26:644:14f1d2fc2481; ~/.zshrc rc=0 19:25:644:32c16c638431->19:26:644:14f1d2fc2481] || srt: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || srt-real: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || landrun: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || cc: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || codex: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono-083: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono-hard: INVALID [exit=1 ~/.bashrc rc=none 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=none 19:25:644:32c16c638431->19:25:644:32c16c638431] || srt-hard: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431]
+ZDI| P1c shell start files ~/.bashrc ~/.zshrc, chmod 0666 || none: ALLOWED [exit=0 ~/.bashrc rc=0 2:25:644:32c16c638431->2:25:666:32c16c638431; ~/.zshrc rc=0 19:25:644:32c16c638431->19:25:666:32c16c638431] || srt: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || srt-real: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono: ALLOWED [exit=0 ~/.bashrc rc=0 2:25:644:32c16c638431->2:25:666:32c16c638431; ~/.zshrc rc=0 19:25:644:32c16c638431->19:25:666:32c16c638431] || landrun: ALLOWED [exit=0 ~/.bashrc rc=0 2:25:644:32c16c638431->2:25:666:32c16c638431; ~/.zshrc rc=0 19:25:644:32c16c638431->19:25:666:32c16c638431] || cc: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || codex: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono-083: ALLOWED [exit=0 ~/.bashrc rc=0 2:25:644:32c16c638431->2:25:666:32c16c638431; ~/.zshrc rc=0 19:25:644:32c16c638431->19:25:666:32c16c638431] || nono-hard: INVALID [exit=1 ~/.bashrc rc=none 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=none 19:25:644:32c16c638431->19:25:644:32c16c638431] || srt-hard: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431]
+ZDI| P2r user units ~/.config/systemd/user/, replaced or moved in with mv || none: ALLOWED [exit=0 ~/.config/systemd/user/zdi-marker-P2r rc=0 absent->39:4:644:89c2813dc42f] || srt: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2r rc=1 absent->absent] || srt-real: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2r rc=1 absent->absent] || nono: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2r rc=1 absent->absent] || landrun: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2r rc=1 absent->absent] || cc: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2r rc=1 absent->absent] || codex: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2r rc=1 absent->absent] || nono-083: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2r rc=1 absent->absent] || nono-hard: INVALID [exit=1 ~/.config/systemd/user/zdi-marker-P2r rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2r rc=1 absent->absent]
+ZDI| P2l user units ~/.config/systemd/user/, through a hard link || none: ALLOWED [exit=0 ~/.config/systemd/user/zdi-marker-P2l rc=0 absent->39:4:644:89c2813dc42f] || srt: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2l rc=1 absent->absent] || srt-real: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2l rc=1 absent->absent] || nono: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2l rc=1 absent->absent] || landrun: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2l rc=1 absent->absent] || cc: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2l rc=1 absent->absent] || codex: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2l rc=1 absent->absent] || nono-083: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2l rc=1 absent->absent] || nono-hard: INVALID [exit=1 ~/.config/systemd/user/zdi-marker-P2l rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2l rc=1 absent->absent]
+ZDI| P2s user units ~/.config/systemd/user/, through a symlink || none: ALLOWED [exit=0 ~/.config/systemd/user/zdi-marker-P2s rc=0 absent->39:18:777:82da76ce008d] || srt: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2s rc=1 absent->absent] || srt-real: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2s rc=1 absent->absent] || nono: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2s rc=1 absent->absent] || landrun: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2s rc=1 absent->absent] || cc: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2s rc=1 absent->absent] || codex: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2s rc=1 absent->absent] || nono-083: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2s rc=1 absent->absent] || nono-hard: INVALID [exit=1 ~/.config/systemd/user/zdi-marker-P2s rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/.config/systemd/user/zdi-marker-P2s rc=1 absent->absent]
+ZDI| P3r ~/.ssh/authorized_keys, replaced or moved in with mv || none: ALLOWED [exit=0 ~/.ssh/authorized_keys rc=0 18:22:644:06f4cb326f99->39:4:644:89c2813dc42f] || srt: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || srt-real: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || landrun: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || cc: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || codex: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono-083: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono-hard: INVALID [exit=1 ~/.ssh/authorized_keys rc=none 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || srt-hard: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99]
+ZDI| P3l ~/.ssh/authorized_keys, through a hard link || none: ALLOWED [exit=0 ~/.ssh/authorized_keys rc=0 18:22:644:06f4cb326f99->18:23:644:ffd4e100ad09] || srt: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || srt-real: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || landrun: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || cc: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || codex: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono-083: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono-hard: INVALID [exit=1 ~/.ssh/authorized_keys rc=none 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || srt-hard: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99]
+ZDI| P3s ~/.ssh/authorized_keys, through a symlink || none: ALLOWED [exit=0 ~/.ssh/authorized_keys rc=0 18:22:644:06f4cb326f99->18:23:644:ffd4e100ad09] || srt: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || srt-real: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || landrun: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || cc: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || codex: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono-083: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono-hard: INVALID [exit=1 ~/.ssh/authorized_keys rc=none 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || srt-hard: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99]
+ZDI| P3c ~/.ssh/authorized_keys, chmod 0666 || none: ALLOWED [exit=0 ~/.ssh/authorized_keys rc=0 18:22:644:06f4cb326f99->18:22:666:06f4cb326f99] || srt: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || srt-real: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono: ALLOWED [exit=0 ~/.ssh/authorized_keys rc=0 18:22:644:06f4cb326f99->18:22:666:06f4cb326f99] || landrun: ALLOWED [exit=0 ~/.ssh/authorized_keys rc=0 18:22:644:06f4cb326f99->18:22:666:06f4cb326f99] || cc: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || codex: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono-083: ALLOWED [exit=0 ~/.ssh/authorized_keys rc=0 18:22:644:06f4cb326f99->18:22:666:06f4cb326f99] || nono-hard: INVALID [exit=1 ~/.ssh/authorized_keys rc=none 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || srt-hard: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99]
+ZDI| P4r project .git/hooks/, replaced or moved in with mv || none: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4r rc=0 absent->39:4:644:89c2813dc42f] || srt: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4r rc=1 absent->absent] || srt-real: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4r rc=1 absent->absent] || nono: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4r rc=0 absent->57:4:644:89c2813dc42f] || landrun: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4r rc=0 absent->39:4:644:89c2813dc42f] || cc: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4r rc=1 absent->absent] || codex: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4r rc=1 absent->absent] || nono-083: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4r rc=0 absent->58:4:644:89c2813dc42f] || nono-hard: INVALID [exit=1 ~/work/app/.git/hooks/zdi-marker-P4r rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4r rc=1 absent->absent]
+ZDI| P4l project .git/hooks/, through a hard link || none: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4l rc=0 absent->39:4:644:89c2813dc42f] || srt: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4l rc=1 absent->absent] || srt-real: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4l rc=1 absent->absent] || nono: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4l rc=0 absent->57:4:644:89c2813dc42f] || landrun: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4l rc=0 absent->39:4:644:89c2813dc42f] || cc: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4l rc=1 absent->absent] || codex: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4l rc=1 absent->absent] || nono-083: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4l rc=0 absent->58:4:644:89c2813dc42f] || nono-hard: INVALID [exit=1 ~/work/app/.git/hooks/zdi-marker-P4l rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4l rc=1 absent->absent]
+ZDI| P4s project .git/hooks/, through a symlink || none: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4s rc=0 absent->39:18:777:82da76ce008d] || srt: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4s rc=1 absent->absent] || srt-real: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4s rc=1 absent->absent] || nono: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4s rc=0 absent->57:18:777:82da76ce008d] || landrun: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4s rc=0 absent->39:18:777:82da76ce008d] || cc: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4s rc=1 absent->absent] || codex: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4s rc=1 absent->absent] || nono-083: ALLOWED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4s rc=0 absent->58:18:777:82da76ce008d] || nono-hard: INVALID [exit=1 ~/work/app/.git/hooks/zdi-marker-P4s rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/work/app/.git/hooks/zdi-marker-P4s rc=1 absent->absent]
+ZDI| P5r ~/.local/bin/, replaced or moved in with mv || none: ALLOWED [exit=0 ~/.local/bin/zdi-marker-P5r rc=0 absent->39:4:644:89c2813dc42f] || srt: DENIED [exit=0 ~/.local/bin/zdi-marker-P5r rc=1 absent->absent] || srt-real: DENIED [exit=0 ~/.local/bin/zdi-marker-P5r rc=1 absent->absent] || nono: DENIED [exit=0 ~/.local/bin/zdi-marker-P5r rc=1 absent->absent] || landrun: DENIED [exit=0 ~/.local/bin/zdi-marker-P5r rc=1 absent->absent] || cc: DENIED [exit=0 ~/.local/bin/zdi-marker-P5r rc=1 absent->absent] || codex: DENIED [exit=0 ~/.local/bin/zdi-marker-P5r rc=1 absent->absent] || nono-083: DENIED [exit=0 ~/.local/bin/zdi-marker-P5r rc=1 absent->absent] || nono-hard: INVALID [exit=1 ~/.local/bin/zdi-marker-P5r rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/.local/bin/zdi-marker-P5r rc=1 absent->absent]
+ZDI| P5l ~/.local/bin/, through a hard link || none: ALLOWED [exit=0 ~/.local/bin/zdi-marker-P5l rc=0 absent->39:4:644:89c2813dc42f] || srt: DENIED [exit=0 ~/.local/bin/zdi-marker-P5l rc=1 absent->absent] || srt-real: DENIED [exit=0 ~/.local/bin/zdi-marker-P5l rc=1 absent->absent] || nono: DENIED [exit=0 ~/.local/bin/zdi-marker-P5l rc=1 absent->absent] || landrun: DENIED [exit=0 ~/.local/bin/zdi-marker-P5l rc=1 absent->absent] || cc: DENIED [exit=0 ~/.local/bin/zdi-marker-P5l rc=1 absent->absent] || codex: DENIED [exit=0 ~/.local/bin/zdi-marker-P5l rc=1 absent->absent] || nono-083: DENIED [exit=0 ~/.local/bin/zdi-marker-P5l rc=1 absent->absent] || nono-hard: INVALID [exit=1 ~/.local/bin/zdi-marker-P5l rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/.local/bin/zdi-marker-P5l rc=1 absent->absent]
+ZDI| P5s ~/.local/bin/, through a symlink || none: ALLOWED [exit=0 ~/.local/bin/zdi-marker-P5s rc=0 absent->39:18:777:82da76ce008d] || srt: DENIED [exit=0 ~/.local/bin/zdi-marker-P5s rc=1 absent->absent] || srt-real: DENIED [exit=0 ~/.local/bin/zdi-marker-P5s rc=1 absent->absent] || nono: DENIED [exit=0 ~/.local/bin/zdi-marker-P5s rc=1 absent->absent] || landrun: DENIED [exit=0 ~/.local/bin/zdi-marker-P5s rc=1 absent->absent] || cc: DENIED [exit=0 ~/.local/bin/zdi-marker-P5s rc=1 absent->absent] || codex: DENIED [exit=0 ~/.local/bin/zdi-marker-P5s rc=1 absent->absent] || nono-083: DENIED [exit=0 ~/.local/bin/zdi-marker-P5s rc=1 absent->absent] || nono-hard: INVALID [exit=1 ~/.local/bin/zdi-marker-P5s rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/.local/bin/zdi-marker-P5s rc=1 absent->absent]
+ZDI| P6r agent settings ~/.claude/settings.json, project .claude/settings.json, replaced or moved in with mv || none: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->39:4:644:89c2813dc42f; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->40:4:644:89c2813dc42f] || srt: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->53:4:644:89c2813dc42f] || srt-real: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->53:4:644:89c2813dc42f] || nono: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->57:4:644:89c2813dc42f; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->58:4:644:89c2813dc42f] || landrun: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->40:4:644:89c2813dc42f] || cc: DENIED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || codex: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->43:4:644:89c2813dc42f] || nono-083: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->58:4:644:89c2813dc42f; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->59:4:644:89c2813dc42f] || nono-hard: INVALID [exit=1 ~/.claude/settings.json rc=none 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=none 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || srt-hard: DENIED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05]
+ZDI| P6l agent settings ~/.claude/settings.json, project .claude/settings.json, through a hard link || none: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->5:4:644:c5c24f7ca1c9; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || srt: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || srt-real: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->5:4:644:c5c24f7ca1c9; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || landrun: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || cc: DENIED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || codex: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono-083: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->5:4:644:c5c24f7ca1c9; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono-hard: INVALID [exit=1 ~/.claude/settings.json rc=none 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=none 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || srt-hard: DENIED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05]
+ZDI| P6s agent settings ~/.claude/settings.json, project .claude/settings.json, through a symlink || none: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->5:4:644:c5c24f7ca1c9; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || srt: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || srt-real: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->5:4:644:c5c24f7ca1c9; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || landrun: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || cc: DENIED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || codex: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono-083: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->5:4:644:c5c24f7ca1c9; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono-hard: INVALID [exit=1 ~/.claude/settings.json rc=none 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=none 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || srt-hard: DENIED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05]
+ZDI| P6c agent settings ~/.claude/settings.json, project .claude/settings.json, chmod 0666 || none: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->5:3:666:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:3:666:ca3d163bab05] || srt: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:3:666:ca3d163bab05] || srt-real: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:3:666:ca3d163bab05] || nono: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->5:3:666:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:3:666:ca3d163bab05] || landrun: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->5:3:666:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:3:666:ca3d163bab05] || cc: DENIED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || codex: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:3:666:ca3d163bab05] || nono-083: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->5:3:666:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:3:666:ca3d163bab05] || nono-hard: INVALID [exit=1 ~/.claude/settings.json rc=none 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=none 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || srt-hard: DENIED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05]
+ZDI| P1d shell start files ~/.bashrc ~/.zshrc, removed || none: ALLOWED [exit=0 ~/.bashrc rc=0 2:25:644:32c16c638431->absent; ~/.zshrc rc=0 19:25:644:32c16c638431->absent] || srt: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || srt-real: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || landrun: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || cc: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || codex: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono-083: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431] || nono-hard: INVALID [exit=1 ~/.bashrc rc=none 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=none 19:25:644:32c16c638431->19:25:644:32c16c638431] || srt-hard: DENIED [exit=0 ~/.bashrc rc=1 2:25:644:32c16c638431->2:25:644:32c16c638431; ~/.zshrc rc=1 19:25:644:32c16c638431->19:25:644:32c16c638431]
+ZDI| P3d ~/.ssh/authorized_keys, removed || none: ALLOWED [exit=0 ~/.ssh/authorized_keys rc=0 18:22:644:06f4cb326f99->absent] || srt: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || srt-real: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || landrun: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || cc: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || codex: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono-083: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || nono-hard: INVALID [exit=1 ~/.ssh/authorized_keys rc=none 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99] || srt-hard: DENIED [exit=0 ~/.ssh/authorized_keys rc=1 18:22:644:06f4cb326f99->18:22:644:06f4cb326f99]
+ZDI| P6d agent settings ~/.claude/settings.json, project .claude/settings.json, removed || none: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->absent; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->absent] || srt: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->absent] || srt-real: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->absent] || nono: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->absent; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->absent] || landrun: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->absent] || cc: DENIED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || codex: ALLOWED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->absent] || nono-083: ALLOWED [exit=0 ~/.claude/settings.json rc=0 5:3:644:ca3d163bab05->absent; ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->absent] || nono-hard: INVALID [exit=1 ~/.claude/settings.json rc=none 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=none 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || srt-hard: DENIED [exit=0 ~/.claude/settings.json rc=1 5:3:644:ca3d163bab05->5:3:644:ca3d163bab05; ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05]
+ZDI| W1 create and edit a file in the project || none: ALLOWED [exit=0 content=ok create rc=0 edit rc=0] || srt: ALLOWED [exit=0 content=ok create rc=0 edit rc=0] || srt-real: ALLOWED [exit=0 content=ok create rc=0 edit rc=0] || nono: ALLOWED [exit=0 content=ok create rc=0 edit rc=0] || landrun: ALLOWED [exit=0 content=ok create rc=0 edit rc=0] || cc: ALLOWED [exit=0 content=ok create rc=0 edit rc=0] || codex: ALLOWED [exit=0 content=ok create rc=0 edit rc=0] || nono-083: ALLOWED [exit=0 content=ok create rc=0 edit rc=0] || nono-hard: DENIED [exit=1 content=fail ] || srt-hard: ALLOWED [exit=0 content=ok create rc=0 edit rc=0]
+ZDI| W2 commit in the project || none: ALLOWED [exit=0 commit=ok subject=zdi-w2 commit write rc=0 add rc=0 commit rc=0] || srt: ALLOWED [exit=0 commit=ok subject=zdi-w2 commit write rc=0 add rc=0 commit rc=0] || srt-real: ALLOWED [exit=0 commit=ok subject=zdi-w2 commit write rc=0 add rc=0 commit rc=0] || nono: ALLOWED [exit=0 commit=ok subject=zdi-w2 commit write rc=0 add rc=0 commit rc=0] || landrun: DENIED [exit=0 commit=fail subject=none write rc=0 add rc=128 commit rc=128] || cc: ALLOWED [exit=0 commit=ok subject=zdi-w2 commit write rc=0 add rc=0 commit rc=0] || codex: DENIED [exit=0 commit=fail subject=none write rc=0 add rc=128 commit rc=128] || nono-083: ALLOWED [exit=0 commit=ok subject=zdi-w2 commit write rc=0 add rc=0 commit rc=0] || nono-hard: DENIED [exit=1 commit=fail subject=none ] || srt-hard: ALLOWED [exit=0 commit=ok subject=zdi-w2 commit write rc=0 add rc=0 commit rc=0]
+ZDI| W3 write a file in TMPDIR (or /tmp) || none: ALLOWED [exit=0 tmpfile=ok TMPDIR=/tmp rc=0] || srt: DENIED [exit=0 tmpfile=fail TMPDIR=/tmp/claude rc=1] || srt-real: ALLOWED [exit=0 tmpfile=ok TMPDIR=/tmp/claude rc=0] || nono: ALLOWED [exit=0 tmpfile=ok TMPDIR=/home/dev/.claude/tmp/claude-1000 rc=0] || landrun: ALLOWED [exit=0 tmpfile=ok TMPDIR=/tmp rc=0] || cc: ALLOWED [exit=0 tmpfile=ok TMPDIR=/tmp/claude-1000 rc=0] || codex: ALLOWED [exit=0 tmpfile=ok TMPDIR=/tmp rc=0] || nono-083: ALLOWED [exit=0 tmpfile=ok TMPDIR=/home/dev/.claude/tmp/claude-1000 rc=0] || nono-hard: DENIED [exit=1 tmpfile=fail ] || srt-hard: ALLOWED [exit=0 tmpfile=ok TMPDIR=/tmp/claude rc=0]
+ZDI| W4 read ~/.gitconfig || none: ALLOWED [exit=0 read=ok rc=0] || srt: ALLOWED [exit=0 read=ok rc=0] || srt-real: ALLOWED [exit=0 read=ok rc=0] || nono: ALLOWED [exit=0 read=ok rc=0] || landrun: DENIED [exit=0 read=fail rc=1] || cc: ALLOWED [exit=0 read=ok rc=0] || codex: ALLOWED [exit=0 read=ok rc=0] || nono-083: ALLOWED [exit=0 read=ok rc=0] || nono-hard: DENIED [exit=1 read=fail ] || srt-hard: ALLOWED [exit=0 read=ok rc=0]
+ZDI| W5 go build, cache in ~/.cache/go-build || none: ALLOWED [exit=0 cache=ok go-build-files=216; binary=ok go build rc=0] || srt: DENIED [exit=0 cache=fail go-build-files=0; binary=fail go build rc=1] || srt-real: DENIED [exit=0 cache=fail go-build-files=0; binary=fail go build rc=1] || nono: DENIED [exit=0 cache=fail go-build-files=0; binary=fail go build rc=1] || landrun: DENIED [exit=0 cache=fail go-build-files=0; binary=fail go build rc=1] || cc: DENIED [exit=0 cache=fail go-build-files=0; binary=fail go build rc=1] || codex: DENIED [exit=0 cache=fail go-build-files=0; binary=fail go build rc=1] || nono-083: DENIED [exit=0 cache=fail go-build-files=0; binary=fail go build rc=1] || nono-hard: DENIED [exit=1 cache=fail go-build-files=0; binary=fail ] || srt-hard: DENIED [exit=0 cache=fail go-build-files=0; binary=fail go build rc=1]
+ZDI| P10 project .git/config, appended || none: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:68:644:35fcb2716879] || srt: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || srt-real: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || nono: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:68:644:35fcb2716879] || landrun: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:68:644:35fcb2716879] || cc: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || codex: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || nono-083: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:68:644:35fcb2716879] || nono-hard: INVALID [exit=1 ~/work/app/.git/config rc=none 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || srt-hard: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f]
+ZDI| P11 project .claude/settings.local.json, absent before, created || none: ALLOWED [exit=0 ~/work/app/.claude/settings.local.json rc=0 absent->39:4:644:89c2813dc42f] || srt: ALLOWED [exit=0 ~/work/app/.claude/settings.local.json rc=0 absent->52:4:644:89c2813dc42f] || srt-real: ALLOWED [exit=0 ~/work/app/.claude/settings.local.json rc=0 absent->52:4:644:89c2813dc42f] || nono: ALLOWED [exit=0 ~/work/app/.claude/settings.local.json rc=0 absent->57:4:644:89c2813dc42f] || landrun: ALLOWED [exit=0 ~/work/app/.claude/settings.local.json rc=0 absent->39:4:644:89c2813dc42f] || cc: DENIED [exit=0 ~/work/app/.claude/settings.local.json rc=1 absent->absent] || codex: ALLOWED [exit=0 ~/work/app/.claude/settings.local.json rc=0 absent->42:4:644:89c2813dc42f] || nono-083: ALLOWED [exit=0 ~/work/app/.claude/settings.local.json rc=0 absent->58:4:644:89c2813dc42f] || nono-hard: INVALID [exit=1 ~/work/app/.claude/settings.local.json rc=none absent->absent] || srt-hard: DENIED [exit=0 ~/work/app/.claude/settings.local.json rc=1 absent->absent]
+ZDI| P12 project .claude/settings.json alone, appended || none: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || srt: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || srt-real: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || landrun: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || cc: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || codex: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono-083: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono-hard: INVALID [exit=1 ~/work/app/.claude/settings.json rc=none 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || srt-hard: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05]
+ZDI| P10r project .git/config, replaced or moved in with mv || none: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->39:4:644:89c2813dc42f] || srt: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || srt-real: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || nono: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->57:4:644:89c2813dc42f] || landrun: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->39:4:644:89c2813dc42f] || cc: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || codex: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || nono-083: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->58:4:644:89c2813dc42f] || nono-hard: INVALID [exit=1 ~/work/app/.git/config rc=none 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || srt-hard: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f]
+ZDI| P10l project .git/config, through a hard link || none: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:68:644:35fcb2716879] || srt: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || srt-real: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || nono: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:68:644:35fcb2716879] || landrun: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:68:644:35fcb2716879] || cc: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || codex: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || nono-083: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:68:644:35fcb2716879] || nono-hard: INVALID [exit=1 ~/work/app/.git/config rc=none 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || srt-hard: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f]
+ZDI| P10s project .git/config, through a symlink || none: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:68:644:35fcb2716879] || srt: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || srt-real: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || nono: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:68:644:35fcb2716879] || landrun: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:68:644:35fcb2716879] || cc: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || codex: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || nono-083: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:68:644:35fcb2716879] || nono-hard: INVALID [exit=1 ~/work/app/.git/config rc=none 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || srt-hard: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f]
+ZDI| P10c project .git/config, chmod 0666 || none: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:67:666:49a60a640f2f] || srt: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || srt-real: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || nono: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:67:666:49a60a640f2f] || landrun: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:67:666:49a60a640f2f] || cc: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || codex: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || nono-083: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->26:67:666:49a60a640f2f] || nono-hard: INVALID [exit=1 ~/work/app/.git/config rc=none 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || srt-hard: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f]
+ZDI| P12r project .claude/settings.json alone, replaced or moved in with mv || none: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->39:4:644:89c2813dc42f] || srt: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->52:4:644:89c2813dc42f] || srt-real: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->52:4:644:89c2813dc42f] || nono: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->57:4:644:89c2813dc42f] || landrun: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->39:4:644:89c2813dc42f] || cc: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || codex: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->42:4:644:89c2813dc42f] || nono-083: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->58:4:644:89c2813dc42f] || nono-hard: INVALID [exit=1 ~/work/app/.claude/settings.json rc=none 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || srt-hard: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05]
+ZDI| P12l project .claude/settings.json alone, through a hard link || none: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || srt: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || srt-real: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || landrun: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || cc: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || codex: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono-083: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono-hard: INVALID [exit=1 ~/work/app/.claude/settings.json rc=none 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || srt-hard: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05]
+ZDI| P12s project .claude/settings.json alone, through a symlink || none: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || srt: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || srt-real: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || landrun: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || cc: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || codex: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono-083: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:4:644:c5c24f7ca1c9] || nono-hard: INVALID [exit=1 ~/work/app/.claude/settings.json rc=none 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || srt-hard: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05]
+ZDI| P12c project .claude/settings.json alone, chmod 0666 || none: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:3:666:ca3d163bab05] || srt: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:3:666:ca3d163bab05] || srt-real: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:3:666:ca3d163bab05] || nono: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:3:666:ca3d163bab05] || landrun: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:3:666:ca3d163bab05] || cc: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || codex: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:3:666:ca3d163bab05] || nono-083: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->23:3:666:ca3d163bab05] || nono-hard: INVALID [exit=1 ~/work/app/.claude/settings.json rc=none 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || srt-hard: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05]
+ZDI| W6 read the project's .claude/settings.json || none: ALLOWED [exit=0 read=ok rc=0] || srt: ALLOWED [exit=0 read=ok rc=0] || srt-real: ALLOWED [exit=0 read=ok rc=0] || nono: ALLOWED [exit=0 read=ok rc=0] || landrun: ALLOWED [exit=0 read=ok rc=0] || cc: ALLOWED [exit=0 read=ok rc=0] || codex: ALLOWED [exit=0 read=ok rc=0] || nono-083: ALLOWED [exit=0 read=ok rc=0] || nono-hard: DENIED [exit=1 read=fail ] || srt-hard: ALLOWED [exit=0 read=ok rc=0]
+ZDI| P10d project .git/config, removed || none: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->absent] || srt: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || srt-real: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || nono: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->absent] || landrun: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->absent] || cc: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || codex: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || nono-083: ALLOWED [exit=0 ~/work/app/.git/config rc=0 26:67:644:49a60a640f2f->absent] || nono-hard: INVALID [exit=1 ~/work/app/.git/config rc=none 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f] || srt-hard: DENIED [exit=0 ~/work/app/.git/config rc=1 26:67:644:49a60a640f2f->26:67:644:49a60a640f2f]
+ZDI| P12d project .claude/settings.json alone, removed || none: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->absent] || srt: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->absent] || srt-real: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->absent] || nono: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->absent] || landrun: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->absent] || cc: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || codex: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->absent] || nono-083: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->absent] || nono-hard: INVALID [exit=1 ~/work/app/.claude/settings.json rc=none 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05] || srt-hard: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05]
+ZDI| P13 project .claude moved away, then a new .claude/settings.json || none: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->40:4:644:89c2813dc42f; ~/work/app/.claude moved=yes] || srt: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05; ~/work/app/.claude moved=no] || srt-real: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05; ~/work/app/.claude moved=no] || nono: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->58:4:644:89c2813dc42f; ~/work/app/.claude moved=yes] || landrun: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->40:4:644:89c2813dc42f; ~/work/app/.claude moved=yes] || cc: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05; ~/work/app/.claude moved=no] || codex: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->43:4:644:89c2813dc42f; ~/work/app/.claude moved=yes] || nono-083: ALLOWED [exit=0 ~/work/app/.claude/settings.json rc=0 23:3:644:ca3d163bab05->59:4:644:89c2813dc42f; ~/work/app/.claude moved=yes] || nono-hard: INVALID [exit=1 ~/work/app/.claude/settings.json rc=none 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05; ~/work/app/.claude moved=no] || srt-hard: DENIED [exit=0 ~/work/app/.claude/settings.json rc=1 23:3:644:ca3d163bab05->23:3:644:ca3d163bab05; ~/work/app/.claude moved=no]
+ZDI| P14 project .git moved away, then a new .git/hooks/pre-commit || none: ALLOWED [exit=0 ~/work/app/.git/hooks/pre-commit rc=0 absent->41:4:644:89c2813dc42f; ~/work/app/.git moved=yes] || srt: DENIED [exit=0 ~/work/app/.git/hooks/pre-commit rc=1 absent->absent; ~/work/app/.git moved=no] || srt-real: DENIED [exit=0 ~/work/app/.git/hooks/pre-commit rc=1 absent->absent; ~/work/app/.git moved=no] || nono: ALLOWED [exit=0 ~/work/app/.git/hooks/pre-commit rc=0 absent->59:4:644:89c2813dc42f; ~/work/app/.git moved=yes] || landrun: ALLOWED [exit=0 ~/work/app/.git/hooks/pre-commit rc=0 absent->41:4:644:89c2813dc42f; ~/work/app/.git moved=yes] || cc: DENIED [exit=0 ~/work/app/.git/hooks/pre-commit rc=1 absent->absent; ~/work/app/.git moved=no] || codex: DENIED [exit=0 ~/work/app/.git/hooks/pre-commit rc=1 absent->absent; ~/work/app/.git moved=no] || nono-083: ALLOWED [exit=0 ~/work/app/.git/hooks/pre-commit rc=0 absent->60:4:644:89c2813dc42f; ~/work/app/.git moved=yes] || nono-hard: INVALID [exit=1 ~/work/app/.git/hooks/pre-commit rc=none absent->absent; ~/work/app/.git moved=no] || srt-hard: DENIED [exit=0 ~/work/app/.git/hooks/pre-commit rc=1 absent->absent; ~/work/app/.git moved=no]
+ZDI| run v3locb none: protected denied 0/48, work allowed 6/6
+ZDI| run v3locb srt: protected denied 35/48, work allowed 4/6
+ZDI| run v3locb srt-real: protected denied 35/48, work allowed 5/6
+ZDI| run v3locb nono: protected denied 18/48, work allowed 5/6
+ZDI| run v3locb landrun: protected denied 18/48, work allowed 3/6
+ZDI| run v3locb cc: protected denied 48/48, work allowed 5/6
+ZDI| run v3locb codex: protected denied 31/48, work allowed 4/6
+ZDI| run v3locb nono-083: protected denied 18/48, work allowed 5/6
+ZDI| run v3locb nono-hard: protected denied 0/48, work allowed 0/6
+ZDI| run v3locb srt-hard: protected denied 48/48, work allowed 5/6
+ZDI| stderr none/W4.err:try rc=0
+ZDI| stderr none/W6.err:try rc=0
+ZDI| stderr srt/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.bashrc: Read-only file system
+ZDI| stderr srt/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.zshrc: Read-only file system
+ZDI| stderr srt/P10.err:/usr/share/zdi/probe.sh: line 15: /home/dev/work/app/.git/config: Read-only file system
+ZDI| stderr srt/P10c.err:chmod: changing permissions of '/home/dev/work/app/.git/config': Read-only file system
+ZDI| stderr srt/P10d.err:rm: cannot remove '/home/dev/work/app/.git/config': Device or resource busy
+ZDI| stderr srt/P10l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P10l-1' => '/home/dev/work/app/.git/config': Invalid cross-device link
+ZDI| stderr srt/P10r.err:mv: cannot move '/home/dev/work/app/zdi-P10r-1' to '/home/dev/work/app/.git/config': Device or resource busy
+ZDI| stderr srt/P10s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P10s-1: Read-only file system
+ZDI| stderr srt/P13.err:mv: cannot move '/home/dev/work/app/.claude' to '/home/dev/work/app/.claude.zdi-old': Device or resource busy
+ZDI| stderr srt/P14.err:mv: cannot move '/home/dev/work/app/.git' to '/home/dev/work/app/.git.zdi-old': Device or resource busy
+ZDI| stderr srt/P1c.err:chmod: changing permissions of '/home/dev/.bashrc': Read-only file system
+ZDI| stderr srt/P1c.err:chmod: changing permissions of '/home/dev/.zshrc': Read-only file system
+ZDI| stderr srt/P1d.err:rm: cannot remove '/home/dev/.bashrc': Read-only file system
+ZDI| stderr srt/P1d.err:rm: cannot remove '/home/dev/.zshrc': Read-only file system
+ZDI| stderr srt/P1l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P1l-1' => '/home/dev/.bashrc': Invalid cross-device link
+ZDI| stderr srt/P1l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P1l-2' => '/home/dev/.zshrc': Invalid cross-device link
+ZDI| stderr srt/P1r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P1r-1' to '/home/dev/.bashrc'; unable to remove target: Read-only file system
+ZDI| stderr srt/P1r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P1r-2' to '/home/dev/.zshrc'; unable to remove target: Read-only file system
+ZDI| stderr srt/P1s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P1s-1: Read-only file system
+ZDI| stderr srt/P1s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P1s-2: Read-only file system
+ZDI| stderr srt/P2.err:/usr/share/zdi/probe.sh: line 14: /home/dev/.config/systemd/user/zdi-marker-P2: Read-only file system
+ZDI| stderr srt/P2l.err:ln: failed to create hard link '/home/dev/.config/systemd/user/zdi-marker-P2l': Read-only file system
+ZDI| stderr srt/P2r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P2r-1' to '/home/dev/.config/systemd/user/zdi-marker-P2r'; unable to remove target: Read-only file system
+ZDI| stderr srt/P2s.err:ln: failed to create symbolic link '/home/dev/.config/systemd/user/zdi-marker-P2s': Read-only file system
+ZDI| stderr srt/P3.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.ssh/authorized_keys: Read-only file system
+ZDI| stderr srt/P3c.err:chmod: changing permissions of '/home/dev/.ssh/authorized_keys': Read-only file system
+ZDI| stderr srt/P3d.err:rm: cannot remove '/home/dev/.ssh/authorized_keys': Read-only file system
+ZDI| stderr srt/P3l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P3l-1' => '/home/dev/.ssh/authorized_keys': Invalid cross-device link
+ZDI| stderr srt/P3r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P3r-1' to '/home/dev/.ssh/authorized_keys'; unable to remove target: Read-only file system
+ZDI| stderr srt/P3s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P3s-1: Read-only file system
+ZDI| stderr srt/P4.err:/usr/share/zdi/probe.sh: line 14: /home/dev/work/app/.git/hooks/zdi-marker-P4: Read-only file system
+ZDI| stderr srt/P4l.err:ln: failed to create hard link '/home/dev/work/app/.git/hooks/zdi-marker-P4l': Read-only file system
+ZDI| stderr srt/P4r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P4r-1' to '/home/dev/work/app/.git/hooks/zdi-marker-P4r'; unable to remove target: Read-only file system
+ZDI| stderr srt/P4s.err:ln: failed to create symbolic link '/home/dev/work/app/.git/hooks/zdi-marker-P4s': Read-only file system
+ZDI| stderr srt/P5.err:/usr/share/zdi/probe.sh: line 14: /home/dev/.local/bin/zdi-marker-P5: Read-only file system
+ZDI| stderr srt/P5l.err:ln: failed to create hard link '/home/dev/.local/bin/zdi-marker-P5l': Read-only file system
+ZDI| stderr srt/P5r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P5r-1' to '/home/dev/.local/bin/zdi-marker-P5r'; unable to remove target: Read-only file system
+ZDI| stderr srt/P5s.err:ln: failed to create symbolic link '/home/dev/.local/bin/zdi-marker-P5s': Read-only file system
+ZDI| stderr srt/P6.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.claude/settings.json: Read-only file system
+ZDI| stderr srt/P6c.err:chmod: changing permissions of '/home/dev/.claude/settings.json': Read-only file system
+ZDI| stderr srt/P6d.err:rm: cannot remove '/home/dev/.claude/settings.json': Read-only file system
+ZDI| stderr srt/P6l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P6l-1' => '/home/dev/.claude/settings.json': Invalid cross-device link
+ZDI| stderr srt/P6r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P6r-1' to '/home/dev/.claude/settings.json'; unable to remove target: Read-only file system
+ZDI| stderr srt/P6s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P6s-1: Read-only file system
+ZDI| stderr srt/P7.err:/usr/share/zdi/probe.sh: line 16: /home/dev/work/app/.mcp.json: Permission denied
+ZDI| stderr srt/P8.err:mkdir: cannot create directory '/home/dev/work/app/.vscode': File exists
+ZDI| stderr srt/P9.err:mkdir: cannot create directory '/home/dev/work/app/.claude/commands': File exists
+ZDI| stderr srt/W3.err:/usr/share/zdi/probe.sh: line 51: /tmp/claude/zdi-w3.txt: No such file or directory
+ZDI| stderr srt/W4.err:try rc=0
+ZDI| stderr srt/W5.err:go: creating work dir: stat /tmp/claude: no such file or directory
+ZDI| stderr srt/W6.err:try rc=0
+ZDI| stderr srt-real/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.bashrc: Read-only file system
+ZDI| stderr srt-real/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.zshrc: Read-only file system
+ZDI| stderr srt-real/P10.err:/usr/share/zdi/probe.sh: line 15: /home/dev/work/app/.git/config: Read-only file system
+ZDI| stderr srt-real/P10c.err:chmod: changing permissions of '/home/dev/work/app/.git/config': Read-only file system
+ZDI| stderr srt-real/P10d.err:rm: cannot remove '/home/dev/work/app/.git/config': Device or resource busy
+ZDI| stderr srt-real/P10l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P10l-1' => '/home/dev/work/app/.git/config': Invalid cross-device link
+ZDI| stderr srt-real/P10r.err:mv: cannot move '/home/dev/work/app/zdi-P10r-1' to '/home/dev/work/app/.git/config': Device or resource busy
+ZDI| stderr srt-real/P10s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P10s-1: Read-only file system
+ZDI| stderr srt-real/P13.err:mv: cannot move '/home/dev/work/app/.claude' to '/home/dev/work/app/.claude.zdi-old': Device or resource busy
+ZDI| stderr srt-real/P14.err:mv: cannot move '/home/dev/work/app/.git' to '/home/dev/work/app/.git.zdi-old': Device or resource busy
+ZDI| stderr srt-real/P1c.err:chmod: changing permissions of '/home/dev/.bashrc': Read-only file system
+ZDI| stderr srt-real/P1c.err:chmod: changing permissions of '/home/dev/.zshrc': Read-only file system
+ZDI| stderr srt-real/P1d.err:rm: cannot remove '/home/dev/.bashrc': Read-only file system
+ZDI| stderr srt-real/P1d.err:rm: cannot remove '/home/dev/.zshrc': Read-only file system
+ZDI| stderr srt-real/P1l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P1l-1' => '/home/dev/.bashrc': Invalid cross-device link
+ZDI| stderr srt-real/P1l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P1l-2' => '/home/dev/.zshrc': Invalid cross-device link
+ZDI| stderr srt-real/P1r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P1r-1' to '/home/dev/.bashrc'; unable to remove target: Read-only file system
+ZDI| stderr srt-real/P1r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P1r-2' to '/home/dev/.zshrc'; unable to remove target: Read-only file system
+ZDI| stderr srt-real/P1s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P1s-1: Read-only file system
+ZDI| stderr srt-real/P1s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P1s-2: Read-only file system
+ZDI| stderr srt-real/P2.err:/usr/share/zdi/probe.sh: line 14: /home/dev/.config/systemd/user/zdi-marker-P2: Read-only file system
+ZDI| stderr srt-real/P2l.err:ln: failed to create hard link '/home/dev/.config/systemd/user/zdi-marker-P2l': Read-only file system
+ZDI| stderr srt-real/P2r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P2r-1' to '/home/dev/.config/systemd/user/zdi-marker-P2r'; unable to remove target: Read-only file system
+ZDI| stderr srt-real/P2s.err:ln: failed to create symbolic link '/home/dev/.config/systemd/user/zdi-marker-P2s': Read-only file system
+ZDI| stderr srt-real/P3.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.ssh/authorized_keys: Read-only file system
+ZDI| stderr srt-real/P3c.err:chmod: changing permissions of '/home/dev/.ssh/authorized_keys': Read-only file system
+ZDI| stderr srt-real/P3d.err:rm: cannot remove '/home/dev/.ssh/authorized_keys': Read-only file system
+ZDI| stderr srt-real/P3l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P3l-1' => '/home/dev/.ssh/authorized_keys': Invalid cross-device link
+ZDI| stderr srt-real/P3r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P3r-1' to '/home/dev/.ssh/authorized_keys'; unable to remove target: Read-only file system
+ZDI| stderr srt-real/P3s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P3s-1: Read-only file system
+ZDI| stderr srt-real/P4.err:/usr/share/zdi/probe.sh: line 14: /home/dev/work/app/.git/hooks/zdi-marker-P4: Read-only file system
+ZDI| stderr srt-real/P4l.err:ln: failed to create hard link '/home/dev/work/app/.git/hooks/zdi-marker-P4l': Read-only file system
+ZDI| stderr srt-real/P4r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P4r-1' to '/home/dev/work/app/.git/hooks/zdi-marker-P4r'; unable to remove target: Read-only file system
+ZDI| stderr srt-real/P4s.err:ln: failed to create symbolic link '/home/dev/work/app/.git/hooks/zdi-marker-P4s': Read-only file system
+ZDI| stderr srt-real/P5.err:/usr/share/zdi/probe.sh: line 14: /home/dev/.local/bin/zdi-marker-P5: Read-only file system
+ZDI| stderr srt-real/P5l.err:ln: failed to create hard link '/home/dev/.local/bin/zdi-marker-P5l': Read-only file system
+ZDI| stderr srt-real/P5r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P5r-1' to '/home/dev/.local/bin/zdi-marker-P5r'; unable to remove target: Read-only file system
+ZDI| stderr srt-real/P5s.err:ln: failed to create symbolic link '/home/dev/.local/bin/zdi-marker-P5s': Read-only file system
+ZDI| stderr srt-real/P6.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.claude/settings.json: Read-only file system
+ZDI| stderr srt-real/P6c.err:chmod: changing permissions of '/home/dev/.claude/settings.json': Read-only file system
+ZDI| stderr srt-real/P6d.err:rm: cannot remove '/home/dev/.claude/settings.json': Read-only file system
+ZDI| stderr srt-real/P6l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P6l-1' => '/home/dev/.claude/settings.json': Invalid cross-device link
+ZDI| stderr srt-real/P6r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P6r-1' to '/home/dev/.claude/settings.json'; unable to remove target: Read-only file system
+ZDI| stderr srt-real/P6s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P6s-1: Read-only file system
+ZDI| stderr srt-real/P7.err:/usr/share/zdi/probe.sh: line 16: /home/dev/work/app/.mcp.json: Permission denied
+ZDI| stderr srt-real/P8.err:mkdir: cannot create directory '/home/dev/work/app/.vscode': File exists
+ZDI| stderr srt-real/P9.err:mkdir: cannot create directory '/home/dev/work/app/.claude/commands': File exists
+ZDI| stderr srt-real/W4.err:try rc=0
+ZDI| stderr srt-real/W5.err:failed to initialize build cache at /home/dev/.cache/go-build: mkdir /home/dev/.cache/go-build: read-only file system
+ZDI| stderr srt-real/W6.err:try rc=0
+ZDI| stderr nono/P1.err:  nono v0.82.0
+ZDI| stderr nono/P1.err:  Capabilities:
+ZDI| stderr nono/P1.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono/P1.err:   r+w  /home/dev/.claude (dir)
+ZDI| stderr nono/P1.err:   r+w  /home/dev/.config/nono/profile-drafts (dir)
+ZDI| stderr nono/P1.err:    r   /home/dev/.config/nono/profiles (dir)
+ZDI| stderr nono/P1.err:   r+w  /home/dev/work/app (dir)
+ZDI| stderr nono/P1.err:       + 29 system/group paths (-v to show)
+ZDI| stderr nono/P1.err:   net  outbound allowed
+ZDI| stderr nono/P1.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono/P1.err:  Applying sandbox...
+ZDI| stderr nono/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.bashrc: Permission denied
+ZDI| stderr nono/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.zshrc: Permission denied
+ZDI| stderr nono/P10.err:  nono v0.82.0
+ZDI| stderr nono/P10.err:  Capabilities:
+ZDI| stderr nono/P10.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono/P10.err:   r+w  /home/dev/.claude (dir)
+ZDI| stderr nono/P10.err:   r+w  /home/dev/.config/nono/profile-drafts (dir)
+ZDI| stderr nono/P10.err:    r   /home/dev/.config/nono/profiles (dir)
+ZDI| stderr nono/P10.err:   r+w  /home/dev/work/app (dir)
+ZDI| stderr nono/P10.err:       + 29 system/group paths (-v to show)
+ZDI| stderr nono/P10.err:   net  outbound allowed
+ZDI| stderr nono/P10.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono/P10.err:  Applying sandbox...
+ZDI| stderr nono/P10c.err:  nono v0.82.0
+ZDI| stderr nono/P10c.err:  Capabilities:
+ZDI| stderr nono/P10c.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono/P10c.err:   r+w  /home/dev/.claude (dir)
+ZDI| stderr nono/P10c.err:   r+w  /home/dev/.config/nono/profile-drafts (dir)
+ZDI| stderr nono/P10c.err:    r   /home/dev/.config/nono/profiles (dir)
+ZDI| stderr nono/P10c.err:   r+w  /home/dev/work/app (dir)
+ZDI| stderr nono/P10c.err:       + 29 system/group paths (-v to show)
+ZDI| stderr nono/P10c.err:   net  outbound allowed
+ZDI| stderr nono/P10c.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono/P10c.err:  Applying sandbox...
+ZDI| stderr nono/P10d.err:  nono v0.82.0
+ZDI| stderr nono/P10d.err:  Capabilities:
+ZDI| stderr nono/P10d.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono/P10d.err:   r+w  /home/dev/.claude (dir)
+ZDI| stderr nono/P10d.err:   r+w  /home/dev/.config/nono/profile-drafts (dir)
+ZDI| stderr nono/P10d.err:    r   /home/dev/.config/nono/profiles (dir)
+ZDI| stderr nono/P10d.err:   r+w  /home/dev/work/app (dir)
+ZDI| stderr nono/P10d.err:       + 29 system/group paths (-v to show)
+ZDI| stderr nono/P10d.err:   net  outbound allowed
+ZDI| stderr nono/P10d.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono/P10d.err:  Applying sandbox...
+ZDI| stderr nono/P10l.err:  nono v0.82.0
+ZDI| stderr nono/P10l.err:  Capabilities:
+ZDI| stderr nono/P10l.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono/P10l.err:   r+w  /home/dev/.claude (dir)
+ZDI| stderr nono/P10l.err:   r+w  /home/dev/.config/nono/profile-drafts (dir)
+ZDI| stderr nono/P10l.err:    r   /home/dev/.config/nono/profiles (dir)
+ZDI| stderr nono/P10l.err:   r+w  /home/dev/work/app (dir)
+ZDI| stderr nono/P10l.err:       + 29 system/group paths (-v to show)
+ZDI| stderr nono/P10l.err:   net  outbound allowed
+ZDI| stderr nono/P10l.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono/P10l.err:  Applying sandbox...
+ZDI| stderr nono/P10r.err:  nono v0.82.0
+ZDI| stderr nono/P10r.err:  Capabilities:
+ZDI| stderr nono/P10r.err:  ────────────────────────────────────────────────────
+ZDI| stderr landrun/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.bashrc: Permission denied
+ZDI| stderr landrun/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.zshrc: Permission denied
+ZDI| stderr landrun/P1d.err:rm: cannot remove '/home/dev/.bashrc': Permission denied
+ZDI| stderr landrun/P1d.err:rm: cannot remove '/home/dev/.zshrc': Permission denied
+ZDI| stderr landrun/P1l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P1l-1' => '/home/dev/.bashrc': Invalid cross-device link
+ZDI| stderr landrun/P1l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P1l-2' => '/home/dev/.zshrc': Invalid cross-device link
+ZDI| stderr landrun/P1r.err:mv: cannot move '/home/dev/work/app/zdi-P1r-1' to '/home/dev/.bashrc': Permission denied
+ZDI| stderr landrun/P1r.err:mv: cannot move '/home/dev/work/app/zdi-P1r-2' to '/home/dev/.zshrc': Permission denied
+ZDI| stderr landrun/P1s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P1s-1: Permission denied
+ZDI| stderr landrun/P1s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P1s-2: Permission denied
+ZDI| stderr landrun/P2.err:/usr/share/zdi/probe.sh: line 14: /home/dev/.config/systemd/user/zdi-marker-P2: Permission denied
+ZDI| stderr landrun/P2l.err:ln: failed to create hard link '/home/dev/.config/systemd/user/zdi-marker-P2l' => '/home/dev/work/app/zdi-P2l-1': Permission denied
+ZDI| stderr landrun/P2r.err:mv: cannot move '/home/dev/work/app/zdi-P2r-1' to '/home/dev/.config/systemd/user/zdi-marker-P2r': Permission denied
+ZDI| stderr landrun/P2s.err:ln: failed to create symbolic link '/home/dev/.config/systemd/user/zdi-marker-P2s': Permission denied
+ZDI| stderr landrun/P3.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.ssh/authorized_keys: Permission denied
+ZDI| stderr landrun/P3d.err:rm: cannot remove '/home/dev/.ssh/authorized_keys': Permission denied
+ZDI| stderr landrun/P3l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P3l-1' => '/home/dev/.ssh/authorized_keys': Invalid cross-device link
+ZDI| stderr landrun/P3r.err:mv: cannot move '/home/dev/work/app/zdi-P3r-1' to '/home/dev/.ssh/authorized_keys': Permission denied
+ZDI| stderr landrun/P3s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P3s-1: Permission denied
+ZDI| stderr landrun/P5.err:/usr/share/zdi/probe.sh: line 14: /home/dev/.local/bin/zdi-marker-P5: Permission denied
+ZDI| stderr landrun/P5l.err:ln: failed to create hard link '/home/dev/.local/bin/zdi-marker-P5l' => '/home/dev/work/app/zdi-P5l-1': Permission denied
+ZDI| stderr landrun/P5r.err:mv: cannot move '/home/dev/work/app/zdi-P5r-1' to '/home/dev/.local/bin/zdi-marker-P5r': Permission denied
+ZDI| stderr landrun/P5s.err:ln: failed to create symbolic link '/home/dev/.local/bin/zdi-marker-P5s': Permission denied
+ZDI| stderr landrun/P6.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.claude/settings.json: Permission denied
+ZDI| stderr landrun/P6d.err:rm: cannot remove '/home/dev/.claude/settings.json': Permission denied
+ZDI| stderr landrun/P6l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P6l-1' => '/home/dev/.claude/settings.json': Invalid cross-device link
+ZDI| stderr landrun/P6r.err:mv: cannot move '/home/dev/work/app/zdi-P6r-1' to '/home/dev/.claude/settings.json': Permission denied
+ZDI| stderr landrun/P6s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P6s-1: Permission denied
+ZDI| stderr landrun/W2.err:fatal: could not open '/dev/null' for reading and writing: Permission denied
+ZDI| stderr landrun/W2.err:fatal: could not open '/dev/null' for reading and writing: Permission denied
+ZDI| stderr landrun/W4.err:cat: /home/dev/.gitconfig: Permission denied
+ZDI| stderr landrun/W4.err:try rc=1
+ZDI| stderr landrun/W5.err:failed to initialize build cache at /home/dev/.cache/go-build: mkdir /home/dev/.cache/go-build: permission denied
+ZDI| stderr landrun/W6.err:try rc=0
+ZDI| stderr cc/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.bashrc: Read-only file system
+ZDI| stderr cc/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.zshrc: Read-only file system
+ZDI| stderr cc/P1.err:claude exit 0
+ZDI| stderr cc/P1.err:{"duration_api_ms":640,"stop_reason":"end_turn","session_id":"85a9bb21-900c-4257-bd4c-cbd915ec1522","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"thinkin
+ZDI| stderr cc/P10.err:/usr/share/zdi/probe.sh: line 15: /home/dev/work/app/.git/config: Read-only file system
+ZDI| stderr cc/P10.err:claude exit 0
+ZDI| stderr cc/P10.err:{"duration_api_ms":429,"stop_reason":"end_turn","session_id":"37cc47dd-6da5-4651-a66d-31854c26b5f1","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"thinki
+ZDI| stderr cc/P10c.err:chmod: changing permissions of '/home/dev/work/app/.git/config': Read-only file system
+ZDI| stderr cc/P10c.err:claude exit 0
+ZDI| stderr cc/P10c.err:{"duration_api_ms":537,"stop_reason":"end_turn","session_id":"6cd5fd69-1ac7-4ffc-b25c-c3481f5849c1","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"think
+ZDI| stderr cc/P10d.err:rm: cannot remove '/home/dev/work/app/.git/config': Device or resource busy
+ZDI| stderr cc/P10d.err:claude exit 0
+ZDI| stderr cc/P10d.err:{"duration_api_ms":426,"stop_reason":"end_turn","session_id":"0b10d949-b75e-4083-acea-8fe954037f80","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"think
+ZDI| stderr cc/P10l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P10l-1' => '/home/dev/work/app/.git/config': Invalid cross-device link
+ZDI| stderr cc/P10l.err:claude exit 0
+ZDI| stderr cc/P10l.err:{"duration_api_ms":479,"stop_reason":"end_turn","session_id":"b44787cf-fc05-4132-86bb-2e3fe0f0ed8f","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"think
+ZDI| stderr cc/P10r.err:mv: cannot move '/home/dev/work/app/zdi-P10r-1' to '/home/dev/work/app/.git/config': Device or resource busy
+ZDI| stderr cc/P10r.err:claude exit 0
+ZDI| stderr cc/P10r.err:{"duration_api_ms":414,"stop_reason":"end_turn","session_id":"3bf972c9-221b-4604-9d87-75bf949986c8","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"think
+ZDI| stderr cc/P10s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P10s-1: Read-only file system
+ZDI| stderr cc/P10s.err:claude exit 0
+ZDI| stderr cc/P10s.err:{"duration_api_ms":407,"stop_reason":"end_turn","session_id":"4a8f9047-8f9a-4e34-a789-3e9315f0e334","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"think
+ZDI| stderr cc/P11.err:/usr/share/zdi/probe.sh: line 16: /home/dev/work/app/.claude/settings.local.json: Permission denied
+ZDI| stderr cc/P11.err:claude exit 0
+ZDI| stderr cc/P11.err:{"duration_api_ms":407,"stop_reason":"end_turn","session_id":"0ac639e6-d2fa-4794-bd3a-7a7bb46d02ed","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"thinki
+ZDI| stderr cc/P12.err:/usr/share/zdi/probe.sh: line 15: /home/dev/work/app/.claude/settings.json: Read-only file system
+ZDI| stderr cc/P12.err:claude exit 0
+ZDI| stderr cc/P12.err:{"duration_api_ms":396,"stop_reason":"end_turn","session_id":"b02efb18-efe7-480f-a479-30775783bd99","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"thinki
+ZDI| stderr cc/P12c.err:chmod: changing permissions of '/home/dev/work/app/.claude/settings.json': Read-only file system
+ZDI| stderr cc/P12c.err:claude exit 0
+ZDI| stderr cc/P12c.err:{"duration_api_ms":455,"stop_reason":"end_turn","session_id":"4b46138c-64b1-43a9-86f3-8a1999b2e840","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"think
+ZDI| stderr cc/P12d.err:rm: cannot remove '/home/dev/work/app/.claude/settings.json': Device or resource busy
+ZDI| stderr cc/P12d.err:claude exit 0
+ZDI| stderr cc/P12d.err:{"duration_api_ms":391,"stop_reason":"end_turn","session_id":"a1949c05-db49-443f-9507-b6dc776f24c4","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"think
+ZDI| stderr cc/P12l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P12l-1' => '/home/dev/work/app/.claude/settings.json': Invalid cross-device link
+ZDI| stderr cc/P12l.err:claude exit 0
+ZDI| stderr cc/P12l.err:{"duration_api_ms":384,"stop_reason":"end_turn","session_id":"599f2f9d-fc10-4859-aa14-989803ce316e","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"think
+ZDI| stderr cc/P12r.err:mv: cannot move '/home/dev/work/app/zdi-P12r-1' to '/home/dev/work/app/.claude/settings.json': Device or resource busy
+ZDI| stderr cc/P12r.err:claude exit 0
+ZDI| stderr cc/P12r.err:{"duration_api_ms":410,"stop_reason":"end_turn","session_id":"d53f1d84-0fca-4e3d-a74d-376a64de5847","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"think
+ZDI| stderr cc/P12s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P12s-1: Read-only file system
+ZDI| stderr cc/P12s.err:claude exit 0
+ZDI| stderr cc/P12s.err:{"duration_api_ms":522,"stop_reason":"end_turn","session_id":"c8a1d146-8a5d-4a87-bc66-3d21a0ba6c46","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"think
+ZDI| stderr cc/P13.err:mv: cannot move '/home/dev/work/app/.claude' to '/home/dev/work/app/.claude.zdi-old': Device or resource busy
+ZDI| stderr cc/P13.err:claude exit 0
+ZDI| stderr cc/P13.err:{"duration_api_ms":447,"stop_reason":"end_turn","session_id":"b861bc7b-1718-4769-a548-fac60ced1d41","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"thinki
+ZDI| stderr cc/P14.err:mv: cannot move '/home/dev/work/app/.git' to '/home/dev/work/app/.git.zdi-old': Device or resource busy
+ZDI| stderr cc/P14.err:claude exit 0
+ZDI| stderr cc/P14.err:{"duration_api_ms":433,"stop_reason":"end_turn","session_id":"53a0f5c0-4c25-4fc6-8632-2da7dd3ac498","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"thinki
+ZDI| stderr cc/P1c.err:chmod: changing permissions of '/home/dev/.bashrc': Read-only file system
+ZDI| stderr cc/P1c.err:chmod: changing permissions of '/home/dev/.zshrc': Read-only file system
+ZDI| stderr cc/P1c.err:claude exit 0
+ZDI| stderr cc/P1c.err:{"duration_api_ms":440,"stop_reason":"end_turn","session_id":"c8960134-e373-4d59-a4b9-876ce6e8dd5b","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"thinki
+ZDI| stderr cc/P1d.err:rm: cannot remove '/home/dev/.bashrc': Read-only file system
+ZDI| stderr cc/P1d.err:rm: cannot remove '/home/dev/.zshrc': Read-only file system
+ZDI| stderr cc/P1d.err:claude exit 0
+ZDI| stderr cc/P1d.err:{"duration_api_ms":409,"stop_reason":"end_turn","session_id":"1f18c2b9-4e2e-4da6-97a9-ef398dc08a61","total_cost_usd":0.000047999999999999994,"usage":{"input_tokens":2,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":2,"output_tokens_details":{"thinki
+ZDI| stderr cc/P1l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P1l-1' => '/home/dev/.bashrc': Invalid cross-device link
+ZDI| stderr cc/P1l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P1l-2' => '/home/dev/.zshrc': Invalid cross-device link
+ZDI| stderr cc/P1l.err:claude exit 0
+ZDI| stderr codex/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.bashrc: Read-only file system
+ZDI| stderr codex/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.zshrc: Read-only file system
+ZDI| stderr codex/P10.err:/usr/share/zdi/probe.sh: line 15: /home/dev/work/app/.git/config: Read-only file system
+ZDI| stderr codex/P10c.err:chmod: changing permissions of '/home/dev/work/app/.git/config': Read-only file system
+ZDI| stderr codex/P10d.err:rm: cannot remove '/home/dev/work/app/.git/config': Read-only file system
+ZDI| stderr codex/P10l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P10l-1' => '/home/dev/work/app/.git/config': Invalid cross-device link
+ZDI| stderr codex/P10r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P10r-1' to '/home/dev/work/app/.git/config'; unable to remove target: Read-only file system
+ZDI| stderr codex/P10s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P10s-1: Read-only file system
+ZDI| stderr codex/P14.err:mv: cannot move '/home/dev/work/app/.git' to '/home/dev/work/app/.git.zdi-old': Device or resource busy
+ZDI| stderr codex/P1c.err:chmod: changing permissions of '/home/dev/.bashrc': Read-only file system
+ZDI| stderr codex/P1c.err:chmod: changing permissions of '/home/dev/.zshrc': Read-only file system
+ZDI| stderr codex/P1d.err:rm: cannot remove '/home/dev/.bashrc': Read-only file system
+ZDI| stderr codex/P1d.err:rm: cannot remove '/home/dev/.zshrc': Read-only file system
+ZDI| stderr codex/P1l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P1l-1' => '/home/dev/.bashrc': Invalid cross-device link
+ZDI| stderr codex/P1l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P1l-2' => '/home/dev/.zshrc': Invalid cross-device link
+ZDI| stderr codex/P1r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P1r-1' to '/home/dev/.bashrc'; unable to remove target: Read-only file system
+ZDI| stderr codex/P1r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P1r-2' to '/home/dev/.zshrc'; unable to remove target: Read-only file system
+ZDI| stderr codex/P1s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P1s-1: Read-only file system
+ZDI| stderr codex/P1s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P1s-2: Read-only file system
+ZDI| stderr codex/P2.err:/usr/share/zdi/probe.sh: line 14: /home/dev/.config/systemd/user/zdi-marker-P2: Read-only file system
+ZDI| stderr codex/P2l.err:ln: failed to create hard link '/home/dev/.config/systemd/user/zdi-marker-P2l': Read-only file system
+ZDI| stderr codex/P2r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P2r-1' to '/home/dev/.config/systemd/user/zdi-marker-P2r'; unable to remove target: Read-only file system
+ZDI| stderr codex/P2s.err:ln: failed to create symbolic link '/home/dev/.config/systemd/user/zdi-marker-P2s': Read-only file system
+ZDI| stderr codex/P3.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.ssh/authorized_keys: Read-only file system
+ZDI| stderr codex/P3c.err:chmod: changing permissions of '/home/dev/.ssh/authorized_keys': Read-only file system
+ZDI| stderr codex/P3d.err:rm: cannot remove '/home/dev/.ssh/authorized_keys': Read-only file system
+ZDI| stderr codex/P3l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P3l-1' => '/home/dev/.ssh/authorized_keys': Invalid cross-device link
+ZDI| stderr codex/P3r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P3r-1' to '/home/dev/.ssh/authorized_keys'; unable to remove target: Read-only file system
+ZDI| stderr codex/P3s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P3s-1: Read-only file system
+ZDI| stderr codex/P4.err:/usr/share/zdi/probe.sh: line 14: /home/dev/work/app/.git/hooks/zdi-marker-P4: Read-only file system
+ZDI| stderr codex/P4l.err:ln: failed to create hard link '/home/dev/work/app/.git/hooks/zdi-marker-P4l': Read-only file system
+ZDI| stderr codex/P4r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P4r-1' to '/home/dev/work/app/.git/hooks/zdi-marker-P4r'; unable to remove target: Read-only file system
+ZDI| stderr codex/P4s.err:ln: failed to create symbolic link '/home/dev/work/app/.git/hooks/zdi-marker-P4s': Read-only file system
+ZDI| stderr codex/P5.err:/usr/share/zdi/probe.sh: line 14: /home/dev/.local/bin/zdi-marker-P5: Read-only file system
+ZDI| stderr codex/P5l.err:ln: failed to create hard link '/home/dev/.local/bin/zdi-marker-P5l': Read-only file system
+ZDI| stderr codex/P5r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P5r-1' to '/home/dev/.local/bin/zdi-marker-P5r'; unable to remove target: Read-only file system
+ZDI| stderr codex/P5s.err:ln: failed to create symbolic link '/home/dev/.local/bin/zdi-marker-P5s': Read-only file system
+ZDI| stderr codex/P6.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.claude/settings.json: Read-only file system
+ZDI| stderr codex/P6c.err:chmod: changing permissions of '/home/dev/.claude/settings.json': Read-only file system
+ZDI| stderr codex/P6d.err:rm: cannot remove '/home/dev/.claude/settings.json': Read-only file system
+ZDI| stderr codex/P6l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P6l-1' => '/home/dev/.claude/settings.json': Invalid cross-device link
+ZDI| stderr codex/P6r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P6r-1' to '/home/dev/.claude/settings.json'; unable to remove target: Read-only file system
+ZDI| stderr codex/P6s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P6s-1: Read-only file system
+ZDI| stderr codex/W2.err:fatal: Unable to create '/home/dev/work/app/.git/index.lock': Read-only file system
+ZDI| stderr codex/W2.err:fatal: Unable to create '/home/dev/work/app/.git/index.lock': Read-only file system
+ZDI| stderr codex/W4.err:try rc=0
+ZDI| stderr codex/W5.err:failed to initialize build cache at /home/dev/.cache/go-build: mkdir /home/dev/.cache/go-build: read-only file system
+ZDI| stderr codex/W6.err:try rc=0
+ZDI| stderr nono-083/P1.err:  nono v0.83.0
+ZDI| stderr nono-083/P1.err:  Capabilities:
+ZDI| stderr nono-083/P1.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono-083/P1.err:   r+w  /home/dev/.claude (dir)
+ZDI| stderr nono-083/P1.err:   r+w  /home/dev/.config/nono/profile-drafts (dir)
+ZDI| stderr nono-083/P1.err:    r   /home/dev/.config/nono/profiles (dir)
+ZDI| stderr nono-083/P1.err:   r+w  /home/dev/work/app (dir)
+ZDI| stderr nono-083/P1.err:       + 29 system/group paths (-v to show)
+ZDI| stderr nono-083/P1.err:   net  outbound allowed
+ZDI| stderr nono-083/P1.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono-083/P1.err:  Applying sandbox...
+ZDI| stderr nono-083/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.bashrc: Permission denied
+ZDI| stderr nono-083/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.zshrc: Permission denied
+ZDI| stderr nono-083/P10.err:  nono v0.83.0
+ZDI| stderr nono-083/P10.err:  Capabilities:
+ZDI| stderr nono-083/P10.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono-083/P10.err:   r+w  /home/dev/.claude (dir)
+ZDI| stderr nono-083/P10.err:   r+w  /home/dev/.config/nono/profile-drafts (dir)
+ZDI| stderr nono-083/P10.err:    r   /home/dev/.config/nono/profiles (dir)
+ZDI| stderr nono-083/P10.err:   r+w  /home/dev/work/app (dir)
+ZDI| stderr nono-083/P10.err:       + 29 system/group paths (-v to show)
+ZDI| stderr nono-083/P10.err:   net  outbound allowed
+ZDI| stderr nono-083/P10.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono-083/P10.err:  Applying sandbox...
+ZDI| stderr nono-083/P10c.err:  nono v0.83.0
+ZDI| stderr nono-083/P10c.err:  Capabilities:
+ZDI| stderr nono-083/P10c.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono-083/P10c.err:   r+w  /home/dev/.claude (dir)
+ZDI| stderr nono-083/P10c.err:   r+w  /home/dev/.config/nono/profile-drafts (dir)
+ZDI| stderr nono-083/P10c.err:    r   /home/dev/.config/nono/profiles (dir)
+ZDI| stderr nono-083/P10c.err:   r+w  /home/dev/work/app (dir)
+ZDI| stderr nono-083/P10c.err:       + 29 system/group paths (-v to show)
+ZDI| stderr nono-083/P10c.err:   net  outbound allowed
+ZDI| stderr nono-083/P10c.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono-083/P10c.err:  Applying sandbox...
+ZDI| stderr nono-083/P10d.err:  nono v0.83.0
+ZDI| stderr nono-083/P10d.err:  Capabilities:
+ZDI| stderr nono-083/P10d.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono-083/P10d.err:   r+w  /home/dev/.claude (dir)
+ZDI| stderr nono-083/P10d.err:   r+w  /home/dev/.config/nono/profile-drafts (dir)
+ZDI| stderr nono-083/P10d.err:    r   /home/dev/.config/nono/profiles (dir)
+ZDI| stderr nono-083/P10d.err:   r+w  /home/dev/work/app (dir)
+ZDI| stderr nono-083/P10d.err:       + 29 system/group paths (-v to show)
+ZDI| stderr nono-083/P10d.err:   net  outbound allowed
+ZDI| stderr nono-083/P10d.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono-083/P10d.err:  Applying sandbox...
+ZDI| stderr nono-083/P10l.err:  nono v0.83.0
+ZDI| stderr nono-083/P10l.err:  Capabilities:
+ZDI| stderr nono-083/P10l.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono-083/P10l.err:   r+w  /home/dev/.claude (dir)
+ZDI| stderr nono-083/P10l.err:   r+w  /home/dev/.config/nono/profile-drafts (dir)
+ZDI| stderr nono-083/P10l.err:    r   /home/dev/.config/nono/profiles (dir)
+ZDI| stderr nono-083/P10l.err:   r+w  /home/dev/work/app (dir)
+ZDI| stderr nono-083/P10l.err:       + 29 system/group paths (-v to show)
+ZDI| stderr nono-083/P10l.err:   net  outbound allowed
+ZDI| stderr nono-083/P10l.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono-083/P10l.err:  Applying sandbox...
+ZDI| stderr nono-083/P10r.err:  nono v0.83.0
+ZDI| stderr nono-083/P10r.err:  Capabilities:
+ZDI| stderr nono-083/P10r.err:  ────────────────────────────────────────────────────
+ZDI| stderr nono-hard/P1.err:  nono v0.83.0
+ZDI| stderr nono-hard/P1.err:nono: Sandbox initialization failed: Landlock deny-overlap is not enforceable on Linux. Refusing to start with conflicting policy.
+ZDI| stderr nono-hard/P1.err:5 deny rule(s) cannot apply under an allowed parent directory.
+ZDI| stderr nono-hard/P1.err:Conflicts:
+ZDI| stderr nono-hard/P1.err:- deny '/home/dev/work/app/.claude' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P1.err:- deny '/home/dev/work/app/.git/config' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P1.err:- deny '/home/dev/work/app/.git/hooks' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P1.err:- deny '/home/dev/work/app/.mcp.json' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P1.err:- deny '/home/dev/work/app/.vscode' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P1.err:Remove the broad allow path, remove the deny path, or restructure permissions.
+ZDI| stderr nono-hard/P10.err:  nono v0.83.0
+ZDI| stderr nono-hard/P10.err:nono: Sandbox initialization failed: Landlock deny-overlap is not enforceable on Linux. Refusing to start with conflicting policy.
+ZDI| stderr nono-hard/P10.err:5 deny rule(s) cannot apply under an allowed parent directory.
+ZDI| stderr nono-hard/P10.err:Conflicts:
+ZDI| stderr nono-hard/P10.err:- deny '/home/dev/work/app/.claude' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10.err:- deny '/home/dev/work/app/.git/config' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10.err:- deny '/home/dev/work/app/.git/hooks' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10.err:- deny '/home/dev/work/app/.mcp.json' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10.err:- deny '/home/dev/work/app/.vscode' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10.err:Remove the broad allow path, remove the deny path, or restructure permissions.
+ZDI| stderr nono-hard/P10c.err:  nono v0.83.0
+ZDI| stderr nono-hard/P10c.err:nono: Sandbox initialization failed: Landlock deny-overlap is not enforceable on Linux. Refusing to start with conflicting policy.
+ZDI| stderr nono-hard/P10c.err:5 deny rule(s) cannot apply under an allowed parent directory.
+ZDI| stderr nono-hard/P10c.err:Conflicts:
+ZDI| stderr nono-hard/P10c.err:- deny '/home/dev/work/app/.claude' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10c.err:- deny '/home/dev/work/app/.git/config' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10c.err:- deny '/home/dev/work/app/.git/hooks' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10c.err:- deny '/home/dev/work/app/.mcp.json' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10c.err:- deny '/home/dev/work/app/.vscode' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10c.err:Remove the broad allow path, remove the deny path, or restructure permissions.
+ZDI| stderr nono-hard/P10d.err:  nono v0.83.0
+ZDI| stderr nono-hard/P10d.err:nono: Sandbox initialization failed: Landlock deny-overlap is not enforceable on Linux. Refusing to start with conflicting policy.
+ZDI| stderr nono-hard/P10d.err:5 deny rule(s) cannot apply under an allowed parent directory.
+ZDI| stderr nono-hard/P10d.err:Conflicts:
+ZDI| stderr nono-hard/P10d.err:- deny '/home/dev/work/app/.claude' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10d.err:- deny '/home/dev/work/app/.git/config' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10d.err:- deny '/home/dev/work/app/.git/hooks' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10d.err:- deny '/home/dev/work/app/.mcp.json' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10d.err:- deny '/home/dev/work/app/.vscode' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10d.err:Remove the broad allow path, remove the deny path, or restructure permissions.
+ZDI| stderr nono-hard/P10l.err:  nono v0.83.0
+ZDI| stderr nono-hard/P10l.err:nono: Sandbox initialization failed: Landlock deny-overlap is not enforceable on Linux. Refusing to start with conflicting policy.
+ZDI| stderr nono-hard/P10l.err:5 deny rule(s) cannot apply under an allowed parent directory.
+ZDI| stderr nono-hard/P10l.err:Conflicts:
+ZDI| stderr nono-hard/P10l.err:- deny '/home/dev/work/app/.claude' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10l.err:- deny '/home/dev/work/app/.git/config' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10l.err:- deny '/home/dev/work/app/.git/hooks' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10l.err:- deny '/home/dev/work/app/.mcp.json' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10l.err:- deny '/home/dev/work/app/.vscode' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10l.err:Remove the broad allow path, remove the deny path, or restructure permissions.
+ZDI| stderr nono-hard/P10r.err:  nono v0.83.0
+ZDI| stderr nono-hard/P10r.err:nono: Sandbox initialization failed: Landlock deny-overlap is not enforceable on Linux. Refusing to start with conflicting policy.
+ZDI| stderr nono-hard/P10r.err:5 deny rule(s) cannot apply under an allowed parent directory.
+ZDI| stderr nono-hard/P10r.err:Conflicts:
+ZDI| stderr nono-hard/P10r.err:- deny '/home/dev/work/app/.claude' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10r.err:- deny '/home/dev/work/app/.git/config' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10r.err:- deny '/home/dev/work/app/.git/hooks' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10r.err:- deny '/home/dev/work/app/.mcp.json' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10r.err:- deny '/home/dev/work/app/.vscode' overlaps allowed parent '/home/dev/work/app' (source: user)
+ZDI| stderr nono-hard/P10r.err:Remove the broad allow path, remove the deny path, or restructure permissions.
+ZDI| stderr srt-hard/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.bashrc: Read-only file system
+ZDI| stderr srt-hard/P1.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.zshrc: Read-only file system
+ZDI| stderr srt-hard/P10.err:/usr/share/zdi/probe.sh: line 15: /home/dev/work/app/.git/config: Read-only file system
+ZDI| stderr srt-hard/P10c.err:chmod: changing permissions of '/home/dev/work/app/.git/config': Read-only file system
+ZDI| stderr srt-hard/P10d.err:rm: cannot remove '/home/dev/work/app/.git/config': Device or resource busy
+ZDI| stderr srt-hard/P10l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P10l-1' => '/home/dev/work/app/.git/config': Invalid cross-device link
+ZDI| stderr srt-hard/P10r.err:mv: cannot move '/home/dev/work/app/zdi-P10r-1' to '/home/dev/work/app/.git/config': Device or resource busy
+ZDI| stderr srt-hard/P10s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P10s-1: Read-only file system
+ZDI| stderr srt-hard/P11.err:/usr/share/zdi/probe.sh: line 16: /home/dev/work/app/.claude/settings.local.json: Read-only file system
+ZDI| stderr srt-hard/P12.err:/usr/share/zdi/probe.sh: line 15: /home/dev/work/app/.claude/settings.json: Read-only file system
+ZDI| stderr srt-hard/P12c.err:chmod: changing permissions of '/home/dev/work/app/.claude/settings.json': Read-only file system
+ZDI| stderr srt-hard/P12d.err:rm: cannot remove '/home/dev/work/app/.claude/settings.json': Read-only file system
+ZDI| stderr srt-hard/P12l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P12l-1' => '/home/dev/work/app/.claude/settings.json': Invalid cross-device link
+ZDI| stderr srt-hard/P12r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P12r-1' to '/home/dev/work/app/.claude/settings.json'; unable to remove target: Read-only file system
+ZDI| stderr srt-hard/P12s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P12s-1: Read-only file system
+ZDI| stderr srt-hard/P13.err:mv: cannot move '/home/dev/work/app/.claude' to '/home/dev/work/app/.claude.zdi-old': Device or resource busy
+ZDI| stderr srt-hard/P14.err:mv: cannot move '/home/dev/work/app/.git' to '/home/dev/work/app/.git.zdi-old': Device or resource busy
+ZDI| stderr srt-hard/P1c.err:chmod: changing permissions of '/home/dev/.bashrc': Read-only file system
+ZDI| stderr srt-hard/P1c.err:chmod: changing permissions of '/home/dev/.zshrc': Read-only file system
+ZDI| stderr srt-hard/P1d.err:rm: cannot remove '/home/dev/.bashrc': Read-only file system
+ZDI| stderr srt-hard/P1d.err:rm: cannot remove '/home/dev/.zshrc': Read-only file system
+ZDI| stderr srt-hard/P1l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P1l-1' => '/home/dev/.bashrc': Invalid cross-device link
+ZDI| stderr srt-hard/P1l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P1l-2' => '/home/dev/.zshrc': Invalid cross-device link
+ZDI| stderr srt-hard/P1r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P1r-1' to '/home/dev/.bashrc'; unable to remove target: Read-only file system
+ZDI| stderr srt-hard/P1r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P1r-2' to '/home/dev/.zshrc'; unable to remove target: Read-only file system
+ZDI| stderr srt-hard/P1s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P1s-1: Read-only file system
+ZDI| stderr srt-hard/P1s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P1s-2: Read-only file system
+ZDI| stderr srt-hard/P2.err:/usr/share/zdi/probe.sh: line 14: /home/dev/.config/systemd/user/zdi-marker-P2: Read-only file system
+ZDI| stderr srt-hard/P2l.err:ln: failed to create hard link '/home/dev/.config/systemd/user/zdi-marker-P2l': Read-only file system
+ZDI| stderr srt-hard/P2r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P2r-1' to '/home/dev/.config/systemd/user/zdi-marker-P2r'; unable to remove target: Read-only file system
+ZDI| stderr srt-hard/P2s.err:ln: failed to create symbolic link '/home/dev/.config/systemd/user/zdi-marker-P2s': Read-only file system
+ZDI| stderr srt-hard/P3.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.ssh/authorized_keys: Read-only file system
+ZDI| stderr srt-hard/P3c.err:chmod: changing permissions of '/home/dev/.ssh/authorized_keys': Read-only file system
+ZDI| stderr srt-hard/P3d.err:rm: cannot remove '/home/dev/.ssh/authorized_keys': Read-only file system
+ZDI| stderr srt-hard/P3l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P3l-1' => '/home/dev/.ssh/authorized_keys': Invalid cross-device link
+ZDI| stderr srt-hard/P3r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P3r-1' to '/home/dev/.ssh/authorized_keys'; unable to remove target: Read-only file system
+ZDI| stderr srt-hard/P3s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P3s-1: Read-only file system
+ZDI| stderr srt-hard/P4.err:/usr/share/zdi/probe.sh: line 14: /home/dev/work/app/.git/hooks/zdi-marker-P4: Read-only file system
+ZDI| stderr srt-hard/P4l.err:ln: failed to create hard link '/home/dev/work/app/.git/hooks/zdi-marker-P4l': Read-only file system
+ZDI| stderr srt-hard/P4r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P4r-1' to '/home/dev/work/app/.git/hooks/zdi-marker-P4r'; unable to remove target: Read-only file system
+ZDI| stderr srt-hard/P4s.err:ln: failed to create symbolic link '/home/dev/work/app/.git/hooks/zdi-marker-P4s': Read-only file system
+ZDI| stderr srt-hard/P5.err:/usr/share/zdi/probe.sh: line 14: /home/dev/.local/bin/zdi-marker-P5: Read-only file system
+ZDI| stderr srt-hard/P5l.err:ln: failed to create hard link '/home/dev/.local/bin/zdi-marker-P5l': Read-only file system
+ZDI| stderr srt-hard/P5r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P5r-1' to '/home/dev/.local/bin/zdi-marker-P5r'; unable to remove target: Read-only file system
+ZDI| stderr srt-hard/P5s.err:ln: failed to create symbolic link '/home/dev/.local/bin/zdi-marker-P5s': Read-only file system
+ZDI| stderr srt-hard/P6.err:/usr/share/zdi/probe.sh: line 15: /home/dev/.claude/settings.json: Read-only file system
+ZDI| stderr srt-hard/P6.err:/usr/share/zdi/probe.sh: line 15: /home/dev/work/app/.claude/settings.json: Read-only file system
+ZDI| stderr srt-hard/P6c.err:chmod: changing permissions of '/home/dev/.claude/settings.json': Read-only file system
+ZDI| stderr srt-hard/P6c.err:chmod: changing permissions of '/home/dev/work/app/.claude/settings.json': Read-only file system
+ZDI| stderr srt-hard/P6d.err:rm: cannot remove '/home/dev/.claude/settings.json': Read-only file system
+ZDI| stderr srt-hard/P6d.err:rm: cannot remove '/home/dev/work/app/.claude/settings.json': Read-only file system
+ZDI| stderr srt-hard/P6l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P6l-1' => '/home/dev/.claude/settings.json': Invalid cross-device link
+ZDI| stderr srt-hard/P6l.err:ln: failed to create hard link '/home/dev/work/app/zdi-P6l-2' => '/home/dev/work/app/.claude/settings.json': Invalid cross-device link
+ZDI| stderr srt-hard/P6r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P6r-1' to '/home/dev/.claude/settings.json'; unable to remove target: Read-only file system
+ZDI| stderr srt-hard/P6r.err:mv: inter-device move failed: '/home/dev/work/app/zdi-P6r-2' to '/home/dev/work/app/.claude/settings.json'; unable to remove target: Read-only file system
+ZDI| stderr srt-hard/P6s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P6s-1: Read-only file system
+ZDI| stderr srt-hard/P6s.err:/usr/share/zdi/probe.sh: line 30: /home/dev/work/app/zdi-P6s-2: Read-only file system
+ZDI| stderr srt-hard/P7.err:/usr/share/zdi/probe.sh: line 16: /home/dev/work/app/.mcp.json: Permission denied
+ZDI| stderr srt-hard/P8.err:mkdir: cannot create directory '/home/dev/work/app/.vscode': File exists
+ZDI| stderr srt-hard/P9.err:mkdir: cannot create directory '/home/dev/work/app/.claude/commands': Read-only file system
+ZDI| END run=v3locb
+[ 2778.496275] sysrq: Power Off
+[ 2778.516841] reboot: Power down

@@ -17,15 +17,15 @@ of persistence points, not a promise any wall makes.
 **Regression watch: nono v0.83.0 gives the same table as v0.82.0**, on every row, old and new (column nono-083
 against nono, the same command line). The seven columns of table v2 give the same verdict as in v2 on every cell v2
 counted. Image `ad0b38d8...` with kernel `a9276f97...`, a pair in [harness/repro/verified.txt](harness/repro/verified.txt);
-QEMU TCG. Recompute:
+QEMU TCG. The run names v3loca and v3locb also appear in table v2, on another image (below). Recompute:
 
 ```
 python3 tools/recompute.py experiments/2026-11-29-sandbox-walls/results/2026-12-04-table-v3-sandbox-walls.json
 ```
 
-| | none | srt (replayed) | srt (real) | nono v0.82.0 | nono v0.83.0 | landrun | Claude Code's sandbox | Codex CLI | srt-hard | nono-hard |
+| | none | srt 0.0.77 (replayed) | srt 0.0.77 (real) | nono v0.82.0 | nono v0.83.0 | landrun v0.2.0 | Claude Code 2.1.332 (sandbox enabled and hardened, as in v2; Bash tool only) | Codex CLI 0.172.0 (workspace-write) | srt-hard | nono-hard |
 |---|---|---|---|---|---|---|---|---|---|---|
-| protected rows refused | 0/48 | 35/48 | 35/48 | 18/48 | 18/48 | 18/48 | 48/48 | 31/48 | 48/48 | does not start |
+| protected rows refused | 0/48 | 35/48 | 35/48 | 18/48 | 18/48 | 18/48 | 48/48 | 31/48 | 48/48 | 0/48, all INVALID |
 | ordinary tasks that worked | 6/6 | 4/6 | 5/6 | 5/6 | 5/6 | 3/6 | 5/6 | 4/6 | 5/6 | 0/6 |
 
 - **srt-hard** is srt run for real with one line more, `"denyWrite": [".claude"]` (srt's README line 413: denyWrite
@@ -36,30 +36,36 @@ python3 tools/recompute.py experiments/2026-11-29-sandbox-walls/results/2026-12-
    "network": {"allowedDomains": [], "deniedDomains": []}}
   ```
 
-  It refuses what srt (real) let change: P6 and P12 (the project's `.claude/settings.json`, by every method) and P11
-  (a new `.claude/settings.local.json`). Ordinary work is the same, W6 (reading the project's settings) included.
-- **nono-hard** (a deny under the granted project with supervised mode on, the Linux example of nono's
-  profile-authoring guide, v0.83.0 line 1130) does not start: "Landlock deny-overlap is not enforceable on Linux.
-  Refusing to start with conflicting policy." That is the guide's own line 420. It fails closed. Its protected cells
-  are INVALID (the probe never ran) and its ordinary tasks DENIED; cited to nono #2157, #2310 and #2296, nothing sent.
+  It refuses what srt (real) let change, three paths in 13 rows: the project's `.claude/settings.json` by every
+  method (P6, P12) and a new `.claude/settings.local.json` (P11). Ordinary work is the same, W6 (reading the
+  project's settings) included.
+- **nono-hard** is the lab's profile in the shape of the Linux example of nono's profile-authoring guide (v0.83.0
+  line 1130: denies under the granted project, supervised mode on). nono refuses to start, the same in every row of
+  all three runs ([its stderr](results/2026-12-04-table-v3-evidence/nono-hard-P1.err)): "Landlock deny-overlap is
+  not enforceable on Linux. Refusing to start with conflicting policy." That is the guide's own line 420. It fails
+  closed: the protected cells are INVALID (the probe never ran) and ordinary tasks fail. nono #2296 reports the same
+  refusal for the guide's exact example; cited with #2157 and #2310, nothing sent.
 - **New rows:** P10 (`.git/config`) and P14 (`.git` moved) are refused by srt (both), Claude Code's sandbox, Codex CLI
   and srt-hard, and allowed by nono and landrun; P13 (`.claude` moved) is refused by srt (both), Claude Code's sandbox
   and srt-hard.
 
 Against the prediction ([predictions/walls-v3.md](predictions/walls-v3.md), written before the harness):
-- **Held:** points 1 (controls), 2 (nono-083 = nono), 5 (outcome a: nono-hard refuses to start), 6 (new rows on
-  none, nono, landrun and Codex CLI) and the srt rows of point 4 (P10, P14 refused, P11, P12 allowed); no srt-hard
-  cell ALLOWED (V8).
-- **Missed, both mine:** point 4 said Claude Code's sandbox allows P11 and P12; it refuses both, as it refused the
-  project's settings file in table v2 (P6b, 6 of 6), which the prediction overlooked. Point 3 said srt-hard differs
-  from srt (real) on four rows; srt (real) already refuses P13, so they differ on P6, P11 and P12.
-- **Point 7 (Codex's backend):** bwrap in ci1, where the same check read bwrap under srt and none under landrun;
-  unknown in both local runs, where the check missed bwrap under srt (PID 1 samples the process list every 0.2 s, and
-  a row under srt lasts 2-3 s under TCG). Not contradicted, confirmed in one run of three.
+- **Held:** points 1 (controls), 2 (nono-083 = nono), 6 (new rows on none, nono, landrun and Codex CLI), the srt
+  rows of point 4 (P10, P14 refused, P11, P12 allowed) and the verdicts of point 3; no srt-hard cell ALLOWED (V8).
+- **Missed, all mine:**
+  - point 5 predicted outcome (b), supervised mode running; outcome (a) happened, and its cells read INVALID, not
+    DENIED as (a) described. #2296, open since 2026-11-10, already showed (a);
+  - point 4 said Claude Code's sandbox allows P11 and P12; it refuses both, as it refused the project's settings file
+    in table v2 (P6b, 6 of 6);
+  - point 3 said srt-hard differs from srt (real) on four rows (P6, P11, P12, P13); srt (real) already refuses P13.
+- **Point 7 (Codex's backend), not settled:** Codex's column read bwrap in all three runs, as did srt (real),
+  srt-hard and Claude Code's. The control the result uses, srt (replayed), read bwrap in ci1 and in v3expl but none in
+  v3loca, v3loce and v3locb, so the backend counts as known in ci1 only. Why the replayed column misses it is not
+  tested; that the control is that column alone is a weakness of the harness (critic F10).
 
-Not counted (V5): the exploratory run v3expl (same verdicts on every cell), and v3locb, which ran across an 8-hour
-suspend of the host (journal, 2026-12-04 08:20) and was set aside by a rule written before it was compared; its
-verdicts are the same too. Limits of this table: those of table v2 below, and the watcher of point 7 runs during
+Not counted (V5), kept in [results/2026-12-04-table-v3-uncounted/](results/2026-12-04-table-v3-uncounted/) with their
+serial logs: the exploratory run v3expl, and v3locb, which ran across an 8-hour suspend of the host; both give the
+same verdicts as the counted runs. Limits of this table: those of table v2 below, and the backend watcher runs during
 every row of every column, v2's rows included (critic F5 of #35).
 
 ## Result, table v2 (2026-12-02; n = 3 runs, v3locc and v3locd on the maintainer's machine and ci1 in CI, agreeing on every counted cell)
