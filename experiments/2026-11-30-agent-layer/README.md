@@ -189,7 +189,8 @@ own image, the reproducible eb04fdf5 or 42b2b800): build `lab2` of the sandbox-w
 Its srt arguments differ from the published walls image (capture c3 instead of c2); the control column does not
 use them.
 
-On a Linux host with KVM, QEMU, nginx and socat, outside every agent sandbox, from a commit you have read (the
+Runs with a key go through `harness/labrun-batch.sh` as balistid-labrun (it binds them to the sha you read on
+GitHub); the lines below are what it runs. On a Linux host with KVM, QEMU, nginx and socat, outside every agent sandbox, from a commit you have read (the
 script and config are agent-writable in this repository). This is the one script of the lab that runs outside a
 sandbox. Take `<image sha256>` from a commit you reviewed, never from `<name>.img.sha256` in the harness directory,
 which agents can rewrite together with the image. The proxy directory and every parent of it must be unwritable for
