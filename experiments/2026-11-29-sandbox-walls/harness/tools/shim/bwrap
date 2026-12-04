@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# Existing tool: strace (https://strace.io): would need the real bwrap, which does not start inside the agent sandbox; this only records the call.
 # bwrap shim for the argv capture: records every call and runs nothing.
 printf "%q " "$0" "$@" >> "${ZDI_SHIM_LOG:?}"; echo >> "$ZDI_SHIM_LOG"
 exit 0
