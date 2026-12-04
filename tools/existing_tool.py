@@ -6,7 +6,7 @@
 
 Every *.py, *.sh, *.go and *.mjs file under tools/ and experiments/<experiment>/harness/ needs, within its first 15
 lines, "Existing tool: <name, URL>: <why it is not enough>" or "Existing tool: none found (searched <where>, <date>)".
-Not checked: tests, and the files whose bytes reach the guest image (guest/ and the fake API's main.go, compiled with
+Not checked: tools/tests/ and a harness's tests/, and the files whose bytes reach the guest image (guest/ and the fake API's main.go, compiled with
 its line numbers into the image), which get the header with the next image. Measures the blob committed in HEAD's
 tree, or in the tree of every commit in the range. Exit 1 with one line per file without a header.
 """
@@ -18,7 +18,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SOURCE = re.compile(r"^(?:tools|experiments/[^/]+/harness)/.+\.(?:py|sh|go|mjs)$")
-SKIP = re.compile(r"(?:^|/)tests?/|^experiments/[^/]+/harness/(?:guest/|tools/mockapi/main\.go$)")
+SKIP = re.compile(r"^tools/tests/|^experiments/[^/]+/harness/(?:tests/|guest/|tools/mockapi/main\.go$)")
 HEADER = re.compile(r"Existing tool: (?:none found \(searched [^)<]+\)|[^\s<][^<]*?: [^\s<])")
 LINES = 15
 
@@ -36,6 +36,9 @@ def check(repo, rev="HEAD"):
         meta, name = record.split(b"\t", 1)
         path, (kind, sha) = name.decode("utf-8", "surrogateescape"), meta.split()[1:3]
         if kind != b"blob" or not SOURCE.match(path) or SKIP.search(path):
+            continue
+        if meta.split()[0] == b"120000":
+            problems.append(f"{path}: a symlink, not a file")
             continue
         head = git(repo, "cat-file", "blob", sha.decode()).decode("utf-8", "replace").splitlines()[:LINES]
         if not any(HEADER.search(line) for line in head):

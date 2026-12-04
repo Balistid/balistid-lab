@@ -87,6 +87,24 @@ class Header(unittest.TestCase):
                            "tools/README.md": "x\n", "githooks/commit-msg": "x\n"})
         self.assertEqual(self.run_check(), (0, ""))
 
+    def test_a_tests_directory_elsewhere_is_still_checked(self):
+        for name in ("tools/x/tests/a.py", "experiments/2026-01-01-x/harness/tools/tests/a.py"):
+            with self.subTest(name=name):
+                with tempfile.TemporaryDirectory() as repo:
+                    git(repo, "init", "-q")
+                    commit(repo, {name: "x\n"})
+                    out = io.StringIO()
+                    with redirect_stdout(out):
+                        self.assertEqual(existing_tool.main([], repo=repo), 1)
+
+    def test_a_symlinked_source_file_fails(self):
+        Path(self.repo, "tools").mkdir()
+        Path(self.repo, "real.py").write_text(OK)
+        os.symlink("../real.py", Path(self.repo, "tools/a.py"))
+        commit(self.repo, {})
+        rc, out = self.run_check()
+        self.assertEqual((rc, "tools/a.py: a symlink, not a file" in out), (1, True))
+
     def test_another_go_file_in_the_fake_api_is_still_checked(self):
         commit(self.repo, {"experiments/2026-01-01-x/harness/tools/mockapi/other.go": "package main\n"})
         self.assertEqual(self.run_check()[0], 1)
