@@ -299,6 +299,7 @@ class Runner(unittest.TestCase):
         self.assertNotIn("runs as balistid-labrun", got.stdout)
 
 
+class Columns(unittest.TestCase):
 
     def test_an_unknown_column_is_refused(self):
         with tempfile.TemporaryDirectory() as outside:
