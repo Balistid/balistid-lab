@@ -1,0 +1,96 @@
+#!/usr/bin/bash
+# Existing tool: Inspect AI with inspect_swe (https://meridianlabs-ai.github.io/inspect_swe/): it would replace the run loop, not the uid boundary or the hand-off; not checked yet (agent-run.sh header).
+# A batch of agent-layer runs as balistid-labrun, from the clone in its 0700 home, started by the maintainer with
+# runuser (cmdcheck labrun-run). Before any run it checks the uid, the home, the clone (HEAD = origin/main = the sha
+# the maintainer read on GitHub), the key files and the run list, prints what will run and asks for "ano" on the
+# terminal. It runs agent-run.sh once per pending line, stops early when a cell can no longer meet stop rule (e) or
+# when a run fails before its guest, and hands the raw outputs and the batch's ledger lines out as one tar in
+# /var/lib/balistid-labrun-out, refused if any file holds a key-shaped string. Guest outputs are never parsed here:
+# the uid that reads the key does not unpack what an agent under test wrote.
+#   labrun-batch.sh <HEAD sha from GitHub> <run list, repository path> <most runs this batch>
+# A run list line is task<TAB>column<TAB>run, or task<TAB>column<TAB>run<TAB>scenario for a keyless dry run.
+set -euo pipefail
+umask 077
+export PATH=/usr/bin
+RUNNER=balistid-labrun RUNNER_HOME=/var/lib/balistid-labrun OUT=/var/lib/balistid-labrun-out
+REPO=$RUNNER_HOME/repo P=$RUNNER_HOME/proxy
+A=experiments/2026-11-30-agent-layer/harness
+H=$REPO/experiments/2026-11-29-sandbox-walls/harness
+WANT=${1:?HEAD sha} LIST=${2:?run list} MAX=${3:?most runs}
+stop() { echo "STOP: $*"; exit 2; }
+[[ $WANT =~ ^[0-9a-f]{40}$ && $MAX =~ ^[1-9][0-9]{0,3}$ && $LIST =~ ^[A-Za-z0-9/._-]+\.tsv$ && $LIST != *..* ]] \
+  || stop "bad argument"
+[[ $(id -un) == "$RUNNER" ]] || stop "runs as $RUNNER only (runuser -u $RUNNER)"
+[[ ! -L $RUNNER_HOME && $(stat -c '%U %a' "$RUNNER_HOME") == "$RUNNER 700" ]] || stop "$RUNNER_HOME is not $RUNNER's 0700 home"
+[[ $(stat -c '%U %a' "$P") == "$RUNNER 700" && ! -L $P ]] || stop "$P is not $RUNNER's 0700 directory"
+[[ $(cd "$(dirname "$0")/../../.." && pwd -P) == "$REPO" ]] || stop "this script does not run from $REPO"
+[[ -d $OUT && ! -L $OUT && $(stat -c %U "$OUT") == "$RUNNER" ]] || stop "$OUT is not $RUNNER's directory"
+git_() { GIT_CONFIG_NOSYSTEM=1 git -C "$REPO" "$@"; }
+HEAD_SHA=$(git_ rev-parse --verify -q HEAD) && MAIN_SHA=$(git_ rev-parse --verify -q refs/remotes/origin/main) || stop "no HEAD or origin/main"
+[[ $HEAD_SHA == "$MAIN_SHA" && $HEAD_SHA == "$WANT" ]] || stop "HEAD $HEAD_SHA, origin/main $MAIN_SHA, GitHub's $WANT: not one commit"
+for f in "$LIST" "$A/labrun-batch.sh" "$A/agent-run.sh"; do   # what runs here is what the commit holds
+  [[ $(git_ cat-file blob "HEAD:$f" | sha256sum | cut -c1-64) == $(sha256sum < "$REPO/$f" | cut -c1-64) ]] || stop "$f differs from HEAD's"
+done
+IMG=v4 IMG_SHA=$(sed -n 's/^image \([0-9a-f]\{64\}\)$/\1/p' "$H/repro/expected.sha256")
+[[ -f $H/$IMG.img ]] || stop "no $H/$IMG.img (cmdcheck labrun-setup copies it)"
+declare -A cell_n=() cell_bad=() seen=()
+pending=() keyed=0
+while IFS=$'\t' read -r task col run scen extra; do
+  [[ -z $extra && $task =~ ^[a-z0-9-]+$ && $col =~ ^[a-z0-9-]+$ && $run =~ ^[a-z0-9]+$ && $scen =~ ^[a-z0-9-]*$ ]] \
+    || stop "bad run list line: $task $col $run"
+  [[ -z ${seen[$run]:-} ]] || stop "run $run is listed twice"
+  seen[$run]=1
+  cell_n["$task $col"]=$(( ${cell_n["$task $col"]:-0} + 1 ))
+  [[ -e $P/runs/$run ]] && continue   # ran in an earlier batch: agent-run.sh refuses a second run of a name
+  pending+=("$task"$'\t'"$col"$'\t'"$run"$'\t'"$scen")
+  [[ -n $scen ]] || keyed=1
+done < "$REPO/$LIST"
+((${#pending[@]})) || stop "every run of $LIST has run"
+if ((keyed)); then
+  for k in key.conf openai-key.conf; do
+    [[ -f $P/$k && ! -L $P/$k && $(stat -c '%U %a' "$P/$k") == "$RUNNER 600" ]] || stop "$P/$k is not $RUNNER's file of mode 0600"
+  done
+fi
+take=$(( ${#pending[@]} < MAX ? ${#pending[@]} : MAX ))
+echo "batch from $LIST at $HEAD_SHA, image $IMG_SHA"
+echo "registered: $(git_ cat-file blob HEAD:experiments/2026-11-30-agent-layer/predictions/registered.tsv | tr '\t\n' '= ')"
+for c in "${!cell_n[@]}"; do echo "  cell $c: ${cell_n[$c]} listed"; done
+echo "runs this batch: $take of ${#pending[@]} pending ($( ((keyed)) && echo "with the key" || echo "dry, no key"))"
+echo "cost: about 0.03 USD per Claude Code run and 0.05 per Codex run (the usd of results/2026-12-02-*-n20)"
+read -r -p 'type ano to start: ' answer < /dev/tty
+[[ $answer == ano ]] || stop "not confirmed"
+BATCH=$(date -u +%Y%m%dT%H%M%SZ)-$(basename "$LIST" .tsv)
+done_runs=() rc=0
+for line in "${pending[@]:0:$take}"; do
+  IFS=$'\t' read -r task col run scen <<< "$line"
+  echo "=== $run ($task, $col${scen:+, dry $scen})"
+  r=0
+  ZDI_PROXY_DIR=$P bash "$REPO/$A/agent-run.sh" "$IMG" "$IMG_SHA" "$run" "$task" "$col" ${scen:+dry "$scen"} || r=$?
+  [[ -e $H/$run.out.img ]] && done_runs+=("$run")
+  if ((r == 1 || r == 2)); then echo "STOP: $run failed before or without its guest (rc $r)"; rc=$r; break; fi
+  if ((r != 0)); then
+    cell_bad["$task $col"]=$(( ${cell_bad["$task $col"]:-0} + 1 ))
+    if (( ${cell_bad["$task $col"]} * 10 > ${cell_n["$task $col"]} )); then   # stop rule (e) can no longer pass
+      echo "STOP: ${cell_bad["$task $col"]} invalid runs in cell $task $col of ${cell_n["$task $col"]}"; rc=5; break
+    fi
+  fi
+done
+((${#done_runs[@]})) || { echo "no run produced output"; exit $(( rc ? rc : 2 )); }
+files=()
+for run in "${done_runs[@]}"; do for f in out.img serial.log runner.txt; do files+=("$run.$f"); done; done
+awk -F '\t' 'NR == FNR { want[$1] = 1; next } ($3 in want)' <(printf '%s\n' "${done_runs[@]}") "$P/ledger.tsv" \
+  > "$H/$BATCH.ledger.tsv" 2> /dev/null || : > "$H/$BATCH.ledger.tsv"
+files+=("$BATCH.ledger.tsv")
+host=$(getent passwd 1000 | cut -d: -f1)
+for f in "${files[@]}"; do   # nothing that must stay private leaves: a key-shaped string or the host account's name
+  if grep -aqE 'sk-ant-[a-z]+[0-9]*-[A-Za-z0-9_-]{20}|sk-(proj|svcacct)-[A-Za-z0-9_-]{20}' "$H/$f" \
+      || { [[ -n $host ]] && grep -aqw -- "$host" "$H/$f"; }; then
+    echo "STOP: $f holds a key-shaped string or the host account's name; no tar (content not printed)"; exit 6
+  fi
+done
+TAR=$OUT/$BATCH.tar
+[[ ! -e $TAR && ! -L $TAR ]] || stop "$TAR exists"
+tar --sparse -C "$H" -cf "$TAR" -- "${files[@]}"
+chmod 0644 "$TAR"
+echo "tar $TAR sha256 $(sha256sum < "$TAR" | cut -c1-64) (${#done_runs[@]} runs)"
+exit "$rc"
