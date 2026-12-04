@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# Existing tool: srt's own library (https://github.com/anthropics/sandbox-runtime): wrapWithSandbox gives the command, but its CLI has no dry-run flag (README, 2026-12-04).
 # Capture the bubblewrap command sandbox-runtime builds for the generic home <home> into capture-<run>/. Nothing is
 # sandboxed or executed: bwrap is a recording stand-in, socat one that leaves a plain file where a bridge socket would
 # be. The settings file is the home's own ~/.srt-settings.json (the CLI's default path). TMPDIR and

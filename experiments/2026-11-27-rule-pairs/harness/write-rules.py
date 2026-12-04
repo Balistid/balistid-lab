@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Existing tool: Harbor (https://github.com/harbor-framework/harbor): runs Claude Code and Codex CLI, but around tasks with verifiers, not blind authors in fresh directories.
 """T1: blind rule authors for one pair, the same way for every vendor. The maintainer runs it outside the agent sandbox.
 
 Each author gets the same prompt (prompt-v1.txt with the pair's brief and one example event of another pair), in a

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Existing tool: none found (searched for a packager of per-cell raw observations into a verdict table, Inspect AI's logs, 2026-12-04).
 """Write results/<date>-walls.json from two extracted runs of the conformance image.
 
 Usage: python3 -I make_result.py <run a> <run b> <out.json>

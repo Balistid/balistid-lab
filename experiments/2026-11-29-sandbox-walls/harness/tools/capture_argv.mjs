@@ -1,3 +1,4 @@
+// Existing tool: srt's own library (https://github.com/anthropics/sandbox-runtime): this calls it; its CLI has no dry-run flag (README, 2026-12-04).
 // Ask sandbox-runtime (the srt package) for the command its CLI would run around /usr/bin/true, without running
 // it. Same steps as dist/cli.js: loadConfig(<settings file>), SandboxManager.initialize(config),
 // SandboxManager.wrapWithSandbox(command). bwrap and socat on PATH are recording stand-ins (tools/shim), so nothing

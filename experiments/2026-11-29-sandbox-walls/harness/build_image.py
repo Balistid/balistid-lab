@@ -1,3 +1,4 @@
+# Existing tool: mkosi (https://github.com/systemd/mkosi): not yet shown bit-for-bit on Arch and needs a user namespace; the next image builds its base tree with it (R9 audit 2026-12-03).
 """Build the public sandbox-conformance image rootlessly.
 
   tree-<name>/   host tools (bash, coreutils, setpriv, bwrap, the version-control tool, go, ...) with their libraries

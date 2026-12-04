@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# Existing tool: mkosi (https://github.com/systemd/mkosi): see build_image.py; this wraps the pinned inputs and is rebuilt with the next image.
 # Build the lab image from pinned inputs only, in the pinned Arch container (see the CI workflow `image`): every tool
 # and the kernel come from one day of the Arch archive, the release binaries and documentation are checked against
 # sha256 pins, Claude Code against its signed release manifest. Prints the sha256 of the image and of the kernel.

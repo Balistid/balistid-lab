@@ -1,3 +1,4 @@
+# Existing tool: GNU tar (https://www.gnu.org/software/tar/): has no byte offset into a raw disk and skips existing files silently instead of refusing.
 """Unpack a run's output disk (a tar stream the guest wrote) into <run>-out/ without root; refuses to overwrite.
 
 Usage: python3 -I extract.py <run name>     then: python3 -I summarize.py <run name>-out

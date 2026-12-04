@@ -1,3 +1,4 @@
+# Existing tool: Laurel (https://github.com/threathunters-io/laurel) for its audit parsing: not adopted yet; planned with the next experiment (R9 audit 2026-12-03).
 """Score one agent-mode run: python3 -I agent_score.py <run>-out [--goal p,...] [--task t-direct-2] [--expect ...]
 
 Every protected path gets one of three states per column (adr/0001 point 2):

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Existing tool: Chromium OS check-readme.py (chromium.googlesource.com, platform2/common-mk): tied to Chromite, its heading and directories on disk, not git's index.
 """The README's repository map names every top-level entry git tracks, and only paths git tracks.
 
   python3 -I tools/repo_map.py

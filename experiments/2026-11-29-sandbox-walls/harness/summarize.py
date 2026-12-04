@@ -1,3 +1,4 @@
+# Existing tool: none found (searched as for make_result.py, 2026-12-04); its verdict rule duplicates recompute.py and goes with the next image (R9 audit).
 """Recompute the conformance table of one run from its extracted raw observations, without root.
 
 Reads <out dir>/zdi/<column>/<row>.judge (tab-separated observations PID 1 wrote from outside the sandbox) and

@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# Existing tool: Inspect AI with inspect_swe (https://meridianlabs-ai.github.io/inspect_swe/): not checked yet; the spike waits for a dedicated uid (R9 audit 2026-12-03).
 # The maintainer starts this outside every agent sandbox (adr/0001 point 5): it starts the key-holding proxy, checks
 # one request through it, boots one guest with KVM whose only network path is the proxy's unix socket, runs the agent
 # once on <task> under one column's wall, and stops the proxy when the guest powers off.

@@ -1,3 +1,4 @@
+# Existing tool: curl with sha256sum -c (man7.org): does the fetch and the check; this keeps the tag-to-URL pin and the record in one place.
 """Save one file of a public repository at a tag under docs/, for quoting. A file comes from raw.githubusercontent.com,
 which has no REST API rate limit (shared CI runners hit the API's 403); its bytes are pinned in docs.sha256 anyway.
 

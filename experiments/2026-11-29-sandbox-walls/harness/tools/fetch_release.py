@@ -1,3 +1,4 @@
+# Existing tool: gh release download (https://cli.github.com): does not check the published digest nor record URL, size and sha256 (checked 2026-12-04).
 """Download one release asset into a new, empty directory under downloads/ and record where it came from.
 
 Nothing downloaded is executed or unpacked here. Writes downloads/<dir>/<asset> and downloads/<dir>/SOURCE.txt with
