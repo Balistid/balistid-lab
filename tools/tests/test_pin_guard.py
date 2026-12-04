@@ -21,7 +21,7 @@ def step():
 
 
 class PinGuard(unittest.TestCase):
-    def run_case(self, change):
+    def run_case(self, change, base=None):
         with tempfile.TemporaryDirectory() as repo:
             def git(*args):
                 return subprocess.run(["git", "-C", repo, *args], env=ENV, capture_output=True, text=True, check=True).stdout
@@ -34,11 +34,13 @@ class PinGuard(unittest.TestCase):
                 Path(repo, name).write_text(body)
             git("add", "-A")
             git("commit", "-q", "-m", "base")
-            base = git("rev-parse", "HEAD").strip()
             change(Path(repo), git)
             git("add", "-A")
             git("commit", "-q", "--allow-empty", "-m", "change")
-            out = subprocess.run(["bash", "-c", step()], cwd=repo, env=ENV | {"BASE": base}, capture_output=True, text=True)
+            base = base or git("rev-parse", "HEAD~1").strip()
+            # as the runner runs a run block: bash -e, no pipefail of its own
+            out = subprocess.run(["bash", "-e", "-c", step()], cwd=repo, env=ENV | {"BASE": base}, capture_output=True,
+                                 text=True)
             return out.returncode
 
     def test_an_image_input_without_a_new_image_line_fails(self):
@@ -54,6 +56,10 @@ class PinGuard(unittest.TestCase):
         for name, change in cases.items():
             with self.subTest(name):
                 self.assertEqual(self.run_case(change), 1)
+
+    def test_a_base_outside_the_clone_fails(self):
+        self.assertEqual(self.run_case(lambda r, g: (r / H / "guest/launch.sh").write_text("b\n"), base="0" * 40), 1)
+        self.assertEqual(self.run_case(lambda r, g: (r / H / "make_result.py").write_text("y\n"), base="0" * 40), 1)
 
     def test_a_new_image_line_or_a_host_only_change_passes(self):
         cases = {

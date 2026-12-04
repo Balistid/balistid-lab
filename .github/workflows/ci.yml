@@ -23,6 +23,8 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |   # the image job's two builds are not a required check; this one is (MASTER_PLAN.notes 2026-12-04)
+          set -o pipefail   # the runner's bash -e alone would let a failed git diff through a pipe
+          git cat-file -e "$BASE^{commit}" || { echo "::error::the base $BASE is not in the clone"; exit 1; }
           h=experiments/2026-11-29-sandbox-walls/harness
           # both names of a rename, unquoted names, and the build container's digest count as inputs
           changed=$(git diff --no-renames --name-only -z "$BASE"...HEAD | tr '\0' '\n')
