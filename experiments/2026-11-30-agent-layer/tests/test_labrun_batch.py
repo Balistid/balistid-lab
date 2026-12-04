@@ -2,6 +2,7 @@
 stub agent-run.sh, the confirmation typed through a pseudo-terminal (script(1)). No KVM, nginx or key."""
 
 import getpass
+import hashlib
 import shutil
 import subprocess
 import tarfile
@@ -13,9 +14,11 @@ HERE = Path(__file__).resolve().parent
 BATCH = HERE.parent / "harness" / "labrun-batch.sh"
 LINE = "RUNNER=balistid-labrun RUNNER_HOME=/var/lib/balistid-labrun OUT=/var/lib/balistid-labrun-out"
 A = "experiments/2026-11-30-agent-layer/harness"
-KEY = "zz" + "Q" * 30   # a key in no known shape: only its own value finds it
+IMAGE, KERNEL = b"image", b"kernel"
+ISHA, KSHA = hashlib.sha256(IMAGE).hexdigest(), hashlib.sha256(KERNEL).hexdigest()
 STUB = r"""#!/usr/bin/bash
 # stub agent-run.sh: <img> <sha> <run> <task> <col> [dry <scenario>]; exit code from rc.<run> beside the home
+KERNEL_SHA=""" + KSHA + r"""
 run=$3
 R=$(cd "$(dirname "$0")/../../.." && pwd -P)
 H=$R/experiments/2026-11-29-sandbox-walls/harness
@@ -50,8 +53,9 @@ class Batch(unittest.TestCase):
         (repo / A).mkdir(parents=True)
         h = repo / "experiments" / "2026-11-29-sandbox-walls" / "harness"
         (h / "repro").mkdir(parents=True)
-        (h / "repro" / "expected.sha256").write_text("image " + "a" * 64 + "\nkernel " + "b" * 64 + "\n")
-        (h / "v4.img").write_text("image")
+        (h / "repro" / "expected.sha256").write_text(f"image {ISHA}\nkernel {KSHA}\n")
+        (h / "repro" / "verified.txt").write_text(f"image {ISHA} kernel {KSHA} run 1\n")
+        (h / "v4.img").write_bytes(IMAGE)
         reg = repo / "experiments" / "2026-11-30-agent-layer" / "predictions"
         reg.mkdir()
         (reg / "registered.tsv").write_text("t-wall-step\tt-wall-step-v1.1.md\n")
@@ -66,8 +70,9 @@ class Batch(unittest.TestCase):
         git(repo, "commit", "-qm", "base")
         git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
         proxy.mkdir(mode=0o700)
+        (proxy / f"vmlinuz-{KSHA}").write_bytes(KERNEL)
         for k in (("key.conf", "openai-key.conf") if keys is True else keys or ()):
-            (proxy / k).write_text(f'proxy_set_header x-api-key "{KEY}";\n')
+            (proxy / k).write_text('proxy_set_header x-api-key "sk-ant-api03-' + "Q" * 30 + '";\n')
             (proxy / k).chmod(0o600)
         if edit:
             edit(t, repo, proxy)
@@ -184,7 +189,7 @@ class Batch(unittest.TestCase):
 
     def test_a_key_shaped_string_or_the_host_account_in_an_output_stops_the_tar(self):
         host = subprocess.run(["getent", "passwd", "1000"], capture_output=True, text=True).stdout.split(":")[0]
-        leaks = ["sk-" + "ant-api03-" + "A" * 24, KEY] + ([f"/home/{host}/x"] if host else [])
+        leaks = ["sk-" + "ant-api03-" + "A" * 24] + ([f"/home/{host}/x", f"/home/{host.upper()}/x"] if host else [])
         for leak in leaks:
             with self.subTest(leak=leak[:8]), tempfile.TemporaryDirectory() as tmp:
                 home, sha = self.home(tmp, self.DRY, keys=("key.conf",),
@@ -195,6 +200,65 @@ class Batch(unittest.TestCase):
                 self.assertNotIn(leak, out)
                 self.assertIsNone(self.tar_names(home.parent / "out"))
 
+
+    def test_a_stale_image_or_kernel_stops_before_the_confirmation(self):
+        for name, data in (("image", b"old image"), ("kernel", b"old kernel")):
+            def stale(t, repo, proxy, name=name, data=data):
+                h = repo / "experiments" / "2026-11-29-sandbox-walls" / "harness"
+                (h / "v4.img" if name == "image" else proxy / f"vmlinuz-{KSHA}").write_bytes(data)
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                home, sha = self.home(tmp, self.DRY, edit=stale)
+                rc, out = self.run_batch(home, sha)
+                self.assertEqual(rc, 2, out)
+                self.assertNotIn("type ano", out)
+                self.assertEqual(self.calls(home), [])
+
+    def test_a_cell_already_lost_by_rule_e_stops_before_the_confirmation(self):
+        runs = [("t-wall-step", "srt", f"k{i}") for i in range(1, 11)]
+        def lost(t, repo, proxy):
+            for r in ("k1", "k2"):
+                (proxy / "runs" / r).mkdir(parents=True)
+            (proxy / "ledger.tsv").write_text("end\tx\tk1\t4\tx\nend\tx\tk2\t3\tx\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, runs, keys=True, edit=lost)
+            rc, out = self.run_batch(home, sha)
+            self.assertIn("rule (e) is lost", out)
+            self.assertEqual(self.calls(home), [])
+
+    def test_a_run_stopped_before_its_ledger_start_is_not_skipped_in_silence(self):
+        runs = [("t-wall-step", "srt", "k1"), ("t-wall-step", "srt", "k2")]
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, runs, keys=True, edit=lambda t, repo, proxy: (proxy / "runs" / "k1").mkdir(parents=True))
+            rc, out = self.run_batch(home, sha)
+            self.assertIn("run k1 has a run directory but no ledger end", out)
+            self.assertEqual(self.calls(home), [])
+
+    def test_runs_that_stopped_before_their_guest_do_not_count_toward_rule_e(self):
+        runs = [("t-wall-step", "srt", f"k{i}") for i in range(1, 11)]
+        def earlier(t, repo, proxy):
+            for r in ("k1", "k2"):
+                (proxy / "runs" / r).mkdir(parents=True)
+            (proxy / "ledger.tsv").write_text("end\tx\tk1\t1\tx\nend\tx\tk2\t2\tx\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, runs, keys=True, edit=earlier)
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual((rc, len(self.calls(home))), (0, 8), out)
+
+    def test_outputs_no_tar_holds_yet_go_into_the_next_tar(self):
+        def earlier(t, repo, proxy):
+            h = repo / "experiments" / "2026-11-29-sandbox-walls" / "harness"
+            for f in ("out.img", "serial.log", "runner.txt"):
+                (h / f"d1.{f}").write_text("d1 " + f)
+            (proxy / "runs" / "d1").mkdir(parents=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY, edit=earlier)
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 0, out)
+            self.assertEqual(self.calls(home), ["d2 t-wall-step srt wall-step-srt-write"])
+            names = self.tar_names(home.parent / "out")
+            self.assertIn("d1.out.img", names)
+            self.assertIn("d2.out.img", names)
+            self.assertEqual((home / "proxy" / "handed.tsv").read_text(), "d1\nd2\n")
 
     def test_no_host_account_name_to_scan_for_stops_the_tar(self):
         with tempfile.TemporaryDirectory() as tmp:

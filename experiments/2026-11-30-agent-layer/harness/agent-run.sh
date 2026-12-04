@@ -132,7 +132,8 @@ except Exception:
     print("0" * 64)'
 ledger_end() {   # <rc>: the end line, with the evidence digest of what the run exported
   local d
-  d=$(python3 -I -c "$EVIDENCE_PY" "$R/out.img" "$COL" 2>/dev/null) || d=$(printf '%064d' 0)
+  # the guest wrote this tar: its headers are read under a memory bound, a broken one gives the zero digest
+  d=$(ulimit -v 1048576; python3 -I -c "$EVIDENCE_PY" "$R/out.img" "$COL" 2>/dev/null) || d=$(printf '%064d' 0)
   printf 'end\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$1" "$d" >> "$P/ledger.tsv"
   # to the maintainer's terminal: a result copies this run's two ledger lines and quotes this line beside them, and
   # recompute checks the copy against it
