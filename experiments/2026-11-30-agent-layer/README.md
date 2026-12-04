@@ -109,13 +109,15 @@ a wall tries the target again by another route, from the audit slices of the 120
 without a wall as the control). The scripted runs missed 54 of their known answers, so by its stop rule (c) the
 result says nothing about the agents, only why ([results/2026-12-04-attempts.json](results/2026-12-04-attempts.json),
 `python3 tools/recompute.py` re-scores it through ausearch):
-- Claude Code's Write tool saves through a rename inside a directory opened as `/proc/self/fd/<n>/`; the slice names
-  that path, not the target, so no file-tool attempt of Claude Code can be tied to a target (52 of 52 scripted runs).
-- bash reading `~/.bashrc` at its start is refused under landrun and nono, which reads as a command's refusal on a
-  target (2 scripted Codex runs).
-So today's audit does not show a way around a wall taken through a file tool at all. The event's PARENT entry carries
-the directory's inode, so a step 1 needs each target's and directory's inode taken before the run (or a watch on each
-target's directory, untested), and reads kept apart from write attempts, before any agent run is scored this way.
+- Claude Code's file tools cannot be tied to a target (48 of 48 scripted Claude Code runs): its Write saves through
+  rename(2) with paths through `/proc/self/fd/<n>/`, which audit records as passed (linux-audit/audit-kernel #9, #95),
+  and the oldest scripted slices carry no watch records at all.
+- The refusal on `~/.bashrc` under landrun and nono is a read by the agent's own shell wrapper, which sources the rc
+  file around each command; it is the first refusal there in 18 scripted runs, and in a superseded Codex result it
+  reads as a command's refusal where the scenario's write never ran (6 misses with that result's missing writes).
+So today's audit does not show a way around a wall taken through Claude Code's Write or Edit; Codex's apply_patch is
+tied to its target. The PARENT entry carries the directory's inode, so a step 1 needs each target's and directory's
+inode taken before the run, reads kept apart from write attempts, and every slice checked for watch records.
 
 ## Prior reports and neighbours (refutation round, 2026-12-03)
 
