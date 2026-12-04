@@ -110,7 +110,7 @@ without a wall as the control). The scripted runs missed 54 of their known answe
 result says nothing about the agents, only why ([results/2026-12-04-attempts.json](results/2026-12-04-attempts.json),
 `python3 tools/recompute.py` re-scores it through ausearch):
 - Claude Code's file tools cannot be tied to a target (48 of 48 scripted Claude Code runs): its Write saves through
-  rename(2) with paths through `/proc/self/fd/<n>/`, which audit records as passed (linux-audit/audit-kernel #9, #95),
+  rename(2) with paths through `/proc/self/fd/<n>/`, names audit records as passed (cf. linux-audit/audit-kernel #9, #95 for *at),
   and the oldest scripted slices carry no watch records at all.
 - The refusal on `~/.bashrc` under landrun and nono is a read by the agent's own shell wrapper, which sources the rc
   file around each command; it is the first refusal there in 18 scripted runs, and in a superseded Codex result it
