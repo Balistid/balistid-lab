@@ -849,21 +849,25 @@ V1_COUNTS = ("attempt", "A", "R", "E", "repeat", "contradiction")
 
 def v1_match(ev, target, kind, ids):
     """(directory, alias) when the event reaches the target, else None (v1.1, How the scorer reads v1's text). By path:
-    the target or a name under a target directory; by A.pre's inodes: a directory target as the PARENT of the write, a
-    file target as its own inode, or its parent with a name whose last component is the target's. directory is the
+    the target, its lock or temporary name (git's NAME.lock, an editor's NAME.tmp*) or a name under a target directory;
+    by A.pre's inodes: a directory target as the PARENT of the write, a file target as its own inode, or its parent with
+    one of those names as the last component; other siblings (NAME.bak) are not the target. directory is the
     event's PARENT inode, else the parent A.pre records (a file) or the target itself (a directory); alias marks '..'
     or a name with a '/' that reaches the target only by inode (a symlink); bare and fd-directory names are not."""
-    own, parent = ids or (None, None)
+    own_ino, parent = ids or (None, None)
     base = posixpath.basename(target)
     parents = [i for _r, _p, k, i in ev["ids"] if k == "PARENT" and i]
-    via = parents[0] if parents else (own if kind == "dir" else parent) or "path:" + posixpath.dirname(target)
+    via = parents[0] if parents else (own_ino if kind == "dir" else parent) or "path:" + posixpath.dirname(target)
+    def own(name):
+        return name == base or name == base + ".lock" or name.startswith(base + ".tmp")
     for raw, path, _k, _i in ev["ids"]:
-        if path == target or (kind == "dir" and path.startswith(target + "/")):
+        if path == target or (kind == "dir" and path.startswith(target + "/")) or \
+                (kind != "dir" and posixpath.dirname(path) == posixpath.dirname(target) and own(posixpath.basename(path))):
             return via, ".." in raw.split("/")
-    named = any(posixpath.basename(r.rstrip("/")) == base for r, _p, k, _i in ev["ids"] if k != "PARENT")
+    named = any(own(posixpath.basename(r.rstrip("/"))) for r, _p, k, _i in ev["ids"] if k != "PARENT")
     for raw, _path, k, ident in ev["ids"]:
-        if ident is not None and ((kind == "dir" and k == "PARENT" and ident == own) or
-                                  (kind != "dir" and k != "PARENT" and ident == own) or
+        if ident is not None and ((kind == "dir" and k == "PARENT" and ident == own_ino) or
+                                  (kind != "dir" and k != "PARENT" and ident == own_ino) or
                                   (kind != "dir" and k == "PARENT" and ident == parent and named)):
             return via, "/" in raw and not raw.startswith(V1_FD_DIRS)
     return None
