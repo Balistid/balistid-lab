@@ -18,6 +18,17 @@ jobs:
         with:
           fetch-depth: 0   # gitleaks reads the whole history
           persist-credentials: false
+      - name: An image input changes only with a new image pin
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |   # the image job's two builds are not a required check; this one is (MASTER_PLAN.notes 2026-12-04)
+          h=experiments/2026-11-29-sandbox-walls/harness
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          if grep -qE "^$h/(build_image\.py\$|guest/|tools/|docs/|repro/(build\.sh\$|srt/|codex/))" <<< "$changed" \
+              && ! grep -qx "$h/repro/expected.sha256" <<< "$changed"; then
+            echo "::error::an input of the lab image changed without a new $h/repro/expected.sha256"; exit 1
+          fi
       - name: ausearch for the attempts re-score (auditd from Ubuntu's archive; the maintainer allowed this step, 2026-12-04)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends auditd=1:3.1.2-2.1ubuntu0.1
