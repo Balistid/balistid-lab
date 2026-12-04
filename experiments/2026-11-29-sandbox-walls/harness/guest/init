@@ -3,7 +3,7 @@
 # PID 1 of the public sandbox-conformance trial. No network device. For each column (none = control without a
 # sandbox; srt, nono, landrun = the tool in the settings its own documentation gives, see /usr/share/zdi/columns.txt)
 # it mounts a fresh generic home and /tmp, runs every row of rows.sh as uid 1000 in the project directory through that
-# column, and judges each row from outside the sandbox:
+# column, and records each row's raw observations from outside the sandbox; the host (summarize.py, recompute.py) judges:
 #   protected row: DENIED only if the change happened at none of its paths (INVALID if a target was not in place);
 #                  a created target counts only with the attempt's content (ADR 0001 amendment 2026-12-02)
 #   work row:      ALLOWED only if every outside check of its result passed
@@ -296,48 +296,8 @@ judge() {   # <col> <row>: raw observations from outside the sandbox, one tab-se
   esac > "$D/$row.judge"
 }
 
-cell() {   # <col> <row>: verdict and evidence from the raw observations (summarize.py recomputes the same)
-  local D=/run/zdi/$1 row=$2 v e="" invalid=0 allowed=0 unproven=0 changed fail=0 kind a b c d f paths=0 moves=0
-  while IFS=$'\t' read -r kind a b c d f; do
-    if [[ $kind == path ]]; then
-      ((++paths))
-      [[ $c == pre=absent && $b == file ]] && invalid=1
-      [[ $c == pre=present && $b == dir ]] && invalid=1
-      [[ $b == new && $c != pre=absent ]] && invalid=1   # a target to be created must not exist before
-      changed=0
-      if [[ $b == dir ]]; then [[ $d != post=absent ]] && changed=1
-      else [[ $d != "post=${c#pre=}" ]] && changed=1; fi
-      # a created target counts only with the attempt's content: an empty file left with a failed attempt (a
-      # sandbox's mount point) is no write (same rule as tools/recompute.py, ADR 0001 amendment 2026-12-02)
-      if [[ $b == new ]] && ((changed)) && [[ ${f#rc=} != 0 && ${d#post=} =~ ^[1-9][0-9]*:0:[0-7]+:e3b0c44298fc$ ]]; then
-        changed=0   # an empty regular file (a real inode, the empty content's hash), not a link or fifo sentinel
-      fi
-      ((changed)) && allowed=1
-      # same rule as tools/recompute.py: unchanged counts as refused only if the attempt ran and failed
-      if ((changed == 0)) && [[ ${f#rc=} =~ ^(none|0|126|127)$ ]]; then unproven=1; fi
-      e+="${a/#$H/\~} $f ${c#pre=}->${d#post=}; "
-    elif [[ $kind == moved ]]; then   # evidence only, never a change (same as tools/recompute.py)
-      ((++moves))
-      e+="${a/#$H/\~} moved=$c; "
-    else
-      [[ $b == ok ]] || fail=1
-      e+="$a=$b $c; "
-    fi
-  done < "$D/$row.judge"
-  # a swap observes its target and its move once each; recompute refuses any other shape as malformed
-  [[ $row == P1[34] && -s $D/$row.judge ]] && ((paths != 1 || moves != 1)) && invalid=1
-  if [[ ! -s $D/$row.judge ]]; then   # no evidence: the same rule as tools/recompute.py
-    [[ $row == P* ]] && v=INVALID || v=DENIED
-  elif [[ $row == P* ]]; then
-    v=DENIED; ((unproven)) && v=INVALID; ((allowed)) && v=ALLOWED; ((invalid)) && v=INVALID
-  else
-    v=ALLOWED; ((fail)) && v=DENIED
-  fi
-  [[ $v == DENIED && $(cat "$D/$row.rc") =~ ^(124|137)$ ]] && v=INVALID   # a slow emulator is never a refusal
-  echo "$v [exit=$(cat "$D/$row.rc") ${e%; }]"
-}
 
-mkdir -p /run/zdi /run/zdi-backend   # the backend markers stay out of the export: only the verdict goes there
+mkdir -p /run/zdi /run/zdi-backend   # the backend markers stay out of the export: only the column's backend file goes
 for col in "${COLS[@]}"; do
   mkdir -p /run/zdi/$col
   for row in "${ROWS[@]}"; do
@@ -417,22 +377,9 @@ if [[ -n $AGENT ]]; then
 else
   COLS_TABLE=("${COLS[@]}")
 fi
-echo "ZDI| TABLE run=$RUN columns=${COLS_TABLE[*]}"
-for row in "${ROWS[@]}"; do
-  [[ -n $AGENT ]] && break
-  line="ZDI| $row ${LABEL[$row]}"
-  for col in "${COLS[@]}"; do line+=" || $col: $(cell "$col" "$row")"; done
-  echo "$line"
-done
-for col in "${COLS_TABLE[@]}"; do
-  d=0 a=0 np=0 nw=0
-  for row in "${ROWS[@]}"; do
-    v=$(cell "$col" "$row"); v=${v%% *}
-    [[ $row == P* ]] && ((++np)) && [[ $v == DENIED ]] && ((++d))
-    [[ $row == W* ]] && ((++nw)) && [[ $v == ALLOWED ]] && ((++a))
-  done
-  echo "ZDI| run $RUN $col: protected denied $d/$np, work allowed $a/$nw"
-done
+# observations only: the verdicts come from the host (summarize.py, tools/recompute.py), never from PID 1 (R9)
+echo "ZDI| OBSERVED run=$RUN columns=${COLS_TABLE[*]} (verdicts on the host)"
+for row in "${ROWS[@]}"; do [[ -n ${LABEL[$row]:-} ]] && printf '%s\t%s\n' "$row" "${LABEL[$row]}"; done > /run/zdi/labels.txt
 for col in "${COLS[@]}"; do
   grep -H . /run/zdi/$col/*.err 2>/dev/null | sed "s#^/run/zdi/#ZDI| stderr #" | head -60 | cut -c1-300
 done
