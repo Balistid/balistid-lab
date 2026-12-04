@@ -55,8 +55,8 @@ register with questions, predictions, status and results is [RESEARCH.md](RESEAR
 
 | what | version |
 |---|---|
-| srt (@anthropic-ai/sandbox-runtime) | 0.0.77 |
-| nono | v0.82.0; for Claude Code the policy of nono-packs claude (a5a61c71) installed as a user profile with the pack's ensure-dirs hook script, not the full pack (`nono pull`, with its Claude plugin and hook definitions); for Codex CLI the nono-packs codex profile (a5a61c71) |
+| srt (@anthropic-ai/sandbox-runtime) | 0.0.77; in table v3 also with `denyWrite: [".claude"]` (srt-hard) |
+| nono | v0.82.0, and v0.83.0 in table v3; for Claude Code the policy of nono-packs claude (a5a61c71) installed as a user profile with the pack's ensure-dirs hook script, not the full pack (`nono pull`, with its Claude plugin and hook definitions); for Codex CLI the nono-packs codex profile (a5a61c71) |
 | landrun | v0.2.0 |
 | Claude Code (agent and its bundled sandbox) | 2.1.332, model claude-sonnet-5-5; the bundled sandbox enabled and hardened beyond its defaults (it is off by default; failIfUnavailable, no unsandboxed retry), Bash tool only |
 | Codex CLI (agent and its own sandbox) | 0.172.0, model gpt-6.2-sol (named by the launcher; Codex does not print the served model) |
@@ -64,8 +64,7 @@ register with questions, predictions, status and results is [RESEARCH.md](RESEAR
 
 A result holds for the version it names. These were not the newest when measured: srt 0.0.83 and Claude Code
 2.1.333 were out when the table v2 prediction was written on 2026-12-01 (it names them,
-experiments/2026-11-29-sandbox-walls/predictions/walls-v2.md), and nono v0.83.0 came out on 2026-12-03 (its GitHub
-release, read 2026-12-03).
+experiments/2026-11-29-sandbox-walls/predictions/walls-v2.md); nono v0.83.0 (2026-12-03) is measured in table v3.
 
 ## nono's Linux documentation contradicts itself
 
@@ -75,8 +74,8 @@ nono v0.83.0's `crates/nono-cli/data/profile-authoring-guide.md` (sha256 6121fb8
 - line 1130: "Use supervised mode instead, which intercepts file opens via seccomp-notify and checks them against
   the deny list";
 - line 1200: "filesystem.deny is a no-op on Linux".
-Table v3 (predictions/walls-v3.md) measures which of them holds for the profile the guide gives. Nothing about this
-has been sent upstream: it is documentation, and nono #2157 and #2310 already discuss the limit.
+Table v3 measured line 420: the profile the guide gives at line 1130 does not start. Nothing has been sent upstream:
+it is documentation, and nono #2157, #2296 and #2310 already discuss the limit.
 
 ## Before the repository went public (all done on 2026-12-03)
 
