@@ -74,18 +74,40 @@ class Header(unittest.TestCase):
         for line in ("# Existing tool: gitleaks\n", "# Existing tool: none found\n", "# Existing tool: none found ()\n",
                      "# existing tool: none found (searched GitHub, 2026-12-04)\n",
                      "Existing tool: <name, URL>: <why it is not enough>\n",
-                     "Existing tool: none found (searched <where>, <date>)\n"):
+                     "Existing tool: none found (searched <where>, <date>)\n",
+                     "# Existing tool: none found (GitHub, 2026-12-04)\n"):
             with self.subTest(line=line):
                 commit(self.repo, {"tools/a.py": line})
                 self.assertEqual(self.run_check()[0], 1)
 
-    def test_guest_files_tests_the_image_s_go_source_and_other_paths_are_not_checked(self):
-        commit(self.repo, {"experiments/2026-01-01-x/harness/guest/init.sh": "x\n",
-                           "experiments/2026-01-01-x/harness/tools/mockapi/main.go": "package main\n",
-                           "tools/tests/test_a.py": "x\n", "experiments/2026-01-01-x/harness/tests/t.sh": "x\n",
+    def test_image_inputs_tests_and_other_paths_are_not_checked(self):
+        commit(self.repo, {"experiments/2026-11-29-sandbox-walls/harness/guest/init.sh": "x\n",
+                           "experiments/2026-11-29-sandbox-walls/harness/tools/mockapi/main.go": "package main\n",
+                           "tools/tests/test_a.py": "x\n", "experiments/2026-01-01-x/tests/t.sh": "x\n",
                            "experiments/2026-01-01-x/data/a.py": "x\n", "docs/evidence/a.py": "x\n",
                            "tools/README.md": "x\n", "githooks/commit-msg": "x\n"})
         self.assertEqual(self.run_check(), (0, ""))
+
+    def test_an_executable_file_without_an_extension_is_checked(self):
+        Path(self.repo, "tools").mkdir()
+        Path(self.repo, "tools/shim").write_text("#!/usr/bin/bash\nexit 0\n")
+        os.chmod(Path(self.repo, "tools/shim"), 0o755)
+        commit(self.repo, {})
+        self.assertEqual(self.run_check()[0], 1)
+        Path(self.repo, "tools/shim").write_text("#!/usr/bin/bash\n" + OK + "exit 0\n")
+        commit(self.repo, {})
+        self.assertEqual(self.run_check()[0], 0)
+
+    def test_exemptions_hold_only_where_their_bytes_reach_the_image_or_tests_run(self):
+        for name in ("experiments/2026-01-01-x/harness/guest/init.sh", "experiments/2026-01-01-x/harness/tools/mockapi/main.go",
+                     "tools/guest/a.py", "experiments/2026-01-01-x/harness/tests/t.sh", "tools/tests/helper.py"):
+            with self.subTest(name=name):
+                with tempfile.TemporaryDirectory() as repo:
+                    git(repo, "init", "-q")
+                    commit(repo, {name: "x\n"})
+                    out = io.StringIO()
+                    with redirect_stdout(out):
+                        self.assertEqual(existing_tool.main([], repo=repo), 1)
 
     def test_a_tests_directory_elsewhere_is_still_checked(self):
         for name in ("tools/x/tests/a.py", "experiments/2026-01-01-x/harness/tools/tests/a.py"):
@@ -116,6 +138,7 @@ class Header(unittest.TestCase):
 
     def test_a_range_checks_every_commit_and_an_empty_range_fails(self):
         base = commit(self.repo, {"tools/a.py": OK})
+        commit(self.repo, {"tools/a.py": OK + "1\n"})
         commit(self.repo, {"tools/a.py": "x\n"})
         commit(self.repo, {"tools/a.py": OK})
         rc, out = self.run_check(["--range", f"{base}..HEAD"])

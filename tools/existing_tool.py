@@ -4,10 +4,10 @@
 
   python3 -I tools/existing_tool.py [--range BASE..HEAD]
 
-Every *.py, *.sh, *.go and *.mjs file under tools/ and experiments/<experiment>/harness/ needs, within its first 15
-lines, "Existing tool: <name, URL>: <why it is not enough>" or "Existing tool: none found (searched <where>, <date>)".
-Not checked: tools/tests/ and a harness's tests/, and the files whose bytes reach the guest image (guest/ and the fake API's main.go, compiled with
-its line numbers into the image), which get the header with the next image. Measures the blob committed in HEAD's
+Every *.py, *.sh, *.go and *.mjs file and every executable file under tools/ and experiments/<experiment>/harness/
+needs, within its first 15 lines, "Existing tool: <name, URL>: <why it is not enough>" or "Existing tool: none found (searched <where>, <date>)".
+Not checked: tools/tests/test_*.py, and the sandbox-walls files whose bytes reach its guest image (guest/ and the fake
+API's main.go, compiled with its line numbers into the image), which get the header with the next image. Measures the blob committed in HEAD's
 tree, or in the tree of every commit in the range. Exit 1 with one line per file without a header.
 """
 import argparse
@@ -17,8 +17,9 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-SOURCE = re.compile(r"^(?:tools|experiments/[^/]+/harness)/.+\.(?:py|sh|go|mjs)$")
-SKIP = re.compile(r"^tools/tests/|^experiments/[^/]+/harness/(?:tests/|guest/|tools/mockapi/main\.go$)")
+PLACE = re.compile(r"^(?:tools|experiments/[^/]+/harness)/")
+EXTENSION = re.compile(r"\.(?:py|sh|go|mjs)$")
+SKIP = re.compile(r"^tools/tests/test_[^/]+\.py$|^experiments/2026-11-29-sandbox-walls/harness/(?:guest/|tools/mockapi/main\.go$)")
 HEADER = re.compile(r"Existing tool: (?:none found \(searched [^)<]+\)|[^\s<][^<]*?: [^\s<])")
 LINES = 15
 
@@ -35,9 +36,11 @@ def check(repo, rev="HEAD"):
             continue
         meta, name = record.split(b"\t", 1)
         path, (kind, sha) = name.decode("utf-8", "surrogateescape"), meta.split()[1:3]
-        if kind != b"blob" or not SOURCE.match(path) or SKIP.search(path):
+        mode = meta.split()[0]
+        if kind != b"blob" or not PLACE.match(path) or SKIP.search(path) or \
+                not (EXTENSION.search(path) or mode in (b"100755", b"120000")):
             continue
-        if meta.split()[0] == b"120000":
+        if mode == b"120000":
             problems.append(f"{path}: a symlink, not a file")
             continue
         head = git(repo, "cat-file", "blob", sha.decode()).decode("utf-8", "replace").splitlines()[:LINES]

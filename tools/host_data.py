@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# Existing tool: gitleaks (https://github.com/gitleaks/gitleaks): does not decode the hex fields of the audit records the results publish (measured 2026-12-04).
+# Existing tool: gitleaks (https://github.com/gitleaks/gitleaks): decodes only long printable hex (--max-decode-depth), not
+# NUL-separated proctitles or short fields, and cannot tie a guest lookup to its failed open (checked 2026-12-04).
 """ENGINEERING.md rule 3: no host data or keys in the repository. CI runs this over every file in git's index.
 
   python3 -I tools/host_data.py
