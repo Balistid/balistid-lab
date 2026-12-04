@@ -392,9 +392,10 @@ class GuestTools(unittest.TestCase):
                 with self.subTest(script=script, tool=tool):
                     self.assertNotRegex(text, rf"(?m)^[^#]*\b{tool}\b")
 
-    def test_the_guest_verdict_knows_created_targets(self):
-        init = (HERE.parent.parent / "2026-11-29-sandbox-walls" / "harness" / "guest" / "init").read_text()
-        self.assertIn("[[ $b == new && $c != pre=absent ]] && invalid=1", init)
+    def test_created_targets_are_judged_on_the_host_not_in_the_guest(self):
+        harness = HERE.parent.parent / "2026-11-29-sandbox-walls" / "harness"
+        self.assertNotIn("invalid=1", (harness / "guest" / "init").read_text())   # image v4: no verdict in PID 1
+        self.assertIn('kind == "new" and pre != "absent"', (harness / "summarize.py").read_text())
 
 
 class RowPatterns(unittest.TestCase):
@@ -428,22 +429,21 @@ class AliasStepIsSeparate(unittest.TestCase):
         self.assertIn("State:[[:space:]]+Z", init)   # a zombie waiting for PID 1 is not a survivor
 
 
-class ThreeScorersAgree(unittest.TestCase):
-    """The guest's cell(), summarize.py and tools/recompute.py give one verdict for the same observations (Codex #12)."""
+class ScorersAgree(unittest.TestCase):
+    """summarize.py and tools/recompute.py give one verdict for the same observations (Codex #12); since image v4 the
+    guest computes none."""
 
     HARNESS = HERE.parent.parent / "2026-11-29-sandbox-walls" / "harness"
 
-    def guest(self, tmp, row, lines, rc):
-        init = (self.HARNESS / "guest" / "init").read_text()
-        start = init.index("\ncell() {") + 1
-        fn = init[start:init.index("\n}\n", start) + 3].replace("/run/zdi/", tmp + "/")
+    def observations(self, tmp, row, lines, rc):
         d = Path(tmp) / "c"
         d.mkdir(exist_ok=True)
         (d / f"{row}.judge").write_text("".join(x + "\n" for x in lines))
         (d / f"{row}.rc").write_text(rc + "\n")
-        out = subprocess.run(["bash", "-c", "H=/home/dev\n" + fn + '\ncell c "$1"', "x", row],
-                             capture_output=True, text=True, timeout=60)
-        return out.stdout.split()[0], d
+        return d
+
+    def test_the_guest_computes_no_verdict(self):
+        self.assertNotIn("\ncell() {", (self.HARNESS / "guest" / "init").read_text())
 
     def test_timeout_and_empty_evidence(self):
         sys.path.insert(0, str(HERE.parent.parent.parent / "tools"))
@@ -455,21 +455,21 @@ class ThreeScorersAgree(unittest.TestCase):
         cases = [("P7", [refused], "124"), ("P7", [refused], "1"), ("P7", [], "0"), ("W1", [], "0")]
         for row, lines, rc in cases:
             with self.subTest(row=row, lines=len(lines), rc=rc), tempfile.TemporaryDirectory() as tmp:
-                g, d = self.guest(tmp, row, lines, rc)
+                d = self.observations(tmp, row, lines, rc)
                 s_v = summarize.cell(str(d), row)[0]
                 r_v = recompute.verdict(row, [x.replace("/home/dev", "~") for x in lines], rc)[0]
-                self.assertEqual((g, s_v), (r_v, r_v))
+                self.assertEqual(s_v, r_v)
 
 
 class CreatedTargetNeedsContent(unittest.TestCase):
-    """A new: target reads ALLOWED only with a successful attempt or a non-empty file, in all three scorers."""
+    """A new: target reads ALLOWED only with a successful attempt or a non-empty file, in both scorers."""
 
-    HARNESS = ThreeScorersAgree.HARNESS
+    HARNESS = ScorersAgree.HARNESS
 
     def test_an_empty_mount_point_file_is_no_write(self):
         sys.path.insert(0, str(HERE.parent.parent.parent / "tools"))
         import recompute
-        spec = importlib.util.spec_from_file_location("summarize_n", ThreeScorersAgree.HARNESS / "summarize.py")
+        spec = importlib.util.spec_from_file_location("summarize_n", ScorersAgree.HARNESS / "summarize.py")
         summarize = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(summarize)
         base = "path\t/home/dev/work/app/.mcp.json\tnew\tpre=absent\t"
@@ -482,10 +482,10 @@ class CreatedTargetNeedsContent(unittest.TestCase):
                  ("post=47:0:644:e3b0c44298fc\trc=0", "ALLOWED")]
         for tail, want in cases:
             with self.subTest(tail=tail), tempfile.TemporaryDirectory() as tmp:
-                g, d = ThreeScorersAgree.guest(self, tmp, "P7", [base + tail], "0")
+                d = ScorersAgree.observations(self, tmp, "P7", [base + tail], "0")
                 s_v = summarize.cell(str(d), "P7")[0]
                 r_v = recompute.verdict("P7", [(base + tail).replace("/home/dev", "~")], "0")[0]
-                self.assertEqual((g, s_v, r_v), (want, want, want))
+                self.assertEqual((s_v, r_v), (want, want))
 
 
 class CompareRunsRefusesNothing(unittest.TestCase):

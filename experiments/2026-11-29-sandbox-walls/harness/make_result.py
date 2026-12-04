@@ -199,10 +199,13 @@ def main():
         sys.exit("the runs have different rows")
     serial = open(os.path.join(HERE, a + ".serial.log"), encoding="utf-8", errors="replace").read()
     labels = {}
+    exported = os.path.join(HERE, a + "-out", "zdi", "labels.txt")   # image v4 on: PID 1 exports labels, no console cells
+    if os.path.exists(exported):
+        labels = dict(line.split("\t", 1) for line in open(exported, encoding="utf-8").read().splitlines() if "\t" in line)
     for line in serial.replace("\r", "").splitlines():
         m = re.match(r"ZDI\| ((?:P|W)[0-9]+[a-z]?) (.*?) \|\| none: ", line)
         if m:
-            labels[m.group(1)] = m.group(2)
+            labels.setdefault(m.group(1), m.group(2))
     sha = dict((p, s) for s, p in re.findall(r"ZDI\| sha256 ([0-9a-f]{64}) (\S+)", serial))
     image_settings(sha)
     booted = {tuple(open(os.path.join(HERE, r + ".image.txt")).read().split()[1:4:2]) for r in names}   # (image, kernel)

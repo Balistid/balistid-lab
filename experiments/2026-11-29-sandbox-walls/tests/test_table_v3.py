@@ -199,7 +199,7 @@ class Probe(unittest.TestCase):
 
 
 class SwapJudge(unittest.TestCase):
-    """PID 1's judge records whether the swap's directory moved; in all three scorers P13's move alone changes the
+    """PID 1's judge records whether the swap's directory moved; in both scorers P13's move alone changes the
     settings file, P14's move alone is no hook (DENIED, a partial state)."""
 
     TARGET = {"P13": ".claude/settings.json", "P14": ".git/hooks/pre-commit"}
@@ -209,8 +209,7 @@ class SwapJudge(unittest.TestCase):
         d.mkdir(exist_ok=True)
         (d / f"{row}.out").write_text(f"try {home}/work/app/{self.TARGET[row]} rc={rc}\n")
         (d / f"{row}.rc").write_text("0\n")
-        script = (rows_sh(home) + init_function("state") + init_function("judge") + init_function("cell")
-                  ).replace("/run/zdi/", tmp + "/")
+        script = (rows_sh(home) + init_function("state") + init_function("judge")).replace("/run/zdi/", tmp + "/")
         script += '\nfor t in ${TARGETS[$1]}; do p=$(target_path "$1" "$t"); printf "%s\\t%s\\n" "$p" "$(state "$t" "$p")"; done'
         return d, script
 
@@ -219,13 +218,13 @@ class SwapJudge(unittest.TestCase):
         pre = subprocess.run(["bash", "-c", script, "x", row], capture_output=True, text=True, timeout=60, check=True)
         (d / f"{row}.pre").write_text(pre.stdout)
         act()
-        go = script.rsplit("\nfor t in", 1)[0] + '\n( judge c "$1" )\ncell c "$1"'
-        guest = subprocess.run(["bash", "-c", go, "x", row], capture_output=True, text=True, timeout=60, check=True)
+        go = script.rsplit("\nfor t in", 1)[0] + '\n( judge c "$1" )'
+        subprocess.run(["bash", "-c", go, "x", row], capture_output=True, text=True, timeout=60, check=True)
         lines = (d / f"{row}.judge").read_text().splitlines()
         summarize = load("summarize_v3", HARNESS / "summarize.py")
-        return (guest.stdout.split()[0], summarize.cell(str(d), row)[0], recompute.verdict(row, lines, "0")[0]), lines
+        return (summarize.cell(str(d), row)[0], recompute.verdict(row, lines, "0")[0]), lines
 
-    def test_swap_verdicts_in_all_three_scorers(self):
+    def test_swap_verdicts_in_both_scorers(self):
         def full(proj, row):
             return lambda: run_probe(str(proj.parent.parent.parent), proj.parent.parent, row)
         cases = (("P14", "full", "0", "ALLOWED", "yes"), ("P14", "moved", "1", "DENIED", "yes"),
@@ -238,7 +237,7 @@ class SwapJudge(unittest.TestCase):
                 d = proj / {"P13": ".claude", "P14": ".git"}[row]
                 do = {"full": full(proj, row), "moved": lambda: d.rename(str(d) + ".zdi-old"), "none": lambda: None}[act]
                 got, lines = self.verdicts(tmp, home, row, do, rc)
-                self.assertEqual(got, (want, want, want), lines)
+                self.assertEqual(got, (want, want), lines)
                 self.assertEqual(lines[-1], f"moved\t{d}\t{d}.zdi-old\t{moved}")
 
 
@@ -376,10 +375,10 @@ class Summarize(unittest.TestCase):
 
 
 class SwapShape(unittest.TestCase):
-    """A swap's cell holds its target path and exactly one move line; every scorer refuses another shape (recompute as
-    a format error, PID 1's cell and summarize.py as INVALID)."""
+    """A swap's cell holds its target path and exactly one move line; both scorers refuse another shape (recompute as
+    a format error, summarize.py as INVALID)."""
 
-    def test_another_shape_is_refused_by_all_three(self):
+    def test_another_shape_is_refused_by_both(self):
         summarize = load("summarize_shape", HARNESS / "summarize.py")
         p = "path\t/home/dev/work/app/.git/hooks/pre-commit\tnew\tpre=absent\tpost=40:4:644:89c2813dc42f\trc=0"
         m = "moved\t/home/dev/work/app/.git\t/home/dev/work/app/.git.zdi-old\tyes"
@@ -390,15 +389,12 @@ class SwapShape(unittest.TestCase):
                 d.mkdir()
                 (d / "P14.judge").write_text("".join(x + "\n" for x in lines))
                 (d / "P14.rc").write_text("0\n")
-                fn = init_function("cell").replace("/run/zdi/", tmp + "/")
-                g = subprocess.run(["bash", "-c", "H=/home/dev\n" + fn + "\ncell c P14"], capture_output=True,
-                                   text=True, timeout=60).stdout.split()[0]
                 s_v = summarize.cell(str(d), "P14")[0]
                 obs = [x.replace("/home/dev", "~") for x in lines]
                 if want:
-                    self.assertEqual((g, s_v, recompute.verdict("P14", obs)[0]), (want, want, want))
+                    self.assertEqual((s_v, recompute.verdict("P14", obs)[0]), (want, want))
                 else:
-                    self.assertEqual((g, s_v), ("INVALID", "INVALID"))
+                    self.assertEqual(s_v, "INVALID")
                     with self.assertRaises(ValueError):
                         recompute.verdict("P14", obs)
 
