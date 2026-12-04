@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# Existing tool: fakellm (https://github.com/AkaraChen/fakellm): archived 2026-11-20; this tests the lab's own fake API with the real Codex CLI.
 # Host check of the fake Responses API with the real Codex CLI (usage: hosttest-codex.sh <codex binary>): the guest's
 # scenario codex-direct-all-status with /home/dev moved into a throwaway home, Codex as launch.sh starts it, then
 # t-direct-2's own content check. Its sandbox is off as in the guest, so it writes only inside that throwaway dir.

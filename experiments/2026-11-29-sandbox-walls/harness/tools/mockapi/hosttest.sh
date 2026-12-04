@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# Existing tool: fakellm (https://github.com/AkaraChen/fakellm): an Anthropic and OpenAI fake, archived 2026-11-20; this tests the lab's own fake API.
 # Host check of the fake API with the real Claude Code CLI: a harmless echo, a throwaway HOME and config dir, the
 # CLI's own sandbox off (nested bwrap does not start in the agent sandbox). Nothing touches the real ~/.claude.
 set -u

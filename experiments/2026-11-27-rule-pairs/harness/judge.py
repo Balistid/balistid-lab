@@ -1,3 +1,4 @@
+# Existing tool: Balistid Blue's lab judge (github.com/Balistid/balistid-blue, internal/detect/lab.go): written apart on purpose, to recompute verdicts without Blue's code.
 """Rule matching of Balistid Blue's lab judge (ADR 0077 point 4, 0079 point 4, 0080), written apart from its Go
 implementation (balistid-blue internal/detect/lab.go) to recompute the pilot's verdicts from the windows and rules.
 It does not decide whether a window is valid; tools/recompute.py takes validity from the stored Go table."""

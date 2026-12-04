@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Existing tool: Vale (https://vale.sh): could cap prose per scope, but adds a binary and a style package for one number per file.
 """Prose caps: each capped file stays within its line cap and within lines * 120 bytes.
 
   python3 -I tools/docs_budget.py [--range BASE..HEAD]

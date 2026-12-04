@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Existing tool: commitlint (https://commitlint.js.org): bans attribution lines only through a plugin of our own, and adds Node to CI.
 """ENGINEERING.md rule 8: every commit message is Conventional Commits with an `Agent:` trailer and no attribution.
 
   python3 -I tools/commit_lint.py --range BASE..HEAD        (CI, pull requests only)

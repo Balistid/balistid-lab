@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# Existing tool: inotifywait and tail -F with timeout (man7.org): each covers one of the two waits; this waits for either.
 # Wait until a run's serial log shows "ZDI| END" or its emulator wrapper wrote an exit code; at most <s> seconds.
 # Usage: wait_run.sh <run> <seconds>
 cd "$(dirname "$0")"

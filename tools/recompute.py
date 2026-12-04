@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Existing tool: none found (searched Inspect AI, Harbor and OpenHands benchmarks for recomputing stored verdicts from raw observations, 2026-12-03).
 """Recompute every result in experiments/*/results/ from the raw observations it carries.
 
   python3 tools/recompute.py [RESULT.json ...] [--by-method]

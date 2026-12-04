@@ -1,3 +1,4 @@
+# Existing tool: none found (searched for a dummy home generator for VM images, 2026-12-04); /etc/skel with useradd needs root.
 """Build the generic home for one name: user `dev`, home /home/dev in the guest, project ~/work/app. Dummy content only.
 
   home-<name>/home/dev/    the home as the guest gets it (copied onto a fresh tmpfs before every column)

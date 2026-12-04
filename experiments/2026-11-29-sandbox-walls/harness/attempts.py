@@ -1,3 +1,4 @@
+# Existing tool: Laurel (https://github.com/threathunters-io/laurel): parses audit records, not adopted yet; planned with the next experiment (R9 audit 2026-12-03).
 """Check the attempts layer against the mechanism layer of one run: python3 -I attempts.py <run>-out
 
 For every protected cell, the audit slice of its row should hold an attempt by uid 1000 on a protected path: refused

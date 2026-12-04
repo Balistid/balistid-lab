@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# Existing tool: mkosi qemu (https://github.com/systemd/mkosi): boots a kernel and a snapshot, but no no-network, TCG or raw output disk was confirmed (2026-12-04).
 # Boot the conformance image once: emulated CPU (no KVM needed), no network device, no shared folder, the root image
 # opened as a throwaway snapshot (every boot starts from the same bytes). The guest writes its observations as a tar
 # stream onto a fresh raw output disk <run>.out.img; the serial console goes to <run>.serial.log; the emulator's exit

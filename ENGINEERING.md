@@ -1,6 +1,6 @@
 # Engineering rules
 
-Binding for humans and agents. Rule IDs (1–10, V1–V10) are stable: results, ADRs and reviews cite them, the V
+Binding for humans and agents. Rule IDs (1–10, V1–V10, R9) are stable: results, ADRs and reviews cite them, the V
 rules always with their V; 9 and 10 were unnumbered until 2026-12-03. Where a rule links its mechanics ("how"), the linked text is part of the rule.
 
 ## 1. Definition of done
@@ -54,3 +54,9 @@ closed, and the pull request template is filled in honestly.
 |---|---|
 | 3 | No data from the maintainer's machine (user names, home paths, host names), no secrets; an API key is only ever read by the host proxy from outside the repo ([host_data.py](tools/host_data.py)). |
 | 5 | Downloaded or untrusted binaries run only inside the guest VM, never on the host. |
+
+## 7. New tools
+
+| # | Rule |
+|---|---|
+| R9 | Do not write a tool someone already maintains (taken from Balistid Blue). A new component needs an ADR naming the existing tool, why it is not enough and what building it changes ([template](adr/0000-template.md)); every source file under `tools/` and a harness says in its first 15 lines which tool it checked, or where it searched and found none ([existing_tool.py](tools/existing_tool.py)). |

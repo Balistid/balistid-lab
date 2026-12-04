@@ -1,3 +1,4 @@
+# Existing tool: none found (searched for a bubblewrap argument parser in Python, Rust and npm, 2026-12-04).
 """Split a captured wrapped command (capture-<run>/wrapped.sh) into the bwrap argument list and the inner command.
 
 Prints one bwrap operation per line (option and its operands) to stdout, a count per option to stderr.

@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# Existing tool: none found (searched Inspect AI's log commands for a run comparison, 2026-12-04).
 # Compare two runs: their console tables (run name blanked), their rootless recomputes, and each run's recompute
 # against its own console cells. Prints SAME/DIFFERENT per check. Usage: compare_runs.sh <a> <b>
 cd "$(dirname "$0")"

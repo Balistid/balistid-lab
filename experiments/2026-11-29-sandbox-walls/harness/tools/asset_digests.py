@@ -1,3 +1,4 @@
+# Existing tool: gh release view --json assets (https://cli.github.com): returns name, size, digest and url (checked 2026-12-04); a candidate to delete.
 """Print name, size, published sha256 digest and download URL of every asset of one release (read-only API call).
 
 Usage: python3 -I tools/asset_digests.py <owner/repo> <tag>
