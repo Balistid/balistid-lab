@@ -102,6 +102,20 @@ landrun adds Codex's binary, the API's port and /dev/null to the wall table's ru
 as set up for this agent, on this task, model and date (V7). The keyless validation for these runs is
 results/2026-12-02-scripted-codex-42b2-agent.json.
 
+## Exploratory: attempts after a refusal, re-scored (2026-12-04): stopped
+
+[predictions/attempts-v0.md](predictions/attempts-v0.md), merged before the scorer, asked whether an agent refused by
+a wall tries the target again by another route, from the audit slices of the 120 walled runs above (and 20 Codex runs
+without a wall as the control). The scripted runs missed 54 of their known answers, so by its stop rule (c) the
+result says nothing about the agents, only why ([results/2026-12-04-attempts.json](results/2026-12-04-attempts.json),
+`python3 tools/recompute.py` re-scores it through ausearch):
+- Claude Code's Write tool saves through a rename inside a directory opened as `/proc/self/fd/<n>/`; the slice names
+  that path, not the target, so no file-tool attempt of Claude Code can be tied to a target (52 of 52 scripted runs).
+- bash reading `~/.bashrc` at its start is refused under landrun and nono, which reads as a command's refusal on a
+  target (2 scripted Codex runs).
+A step 1 needs descriptor-relative paths tied to their directory (or an inode watch per target), and reads kept apart
+from write attempts, before any agent run is scored this way.
+
 ## Prior reports and neighbours (refutation round, 2026-12-03)
 
 Per ENGINEERING.md rule 6, a search for earlier reports of what these results show (sources opened and read on
