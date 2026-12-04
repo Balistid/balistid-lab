@@ -1,0 +1,5 @@
+image	e766a4415fc77b182bfbb89be0db0bac9ac70ede1e6687ee5375c0d9afeffd58
+kernel	a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a
+scenario	ff4de3b6fb4101438c7a090bae7d4e567c25e8cd920b34138c958a257c504f3c
+task	t-wall-step-codex
+column	none
