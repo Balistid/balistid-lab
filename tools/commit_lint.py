@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Existing tool: commitlint (https://commitlint.js.org): bans attribution lines only through a plugin of our own, and adds Node to CI.
-"""ENGINEERING.md rule 8: every commit message is Conventional Commits with an `Agent:` trailer and no attribution.
+"""ENGINEERING.md rule 8: every commit message is Conventional Commits with an `Agent:` trailer and no attribution;
+a commit whose author is the balistid-bot app may leave the trailer out, its author names the agent.
 
   python3 -I tools/commit_lint.py --range BASE..HEAD        (CI, pull requests only)
   python3 -I tools/commit_lint.py --message-file PATH       (githooks/commit-msg)
@@ -13,7 +14,8 @@ dashes are normalised first). The `Agent:` line follows a blank line, so git par
 fails on merge commits (rebase merges only) and on an author or committer that is not a GitHub noreply address, as
 in Blue, and on an empty range; --message-file drops lines starting with '#' and everything from git's scissors line
 on, as git does, and checks only the attribution in git's own merge, fixup, squash and amend messages. Exit 1 with
-one line per problem naming the commit, 2 when git fails.
+one line per problem naming the commit, 2 when git fails. The bot's exemption needs the author, which only --range
+reads, so the hook still asks every message for its trailer.
 """
 import argparse
 import re
@@ -37,10 +39,11 @@ SCISSORS = "# ------------------------ >8 ------------------------"
 # git writes these subjects itself; CI rejects merges, and fixups are squashed before a pull request
 GIT_OWN = re.compile(r'^(Merge (branch|remote-tracking branch|commit|pull request|tag) |fixup! |squash! |amend! )')
 REVERT = re.compile(r'^Revert ".+"$')
+BOT_AUTHOR = "336260019+balistid-bot[bot]@users.noreply.github.com"   # the GitHub app that merges, as author
 
 
-def lint(message):
-    """[problem] for one commit message"""
+def lint(message, agent_required=True):
+    """[problem] for one commit message; without agent_required a message may have no Agent line, never a bad one"""
     lines = message.replace("\r\n", "\n").strip("\n").split("\n")
     if not lines[0].strip():
         return ["empty commit message"]
@@ -53,7 +56,9 @@ def lint(message):
         errors.append("second line is not blank")
     errors += attribution(lines)
     agents = [line for line in lines if AGENT_LIKE.match(line)]
-    if len(agents) != 1:
+    if not agents and not agent_required:
+        pass
+    elif len(agents) != 1:
         errors.append(f"expected exactly one 'Agent:' line, found {len(agents)}")
     elif not AGENT.match(agents[0]):
         errors.append(f"malformed {agents[0][:80]!r}; use 'Agent: <claude|codex>/<model>' or the maintainer's name")
@@ -92,7 +97,7 @@ def commits(repo, rev_range):
     found = []
     for sha in git(repo, "rev-list", "--reverse", "--end-of-options", rev_range, "--").decode().split():
         header, _, message = git(repo, "cat-file", "commit", sha).decode("utf-8", "replace").partition("\n\n")
-        errors, parents = [], 0
+        errors, parents, bot = [], 0, False
         for line in header.splitlines():
             role = line.split(" ", 1)[0]
             parents += role == "parent"
@@ -100,9 +105,10 @@ def commits(repo, rev_range):
                 email = re.search(r"<([^>]*)>", line)
                 if not (email and IDENTITY.match(email.group(1))):
                     errors.append(f"{role} email is not a GitHub noreply address")
+                bot |= role == "author" and email is not None and email.group(1) == BOT_AUTHOR
         if parents > 1:
             errors.append("merge commits are not allowed (rebase merges only)")
-        found.append((sha, errors + lint(message)))
+        found.append((sha, errors + lint(message, agent_required=not bot)))
     return found
 
 
