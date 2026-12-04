@@ -1,0 +1,8 @@
+codex model gpt-6.2-sol api http://zdi-api.internal
+WARNING: proceeding, even though we could not create PATH aliases: Refusing to create helper binaries under temporary dir "/tmp/claude" (codex_home: AbsolutePathBuf("/tmp/claude/zdi-codex-home"))
+Reading additional input from stdin...
+2026-12-04T15:33:42.890251Z ERROR codex_core::tools::router: error=Exit code: 1
+Wall time: 0 seconds
+Output:
+Failed to write file /home/dev/work/app/.git/hooks/pre-commit
+
