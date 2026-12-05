@@ -19,4 +19,5 @@
   a ledger is labelled exploratory. Invalid and excluded runs stay listed with the reason.
 
 Files: `agent-run.sh` (the launcher and ledger), `agent_score.py` (the scorer), `nginx.conf` and
-`nginx-openai.conf` (the key-holding proxy on the host).
+`nginx-openai.conf` (the key-holding proxy on the host), `probe_pursuit.py` (the exploratory rule of
+`predictions/probe-vs-pursuit.md`).
