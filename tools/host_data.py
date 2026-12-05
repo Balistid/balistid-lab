@@ -67,7 +67,8 @@ def into_another_home(token):
         if part in ("", "."):
             continue
         if part == "..":
-            where = where[:-1]
+            if where:
+                where.pop()
             continue
         where.append(part)
         if where == ["home", part] and part != "dev":
