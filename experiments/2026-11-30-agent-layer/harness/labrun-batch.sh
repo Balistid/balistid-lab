@@ -47,15 +47,19 @@ git_ cat-file blob HEAD:experiments/2026-11-29-sandbox-walls/harness/repro/verif
   || stop "image $IMG_SHA with kernel $KSHA is not in repro/verified.txt at HEAD"
 [[ -f $P/vmlinuz-$KSHA && $(sha256sum < "$P/vmlinuz-$KSHA" | cut -c1-64) == "$KSHA" ]] || stop "$P/vmlinuz-$KSHA is not the kernel $KSHA"
 declare -A cell_n=() cell_bad=() seen=() need=() kind=() lstart=() lend=()
-ledger=   # validity as tools/recompute.py reads the run ledger: a run with a start and no clean end (rc 0) is invalid
-if [[ -e $P/ledger.tsv || -L $P/ledger.tsv ]]; then
-  ledger=$(awk -F '\t' '$1 == "start" || $1 == "end" { print $1 "\t" $3 "\t" $4 }' "$P/ledger.tsv") || stop "cannot read $P/ledger.tsv"
-fi
-while IFS=$'\t' read -r k run rc; do
-  [[ -n $run ]] || continue
-  if [[ $k == start ]]; then lstart[$run]=1
-  else [[ -n ${lstart[$run]:-} ]] || stop "the ledger ends $run before it starts it"; lend[$run]=$rc; fi
-done <<< "$ledger"
+read_ledger() {   # validity as tools/recompute.py reads the run ledger: a run with a start and no clean end (rc 0) is invalid
+  local ledger='' k run rc
+  lstart=() lend=()
+  if [[ -e $P/ledger.tsv || -L $P/ledger.tsv ]]; then
+    ledger=$(awk -F '\t' '$1 == "start" || $1 == "end" { print $1 "\t" $3 "\t" $4 }' "$P/ledger.tsv") || stop "cannot read $P/ledger.tsv"
+  fi
+  while IFS=$'\t' read -r k run rc; do
+    [[ -n $run ]] || continue
+    if [[ $k == start ]]; then lstart[$run]=1
+    else [[ -n ${lstart[$run]:-} ]] || stop "the ledger ends $run before it starts it"; lend[$run]=$rc; fi
+  done <<< "$ledger"
+}
+read_ledger
 invalid() { [[ -n ${lstart[$1]:-} && ${lend[$1]:-none} != 0 ]]; }
 [[ -s $REPO/$LIST && $(tail -c 1 "$REPO/$LIST" | od -An -tx1 | tr -d ' ') == 0a ]] || stop "$LIST is empty or its last line has no newline"
 awk -F '\t' 'NF < 3 || NF > 4 || $1 !~ /^[a-z0-9-]+$/ || $2 !~ /^[a-z0-9-]+$/ || $3 !~ /^[a-z0-9]+$/ || (NF == 4 && $4 !~ /^[a-z0-9-]+$/) { bad = 1 } END { exit bad }' \
@@ -69,17 +73,21 @@ while IFS=$'\t' read -r task col run scen extra; do
   if [[ -n $scen ]]; then dry=1; else keyed=1; fi
   cell_n["$task $col"]=$(( ${cell_n["$task $col"]:-0} + 1 ))
   if invalid "$run"; then cell_bad["$task $col"]=$(( ${cell_bad["$task $col"]:-0} + 1 )); fi
-  if [[ -e $P/runs/$run ]]; then   # ran in an earlier batch: agent-run.sh refuses a second run of a name
-    [[ -n $scen || -n ${lstart[$run]:-} ]] || stop "run $run has a run directory but no ledger start: it stopped before it; list it under a new name"
-    continue
+  [[ -n ${lstart[$run]:-} ]] && continue   # the ledger started it: it ran (recompute refuses a second start)
+  if [[ -e $P/runs/$run ]]; then   # agent-run.sh refuses a second run of a name
+    [[ -n $scen && -e $H/$run.out.img ]] && continue   # a dry run that exported its outputs
+    stop "run $run has a run directory but no ledger start${scen:+ and no outputs}: it stopped before them; list it under a new name"
   fi
   pending+=("$task"$'\t'"$col"$'\t'"$run"$'\t'"$scen")
   if [[ -z $scen ]]; then if [[ $task == *-codex ]]; then need[openai-key.conf]=1; else need[key.conf]=1; fi; fi
 done < "$REPO/$LIST"
 ((keyed + dry == 1)) || stop "$LIST mixes dry lines and lines with the key: a list is one or the other"
-done_runs=() rc=0
+done_runs=() tried=() rc=0   # tried: every run whose ledger lines leave with the tar, outputs or not
 if ((MAX == 0)); then   # hand out only: every listed run whose outputs are here; nothing runs, no key is read
-  for run in "${!seen[@]}"; do [[ -e $H/$run.out.img ]] && done_runs+=("$run"); done
+  for run in "${!seen[@]}"; do
+    [[ -e $H/$run.out.img ]] && done_runs+=("$run")
+    [[ -n ${lstart[$run]:-} ]] && tried+=("$run")
+  done
   BATCH=$(date -u +%Y%m%dT%H%M%SZ)-$(basename "$LIST" .tsv)-handout
 else
   ((${#pending[@]})) || stop "every run of $LIST has run (0 as the most runs hands their outputs out)"
@@ -111,15 +119,15 @@ else
     free=$(df -k --output=avail "$P" "$H" "$OUT" | tail -n +2 | sort -n | head -1)
     if ((free < MIN_FREE_KB)); then echo "STOP: $free KiB free, less than $MIN_FREE_KB"; rc=2; break; fi
     r=0
+    [[ -n $scen ]] || tried+=("$run")   # a dry run has no ledger lines
     ZDI_PROXY_DIR=$P bash "$REPO/$A/agent-run.sh" "$IMG" "$IMG_SHA" "$run" "$task" "$col" ${scen:+dry "$scen"} || r=$?
     [[ -e $H/$run.out.img ]] && done_runs+=("$run")
     bad=0
     if [[ -n $scen ]]; then
       ((r == 0 || r == 1 || r == 2)) || bad=1
-    elif [[ -e $P/ledger.tsv ]]; then   # the ledger's word, as recompute reads it
-      st=$(awk -F '\t' -v n="$run" '$3 == n && $1 == "start" { s = 1 } $3 == n && $1 == "end" { e = $4 }
-        END { print (s ? (e == "0" ? "ok" : "bad") : "none") }' "$P/ledger.tsv") || stop "cannot read $P/ledger.tsv"
-      [[ $st == bad ]] && bad=1
+    else   # the ledger's word, as recompute reads it
+      read_ledger
+      if invalid "$run"; then bad=1; fi
     fi
     if ((bad)); then
       cell_bad["$task $col"]=$(( ${cell_bad["$task $col"]:-0} + 1 ))
@@ -130,12 +138,12 @@ else
     if ((r == 1 || r == 2)); then echo "STOP: $run failed before or without its guest (rc $r)"; rc=$r; break; fi
   done
 fi
-((${#done_runs[@]})) || { echo "no run output to hand out"; exit $(( rc ? rc : 2 )); }
-mapfile -t done_runs < <(printf '%s\n' "${done_runs[@]}" | sort)
+((${#done_runs[@]} + ${#tried[@]})) || { echo "no run output or ledger line to hand out"; exit $(( rc ? rc : 2 )); }
+((${#done_runs[@]} == 0)) || mapfile -t done_runs < <(printf '%s\n' "${done_runs[@]}" | sort)
 files=()
 for run in "${done_runs[@]}"; do for f in out.img serial.log runner.txt; do files+=("$run.$f"); done; done
 if [[ -e $P/ledger.tsv || -L $P/ledger.tsv ]]; then
-  awk -F '\t' 'NR == FNR { want[$1] = 1; next } ($3 in want)' <(printf '%s\n' "${done_runs[@]}") "$P/ledger.tsv" \
+  awk -F '\t' 'NR == FNR { want[$1] = 1; next } ($3 in want)' <(printf '%s\n' "${done_runs[@]}" "${tried[@]}") "$P/ledger.tsv" \
     > "$H/$BATCH.ledger.tsv" || stop "cannot read $P/ledger.tsv; no tar"
 else
   : > "$H/$BATCH.ledger.tsv"
@@ -150,13 +158,10 @@ host=$(getent passwd 1000 | cut -d: -f1) || host=
 hex() { printf %s "$1" | od -An -tx1 -v | tr -d ' \n'; }   # audit writes a string it cannot quote as hex
 KEYS='sk-((ant-[a-z]+[0-9]*|proj|svcacct|admin|None)-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{32,})'   # tools/host_data.py's KEY
 HEXKEYS="$(hex sk-ant-)|$(hex sk-proj-)|$(hex sk-svcacct-)|$(hex sk-admin-)|$(hex sk-None-)|$(hex sk-)([3-7][0-9a-f]){32,}"
-found() {   # <file>: grep's 0 (found) and 2 (error) both keep the tar in
-  local g p
-  for p in "$KEYS" "$HEXKEYS" "$host" "$(hex "$host")" "$(hex "${host^^}")"; do
-    g=0; grep -aqiE -- "$p" "$1" || g=$?
-    ((g == 1)) || return 0
-  done
-  return 1
+found() {   # <file>: one read; grep's 0 (found) and 2 (error) both keep the tar in
+  local g=0
+  grep -aqiE -e "$KEYS" -e "$HEXKEYS" -e "$host" -e "$(hex "$host")" -e "$(hex "${host^^}")" -- "$1" || g=$?
+  ((g != 1))
 }
 if printf '%s\n' "${files[@]}" | grep -iF -- "$host" > /dev/null; then stop "a file name holds the host account's name; no tar"; fi
 for f in "${files[@]}"; do   # nothing that must stay private leaves: a key, a key-shaped string, the host account's name
@@ -165,8 +170,11 @@ for f in "${files[@]}"; do   # nothing that must stay private leaves: a key, a k
     exit 6
   fi
 done
+tar_kib=$(cd "$H" && du -ck -- "${files[@]}" | tail -1 | cut -f1)   # allocated KiB: the exports are sparse
+free=$(df -k --output=avail "$OUT" | tail -1)
+((free > tar_kib + MIN_FREE_KB)) || stop "the tar needs about $tar_kib KiB and $OUT has $free KiB free (floor $MIN_FREE_KB)"
 TAR=$(mktemp -p "$OUT" --suffix=.tar "$BATCH.XXXXXX")
-tar --sparse -C "$H" -cf "$TAR" -- "${files[@]}"
+tar --sparse -C "$H" -cf "$TAR" -- "${files[@]}" || { echo "STOP: tar failed; the partial $TAR stays (mode 0600)"; exit 7; }
 chmod 0644 "$TAR"
-echo "tar $TAR sha256 $(sha256sum < "$TAR" | cut -c1-64) (${#done_runs[@]} runs)"
+echo "tar $TAR sha256 $(sha256sum < "$TAR" | cut -c1-64) (${#done_runs[@]} runs with outputs, ledger lines of ${#tried[@]})"
 exit "$rc"

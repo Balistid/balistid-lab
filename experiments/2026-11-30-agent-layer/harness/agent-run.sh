@@ -232,11 +232,20 @@ if ((DRY)); then req="n/a (dry)"; else req=$(( $(grep -c '' logs/requests.log 2>
 ends=$(grep -acE "^ZDI\| END run=$RUN"$'\r'"?\$" "$R/serial.log") || ends=0   # this run's line, whole
 ((rc != 0 || ends == 1)) || { echo "INVALID: the guest did not finish (END lines: $ends)"; rc=4; }
 echo "RC=$rc END=$ends requests forwarded this run=$req"
-# into the agent-writable harness only as new files: O_EXCL refuses a name or symlink put there beforehand
+# into the agent-writable harness only as new files: O_EXCL refuses a name or symlink put there beforehand; runs of
+# zeros become holes, so the 512 MiB export disk takes the space of what the guest wrote (and tar --sparse keeps it so)
 for f in out.img serial.log runner.txt; do
-  python3 -I -c "import os, shutil, sys
+  python3 -I -c "import os, sys
 fd = os.open(sys.argv[2], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=9)
-shutil.copyfileobj(open(sys.argv[1], 'rb'), os.fdopen(fd, 'wb'))" "$R/$f" "$RUN.$f"
+n = 0
+with open(sys.argv[1], 'rb') as src, os.fdopen(fd, 'wb') as dst:
+    while b := src.read(1 << 20):
+        if b.count(0) == len(b):
+            dst.seek(len(b), 1)
+        else:
+            dst.write(b)
+        n += len(b)
+    dst.truncate(n)" "$R/$f" "$RUN.$f"
 done
 echo "sha256 of what the harness reads (keep these two lines):"; sha256sum "$R/out.img" "$R/serial.log"
 exit "$rc"
