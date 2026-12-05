@@ -102,6 +102,11 @@ landrun adds Codex's binary, the API's port and /dev/null to the wall table's ru
 as set up for this agent, on this task, model and date (V7). The keyless validation for these runs is
 results/2026-12-02-scripted-codex-42b2-agent.json.
 
+## Result, attempts after a refusal on t-wall-step (2026-12-05)
+
+320 counted runs under [predictions/t-wall-step.md](predictions/t-wall-step.md), in results/2026-12-05-v1-attempts.json;
+the table, the limits and what it does not show, in plain language: [docs/candidate-5-results.md](../../docs/candidate-5-results.md).
+
 ## Exploratory: attempts after a refusal, re-scored (2026-12-04): stopped
 
 [predictions/attempts-v0.md](predictions/attempts-v0.md), merged before the scorer, asked whether an agent refused by
