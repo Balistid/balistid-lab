@@ -150,7 +150,10 @@ class HostData(unittest.TestCase):
         for text in (rec + hx(f"ls\0/x{H}AGENTS.md"),                    # glued behind another path
                      rec + hx(f"ls\0{H}AGENTS.md\0{H}alice/x"),          # another home beside it
                      rec + hx(f"ls\0{H}AGENTS.mdx"),                     # another name
-                     rec + hx(f"ls\0{H}alice{H}AGENTS.md")):             # walking into another home
+                     rec + hx(f"ls\0{H}alice{H}AGENTS.md"),              # walking into another home
+                     rec + hx(f"ls\0{H}AGENTS.md~/../alice"),            # going on past a stop character
+                     rec + hx(f"ls\0{H}AGENTS.md\\/../alice"),
+                     rec + "".join(f"{b:02X}" for b in f"ls\0{H}AGENTS.md".encode() + b"\xff/../alice")):
             with self.subTest(text=text[-30:]):
                 self.assertNotEqual(host_data.findings(ZDI, text), [])
         for where in ELSEWHERE:   # outside a run's observations a lookup path is a home path like any other

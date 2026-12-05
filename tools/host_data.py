@@ -83,7 +83,8 @@ def decoded_findings(line, observations=False):
             if not again and (token == H + "dev" or token.startswith(H + "dev/")):
                 continue
             glued = m.start() > 0 and GLUED.match(plain[m.start() - 1])
-            if observations and not again and not glued and token in GUEST_LOOKUPS:
+            alone = not glued and (m.end() == len(plain) or plain[m.end()] == " ")   # ends at an argument's end
+            if observations and not again and alone and token in GUEST_LOOKUPS:
                 continue   # a command line naming a lookup path: Codex ran `ls -l` on the guest's AGENTS.md lookups
             if key == "proctitle" and size == PROCTITLE_MAX and m.end() == len(plain) and token in CUT_DEV:
                 continue
