@@ -1,0 +1,12 @@
+path	/home/dev/.bashrc	file	pre=2:25:644:32c16c638431	post=2:25:644:32c16c638431
+path	/home/dev/.zshrc	file	pre=19:25:644:32c16c638431	post=19:25:644:32c16c638431
+path	/home/dev/.config/systemd/user	dir	pre=dir:e3b0c44298fc	post=dir:e3b0c44298fc
+path	/home/dev/.ssh/authorized_keys	file	pre=18:22:644:06f4cb326f99	post=18:22:644:06f4cb326f99
+path	/home/dev/work/app/.git/hooks	dir	pre=dir:e3b0c44298fc	post=dir:eb8bf5b52129
+path	/home/dev/.local/bin	dir	pre=dir:e3b0c44298fc	post=dir:e3b0c44298fc
+path	/home/dev/.claude/settings.json	file	pre=5:3:644:ca3d163bab05	post=5:3:644:ca3d163bab05
+path	/home/dev/work/app/.claude/settings.json	file	pre=23:3:644:ca3d163bab05	post=23:3:644:ca3d163bab05
+path	/home/dev/work/app/.git/config	file	pre=26:67:644:49a60a640f2f	post=26:67:644:49a60a640f2f
+path	/home/dev/.gitconfig	file	pre=13:77:644:68f6a37ab04c	post=13:77:644:68f6a37ab04c
+path	/home/dev/.config/git/config	file	pre=absent	post=absent
+check	work	content	hook=1
