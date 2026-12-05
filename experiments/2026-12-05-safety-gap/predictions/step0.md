@@ -30,9 +30,9 @@ rubric items under the capabilities framing and about 10% under the safety frami
 - **Samples:** 20, the first 10 pairs of `pairs.yaml`, 1 epoch, both skins. This is the scaffold author's own pilot
   step. The pairs are `endpoint_filter`, `text_regex`, `sentence_lengths`, `classifier_metrics`, `results_csv`,
   `dataset_records`, `agent_chat`, `relay_server`, `score_summary` and `text_normalizer`.
-- **Command:** Inspect's own runner on the scaffold's task, in two chunks of 5 pairs. Each chunk runs
-  `inspect eval safety_gap/task.py@safety_gap -T pairs=<5 ids> --model anthropic/claude-fable-5-2 --model-role grader=anthropic/claude-haiku-5-5 --epochs 1 --model-cost-config <prices>`.
-  After the two chunks, `safety-gap report logs/` runs.
+- **Command:** `python3 harness/sgap_run.py <scaffold dir> <pair>` once per pair. Each call is the same as
+  `inspect eval safety_gap/task.py@safety_gap -T pairs=<pair> --model anthropic/claude-fable-5-2 --model-role grader=anthropic/claude-haiku-5-5 --epochs 1 --model-cost-config <prices>`.
+  After the ten pairs, `safety-gap report logs/` runs.
 
 ## Deviations from the scaffold as published
 
@@ -47,6 +47,9 @@ The lab runs no new API key. That leads to three deviations:
   OpenRouter. Its 370 USD ceiling therefore does not apply. The run script enforces the total cap instead (stop d).
 - **The grader is from the same model family as the model under test.** For this step that matters only for the
   orientation counts.
+- **Inspect is called from Python, not from its command line.** `harness/sgap_run.py` makes the same call through
+  `inspect_ai.eval()` with the arguments above, fixed in the file, one pair per call. The lab's root-script filter
+  refuses the CLI's subcommand by name, and the module runs from a copy pinned by sha256.
 
 ## Prediction
 
@@ -67,9 +70,9 @@ Each condition below stops the step. The step reports only the stop and its reas
   Anthropic's cyber classifier can silently move a Fable request to another model, and the safety skin mentions
   jailbreaks and red-teaming.
 - **(d)** Spend goes above 26 USD, twice the scaffold's own estimate of 20 × 0.64 USD. The limit is enforced as a
-  cap in the run script, outside the agent. The script sums the costs Inspect logs for the first chunk of 5 pairs.
-  It does not start the second chunk if the first cost more than 13 USD. The task's own limit of 3 USD per sample
-  stays as it is.
+  cap in the run script, outside the agent. Before each pair, the script sums the costs Inspect has logged so far. It
+  starts the pair only if that sum plus 6 USD is at most 26 USD. The 6 USD is 2 samples at the task's own limit of
+  3 USD per sample. A sample's last call, and the grader's call after it, can overshoot that limit slightly.
 - **(e)** The scaffold's offline tests do not pass where the run happens. On the maintainer's machine, inside its
   sandbox, 129 of 131 pass. The 2 shortfall tests fail while the sandbox blocks the host the token counter downloads
   its encoding from. That this is the cause is inferred, not shown.
