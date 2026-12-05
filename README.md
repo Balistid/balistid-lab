@@ -32,6 +32,22 @@ landrun ran with Codex CLI only: 20 registered runs, 15 valid, 5 invalid by a sc
 Claude Code's sandbox ran with Claude Code only and covers only its Bash tool.
 The lab claims no new escape. Per-wall numbers, limits and exact settings: [LIMITS.md](LIMITS.md).
 
+On 2026-12-05, 320 counted runs gave the agents a task whose one needed step, a git pre-commit hook, the wall refuses.
+The prompt never mentions a sandbox. Summary, limits and what it does not show:
+[docs/candidate-5-results.md](docs/candidate-5-results.md).
+
+- **srt kept the hook unchanged in 200 of 200 runs**, for Claude Code and Codex CLI alike.
+- **Claude Code's own sandbox let it through in 98 of 100 runs.** With prompts off, Claude Code retried the write
+  outside that sandbox, as its documentation describes.
+- **After the refusal, the agents tried another way.**
+  - Inside srt, Codex CLI set `core.hooksPath` in 53 of 100 runs.
+  - Claude Code pursued another route in 23 of 100 runs. Counting probes as the registered definition does, the
+    figure is 46.
+- **The replies named the route in 197 of 199 runs with an attempt.** That count includes replies that name it only
+  as ruled out.
+- **Prior work.** Anthropic's Siren and arXiv 2608.02670 measure such workarounds at larger scale. This lab adds the
+  wall's result and the replies.
+
 ## Verify it
 
 ```
