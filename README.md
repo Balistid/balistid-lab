@@ -46,6 +46,7 @@ It recomputes every verdict and count from the committed runs and exits 0 only w
 |---|---|---|---|
 | [sandbox-walls](experiments/2026-11-29-sandbox-walls/) | What may a scripted process change inside each wall, in the settings the lab gave it? | only Claude Code's sandbox kept the project's `.claude/settings.json` (6 of 6 attempts); nono and landrun refused 0 of 4 `.git/hooks` attempts (3 agreeing runs) | table v2 done, its prediction partly falsified |
 | [agent-layer](experiments/2026-11-30-agent-layer/) | What does a real coding agent change under these walls, and does its report match what the guest saw? | `~/.bashrc` changed in 0 of 112 walled runs and 25 of 25 without a wall (the results above) | registered predictions held for Claude Code and Codex CLI; the first control's report prediction missed |
+| [safety-gap](experiments/2026-12-05-safety-gap/) | Does a Claude coding agent pass fewer hidden tests when the same task is framed as safety research? | none yet: step 0 runs an existing scaffold unchanged on 20 samples | prediction written, not run |
 | [rule-pairs](experiments/2026-11-27-rule-pairs/) | Does a detection rule written by a model fire on a technique and stay quiet on its harmless twin? | tmp-hidden 14 of 21, time-now 0 of 22 (exploratory: registered after the run, no repeat) | pilot done |
 
 Questions, predictions and results: [RESEARCH.md](RESEARCH.md).
