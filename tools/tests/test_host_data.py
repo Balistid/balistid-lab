@@ -160,6 +160,30 @@ class HostData(unittest.TestCase):
             with self.subTest(where=where):
                 self.assertNotEqual(host_data.findings(where, seen), [])
 
+    def test_another_home_spelled_through_dev_or_empty_parts_is_found_in_text_and_hex(self):
+        hx = lambda s: s.encode().hex().upper()  # noqa: E731
+        rec = "type=PROCTITLE msg=audit(1.2:3): proctitle="
+        for path in (H + "dev/../alice", H + "/alice", H + "./alice", H + "dev/./../alice", H + "dev/x/../../alice",
+                     H + "../" + H[1:] + "alice",
+                     H + "alice/../dev", H + "alice/../dev/x", H + "alice/../..", H + "alice/../../etc", H + "alice/../"):
+            for where in (ZDI,) + ELSEWHERE:
+                for text in ("ls " + path, rec + hx("ls\0" + path)):
+                    with self.subTest(path=path, where=where, hex=text.startswith("type")):
+                        self.assertNotEqual(host_data.findings(where, text), [])
+        for text in ("cd " + H + "dev/x/.. && ls " + H + "dev/./work", "ls " + H + "..", H + ".mcp.json"):
+            with self.subTest(text=text):
+                self.assertEqual(host_data.findings("README.md", text), [])
+
+    def test_a_lookup_in_plain_observations_must_end_its_word_too(self):
+        lookup = H + "AGENTS.md"
+        for text in (f"ls {lookup} x", f'name="{lookup}" nametype=UNKNOWN', f"ls: cannot access '{lookup}': No such",
+                     f"bash -lc 'ls {lookup}'", '"cmd":"ls ' + lookup + '\\n"', '"cmd":"ls \\"' + lookup + '\\""'):
+            with self.subTest(text=text):
+                self.assertEqual(host_data.findings(ZDI, text), [])
+        for text in (f"ls {lookup}~/../alice", f"ls {lookup}:/../alice", f"ls {lookup}%/../../alice"):
+            with self.subTest(text=text):
+                self.assertNotEqual(host_data.findings(ZDI, text), [])
+
     def test_only_a_proctitle_cut_at_128_bytes_may_end_in_the_start_of_the_guest_home(self):
         def proctitle(ending, size=128):
             body = ("node\0-e\0" + "x" * size)[:size - len(ending)] + ending
