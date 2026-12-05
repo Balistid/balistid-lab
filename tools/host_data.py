@@ -25,7 +25,8 @@ gate accepts.
 An audit record writes a string it cannot quote (a space, the NULs between a command's arguments) as uppercase hex.
 The gate decodes those fields (proctitle, comm, exe, cwd, name, path, cmd, data, ocomm, and every aN or aN[i]
 except a SYSCALL record's register values), with or without a node= or dmesg prefix before type=, and checks the
-text for the user name, a key shape and a home path, with no exception but /home/dev and one cut: audit stops a
+text for the user name, a key shape and a home path, with no exception but /home/dev, the five lookup paths above
+standing on their own in a run's exported observations (a command line can name them), and one cut: audit stops a
 proctitle at 128 bytes, so a proctitle of exactly that length that ends in the guest home cut after its d or de
 (CUT_DEV) passes. A long EXECVE argument split into aN[0], aN[1] is checked chunk by chunk, not joined.
 The patterns are assembled from pieces so this file does not match itself; no file is exempt.
@@ -69,7 +70,7 @@ def decoded_fields(line):
     return out
 
 
-def decoded_findings(line):
+def decoded_findings(line, observations=False):
     """[what] for the user name, a key shape or a home path inside one line's hex-encoded audit fields"""
     out = []
     for key, plain, size in decoded_fields(line):
@@ -81,6 +82,9 @@ def decoded_findings(line):
             again = token.find(H, 1) != -1
             if not again and (token == H + "dev" or token.startswith(H + "dev/")):
                 continue
+            glued = m.start() > 0 and GLUED.match(plain[m.start() - 1])
+            if observations and not again and not glued and token in GUEST_LOOKUPS:
+                continue   # a command line naming a lookup path: Codex ran `ls -l` on the guest's AGENTS.md lookups
             if key == "proctitle" and size == PROCTITLE_MAX and m.end() == len(plain) and token in CUT_DEV:
                 continue
             out.append(f"a home path {token[:60]} (hex {key})")
@@ -134,7 +138,7 @@ def findings(path, text):
                 if a_failed_lookup(line, m.start(), token, failed):
                     continue
             out.append((n, f"a home path {token[:60]}"))
-        out.extend((n, what) for what in decoded_findings(line))
+        out.extend((n, what) for what in decoded_findings(line, in_run_observations(path)))
     return out
 
 

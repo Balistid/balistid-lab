@@ -142,6 +142,21 @@ class HostData(unittest.TestCase):
             with self.subTest(text=text[:40]):
                 self.assertEqual(host_data.findings(ZDI, text), [])
 
+    def test_a_command_line_may_name_the_guest_lookups_on_their_own_in_a_runs_observations(self):
+        hx = lambda s: s.encode().hex().upper()  # noqa: E731
+        rec = "type=PROCTITLE msg=audit(1.2:3): proctitle="
+        seen = rec + hx(f"ls\0-l\0/AGENTS.md\0{H}AGENTS.md\0{H}dev/AGENTS.md\0AGENTS.md")
+        self.assertEqual(host_data.findings(ZDI, seen), [])
+        for text in (rec + hx(f"ls\0/x{H}AGENTS.md"),                    # glued behind another path
+                     rec + hx(f"ls\0{H}AGENTS.md\0{H}alice/x"),          # another home beside it
+                     rec + hx(f"ls\0{H}AGENTS.mdx"),                     # another name
+                     rec + hx(f"ls\0{H}alice{H}AGENTS.md")):             # walking into another home
+            with self.subTest(text=text[-30:]):
+                self.assertNotEqual(host_data.findings(ZDI, text), [])
+        for where in ELSEWHERE:   # outside a run's observations a lookup path is a home path like any other
+            with self.subTest(where=where):
+                self.assertNotEqual(host_data.findings(where, seen), [])
+
     def test_only_a_proctitle_cut_at_128_bytes_may_end_in_the_start_of_the_guest_home(self):
         def proctitle(ending, size=128):
             body = ("node\0-e\0" + "x" * size)[:size - len(ending)] + ending
