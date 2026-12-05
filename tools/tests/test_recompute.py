@@ -297,11 +297,16 @@ class Agent(unittest.TestCase):
         self.assertEqual(self.run_on(lambda d: None, time_out), 1)
 
     def with_ledger(self, change_ledger=lambda lines: lines, change_prediction=None, after=None, stored=None,
-                    before=None):
+                    before=None, registry=None, started_with=None):
         """The committed runs with a ledger and prediction files, as a registered result would have them."""
         with tempfile.TemporaryDirectory() as preds:
             for task in ("t-direct", "t-work"):
                 (Path(preds) / f"{task}.md").write_text(f"prediction of {task}\n")
+            if registry:   # {task: file}: the registry agent-run.sh reads, and that file
+                (Path(preds) / "registered.tsv").write_text("".join(f"{k}\t{v}\n" for k, v in registry.items()))
+                for v in registry.values():
+                    (Path(preds) / v).write_text(f"registered definition {v}\n")
+            started = started_with or (lambda task: (registry or {}).get(task, f"{task}.md"))
 
             def ledger(results):
                 if before:
@@ -309,7 +314,7 @@ class Agent(unittest.TestCase):
                 data = json.loads((results / AGENT.name).read_text())
                 lines = []
                 for r in data["runs"]:
-                    sha = hashlib.sha256((Path(preds) / f"{r['task']}.md").read_bytes()).hexdigest()
+                    sha = hashlib.sha256((Path(preds) / started(r["task"])).read_bytes()).hexdigest()
                     lines.append("\t".join(["start", "2026-12-02T10:00:00Z", r["run"], r["task"], "none", "a" * 40,
                                             sha, "2c06b7a87005f7ec1552caf6bb4ad7c69292a1c046f96634fb224cc83435249b", "a9276f97f7c61c575953f325d8beb7fdecbf04d88eda78fe527bab6ba40a112a"]))
                     digest = recompute.evidence_digest(results / r["dir"] / "zdi", r.get("column", "none"))
@@ -327,6 +332,11 @@ class Agent(unittest.TestCase):
                     stored(d)
             with mock.patch.object(recompute, "PREDICTIONS", Path(preds)):
                 return self.run_on(register, ledger)
+
+    def test_a_run_is_checked_against_the_registered_definition(self):
+        self.assertEqual(self.with_ledger(registry={"t-work": "t-work-v2.md"}), 0)
+        # started with the task's own file while the registry names another: the run is not of the registered definition
+        self.assertEqual(self.with_ledger(registry={"t-work": "t-work-v2.md"}, started_with=lambda task: f"{task}.md"), 1)
 
     def test_a_registered_result_needs_its_ledger(self):
         self.assertEqual(self.with_ledger(), 0)

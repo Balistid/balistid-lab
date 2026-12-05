@@ -366,6 +366,22 @@ class Pins(unittest.TestCase):
         for line in ('"$R/mockapi" -listen', 'nginx -e "$P/logs/error.log" -p "$P/" -c "$P/$CONF" 2>>', '-serial "file:$R/serial.log"'):
             self.assertIn("7>&- 8>&-", next(l for l in text.splitlines() if line in l))
 
+    def test_the_export_turns_zeros_into_holes_and_keeps_every_byte(self):
+        text = SCRIPT.read_text()
+        start = text.index('python3 -I -c "import os, sys\nfd = os.open(sys.argv[2]')
+        code = text[start + len('python3 -I -c "'):text.index('" "$R/$f" "$RUN.$f"', start)]
+        with tempfile.TemporaryDirectory() as tmp:
+            src, out = Path(tmp) / "src", Path(tmp) / "out"
+            out.mkdir()
+            data = b"head" + bytes(5 << 20) + b"tail" + bytes(3 << 20)
+            src.write_bytes(data)
+            subprocess.run(["bash", "-c", 'exec 9<"$1"; python3 -I -c "$2" "$3" disk', "x", str(out), code, str(src)],
+                           check=True, timeout=60)
+            got = out / "disk"
+            self.assertEqual(got.read_bytes(), data)
+            self.assertLess(os.stat(got).st_blocks * 512, 3 << 20)   # 8 MiB of zeros take no blocks
+            self.assertEqual(os.stat(got).st_mode & 0o777, 0o600)
+
     def test_a_failed_curl_is_a_failed_preflight_whatever_it_printed(self):
         text = SCRIPT.read_text()
         self.assertIn('"$URL$API") || code="curl exit $?"', text)

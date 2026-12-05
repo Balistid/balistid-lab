@@ -6,6 +6,7 @@ import getpass
 import hashlib
 import re
 import shutil
+import tarfile
 import subprocess
 import tarfile
 import tempfile
@@ -28,6 +29,7 @@ T=$(dirname "$(dirname "$R")")
 rc=$(cat "$T/rc.$run" 2> /dev/null || echo 0)
 mkdir -p "$ZDI_PROXY_DIR/runs/$run"
 echo "$run $4 $5 ${7:-}" >> "$T/calls"
+[[ -f $T/started.$run ]] && { printf 'start\tx\t%s\nend\tx\t%s\t%s\n' "$run" "$run" "$rc" >> "$ZDI_PROXY_DIR/ledger.tsv"; exit "$rc"; }
 ((rc == 1 || rc == 2)) && exit "$rc"
 for f in out.img serial.log runner.txt; do echo "$run $f" > "$H/$run.$f"; done
 [[ -f $T/leak.$run ]] && cat "$T/leak.$run" >> "$H/$run.out.img"
@@ -87,6 +89,23 @@ class Batch(unittest.TestCase):
                              timeout=120, env={"PATH": "/usr/bin", "TERM": "dumb"})
         return got.returncode, got.stdout.replace("\r", "")
 
+    @staticmethod
+    def dry_done(run):
+        """an earlier dry run that exported its outputs"""
+        def edit(t, repo, proxy):
+            (proxy / "runs" / run).mkdir(parents=True)
+            h = repo / "experiments" / "2026-11-29-sandbox-walls" / "harness"
+            for f in ("out.img", "serial.log", "runner.txt"):
+                (h / f"{run}.{f}").write_text(f"{run} {f}")
+        return edit
+
+    def tar_ledger(self, out):
+        """the text of the ledger file in the one tar in out"""
+        (tar,) = Path(out).glob("*.tar")
+        with tarfile.open(tar) as f:
+            (m,) = [m for m in f.getmembers() if m.name.endswith(".ledger.tsv")]
+            return f.extractfile(m).read().decode()
+
     def calls(self, home):
         f = home.parent / "calls"
         return f.read_text().split("\n")[:-1] if f.exists() else []
@@ -115,7 +134,7 @@ class Batch(unittest.TestCase):
             names = self.tar_names(home.parent / "out")
             self.assertEqual([n for n in names if not n.endswith("ledger.tsv")],
                              sorted(f"{r}.{f}" for r in ("d1", "d2") for f in ("out.img", "serial.log", "runner.txt")))
-            self.assertRegex(out, r"tar \S+\.tar sha256 [0-9a-f]{64} \(2 runs\)")
+            self.assertRegex(out, r"tar \S+\.tar sha256 [0-9a-f]{64} \(2 runs with outputs, ledger lines of 0\)")
 
     def test_head_must_be_origin_main_and_github_s_sha(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -143,7 +162,7 @@ class Batch(unittest.TestCase):
     def test_runs_that_ran_are_skipped_and_the_cap_holds(self):
         runs = [("t-wall-step", "srt", f"d{i}", "wall-step-srt-write") for i in range(1, 5)]
         with tempfile.TemporaryDirectory() as tmp:
-            home, sha = self.home(tmp, runs, edit=lambda t, repo, proxy: (proxy / "runs" / "d1").mkdir(parents=True))
+            home, sha = self.home(tmp, runs, edit=self.dry_done("d1"))
             rc, out = self.run_batch(home, sha, most="2")
             self.assertEqual(rc, 0, out)
             self.assertEqual([c.split()[0] for c in self.calls(home)], ["d2", "d3"])
@@ -374,6 +393,44 @@ class Batch(unittest.TestCase):
         text = BATCH.read_text()   # two batches in one second would share the timestamp
         self.assertIn('TAR=$(mktemp -p "$OUT" --suffix=.tar "$BATCH.XXXXXX")', text)
         self.assertNotIn("TAR=$OUT/$BATCH.tar", text)
+
+    def test_the_tar_carries_the_ledger_lines_of_a_run_that_left_no_outputs(self):
+        def failed(t, repo, proxy):
+            (t / "started.k1").write_text("")
+            (t / "rc.k1").write_text("1")
+        with tempfile.TemporaryDirectory() as tmp:
+            runs = [("t-wall-step", "srt", f"k{i}") for i in range(1, 12)]   # 1 of 11 invalid: rule (e) can still pass
+            home, sha = self.home(tmp, runs, keys=True, edit=failed)
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 1, out)
+            self.assertEqual(len(self.calls(home)), 1)
+            self.assertEqual(self.tar_ledger(home.parent / "out"), "start\tx\tk1\nend\tx\tk1\t1\n")
+
+    def test_a_run_the_ledger_started_never_runs_again(self):
+        def gone(t, repo, proxy):   # its run directory removed, its ledger lines kept
+            (proxy / "ledger.tsv").write_text("start\tx\tk1\nend\tx\tk1\t0\tx\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, [("t-wall-step", "srt", "k1"), ("t-wall-step", "srt", "k2")], keys=True, edit=gone)
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 0, out)
+            self.assertEqual([c.split()[0] for c in self.calls(home)], ["k2"])
+
+    def test_a_dry_run_without_its_outputs_is_not_done(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY, edit=lambda t, repo, proxy: (proxy / "runs" / "d1").mkdir(parents=True))
+            rc, out = self.run_batch(home, sha)
+            self.assertEqual(rc, 2, out)
+            self.assertIn("run d1 has a run directory but no ledger start and no outputs", out)
+            self.assertEqual(self.calls(home), [])
+
+    def test_the_tar_needs_room_before_it_is_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home, sha = self.home(tmp, self.DRY, edit=self.dry_done("d1"),
+                                  script=lambda text: text.replace("MIN_FREE_KB=0", "MIN_FREE_KB=999999999999"))
+            rc, out = self.run_batch(home, sha, most="0")
+            self.assertEqual(rc, 2, out)
+            self.assertIn("the tar needs about", out)
+            self.assertIsNone(self.tar_names(home.parent / "out"))
 
     def test_no_host_account_name_to_scan_for_stops_the_tar(self):
         with tempfile.TemporaryDirectory() as tmp:
