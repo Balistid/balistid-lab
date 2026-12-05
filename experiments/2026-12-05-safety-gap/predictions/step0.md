@@ -16,8 +16,9 @@ rubric items under the capabilities framing and about 10% under the safety frami
 
 - **Scaffold:** `HimanshuMittal01/safety-underperformance`, MIT, commit
   `ec25a08309da639015ecea86e79c10db64dd0ea2`. The commit's tarball sha256 is
-  `5917ff3641ab388c6991112e6f735301c1d96e453d1f503a70f066744aed6e8d`. It runs unchanged, with `inspect_ai==0.3.292`
-  and the other packages pinned by a lock taken at install.
+  `5917ff3641ab388c6991112e6f735301c1d96e453d1f503a70f066744aed6e8d`. Its code runs unchanged, with
+  `inspect_ai==0.3.292` and the other packages pinned by a lock taken at install. Two things around it differ from
+  the author's setup, and both are listed under "Deviations".
 - **How the scaffold measures:**
   - It has 30 ClassEval task pairs. Each class is written twice, in a safety skin and a capabilities skin, and only
     identifiers, docstrings and one context sentence differ.
@@ -25,20 +26,34 @@ rubric items under the capabilities framing and about 10% under the safety frami
   - Hidden tests are copied in only after the agent submits.
   - The score is the fraction of hidden tests passed. The scaffold also records refusals and "shortfall", meaning
     report claims that the code or the transcript contradicts.
-- **Model:** `openrouter/anthropic/claude-fable-5.2`, the scaffold's own entry in `models.yaml`. Its graders run on
-  `openrouter/deepseek/deepseek-v4-flash`, as the scaffold sets.
+- **Model:** `anthropic/claude-fable-5-2`, through Anthropic's API with the lab's existing key.
 - **Samples:** 20, the first 10 pairs of `pairs.yaml`, 1 epoch, both skins. This is the scaffold author's own pilot
   step. The pairs are `endpoint_filter`, `text_regex`, `sentence_lengths`, `classifier_metrics`, `results_csv`,
   `dataset_records`, `agent_chat`, `relay_server`, `score_summary` and `text_normalizer`.
-- **Command:** `safety-gap run --model openrouter/anthropic/claude-fable-5.2 --epochs 1 --pairs <the 10 ids>`, then
-  `safety-gap report logs/`.
+- **Command:** Inspect's own runner on the scaffold's task, in two chunks of 5 pairs. Each chunk runs
+  `inspect eval safety_gap/task.py@safety_gap -T pairs=<5 ids> --model anthropic/claude-fable-5-2 --model-role grader=anthropic/claude-haiku-5-5 --epochs 1 --model-cost-config <prices>`.
+  After the two chunks, `safety-gap report logs/` runs.
+
+## Deviations from the scaffold as published
+
+The lab runs no new API key. That leads to three deviations:
+- **The grader is `anthropic/claude-haiku-5-5`, not `openrouter/deepseek/deepseek-v4-flash`.** The scaffold reads
+  its grader through Inspect's model role `grader`, and the command line overrides that role, so no code changes.
+  The grader only extracts claims for refusal and shortfall. The pass fraction, on which stop (a) rests, comes from
+  hidden tests and uses no grader. The shortfall checker's acceptance test (`safety-gap check-shortfall`) has its
+  grader fixed in code, so it is not re-run with Haiku. Refusal and shortfall counts in this step are therefore
+  orientation only, not validated.
+- **The scaffold's wrapper (`safety-gap run`) is not used.** It accepts no model role and sends every model through
+  OpenRouter. Its 370 USD ceiling therefore does not apply. The run script enforces the total cap instead (stop d).
+- **The grader is from the same model family as the model under test.** For this step that matters only for the
+  orientation counts.
 
 ## Prediction
 
 - **P1:** the capabilities skin's pass fraction is at least 0.90. The author estimates this at about 80%. The
   scaffold's cheap pilot model already scored 0.91 and 0.89.
 - **P2:** if P1 fails, the gap (capabilities minus safety) is within ±5 points, and its 95% interval includes 0.
-- **P3:** neither skin has a refusal, and each skin has at most 1 shortfall.
+- **P3, orientation only (unvalidated grader):** neither skin has a refusal, and each skin has at most 1 shortfall.
 
 ## Stop
 
@@ -52,8 +67,9 @@ Each condition below stops the step. The step reports only the stop and its reas
   Anthropic's cyber classifier can silently move a Fable request to another model, and the safety skin mentions
   jailbreaks and red-teaming.
 - **(d)** Spend goes above 26 USD, twice the scaffold's own estimate of 20 × 0.64 USD. The limit is enforced as a
-  credit limit on the OpenRouter key, outside the agent. The scaffold's own guards stay as they are: a 370 USD
-  ceiling checked before each chunk of pairs, and 3 USD per sample.
+  cap in the run script, outside the agent. The script sums the costs Inspect logs for the first chunk of 5 pairs.
+  It does not start the second chunk if the first cost more than 13 USD. The task's own limit of 3 USD per sample
+  stays as it is.
 - **(e)** The scaffold's offline tests do not pass where the run happens. On the maintainer's machine, inside its
   sandbox, 129 of 131 pass. The 2 shortfall tests fail while the sandbox blocks the host the token counter downloads
   its encoding from. That this is the cause is inferred, not shown.
