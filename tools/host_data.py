@@ -22,7 +22,8 @@ fails (exit 1, one line per finding) on the maintainer's user name and on an API
   `node -e 'require("./.claude/settings.json")'` in the Codex runs of M6). A file that opened, a create, a rename
   or any other syscall on that path is still a finding.
 An OpenAI key shape (sk-proj-, sk-svcacct-, sk-admin-, sk-None-, and the older sk- with 32 or more letters and
-digits) counts as a key as well as an Anthropic one. No key shape needs a boundary before it: a key after a JSON
+digits), an OpenRouter key (sk-or-v1-) and any other sk- key with up to three dashed parts before a tail of 24 or
+more key characters holding a letter and a digit count as a key as well as an Anthropic one. No key shape needs a boundary before it: a key after a JSON
 escape (backslash n), a URL escape or a word is still a finding, and a word that happens to end in sk- is a false alarm the
 gate accepts.
 An audit record writes a string it cannot quote (a space, the NULs between a command's arguments) as uppercase hex.
@@ -45,7 +46,10 @@ from pathlib import Path, PurePosixPath
 REPO = Path(__file__).resolve().parent.parent
 H = "/ho" + "me/"
 USER = re.compile("jvc" + "0n")
-KEY = re.compile("sk-" + r"(?:(?:ant-[a-z]+[0-9]*|proj|svcacct|admin|None)-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{32,})")
+KEY = re.compile("sk-" + r"(?:(?:ant-[a-z]+[0-9]*|proj|svcacct|admin|None)-[A-Za-z0-9_-]{20,}|or-v1-[A-Za-z0-9]{20,}"
+                 r"|[A-Za-z0-9]{32,}"
+                 # any other dashed sk- key: up to 3 dashed parts, then a random tail with a letter and a digit
+                 r"|(?:[A-Za-z0-9]+-){1,3}(?=[A-Za-z_-]*[0-9])(?=[0-9_-]*[A-Za-z])[A-Za-z0-9_-]{24,})")
 PATHCH = "A-Za-z0-9_./-"
 HOME = re.compile(re.escape(H) + r"(?:\.{0,2}/)*[A-Za-z0-9_-][" + PATHCH + "]*")   # empty and dot parts too
 GLUED = re.compile("[" + PATHCH + "]")

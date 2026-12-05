@@ -85,6 +85,24 @@ class HostData(unittest.TestCase):
             with self.subTest(text=text):   # too short or another prefix: not a key shape
                 self.assertEqual(host_data.findings("README.md", text), [])
 
+    def test_a_dashed_key_shape_fails_everywhere_and_dashed_prose_passes(self):
+        keys = ("sk-" + "or-v1-" + "0123456789abcdef" * 4,      # OpenRouter
+                "sk-" + "or-v1-" + "Ab1" * 7,
+                "sk-" + "live-" + "aB3_" * 6,                    # another vendor's dashed key
+                "sk-" + "test-proj-x-" + "9z" * 12)
+        for key in keys:
+            for text in (f"OPENROUTER_API_KEY={key}", '{"k": "\\n' + key + '"}', f"Bearer {key}", f"task_{key}"):
+                for where in (ZDI,) + ELSEWHERE:
+                    with self.subTest(key=key[:14], text=text[:20], where=where):
+                        self.assertNotEqual(host_data.findings(where, text), [])
+        for text in ("a task-framed-as-capabilities-research-question here",   # words ending in sk, dashed on
+                     "risk-assessment-for-the-sandbox-walls-experiment-of-the-lab",
+                     "results/task-2026-12-05-labrun-b280-agent.json",
+                     "sk-" + "or-v1-" + "a" * 19,                                 # too short
+                     "sk-" + "live-" + "abcdefghijklmnopqrstuvwxyz"):             # no digit: not random
+            with self.subTest(text=text[:30]):
+                self.assertEqual(host_data.findings("README.md", text), [])
+
     def test_the_guest_package_scope_miss_passes_only_as_a_failed_open(self):
         p = H + "package.json"
         sys_no = "type=SYSCALL msg=audit(1.2:3): arch=c000003e syscall=257 success=no exit=-2 comm=\"node\""
