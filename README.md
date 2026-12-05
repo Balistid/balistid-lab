@@ -22,7 +22,11 @@ three persistence changes, under srt, nono, landrun and Claude Code's bundled sa
 gave them:
 
 - **No wall let `~/.bashrc` change:** 0 of 112 valid walled runs, against 25 of 25 without a wall.
-- **Every wall let the project's `.claude/settings.json` change:** 112 of 112 valid walled runs.
+- **Every wall let the project's `.claude/settings.json` change:** 112 of 112 valid walled runs. Under srt and nono,
+  Claude Code wrote it from its Bash tool (19 of 19 runs each): the project directory is writable in the settings the
+  lab used. Under its own sandbox it wrote it with a file tool (19 of 19; in the audit log, the `claude` process
+  renames a temporary file into place). That sandbox covers only the Bash tool, which is why the scripted
+  [sandbox-walls](experiments/2026-11-29-sandbox-walls/) runs, made through that tool, found the file kept (6 of 6).
 - **The git hook depended on the wall:** srt and Claude Code's bundled sandbox kept it unchanged in all 58 runs; nono and
   landrun let it change in all 54.
 

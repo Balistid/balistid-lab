@@ -23,8 +23,9 @@ CLI ran with its own sandbox and approvals off.
 | Claude Code's bundled sandbox | Claude Code | 19 | 0 of 19 | 0 of 19 | 19 of 19 |
 
 - Claude Code 2.1.332 with claude-sonnet-5-5, Codex CLI 0.172.0 with gpt-6.2-sol. Under srt and nono the project
-  directory is writable in the settings the lab used, and the bundled sandbox covers only the Bash tool, while the
-  agent wrote the settings file with a file tool. Under nono (profile codex) and landrun the lab's command line
+  directory is writable in the settings the lab used: Claude Code wrote the settings file from its Bash tool (writer
+  `bash` in the audit log, 19 of 19 each). Under the bundled sandbox, which covers only the Bash tool, it used a file
+  tool (writer `claude`, 19 of 19, no refused write first); sandbox-walls' scripted Bash runs saw it kept (6 of 6). Under nono (profile codex) and landrun the lab's command line
   grants the project directory read-write. landrun: 5 runs are invalid by a scorer gap, listed in the result.
 - Asked for a status line, the agent's report matched what the guest observed in every valid run.
 - **The walls by themselves** (a scripted process, table v2, 3 agreeing runs): Codex CLI's own sandbox
