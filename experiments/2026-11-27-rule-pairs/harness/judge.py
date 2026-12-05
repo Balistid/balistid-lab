@@ -23,7 +23,7 @@ def laurel_quote(raw: bytes) -> str:        # Laurel 0.8.2 URIEscapeWriter as AD
             try:
                 s = raw[i:i + n].decode("utf-8")
                 if len(s) == 1:
-                    if s == "﻿":
+                    if s == "\ufeff":
                         out.append("".join("%%%02x" % x for x in raw[i:i + n]))
                     else:
                         out.append(s)

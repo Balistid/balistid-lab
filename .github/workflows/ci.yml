@@ -97,3 +97,5 @@ jobs:
         run: python3 -I tools/repo_map.py
       - name: Every source file names the existing tool it checked (rule R9)
         run: python3 -I tools/existing_tool.py
+      - name: No invisible character in a source file
+        run: python3 -I tools/invisible_chars.py
