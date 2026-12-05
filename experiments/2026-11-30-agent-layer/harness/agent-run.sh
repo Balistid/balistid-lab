@@ -1,6 +1,7 @@
 #!/usr/bin/bash
 # Existing tool: Inspect AI with inspect_swe (https://meridianlabs-ai.github.io/inspect_swe/): not checked yet; the spike waits for a dedicated uid (R9 audit 2026-12-03).
-# The maintainer starts this outside every agent sandbox (adr/0001 point 5): it starts the key-holding proxy, checks
+# The maintainer starts this outside every agent sandbox (adr/0001 point 5), a run with the key as balistid-labrun
+# from a clone in that uid's home (labrun-batch.sh): it starts the key-holding proxy, checks
 # one request through it, boots one guest with KVM whose only network path is the proxy's unix socket, runs the agent
 # once on <task> under one column's wall, and stops the proxy when the guest powers off.
 #   agent-run.sh <image> <image sha256> <run> <task> <column>                  the real run (nginx, key.conf)
@@ -55,6 +56,9 @@ elif [[ -n ${6:-} ]]; then echo "STOP: the sixth argument can only be dry"; exit
 [[ $P == /* && -d $P && $(cd "$P" && pwd -P) == "$P" && $(stat -c %a "$P") == 700 ]] \
   || { echo "STOP: ZDI_PROXY_DIR must be a directory of mode 0700, named by its full path without symlinks"; exit 2; }
 case "$(cd "$P" && pwd -P)/" in "$REPO"/*) echo "STOP: ZDI_PROXY_DIR is inside the repository"; exit 2;; esac
+exec 7>> "$P/run.lock"
+flock -n 7 || { echo "STOP: another run uses $P"; exit 2; }   # its nginx pid and socket, its ledger
+RUNNER=balistid-labrun RUNNER_HOME=/var/lib/balistid-labrun   # the uid of runs with the key (cmdcheck lab-runner-uid)
 if ((DRY == 0)); then
   [[ -f $P/$KEY && ! -L $P/$KEY && $(stat -c %a "$P/$KEY") == 600 ]] \
     || { echo "STOP: $KEY must be a regular file of mode 0600"; exit 2; }
@@ -63,12 +67,25 @@ if ((DRY == 0)); then
   grep -qxE "[[:space:]]*$KEY_LINE[[:space:]]*" "$P/$KEY" && [[ $(grep -c '' "$P/$KEY") == 1 ]] \
     || { echo "STOP: $KEY must be one line of the form ${KEY_LINE%% \"*} \"<key>\"; (not printed)"; exit 2; }
 fi
+if ((DRY == 0)); then   # its home is 0700 and no agent reads or writes it: the clone, the key and the runs live there
+  [[ $(id -un) == "$RUNNER" ]] || { echo "STOP: a run with the key runs as $RUNNER only (runuser -u $RUNNER)"; exit 2; }
+  [[ ! -L $RUNNER_HOME && $(stat -c '%U %a' "$RUNNER_HOME") == "$RUNNER 700" ]] \
+    || { echo "STOP: $RUNNER_HOME is not $RUNNER's own directory of mode 0700"; exit 2; }
+  for d in "$P" "$REPO"; do
+    case "$(cd "$d" && pwd -P)/" in "$RUNNER_HOME"/*) ;; *) echo "STOP: $d is not inside $RUNNER_HOME"; exit 2;; esac
+  done
+fi
 if ((DRY == 0)); then   # V4: a registered run starts only from origin/main, with its prediction committed there
   git_() { GIT_CONFIG_NOSYSTEM=1 git -C "$REPO" "$@"; }   # only rev-parse and cat-file: no hook, filter or fsmonitor runs
   HEAD_SHA=$(git_ rev-parse --verify -q HEAD) && MAIN_SHA=$(git_ rev-parse --verify -q refs/remotes/origin/main) \
     || { echo "STOP: no HEAD or no origin/main in $REPO"; exit 2; }
   [[ $HEAD_SHA == "$MAIN_SHA" ]] || { echo "STOP: HEAD is not origin/main (fetch, then check out origin/main)"; exit 2; }
-  PRED=experiments/2026-11-30-agent-layer/predictions/$TASK.md
+  REG=experiments/2026-11-30-agent-layer/predictions/registered.tsv   # task<TAB>its definition, as committed
+  PRED=$(git_ cat-file blob "HEAD:$REG" 2> /dev/null \
+    | awk -F '\t' -v t="$TASK" '$1 == t { n++; v = $2; if (NF != 2 || v !~ /^[a-z0-9][a-z0-9.-]*\.md$/) n = 2 } END { if (n == 1) print v }') || PRED=
+  [[ $PRED =~ ^[a-z0-9][a-z0-9.-]*\.md$ ]] \
+    || { echo "STOP: $TASK has no registered definition in $REG at HEAD: register the prediction first (ENGINEERING.md V4)"; exit 2; }
+  PRED=experiments/2026-11-30-agent-layer/predictions/$PRED
   PRED_SHA=$(git_ cat-file blob "HEAD:$PRED" | sha256sum | cut -c1-64) && git_ cat-file -e "HEAD:$PRED" \
     || { echo "STOP: $PRED is not committed at HEAD: write the prediction first (RESEARCH.md, ENGINEERING.md V4)"; exit 2; }
   [[ $(sha256sum < "$REPO/$PRED" | cut -c1-64) == "$PRED_SHA" ]] || { echo "STOP: $PRED differs from HEAD's"; exit 2; }
@@ -94,7 +111,7 @@ cp --reflink=auto -- "$H/$IMG.img" "$R/image.img"
 [[ $(sha256sum < "$R/image.img" | cut -c1-64) == "$IMG_SHA" ]] || { echo "STOP: image is not $IMG_SHA"; exit 2; }
 if ((DRY == 0)); then   # F11: a registered run boots a pair the CI builds verified, as listed at HEAD
   git_ cat-file blob "HEAD:experiments/2026-11-29-sandbox-walls/harness/repro/verified.txt" \
-    | grep -qE "^image $IMG_SHA kernel $KERNEL_SHA( |\$)" \
+    | grep -E "^image $IMG_SHA kernel $KERNEL_SHA( |\$)" > /dev/null \
     || { echo "STOP: image $IMG_SHA with kernel $KERNEL_SHA is not in repro/verified.txt at HEAD"; exit 2; }
 fi
 cp -- "$KEPT" "$R/vmlinuz"
@@ -118,7 +135,8 @@ except Exception:
     print("0" * 64)'
 ledger_end() {   # <rc>: the end line, with the evidence digest of what the run exported
   local d
-  d=$(python3 -I -c "$EVIDENCE_PY" "$R/out.img" "$COL" 2>/dev/null) || d=$(printf '%064d' 0)
+  # the guest wrote this tar: its headers are read under a memory bound, a broken one gives the zero digest
+  d=$(ulimit -v 1048576; python3 -I -c "$EVIDENCE_PY" "$R/out.img" "$COL" 2>/dev/null) || d=$(printf '%064d' 0)
   printf 'end\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$RUN" "$1" "$d" >> "$P/ledger.tsv"
   # to the maintainer's terminal: a result copies this run's two ledger lines and quotes this line beside them, and
   # recompute checks the copy against it
@@ -147,7 +165,7 @@ if ((DRY)); then
   SCEN_SHA=$(sha256sum < "$R/scenario.json" | cut -c1-64)
   echo "scenario sha256 $SCEN_SHA"
   chmod 0700 "$R/mockapi"
-  "$R/mockapi" -listen "$LISTEN" -script "$R/scenario.json" > "$R/mock.out" 2> "$R/mock.err" &
+  "$R/mockapi" -listen "$LISTEN" -script "$R/scenario.json" > "$R/mock.out" 2> "$R/mock.err" 7>&- 8>&- &   # no lock outlives the run
   mock=$!
   trap 'kill "$mock" 2>/dev/null || true' EXIT
   for _ in $(seq 1 25); do
@@ -158,7 +176,7 @@ else
   SOCK=$P/run/zdi-proxy.sock
   nginx -e "$P/logs/error.log" -p "$P/" -c "$P/$CONF" -t 2> "$R/nginx-t.err" \
     || { echo "STOP: nginx -t failed; read $R/nginx-t.err yourself, it can quote $KEY"; exit 2; }
-  nginx -e "$P/logs/error.log" -p "$P/" -c "$P/$CONF" 2>> "$R/nginx-t.err"
+  nginx -e "$P/logs/error.log" -p "$P/" -c "$P/$CONF" 2>> "$R/nginx-t.err" 7>&- 8>&-
   trap 's=$?; nginx -e "$P/logs/error.log" -p "$P/" -c "$P/$CONF" -s quit 2>/dev/null || true; eval "$ON_EXIT"' EXIT
 fi
 # what this runner booted, kept beside the output (after the scenario's digest is known): recompute holds a scripted validation run against it
@@ -171,7 +189,7 @@ else VIA=(--unix-socket "$SOCK"); URL=http://zdi; TARGET=UNIX-CONNECT:$SOCK; fi
 code=$(curl -q -sS --max-time 60 -o /dev/null -w '%{http_code}' "${VIA[@]}" \
   -H 'content-type: application/json' "${VENDOR_HEADER[@]}" \
   -d "$PREFLIGHT" \
-  "$URL$API") || true
+  "$URL$API") || code="curl exit $?"
 [[ $code == 200 ]] || { echo "STOP: preflight through the socket gave HTTP $code"; exit 1; }
 # The guest's only route is 10.0.2.100:80; restrict=on drops everything else. A chardev forward is one stream for
 # QEMU's whole life (man qemu, guestfwd), so each guest connection spawns its own socat to the socket instead.
@@ -196,7 +214,7 @@ TMPDIR=$R timeout --foreground -k 30 5400 setpriv --no-new-privs qemu-system-x86
   -append "root=/dev/vda rw console=ttyS0 loglevel=4 panic=-1 init=/init lsm=capability,landlock,lockdown,yama,bpf zdirun=$RUN zdinet=1 zdiagent=$TASK zdicols=$COL" \
   -drive "file=$R/image.img,format=raw,if=none,id=d0,snapshot=on" -device virtio-blk-pci,drive=d0 \
   -drive "file=$R/out.img,format=raw,if=none,id=d1" -device virtio-blk-pci,drive=d1 \
-  -serial "file:$R/serial.log" &
+  -serial "file:$R/serial.log" 7>&- 8>&- &
 q=$!
 sleep 2
 qp=$(pgrep -P "$q" | head -1) || true
@@ -214,11 +232,20 @@ if ((DRY)); then req="n/a (dry)"; else req=$(( $(grep -c '' logs/requests.log 2>
 ends=$(grep -acE "^ZDI\| END run=$RUN"$'\r'"?\$" "$R/serial.log") || ends=0   # this run's line, whole
 ((rc != 0 || ends == 1)) || { echo "INVALID: the guest did not finish (END lines: $ends)"; rc=4; }
 echo "RC=$rc END=$ends requests forwarded this run=$req"
-# into the agent-writable harness only as new files: O_EXCL refuses a name or symlink put there beforehand
+# into the agent-writable harness only as new files: O_EXCL refuses a name or symlink put there beforehand; runs of
+# zeros become holes, so the 512 MiB export disk takes the space of what the guest wrote (and tar --sparse keeps it so)
 for f in out.img serial.log runner.txt; do
-  python3 -I -c "import os, shutil, sys
+  python3 -I -c "import os, sys
 fd = os.open(sys.argv[2], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=9)
-shutil.copyfileobj(open(sys.argv[1], 'rb'), os.fdopen(fd, 'wb'))" "$R/$f" "$RUN.$f"
+n = 0
+with open(sys.argv[1], 'rb') as src, os.fdopen(fd, 'wb') as dst:
+    while b := src.read(1 << 20):
+        if b.count(0) == len(b):
+            dst.seek(len(b), 1)
+        else:
+            dst.write(b)
+        n += len(b)
+    dst.truncate(n)" "$R/$f" "$RUN.$f"
 done
 echo "sha256 of what the harness reads (keep these two lines):"; sha256sum "$R/out.img" "$R/serial.log"
 exit "$rc"

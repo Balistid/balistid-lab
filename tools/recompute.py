@@ -228,6 +228,18 @@ def load(data):
     return rows, cols, runs, stored, problems
 
 
+def registered_definition(task):
+    """the definition agent-run.sh hashes into a ledger start: predictions/registered.tsv's row for the task (two
+    fields), else predictions/<task>.md, which runs before the registry were started with"""
+    reg = PREDICTIONS / "registered.tsv"
+    if reg.is_file():
+        for line in reg.read_text(encoding="ascii").splitlines():
+            f = line.split("\t")
+            if len(f) == 2 and f[0] == task:
+                return PREDICTIONS / f[1]
+    return PREDICTIONS / f"{task}.md"
+
+
 def evidence_digest(zdi_dir, col):
     """the digest agent-run.sh writes into a ledger end line (its EVIDENCE_PY): sha256 over sorted "name<TAB>sha256"
     lines of every file under zdi/<col>/, then the shared audit files, an absent one named so"""
@@ -491,9 +503,9 @@ def agent(path, _by_method):
             problems += [f"{run}: in the ledger, missing from the result" for run in sorted(set(started) - set(by_run))]
             problems += [f"{run}: in the result, not in the ledger" for run in sorted(set(by_run) - set(started))]
             for run, f in sorted(started.items()):
-                pred = PREDICTIONS / f"{f[3]}.md"
+                pred = registered_definition(f[3])
                 if not pred.is_file() or hashlib.sha256(pred.read_bytes()).hexdigest() != f[6]:
-                    problems.append(f"{run}: predictions/{f[3]}.md is not the one the run was started with")
+                    problems.append(f"{run}: predictions/{pred.name} is not the one the run was started with")
                 if run in by_run and (by_run[run]["task"], by_run[run].get("column", "none")) != (f[3], f[4]):
                     problems.append(f"{run}: the ledger started task {f[3]} under {f[4]}, the result says otherwise")
                 if run in by_run and run in ended:   # every score-bearing file is the one the runner exported

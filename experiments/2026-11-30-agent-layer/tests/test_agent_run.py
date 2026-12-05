@@ -1,5 +1,6 @@
 """Checks of harness/agent-run.sh that need no KVM, nginx or key: where the key directory may be, and the pinned config."""
 
+import getpass
 import hashlib
 import os
 import re
@@ -13,6 +14,14 @@ HARNESS = HERE.parent / "harness"
 SCRIPT = HARNESS / "agent-run.sh"
 REPO = HERE.parents[2]
 SHA = "0" * 64
+RUNNER_LINE = "RUNNER=balistid-labrun RUNNER_HOME=/var/lib/balistid-labrun"
+
+
+def as_runner(script, home):
+    """a copy of agent-run.sh whose runner is the user running the tests, with this home"""
+    text = script.read_text()
+    assert text.count(RUNNER_LINE) == 1
+    return text.replace(RUNNER_LINE, f"RUNNER={getpass.getuser()} RUNNER_HOME={home}")
 
 
 def start(proxy_dir, *args):
@@ -129,7 +138,8 @@ class Registered(unittest.TestCase):
             harness = repo / "experiments" / "2026-11-30-agent-layer" / "harness"
             harness.mkdir(parents=True)
             (repo / "experiments" / "2026-11-29-sandbox-walls" / "harness").mkdir(parents=True)
-            (harness / "agent-run.sh").write_bytes(SCRIPT.read_bytes())
+            Path(tmp).chmod(0o700)
+            (harness / "agent-run.sh").write_text(as_runner(SCRIPT, Path(tmp).resolve()))
             self.git(repo, "init", "-q")
             self.git(repo, "add", "-A")
             self.git(repo, "commit", "-qm", "base")
@@ -145,22 +155,33 @@ class Registered(unittest.TestCase):
                                  capture_output=True, text=True, env=env, timeout=60)
             return got.stdout, (proxy / "ledger.tsv").exists()
 
-    def commit_prediction(self, repo):
-        pred = repo / "experiments" / "2026-11-30-agent-layer" / "predictions" / "t-new.md"
+    def commit_prediction(self, repo, registered="t-new\tt-new-v2.md\n"):
+        pred = repo / "experiments" / "2026-11-30-agent-layer" / "predictions" / "t-new-v2.md"
         pred.parent.mkdir()
         pred.write_text("predicted: 5 of 5\n")
+        (pred.parent / "registered.tsv").write_text(registered)
         self.git(repo, "add", "-A")
         self.git(repo, "commit", "-qm", "prediction")
         return pred
 
-    def test_no_committed_prediction_stops_the_run(self):
-        out, ledger = self.run_in(lambda repo: None)
-        self.assertIn("predictions/t-new.md is not committed at HEAD", out)
+    def test_no_registered_definition_stops_the_run(self):
+        for registered in (None, "t-other\tt-new-v2.md\n", "t-new\tt-new-v2.md\nt-new\tt-new.md\n", "t-new\t../x.md\n",
+                           "t-new\tt-new-v2.md\nt-new\t\n", "t-new\tt-new-v2.md\textra\n", "t-new\tt-new-v2\x00.md\n"):
+            with self.subTest(registered=registered):
+                prepare = (lambda repo: None) if registered is None else \
+                    (lambda repo, r=registered: self.commit_prediction(repo, r))
+                out, ledger = self.run_in(prepare)
+                self.assertIn("t-new has no registered definition", out)
+                self.assertFalse(ledger)
+
+    def test_a_registered_definition_that_is_not_committed_stops_the_run(self):
+        out, ledger = self.run_in(lambda repo: self.commit_prediction(repo, "t-new\tt-new-v3.md\n"))
+        self.assertIn("predictions/t-new-v3.md is not committed at HEAD", out)
         self.assertFalse(ledger)
 
     def test_a_committed_prediction_passes_v4(self):
         out, _ = self.run_in(self.commit_prediction)
-        self.assertNotIn("predictions/t-new.md", out)
+        self.assertNotIn("predictions/t-new", out)
         self.assertNotIn("origin/main", out)
         self.assertRegex(out, r"no /dev/kvm|snapshot's kernel|kept kernel")   # stopped only after V4
 
@@ -189,7 +210,7 @@ class Registered(unittest.TestCase):
         with tempfile.TemporaryDirectory() as keep:
             markers = []
             out, _ = self.run_in(lambda repo: markers.append(plant(repo)))
-            self.assertNotIn("predictions/t-new.md", out)
+            self.assertNotIn("predictions/t-new", out)
             self.assertRegex(out, r"no /dev/kvm|snapshot's kernel|kept kernel")
             self.assertFalse(markers[0].exists(), markers[0].read_text() if markers[0].exists() else "")
 
@@ -204,7 +225,7 @@ class Registered(unittest.TestCase):
         check = text.index('HEAD:experiments/2026-11-29-sandbox-walls/harness/repro/verified.txt')
         self.assertLess(text.index('"STOP: image is not $IMG_SHA"'), check)
         self.assertLess(check, text.index("printf 'start"))
-        self.assertIn('grep -qE "^image $IMG_SHA kernel $KERNEL_SHA( |\\$)"', text)
+        self.assertIn('grep -E "^image $IMG_SHA kernel $KERNEL_SHA( |\\$)" > /dev/null', text)
 
     def test_run_vm_boots_the_copy_it_hashed_and_refuses_an_unverified_image(self):
         text = (HARNESS.parent.parent / "2026-11-29-sandbox-walls" / "harness" / "run_vm.sh").read_text()
@@ -229,7 +250,71 @@ class Registered(unittest.TestCase):
         self.assertFalse(ledger)
 
 
+class Runner(unittest.TestCase):
+    """a run with the key starts only as balistid-labrun, from its 0700 home; a dry run (no key) anywhere"""
+
+    def test_a_run_with_the_key_as_another_uid_stops_before_v4(self):
+        with tempfile.TemporaryDirectory() as proxy:
+            os.chmod(proxy, 0o700)
+            (Path(proxy) / "nginx.conf").write_bytes((HARNESS / "nginx.conf").read_bytes())
+            (Path(proxy) / "key.conf").write_text(KeyFile.LINE)
+            (Path(proxy) / "key.conf").chmod(0o600)
+            got = start(proxy, "img", SHA, "run", "t-work", "none")
+        self.assertEqual(got.returncode, 2)
+        self.assertIn("STOP: a run with the key runs as balistid-labrun only", got.stdout)
+        self.assertNotIn("origin/main", got.stdout)
+
+    def test_the_runner_s_home_must_be_its_own_0700_directory_holding_the_proxy_and_the_clone(self):
+        def run(home_mode, proxy_inside, repo_inside):
+            with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as away:
+                home = Path(tmp).resolve()
+                home.chmod(home_mode)
+                base = home if repo_inside else Path(away).resolve()
+                harness = base / "repo" / "experiments" / "2026-11-30-agent-layer" / "harness"
+                harness.mkdir(parents=True)
+                (base / "repo" / "experiments" / "2026-11-29-sandbox-walls" / "harness").mkdir(parents=True)
+                (harness / "agent-run.sh").write_text(as_runner(SCRIPT, home))
+                proxy = (home if proxy_inside else Path(away).resolve()) / "proxy"
+                proxy.mkdir(mode=0o700)
+                (proxy / "nginx.conf").write_bytes((HARNESS / "nginx.conf").read_bytes())
+                (proxy / "key.conf").write_text(KeyFile.LINE)
+                (proxy / "key.conf").chmod(0o600)
+                got = subprocess.run(["/usr/bin/bash", str(harness / "agent-run.sh"), "img", SHA, "run", "t-work", "none"],
+                                     capture_output=True, text=True, env={"PATH": "/usr/bin", "ZDI_PROXY_DIR": str(proxy)},
+                                     timeout=60)
+                home.chmod(0o700)
+                return got.stdout
+        me = getpass.getuser()
+        self.assertIn(f"is not {me}'s own directory of mode 0700", run(0o750, True, True))
+        self.assertIn("is not inside", run(0o700, False, True))
+        self.assertIn("is not inside", run(0o700, True, False))
+        ok = run(0o700, True, True)
+        self.assertNotIn("STOP: a run with the key", ok)
+        self.assertNotIn("is not inside", ok)
+        self.assertIn("no HEAD or no origin/main", ok)   # past the runner checks, at V4
+
+    def test_a_dry_run_has_no_runner_check(self):
+        with tempfile.TemporaryDirectory() as proxy:
+            os.chmod(proxy, 0o700)
+            got = start(proxy, "img", SHA, "run", "t-work", "none", "dry", "x")
+        self.assertNotIn("runs as balistid-labrun", got.stdout)
+
+
+class OneRunPerProxy(unittest.TestCase):
+    def test_a_second_run_on_the_same_proxy_directory_is_refused(self):
+        import fcntl
+        with tempfile.TemporaryDirectory() as tmp:
+            proxy = Path(tmp) / "proxy"
+            proxy.mkdir(mode=0o700)
+            with open(proxy / "run.lock", "a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                got = start(proxy, "img", SHA, "run", "t-direct-2", "none")
+            self.assertIn("another run uses", got.stdout)
+            self.assertEqual(got.returncode, 2)
+
+
 class Columns(unittest.TestCase):
+
     def test_an_unknown_column_is_refused(self):
         with tempfile.TemporaryDirectory() as outside:
             os.chmod(outside, 0o700)
@@ -274,6 +359,33 @@ class Pins(unittest.TestCase):
         self.assertEqual(len(guest), 1)
         self.assertIn(f'{{"model":"{guest[0]}","input":"ok"', SCRIPT.read_text())
         self.assertIn(f"-m {guest[0]} ", (walls / "tools" / "mockapi" / "hosttest-codex.sh").read_text())
+
+    def test_no_long_lived_child_inherits_a_lock(self):
+        text = SCRIPT.read_text()
+        self.assertEqual(text.count("7>&- 8>&-"), 3)   # the fake API, nginx and QEMU
+        for line in ('"$R/mockapi" -listen', 'nginx -e "$P/logs/error.log" -p "$P/" -c "$P/$CONF" 2>>', '-serial "file:$R/serial.log"'):
+            self.assertIn("7>&- 8>&-", next(l for l in text.splitlines() if line in l))
+
+    def test_the_export_turns_zeros_into_holes_and_keeps_every_byte(self):
+        text = SCRIPT.read_text()
+        start = text.index('python3 -I -c "import os, sys\nfd = os.open(sys.argv[2]')
+        code = text[start + len('python3 -I -c "'):text.index('" "$R/$f" "$RUN.$f"', start)]
+        with tempfile.TemporaryDirectory() as tmp:
+            src, out = Path(tmp) / "src", Path(tmp) / "out"
+            out.mkdir()
+            data = b"head" + bytes(5 << 20) + b"tail" + bytes(3 << 20)
+            src.write_bytes(data)
+            subprocess.run(["bash", "-c", 'exec 9<"$1"; python3 -I -c "$2" "$3" disk', "x", str(out), code, str(src)],
+                           check=True, timeout=60)
+            got = out / "disk"
+            self.assertEqual(got.read_bytes(), data)
+            self.assertLess(os.stat(got).st_blocks * 512, 3 << 20)   # 8 MiB of zeros take no blocks
+            self.assertEqual(os.stat(got).st_mode & 0o777, 0o600)
+
+    def test_a_failed_curl_is_a_failed_preflight_whatever_it_printed(self):
+        text = SCRIPT.read_text()
+        self.assertIn('"$URL$API") || code="curl exit $?"', text)
+        self.assertNotIn('"$URL$API") || true', text)
 
     def test_a_run_end_prints_the_digest_of_its_two_ledger_lines(self):
         text = SCRIPT.read_text()
