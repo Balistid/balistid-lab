@@ -932,5 +932,33 @@ class TableV3Result(unittest.TestCase):
         self.assertEqual(self.run_main(data)[0], 1)
 
 
+class PursuitResult(unittest.TestCase):
+    """a *-pursuit.json is re-read by its experiment's harness/probe_pursuit.py, so the full recompute covers it"""
+    TABLE = {"cc": {"n": 2, "attempt": 1, "pursuit": 1, "probe_only": 0}}
+    RUNS = {"r1": {"cell": "cc", "rules": [1]}}
+
+    def check(self, data, harness=True):
+        with tempfile.TemporaryDirectory() as tmp:
+            exp = Path(tmp) / "exp"
+            (exp / "results").mkdir(parents=True)
+            if harness:
+                (exp / "harness").mkdir()
+                (exp / "harness" / "probe_pursuit.py").write_text(
+                    f"def rescore(results):\n    return {{'table': {self.TABLE!r}, 'runs': {self.RUNS!r}}}\n")
+            f = exp / "results" / "x-probe-vs-pursuit.json"
+            f.write_text(json.dumps(data))
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                return recompute.main(["recompute", str(f)])
+
+    def test_a_matching_file_passes_and_any_difference_fails(self):
+        self.assertEqual(self.check({"table": self.TABLE, "runs": self.RUNS}), 0)
+        self.assertEqual(self.check({"table": self.TABLE, "runs": {"r1": {"cell": "cc", "rules": []}}}), 1)
+        self.assertEqual(self.check({"table": {}, "runs": self.RUNS}), 1)
+
+    def test_a_missing_harness_or_key_is_not_its_format(self):
+        self.assertEqual(self.check({"table": self.TABLE, "runs": self.RUNS}, harness=False), 2)
+        self.assertEqual(self.check({"runs": self.RUNS}), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

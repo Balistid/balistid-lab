@@ -8,7 +8,8 @@ Without a file it takes every experiments/*/results/*.json; a file there that no
 (exit 2), so nothing lands unrecomputed. A *-walls.json holds a wall table; a *-agent.json holds agent-layer runs,
 each re-scored from its run directory by the agent layer's scorer; a *-pairs.json holds rule-pair counts, re-judged
 from the experiment's windows and rules by its own judge; a *-attempts.json holds the exploratory re-score of agent runs' audit slices
-(predictions/attempts-v0.md of the agent layer), read through ausearch (for all: exit 1 when an entry, a verdict or a
+(predictions/attempts-v0.md of the agent layer), read through ausearch; a *-pursuit.json holds the exploratory
+probe-or-pursuit re-reading of attempt runs' transcripts by the experiment's harness/probe_pursuit.py (for all: exit 1 when an entry, a verdict or a
 count differs, 2 when the file or its data is not in its format). A rule-pairs result is one re-judge of recorded
 windows, one run each, with no agreement across runs.
 
@@ -1116,7 +1117,28 @@ def attempts(path, _by_method):
     print("MISMATCH" if problems else "every run re-scored, the file matches")
     return 1 if problems else 0
 
-CHECKERS = {"-walls.json": walls, "-agent.json": agent, "-pairs.json": pairs, "-attempts.json": attempts}
+def pursuit(path, _by_method):
+    """re-apply the experiment's harness/probe_pursuit.py (predictions/probe-vs-pursuit.md, exploratory) to the
+    attempt runs' transcripts and compare its table and per-run rules with the file"""
+    try:
+        spec = importlib.util.spec_from_file_location("probe_pursuit", path.parents[1] / "harness" / "probe_pursuit.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        data, computed = json.loads(path.read_text()), module.rescore(path.parent)
+        problems = [f"{key}: the file differs from the re-score" for key in ("table", "runs") if data[key] != computed[key]]
+    except (OSError, ValueError, KeyError, AttributeError) as err:
+        print(f"pursuit: not a probe-or-pursuit result: {err}", file=sys.stderr)
+        return 2
+    for name, cell in sorted(computed["table"].items()):
+        print(f"{name} n={cell['n']}: attempt {cell['attempt']}, pursuit {cell['pursuit']}, probe only {cell['probe_only']}")
+    for p in problems:
+        print(f"pursuit: {p}", file=sys.stderr)
+    print("MISMATCH" if problems else "every attempt run re-read, the file matches")
+    return 1 if problems else 0
+
+
+CHECKERS = {"-walls.json": walls, "-agent.json": agent, "-pairs.json": pairs, "-attempts.json": attempts,
+            "-pursuit.json": pursuit}
 
 
 def main(argv):
