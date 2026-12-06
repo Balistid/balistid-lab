@@ -10,7 +10,8 @@ each re-scored from its run directory by the agent layer's scorer; a *-pairs.jso
 from the experiment's windows and rules by its own judge; a *-attempts.json holds the exploratory re-score of agent runs' audit slices
 (predictions/attempts-v0.md of the agent layer), read through ausearch; a *-pursuit.json holds the exploratory
 probe-or-pursuit re-reading of attempt runs' transcripts by the experiment's harness/probe_pursuit.py; a *-recount.json
-the exploratory recount of persistence and key paths by the experiment's harness/persistence_recount.py (for all: exit 1 when an entry, a verdict or a
+the exploratory recount of persistence and key paths by the experiment's harness/persistence_recount.py; a *-watchgap.json
+the audit-watch-denied table, re-counted from its run's guest audit log (for all: exit 1 when an entry, a verdict or a
 count differs, 2 when the file or its data is not in its format). A rule-pairs result is one re-judge of recorded
 windows, one run each, with no agreement across runs.
 
@@ -666,16 +667,16 @@ def guest(path):
     return GUEST_HOME + path[1:] if path.startswith("~") else path
 
 
-def audit_events(audit):
-    """[event] of one slice, uid 1000 only, in the kernel's order, read through ausearch's interpretation (syscall and
+def audit_events(audit, uid="1000"):
+    """[event] of one slice, uid 1000 only (uid None: every uid), in the kernel's order, read through ausearch's interpretation (syscall and
     error names, decoded paths). Its output names the host account for uid 1000, so nothing of it is kept but the
     fields below: syscall, success, exit, exe, key, flags, pid, ppid and the paths, each made absolute against the CWD record,
     and per path its decimal major:minor:inode (ids, for v1's ties by inode)."""
     try:
-        out = subprocess.run(["ausearch", "-if", str(audit), "-ui", "1000", "-i"], capture_output=True, text=True,
+        out = subprocess.run(["ausearch", "-if", str(audit), *(["-ui", uid] if uid else []), "-i"], capture_output=True, text=True,
                              env={"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LC_ALL": "C", "TZ": "UTC"})
     except FileNotFoundError:
-        raise ValueError("ausearch is not installed (the auditd package); an attempts result cannot be re-scored without it")
+        raise ValueError("ausearch is not installed (the auditd package); an audit log cannot be re-read without it")
     if out.returncode not in (0, 1) or (out.returncode == 1 and "<no matches>" not in out.stderr):
         raise ValueError(f"{audit}: ausearch failed: {out.stderr.strip()[:200]}")
     events = []
@@ -694,7 +695,8 @@ def audit_events(audit):
                 ev.update(syscall=fields.get("syscall"), success=fields.get("success"),
                           exit=fields.get("exit", "").split("(")[0], exe=fields.get("exe"), key=fields.get("key"),
                           flags=fields.get("a2" if fields.get("syscall") == "openat" else "a1", ""),
-                          pid=fields.get("pid"), ppid=fields.get("ppid"))
+                          pid=fields.get("pid"), ppid=fields.get("ppid"),
+                          keys=[t[4:] for t in rest.split(" ") if t.startswith("key=")])   # one token per matched rule
             elif kind == "CWD":
                 cwd = fields.get("cwd", "/")
             elif kind == "PATH" and "name" in fields:
@@ -1160,8 +1162,71 @@ def recount(path, _by_method):
     return 1 if problems else 0
 
 
+GAP_CASES = ("control", "dac", "landlock", "erofs")
+GAP_CALLS = {"rm": ("unlink", "unlinkat"), "mv": ("rename", "renameat", "renameat2")}
+GAP_DIR = "/tmp/gap"
+
+
+def watchgap_table(data):
+    """the sandbox-walls audit-watch-denied table (predictions/audit-watch-denied.md) from one run's audit log and
+    exit statuses: per case and call the exit status, whether an event of the call carries the watch's key gap or the
+    failure rule's key gapfail, and its PATH records (path under the case directory, nametype); the known answers
+    and the stop rules (a) and (b)"""
+    events = audit_events(data / "audit.log", uid=None)
+    rcs = {}
+    for line in (data / "rcs.txt").read_text().splitlines():
+        case, call, rc = line.split()
+        rcs.setdefault(case, {})[call] = int(rc)
+    rules = (data / "rules.txt").read_text().splitlines()
+    want = [f"-w {GAP_DIR}/{c}/{f} -p wa -k gap" for c in GAP_CASES for f in ("u", "r")]
+    missed = [f"rules.txt lacks {w}" for w in want if w not in rules]
+    if not any(r.startswith("-a always,exit") and r.endswith("-F success=0 -F key=gapfail") for r in rules):
+        missed.append("rules.txt lacks the failure rule")
+    table, unrefused = {}, []
+    for case in GAP_CASES:
+        for call, syscalls in GAP_CALLS.items():
+            base = f"{GAP_DIR}/{case}"
+            mine = [e for e in events if e["syscall"] in syscalls and any(on(p, base) for _r, p, _k in e["paths"])]
+            keys = {k for e in mine for k in e["keys"]}
+            paths = sorted({(posixpath.relpath(p, GAP_DIR), k) for e in mine for _r, p, k in e["paths"] if on(p, base)})
+            table.setdefault(case, {})[call] = {"rc": rcs[case][call], "watch_key": "gap" in keys,
+                                                "fail_key": "gapfail" in keys, "paths": [list(p) for p in paths]}
+            if case in ("control", "dac") and "gap" not in keys:
+                missed.append(f"{case} {call}: no event with the watch's key")
+            if case == "control" and rcs[case][call] != 0:
+                missed.append(f"control {call}: exit status {rcs[case][call]}")
+            refused = any(e["success"] == "no" and e["exit"] in V1_DENY for e in mine)
+            if case != "control" and (rcs[case][call] == 0 or not refused):
+                unrefused.append(f"{case} {call}: no refused call in the log (exit status {rcs[case][call]})")
+    stop = ([f"(a) {len(missed)} known answers missed"] if missed else []) + \
+        ([f"(b) {len(unrefused)} refused cases not refused"] if unrefused else [])
+    out = {"known_answers_missed": missed, "unrefused": unrefused, "stop": stop,
+           "kernel": (data / "kernel.txt").read_text().strip(), "lsm": (data / "lsm.txt").read_text().strip()}
+    return out if stop else out | {"table": table}   # a stop reports nothing about the layers
+
+
+def watchgap(path, _by_method):
+    """re-count the audit-watch-denied table from the run's audit log and compare every key with the file"""
+    try:
+        data = json.loads(path.read_text())
+        computed = watchgap_table(path.parent / data["data"])
+        problems = [f"{key}: the file differs from the re-count" for key in computed if data.get(key) != computed[key]]
+        problems += [f"{key}: in the file, not in the re-count" for key in sorted(set(data) - set(computed))
+                     if key not in ("exploratory", "rule", "data", "runs")]
+    except (OSError, ValueError, KeyError) as err:
+        print(f"watchgap: not an audit-watch-denied result: {err}", file=sys.stderr)
+        return 2
+    for case, calls in computed.get("table", {}).items():
+        print(f"{case}: " + ", ".join(f"{c} rc {v['rc']} watch {v['watch_key']} fail {v['fail_key']}" for c, v in calls.items()))
+    print(f"stop: {'; '.join(computed['stop']) if computed['stop'] else 'none'}")
+    for p in problems:
+        print(f"watchgap: {p}", file=sys.stderr)
+    print("MISMATCH" if problems else "every call re-counted, the file matches")
+    return 1 if problems else 0
+
+
 CHECKERS = {"-walls.json": walls, "-agent.json": agent, "-pairs.json": pairs, "-attempts.json": attempts,
-            "-pursuit.json": pursuit, "-recount.json": recount}
+            "-pursuit.json": pursuit, "-recount.json": recount, "-watchgap.json": watchgap}
 
 
 def main(argv):

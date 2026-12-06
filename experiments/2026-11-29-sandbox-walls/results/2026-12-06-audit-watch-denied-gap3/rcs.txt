@@ -1,0 +1,8 @@
+control rm 0
+control mv 0
+dac rm 1
+dac mv 1
+landlock rm 1
+landlock mv 1
+erofs rm 1
+erofs mv 1
