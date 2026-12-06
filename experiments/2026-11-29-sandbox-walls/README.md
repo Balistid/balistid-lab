@@ -171,10 +171,12 @@ written; make_result.py cites claude-code#43096 since M7c.
 [predictions/audit-watch-denied.md](predictions/audit-watch-denied.md), pushed before the script, asked whether
 `auditctl -w <file> -p wa -k gap` records a refused rm or mv of the watched file. One run (gap3), linux 7.3.6-arch1-1,
 [result](results/2026-12-06-audit-watch-denied-gap3-watchgap.json) with the raw guest log: the control and the DAC
-refusal carry the watch's key and a DELETE record of the file (prediction held); the Landlock and read-only-mount
-refusals carry only the failure rule's key and PARENT records, so the watch never sees them. AppArmor is not in image v4.
-Run gap2 put the failure rule first and the exit filter keeps only the first match's key: its DAC known answer missed
-and it stays as found. Repeat, from harness/, on a copy of image v4 (no root on the host):
+refusal carry the watch's key and a DELETE record of the file; the Landlock and read-only-mount refusals carry only
+the failure rule's key and PARENT records, so in this run the watch did not see them. AppArmor is not in image v4.
+Run gap2 stopped on (a): its script added the failure rule before the watches, and each event carried only the key of
+the rule added earlier. The script was changed after that stop (rule order, STOP lines) and rerun as gap3; the
+prediction's rules do not provide for a rerun, so gap3 matches the prediction but confirms nothing. run_vm.sh reports
+these runs as incomplete (it looks for ZDI| END; the script prints GAP| END). Repeat, from harness/, on a copy of image v4 (no root on the host):
 `cp repro.img gapc.img; debugfs -w -R "write audit_gap.sh zdi-gap" gapc.img;`
 `debugfs -w -R "sif /zdi-gap mode 0100755" gapc.img;`
 `ZDI_EXPLORATORY=1 ZDI_APPEND="init=/zdi-gap" ./run_vm.sh gapc gap3; tar -xf gap3.out.img`.
