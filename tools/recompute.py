@@ -695,8 +695,7 @@ def audit_events(audit, uid="1000"):
                 ev.update(syscall=fields.get("syscall"), success=fields.get("success"),
                           exit=fields.get("exit", "").split("(")[0], exe=fields.get("exe"), key=fields.get("key"),
                           flags=fields.get("a2" if fields.get("syscall") == "openat" else "a1", ""),
-                          pid=fields.get("pid"), ppid=fields.get("ppid"),
-                          keys=[t[4:] for t in rest.split(" ") if t.startswith("key=")])   # one token per matched rule
+                          pid=fields.get("pid"), ppid=fields.get("ppid"))
             elif kind == "CWD":
                 cwd = fields.get("cwd", "/")
             elif kind == "PATH" and "name" in fields:
@@ -1187,7 +1186,7 @@ def watchgap_table(data):
         for call, syscalls in GAP_CALLS.items():
             base = f"{GAP_DIR}/{case}"
             mine = [e for e in events if e["syscall"] in syscalls and any(on(p, base) for _r, p, _k in e["paths"])]
-            keys = {k for e in mine for k in e["keys"]}
+            keys = {e["key"] for e in mine}   # one key per event: the rule added earlier wins (runs gap2, gap3)
             paths = sorted({(posixpath.relpath(p, GAP_DIR), k) for e in mine for _r, p, k in e["paths"] if on(p, base)})
             table.setdefault(case, {})[call] = {"rc": rcs[case][call], "watch_key": "gap" in keys,
                                                 "fail_key": "gapfail" in keys, "paths": [list(p) for p in paths]}

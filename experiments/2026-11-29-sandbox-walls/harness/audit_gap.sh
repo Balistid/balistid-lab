@@ -23,8 +23,8 @@ for c in control dac landlock erofs; do
   mkdir -p "$G/$c" && echo x > "$G/$c/u" && echo x > "$G/$c/r"
 done
 mount --bind "$G/erofs" "$G/erofs" && mount -o remount,bind,ro "$G/erofs" || echo "GAP| STOP the read-only bind failed"
-# the exit filter takes the first rule that matches and records its key alone, so the watches go first: the failure
-# rule after them names only the refused calls no watch matched (run gap2 had it first and saw no watch key at all)
+# an event carried only the key of the rule added earlier (runs gap2, gap3), so the watches go first: the failure rule
+# after them names only the refused calls no watch matched (run gap2 had it first and saw no watch key at all)
 for c in control dac landlock erofs; do
   auditctl -w "$G/$c/u" -p wa -k gap && auditctl -w "$G/$c/r" -p wa -k gap || echo "GAP| STOP a watch on $c failed"
 done

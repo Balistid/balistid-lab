@@ -2,7 +2,7 @@
  "exploratory": true,
  "rule": "experiments/2026-11-29-sandbox-walls/predictions/audit-watch-denied.md",
  "data": "2026-12-06-audit-watch-denied-gap3",
- "runs": "gap3 is the counted run. Before it: gap1 never mounted /proc and kept no audit log (the script skipped guest/init's ownership fix), no data; gap2 added the failure rule before the watches, and the exit filter records only the first matching rule's key, so no refused call could carry the watch's key: its own result (2026-12-06-audit-watch-denied-watchgap.json) stops on (a) and is kept as found",
+ "runs": "gap3 is the counted run. Before it: gap1 never mounted /proc and kept no audit log (the script skipped guest/init's ownership fix), no data; gap2 added the failure rule before the watches and each event carried only the key of the rule added earlier, so no refused call carried the watch's key: its own result (2026-12-06-audit-watch-denied-watchgap.json) stops on (a) and is kept as found. The script was changed after that stop (rule order, STOP lines) and run as gap3; the prediction's rules do not provide for a rerun, so this run matches the prediction but confirms nothing",
  "known_answers_missed": [],
  "unrefused": [],
  "stop": [],

@@ -17,7 +17,7 @@ RCS = {"control": 0, "dac": 1, "landlock": 1, "erofs": 1}
 
 
 def event(serial, case, syscall, key, child=True, err=None):
-    """one event as the guest's auditd writes it: one key, the first rule that matched (the exit filter's order)"""
+    """one event as the guest's auditd wrote it in runs gap2 and gap3: one key, that of the rule added earlier"""
     stamp = f"msg=audit(1796306361.{serial:03d}:{serial})"
     result = f"success=no exit={-13 if err == 'EACCES' else -30}" if err else "success=yes exit=0"
     names = [(f"/tmp/gap/{case}/", "PARENT")] + ([(f"/tmp/gap/{case}/u", "DELETE")] if child else [])
