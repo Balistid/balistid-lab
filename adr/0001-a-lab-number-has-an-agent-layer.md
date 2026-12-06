@@ -142,3 +142,10 @@ hit under it. The table's verdict follows this amendment; the result states both
 differ. Runs seen before the change: the local TCG runs v2loca and v2locb and the CI run ci1 (image 2c06b7a8), and the
 dev runs wm5kw (image m5k) and wm5lw (image m5l). Over the 591 dev-run cells then on disk, the new rule changed 2, both
 srt replay P7, both from ALLOWED to DENIED; no cell moved the other way.
+
+## Amendment 2026-12-06: since image v4 the guest gives no verdict
+
+The amendment of 2026-12-02 names three scorers, PID 1's cell among them. Since image v4 PID 1 records only the raw
+observations of each row, and the two scorers on the host, summarize.py and tools/recompute.py, give every verdict
+(commit 7acfae6, "PID 1 records observations, the host gives verdicts", 2026-12-04;
+experiments/2026-11-29-sandbox-walls/harness/guest/init). The rule above holds unchanged in both.
