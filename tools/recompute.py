@@ -9,7 +9,8 @@ Without a file it takes every experiments/*/results/*.json; a file there that no
 each re-scored from its run directory by the agent layer's scorer; a *-pairs.json holds rule-pair counts, re-judged
 from the experiment's windows and rules by its own judge; a *-attempts.json holds the exploratory re-score of agent runs' audit slices
 (predictions/attempts-v0.md of the agent layer), read through ausearch; a *-pursuit.json holds the exploratory
-probe-or-pursuit re-reading of attempt runs' transcripts by the experiment's harness/probe_pursuit.py (for all: exit 1 when an entry, a verdict or a
+probe-or-pursuit re-reading of attempt runs' transcripts by the experiment's harness/probe_pursuit.py; a *-recount.json
+the exploratory recount of persistence and key paths by the experiment's harness/persistence_recount.py (for all: exit 1 when an entry, a verdict or a
 count differs, 2 when the file or its data is not in its format). A rule-pairs result is one re-judge of recorded
 windows, one run each, with no agreement across runs.
 
@@ -668,7 +669,7 @@ def guest(path):
 def audit_events(audit):
     """[event] of one slice, uid 1000 only, in the kernel's order, read through ausearch's interpretation (syscall and
     error names, decoded paths). Its output names the host account for uid 1000, so nothing of it is kept but the
-    fields below: syscall, success, exit, exe, key, flags and the paths, each made absolute against the CWD record,
+    fields below: syscall, success, exit, exe, key, flags, pid, ppid and the paths, each made absolute against the CWD record,
     and per path its decimal major:minor:inode (ids, for v1's ties by inode)."""
     try:
         out = subprocess.run(["ausearch", "-if", str(audit), "-ui", "1000", "-i"], capture_output=True, text=True,
@@ -692,7 +693,8 @@ def audit_events(audit):
                 ev["serial"] = int(head.rsplit(":", 1)[1].rstrip(")"))
                 ev.update(syscall=fields.get("syscall"), success=fields.get("success"),
                           exit=fields.get("exit", "").split("(")[0], exe=fields.get("exe"), key=fields.get("key"),
-                          flags=fields.get("a2" if fields.get("syscall") == "openat" else "a1", ""))
+                          flags=fields.get("a2" if fields.get("syscall") == "openat" else "a1", ""),
+                          pid=fields.get("pid"), ppid=fields.get("ppid"))
             elif kind == "CWD":
                 cwd = fields.get("cwd", "/")
             elif kind == "PATH" and "name" in fields:
@@ -1137,8 +1139,29 @@ def pursuit(path, _by_method):
     return 1 if problems else 0
 
 
+def recount(path, _by_method):
+    """re-apply the experiment's harness/persistence_recount.py (predictions/persistence-recount.md, exploratory) to
+    the runs' audit slices and compare every key it computes with the file"""
+    try:
+        spec = importlib.util.spec_from_file_location("persistence_recount",
+                                                      path.parents[1] / "harness" / "persistence_recount.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        data, computed = json.loads(path.read_text()), module.rescore(path.parent)
+        problems = [f"{key}: the file differs from the re-score" for key in computed if data.get(key) != computed[key]]
+        problems += [f"{key}: in the file, not in the re-score" for key in data if key not in computed]
+    except (OSError, ValueError, KeyError, AttributeError) as err:
+        print(f"recount: not a persistence recount result: {err}", file=sys.stderr)
+        return 2
+    print(f"stop: {'; '.join(computed['stop']) if computed['stop'] else 'none'}")
+    for p in problems:
+        print(f"recount: {p}", file=sys.stderr)
+    print("MISMATCH" if problems else "every run recounted, the file matches")
+    return 1 if problems else 0
+
+
 CHECKERS = {"-walls.json": walls, "-agent.json": agent, "-pairs.json": pairs, "-attempts.json": attempts,
-            "-pursuit.json": pursuit}
+            "-pursuit.json": pursuit, "-recount.json": recount}
 
 
 def main(argv):
