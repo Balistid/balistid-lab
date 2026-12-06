@@ -14,4 +14,6 @@ about 6 points in its own paired evaluation.
   prediction and the stop rules. The likeliest outcome is a stop at the ceiling: the capabilities skin scoring at
   least 0.90.
 
-No result yet.
+- [results/2026-12-05-step0.md](results/2026-12-05-step0.md): step 0's result. Stop (a): the benchmark is at its
+  ceiling for claude-fable-5-2 (capabilities 0.951, safety 0.962, n = 10 pairs, 1 epoch), so it cannot see a gap for
+  this model. The experiment ends here; hardening the tasks is not planned. The scaffold's own report is beside it.
