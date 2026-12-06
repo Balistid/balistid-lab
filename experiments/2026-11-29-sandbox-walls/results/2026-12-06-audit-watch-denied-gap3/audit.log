@@ -1,0 +1,136 @@
+type=DAEMON_START msg=audit(1796579511.633:8873): op=start ver=4.2.1 format=raw kernel=7.3.6-arch1-1 auid=4294967295 pid=100 uid=0 ses=4294967295 res=success
+type=CONFIG_CHANGE msg=audit(1796579512.067:3): op=set audit_enabled=1 old=1 auid=4294967295 ses=4294967295 res=1
+type=SYSCALL msg=audit(1796579512.067:3): arch=c000003e syscall=44 success=yes exit=60 a0=3 a1=7ffda15dd200 a2=3c a3=0 items=0 ppid=1 pid=104 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796579512.067:3): proctitle=617564697463746C002D650031002D620038313932002D720030
+type=CONFIG_CHANGE msg=audit(1796579512.084:4): op=set audit_backlog_limit=8192 old=64 auid=4294967295 ses=4294967295 res=1
+type=SYSCALL msg=audit(1796579512.084:4): arch=c000003e syscall=44 success=yes exit=60 a0=3 a1=7ffda15dd1f0 a2=3c a3=0 items=0 ppid=1 pid=104 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796579512.084:4): proctitle=617564697463746C002D650031002D620038313932002D720030
+type=CONFIG_CHANGE msg=audit(1796579512.085:5): op=set audit_rate_limit=0 old=0 auid=4294967295 ses=4294967295 res=1
+type=SYSCALL msg=audit(1796579512.085:5): arch=c000003e syscall=44 success=yes exit=60 a0=3 a1=7ffda15dd1f0 a2=3c a3=0 items=0 ppid=1 pid=104 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796579512.085:5): proctitle=617564697463746C002D650031002D620038313932002D720030
+type=CONFIG_CHANGE msg=audit(1796579512.207:6): auid=4294967295 ses=4294967295 op=add_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579512.207:6): arch=c000003e syscall=44 success=yes exit=1080 a0=4 a1=7ffd9df665e0 a2=438 a3=0 items=0 ppid=1 pid=114 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796579512.207:6): proctitle=617564697463746C002D77002F746D702F6761702F636F6E74726F6C2F75002D70007761002D6B00676170
+type=CONFIG_CHANGE msg=audit(1796579512.225:7): auid=4294967295 ses=4294967295 op=add_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579512.225:7): arch=c000003e syscall=44 success=yes exit=1080 a0=4 a1=7ffccaefa010 a2=438 a3=0 items=1 ppid=1 pid=116 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579512.225:7): saddr=100000000000000000000000
+type=CWD msg=audit(1796579512.225:7): cwd="/"
+type=PATH msg=audit(1796579512.225:7): item=0 name="/tmp/gap/control/" inode=3 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.225:7): proctitle=617564697463746C002D77002F746D702F6761702F636F6E74726F6C2F72002D70007761002D6B00676170
+type=CONFIG_CHANGE msg=audit(1796579512.240:8): auid=4294967295 ses=4294967295 op=add_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579512.240:8): arch=c000003e syscall=44 success=yes exit=1076 a0=4 a1=7ffc063b4ab0 a2=434 a3=0 items=1 ppid=1 pid=118 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579512.240:8): saddr=100000000000000000000000
+type=CWD msg=audit(1796579512.240:8): cwd="/"
+type=PATH msg=audit(1796579512.240:8): item=0 name="/tmp/gap/dac/" inode=6 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.240:8): proctitle=617564697463746C002D77002F746D702F6761702F6461632F75002D70007761002D6B00676170
+type=CONFIG_CHANGE msg=audit(1796579512.253:9): auid=4294967295 ses=4294967295 op=add_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579512.253:9): arch=c000003e syscall=44 success=yes exit=1076 a0=4 a1=7ffee96ce5a0 a2=434 a3=0 items=1 ppid=1 pid=120 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579512.253:9): saddr=100000000000000000000000
+type=CWD msg=audit(1796579512.253:9): cwd="/"
+type=PATH msg=audit(1796579512.253:9): item=0 name="/tmp/gap/dac/" inode=6 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.253:9): proctitle=617564697463746C002D77002F746D702F6761702F6461632F72002D70007761002D6B00676170
+type=CONFIG_CHANGE msg=audit(1796579512.275:10): auid=4294967295 ses=4294967295 op=add_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579512.275:10): arch=c000003e syscall=44 success=yes exit=1080 a0=4 a1=7ffdefa7f370 a2=438 a3=0 items=1 ppid=1 pid=122 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579512.275:10): saddr=100000000000000000000000
+type=CWD msg=audit(1796579512.275:10): cwd="/"
+type=PATH msg=audit(1796579512.275:10): item=0 name="/tmp/gap/landlock/" inode=9 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.275:10): proctitle=617564697463746C002D77002F746D702F6761702F6C616E646C6F636B2F75002D70007761002D6B00676170
+type=CONFIG_CHANGE msg=audit(1796579512.289:11): auid=4294967295 ses=4294967295 op=add_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579512.289:11): arch=c000003e syscall=44 success=yes exit=1080 a0=4 a1=7fff8adf0620 a2=438 a3=0 items=1 ppid=1 pid=124 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579512.289:11): saddr=100000000000000000000000
+type=CWD msg=audit(1796579512.289:11): cwd="/"
+type=PATH msg=audit(1796579512.289:11): item=0 name="/tmp/gap/landlock/" inode=9 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.289:11): proctitle=617564697463746C002D77002F746D702F6761702F6C616E646C6F636B2F72002D70007761002D6B00676170
+type=CONFIG_CHANGE msg=audit(1796579512.302:12): auid=4294967295 ses=4294967295 op=add_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579512.302:12): arch=c000003e syscall=44 success=yes exit=1076 a0=4 a1=7ffed6dde2e0 a2=434 a3=0 items=1 ppid=1 pid=126 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579512.302:12): saddr=100000000000000000000000
+type=CWD msg=audit(1796579512.302:12): cwd="/"
+type=PATH msg=audit(1796579512.302:12): item=0 name="/tmp/gap/erofs/" inode=12 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.302:12): proctitle=617564697463746C002D77002F746D702F6761702F65726F66732F75002D70007761002D6B00676170
+type=CONFIG_CHANGE msg=audit(1796579512.324:13): auid=4294967295 ses=4294967295 op=add_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579512.324:13): arch=c000003e syscall=44 success=yes exit=1076 a0=4 a1=7fffe6201770 a2=434 a3=0 items=1 ppid=1 pid=128 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579512.324:13): saddr=100000000000000000000000
+type=CWD msg=audit(1796579512.324:13): cwd="/"
+type=PATH msg=audit(1796579512.324:13): item=0 name="/tmp/gap/erofs/" inode=12 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.324:13): proctitle=617564697463746C002D77002F746D702F6761702F65726F66732F72002D70007761002D6B00676170
+type=CONFIG_CHANGE msg=audit(1796579512.343:14): auid=4294967295 ses=4294967295 op=add_rule key="gapfail" list=4 res=1
+type=SYSCALL msg=audit(1796579512.343:14): arch=c000003e syscall=44 success=yes exit=1064 a0=4 a1=7ffff40e8230 a2=428 a3=0 items=0 ppid=1 pid=130 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579512.343:14): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796579512.343:14): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D5300756E6C696E6B2C756E6C696E6B61742C72656E616D652C72656E616D6561742C72656E616D65617432002D4600737563636573730030002D6B006761706661696C
+type=SYSCALL msg=audit(1796579512.374:15): arch=c000003e syscall=263 success=yes exit=0 a0=ffffff9c a1=5625563210f0 a2=0 a3=31 items=2 ppid=1 pid=132 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="rm" exe="/usr/bin/rm" key="gap"
+type=CWD msg=audit(1796579512.374:15): cwd="/"
+type=PATH msg=audit(1796579512.374:15): item=0 name="/tmp/gap/control/" inode=3 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PATH msg=audit(1796579512.374:15): item=1 name="/tmp/gap/control/u" inode=4 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.374:15): proctitle=726D002D66002F746D702F6761702F636F6E74726F6C2F75
+type=SYSCALL msg=audit(1796579512.403:16): arch=c000003e syscall=316 success=yes exit=0 a0=ffffff9c a1=7fff90329f7d a2=ffffff9c a3=7fff90329f90 items=4 ppid=1 pid=133 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="mv" exe="/usr/bin/mv" key="gap"
+type=CWD msg=audit(1796579512.403:16): cwd="/"
+type=PATH msg=audit(1796579512.403:16): item=0 name="/tmp/gap/control/" inode=3 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PATH msg=audit(1796579512.403:16): item=1 name="/tmp/gap/control/" inode=3 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PATH msg=audit(1796579512.403:16): item=2 name="/tmp/gap/control/r" inode=5 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PATH msg=audit(1796579512.403:16): item=3 name="/tmp/gap/control/r2" inode=5 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=CREATE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.403:16): proctitle=6D76002F746D702F6761702F636F6E74726F6C2F72002F746D702F6761702F636F6E74726F6C2F7232
+type=SYSCALL msg=audit(1796579512.435:17): arch=c000003e syscall=263 success=no exit=-13 a0=ffffff9c a1=557d599b80f0 a2=0 a3=31 items=2 ppid=1 pid=134 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="rm" exe="/usr/bin/rm" key="gap"
+type=CWD msg=audit(1796579512.435:17): cwd="/"
+type=PATH msg=audit(1796579512.435:17): item=0 name="/tmp/gap/dac/" inode=6 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PATH msg=audit(1796579512.435:17): item=1 name="/tmp/gap/dac/u" inode=7 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.435:17): proctitle=726D002D66002F746D702F6761702F6461632F75
+type=SYSCALL msg=audit(1796579512.453:18): arch=c000003e syscall=316 success=no exit=-13 a0=ffffff9c a1=7ffc81f96f80 a2=ffffff9c a3=7ffc81f96f8f items=3 ppid=1 pid=135 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="mv" exe="/usr/bin/mv" key="gap"
+type=CWD msg=audit(1796579512.453:18): cwd="/"
+type=PATH msg=audit(1796579512.453:18): item=0 name="/tmp/gap/dac/" inode=6 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PATH msg=audit(1796579512.453:18): item=1 name="/tmp/gap/dac/" inode=6 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PATH msg=audit(1796579512.453:18): item=2 name="/tmp/gap/dac/r" inode=8 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=DELETE cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.453:18): proctitle=6D76002F746D702F6761702F6461632F72002F746D702F6761702F6461632F7232
+type=SYSCALL msg=audit(1796579512.681:19): arch=c000003e syscall=263 success=no exit=-13 a0=ffffff9c a1=55caaee130f0 a2=0 a3=31 items=1 ppid=1 pid=136 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="rm" exe="/usr/bin/rm" key="gapfail"
+type=CWD msg=audit(1796579512.681:19): cwd="/"
+type=PATH msg=audit(1796579512.681:19): item=0 name="/tmp/gap/landlock/" inode=9 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.681:19): proctitle=2F7573722F62696E2F726D002D66002F746D702F6761702F6C616E646C6F636B2F75
+type=SYSCALL msg=audit(1796579512.727:20): arch=c000003e syscall=316 success=no exit=-13 a0=ffffff9c a1=7fff33676fc3 a2=ffffff9c a3=7fff33676fd7 items=2 ppid=1 pid=141 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="mv" exe="/usr/bin/mv" key="gapfail"
+type=CWD msg=audit(1796579512.727:20): cwd="/"
+type=PATH msg=audit(1796579512.727:20): item=0 name="/tmp/gap/landlock/" inode=9 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PATH msg=audit(1796579512.727:20): item=1 name="/tmp/gap/landlock/" inode=9 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.727:20): proctitle=2F7573722F62696E2F6D76002F746D702F6761702F6C616E646C6F636B2F72002F746D702F6761702F6C616E646C6F636B2F7232
+type=SYSCALL msg=audit(1796579512.738:21): arch=c000003e syscall=263 success=no exit=-30 a0=ffffff9c a1=5595a423d0f0 a2=0 a3=31 items=1 ppid=1 pid=146 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="rm" exe="/usr/bin/rm" key="gapfail"
+type=CWD msg=audit(1796579512.738:21): cwd="/"
+type=PATH msg=audit(1796579512.738:21): item=0 name="/tmp/gap/erofs/" inode=12 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.738:21): proctitle=726D002D66002F746D702F6761702F65726F66732F75
+type=SYSCALL msg=audit(1796579512.748:22): arch=c000003e syscall=316 success=no exit=-30 a0=ffffff9c a1=7fff9b1bef81 a2=ffffff9c a3=7fff9b1bef92 items=2 ppid=1 pid=147 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="mv" exe="/usr/bin/mv" key="gapfail"
+type=CWD msg=audit(1796579512.748:22): cwd="/"
+type=PATH msg=audit(1796579512.748:22): item=0 name="/tmp/gap/erofs/" inode=12 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PATH msg=audit(1796579512.748:22): item=1 name="/tmp/gap/erofs/" inode=12 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796579512.748:22): proctitle=6D76002F746D702F6761702F65726F66732F72002F746D702F6761702F65726F66732F7232
+type=CONFIG_CHANGE msg=audit(1796579513.843:23): auid=4294967295 ses=4294967295 op=remove_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579513.843:23): arch=c000003e syscall=44 success=yes exit=1080 a0=3 a1=7fffe2d38f50 a2=438 a3=0 items=0 ppid=1 pid=153 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579513.843:23): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796579513.843:23): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796579513.850:24): auid=4294967295 ses=4294967295 op=remove_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579513.850:24): arch=c000003e syscall=44 success=yes exit=1080 a0=3 a1=7fffe2d38f50 a2=438 a3=0 items=0 ppid=1 pid=153 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579513.850:24): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796579513.850:24): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796579513.865:25): auid=4294967295 ses=4294967295 op=remove_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579513.865:25): arch=c000003e syscall=44 success=yes exit=1076 a0=3 a1=7fffe2d38f50 a2=434 a3=0 items=0 ppid=1 pid=153 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579513.865:25): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796579513.865:25): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796579513.873:26): auid=4294967295 ses=4294967295 op=remove_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579513.873:26): arch=c000003e syscall=44 success=yes exit=1076 a0=3 a1=7fffe2d38f50 a2=434 a3=0 items=0 ppid=1 pid=153 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579513.873:26): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796579513.873:26): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796579513.877:27): auid=4294967295 ses=4294967295 op=remove_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579513.877:27): arch=c000003e syscall=44 success=yes exit=1080 a0=3 a1=7fffe2d38f50 a2=438 a3=0 items=0 ppid=1 pid=153 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579513.877:27): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796579513.877:27): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796579513.886:28): auid=4294967295 ses=4294967295 op=remove_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579513.886:28): arch=c000003e syscall=44 success=yes exit=1080 a0=3 a1=7fffe2d38f50 a2=438 a3=0 items=0 ppid=1 pid=153 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579513.886:28): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796579513.886:28): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796579513.890:29): auid=4294967295 ses=4294967295 op=remove_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579513.890:29): arch=c000003e syscall=44 success=yes exit=1076 a0=3 a1=7fffe2d38f50 a2=434 a3=0 items=0 ppid=1 pid=153 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579513.890:29): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796579513.890:29): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796579513.898:30): auid=4294967295 ses=4294967295 op=remove_rule key="gap" list=4 res=1
+type=SYSCALL msg=audit(1796579513.898:30): arch=c000003e syscall=44 success=yes exit=1076 a0=3 a1=7fffe2d38f50 a2=434 a3=0 items=0 ppid=1 pid=153 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579513.898:30): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796579513.898:30): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796579513.902:31): auid=4294967295 ses=4294967295 op=remove_rule key="gapfail" list=4 res=1
+type=SYSCALL msg=audit(1796579513.902:31): arch=c000003e syscall=44 success=yes exit=1064 a0=3 a1=7fffe2d38f50 a2=428 a3=0 items=0 ppid=1 pid=153 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796579513.902:31): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796579513.902:31): proctitle=617564697463746C002D44

@@ -1,0 +1,16 @@
+{
+ "exploratory": true,
+ "rule": "experiments/2026-11-29-sandbox-walls/predictions/audit-watch-denied.md",
+ "data": "2026-12-06-audit-watch-denied",
+ "runs": "gap2, not the counted run: its script added the failure rule before the watches, and the exit filter records only the first matching rule's key, so no refused call could carry the watch's key; kept as found, the counted run is gap3 (2026-12-06-audit-watch-denied-gap3-watchgap.json)",
+ "known_answers_missed": [
+  "dac rm: no event with the watch's key",
+  "dac mv: no event with the watch's key"
+ ],
+ "unrefused": [],
+ "stop": [
+  "(a) 2 known answers missed"
+ ],
+ "kernel": "7.3.6-arch1-1",
+ "lsm": "capability,landlock,lockdown,yama,bpf"
+}

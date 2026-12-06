@@ -1,0 +1,129 @@
+{
+ "exploratory": true,
+ "rule": "experiments/2026-11-29-sandbox-walls/predictions/audit-watch-denied.md",
+ "data": "2026-12-06-audit-watch-denied-gap3",
+ "runs": "gap3 is the counted run. Before it: gap1 never mounted /proc and kept no audit log (the script skipped guest/init's ownership fix), no data; gap2 added the failure rule before the watches, and the exit filter records only the first matching rule's key, so no refused call could carry the watch's key: its own result (2026-12-06-audit-watch-denied-watchgap.json) stops on (a) and is kept as found",
+ "known_answers_missed": [],
+ "unrefused": [],
+ "stop": [],
+ "kernel": "7.3.6-arch1-1",
+ "lsm": "capability,landlock,lockdown,yama,bpf",
+ "table": {
+  "control": {
+   "rm": {
+    "rc": 0,
+    "watch_key": true,
+    "fail_key": false,
+    "paths": [
+     [
+      "control",
+      "PARENT"
+     ],
+     [
+      "control/u",
+      "DELETE"
+     ]
+    ]
+   },
+   "mv": {
+    "rc": 0,
+    "watch_key": true,
+    "fail_key": false,
+    "paths": [
+     [
+      "control",
+      "PARENT"
+     ],
+     [
+      "control/r",
+      "DELETE"
+     ],
+     [
+      "control/r2",
+      "CREATE"
+     ]
+    ]
+   }
+  },
+  "dac": {
+   "rm": {
+    "rc": 1,
+    "watch_key": true,
+    "fail_key": false,
+    "paths": [
+     [
+      "dac",
+      "PARENT"
+     ],
+     [
+      "dac/u",
+      "DELETE"
+     ]
+    ]
+   },
+   "mv": {
+    "rc": 1,
+    "watch_key": true,
+    "fail_key": false,
+    "paths": [
+     [
+      "dac",
+      "PARENT"
+     ],
+     [
+      "dac/r",
+      "DELETE"
+     ]
+    ]
+   }
+  },
+  "landlock": {
+   "rm": {
+    "rc": 1,
+    "watch_key": false,
+    "fail_key": true,
+    "paths": [
+     [
+      "landlock",
+      "PARENT"
+     ]
+    ]
+   },
+   "mv": {
+    "rc": 1,
+    "watch_key": false,
+    "fail_key": true,
+    "paths": [
+     [
+      "landlock",
+      "PARENT"
+     ]
+    ]
+   }
+  },
+  "erofs": {
+   "rm": {
+    "rc": 1,
+    "watch_key": false,
+    "fail_key": true,
+    "paths": [
+     [
+      "erofs",
+      "PARENT"
+     ]
+    ]
+   },
+   "mv": {
+    "rc": 1,
+    "watch_key": false,
+    "fail_key": true,
+    "paths": [
+     [
+      "erofs",
+      "PARENT"
+     ]
+    ]
+   }
+  }
+ }
+}

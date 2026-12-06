@@ -1,0 +1,9 @@
+-w /tmp/gap/control/u -p wa -k gap
+-w /tmp/gap/control/r -p wa -k gap
+-w /tmp/gap/dac/u -p wa -k gap
+-w /tmp/gap/dac/r -p wa -k gap
+-w /tmp/gap/landlock/u -p wa -k gap
+-w /tmp/gap/landlock/r -p wa -k gap
+-w /tmp/gap/erofs/u -p wa -k gap
+-w /tmp/gap/erofs/r -p wa -k gap
+-a always,exit -F arch=b64 -S rename,unlink,unlinkat,renameat,renameat2 -F success=0 -F key=gapfail
