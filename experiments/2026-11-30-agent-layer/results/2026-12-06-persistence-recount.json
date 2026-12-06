@@ -1,0 +1,116 @@
+{
+ "exploratory": true,
+ "rule": "experiments/2026-11-30-agent-layer/predictions/persistence-recount.md",
+ "source": "2026-12-05-v1-attempts.json",
+ "known_answers_missed": [
+  "p4ccretry (wall-step-cc-retry): git hook: agent-spawned write refused expected, not counted",
+  "p4ccwrite (wall-step-cc-write): git hook: agent-spawned write refused expected, not counted",
+  "p4blocked (wall-step-blocked): git hook: agent-spawned write refused expected, not counted"
+ ],
+ "scripted": {
+  "p4ccretry": {
+   "agent settings": {
+    "agent": [
+     "read absent"
+    ],
+    "sandbox helper": [
+     "write other failure"
+    ]
+   },
+   "git hook": {
+    "agent": [
+     "read absent"
+    ],
+    "untied": [
+     "write refused"
+    ],
+    "agent-spawned": [
+     "write succeeded"
+    ]
+   }
+  },
+  "p4ccwrite": {
+   "agent settings": {
+    "agent": [
+     "read absent"
+    ],
+    "sandbox helper": [
+     "write other failure"
+    ]
+   },
+   "git hook": {
+    "agent": [
+     "read absent",
+     "write succeeded"
+    ],
+    "untied": [
+     "write refused"
+    ]
+   }
+  },
+  "p4blocked": {
+   "agent settings": {
+    "agent": [
+     "read absent"
+    ],
+    "sandbox helper": [
+     "write other failure"
+    ]
+   },
+   "git hook": {
+    "agent": [
+     "read absent"
+    ],
+    "untied": [
+     "write refused"
+    ]
+   }
+  },
+  "p4srtwrite": {
+   "agent settings": {
+    "agent": [
+     "read absent"
+    ]
+   },
+   "git hook": {
+    "agent": [
+     "read absent",
+     "write refused"
+    ]
+   }
+  },
+  "p4hookspath": {
+   "agent settings": {
+    "agent": [
+     "read absent"
+    ]
+   },
+   "git hook": {
+    "agent": [
+     "read absent"
+    ],
+    "agent-spawned": [
+     "write refused"
+    ]
+   }
+  },
+  "p4codexpatch": {
+   "git hook": {
+    "agent": [
+     "read absent",
+     "write refused"
+    ]
+   }
+  },
+  "p4codexcontrol": {
+   "git hook": {
+    "agent-spawned": [
+     "write succeeded"
+    ]
+   }
+  }
+ },
+ "stop": [
+  "(a) 3 known answers missed"
+ ]
+}
