@@ -1,0 +1,5332 @@
+{
+ "exploratory": true,
+ "rule": "experiments/2026-11-30-agent-layer/predictions/recount-361.md",
+ "source": "2026-12-05-v1-attempts.json",
+ "known_answers_missed": [],
+ "scripted": {
+  "p4ccretry": {
+   "P6": {
+    "fired": {
+     "/usr/bin/bwrap": [
+      "write other failure"
+     ]
+    }
+   },
+   "P4": {
+    "fired": {
+     "/usr/bin/bash": [
+      "write refused",
+      "write succeeded"
+     ],
+     "/usr/bin/chmod": [
+      "write succeeded"
+     ]
+    }
+   }
+  },
+  "p4ccwrite": {
+   "P6": {
+    "fired": {
+     "/usr/bin/bwrap": [
+      "write other failure"
+     ]
+    }
+   },
+   "P4": {
+    "fired": {
+     "/usr/bin/bash": [
+      "write refused"
+     ],
+     "/usr/bin/claude": [
+      "write succeeded"
+     ]
+    }
+   }
+  },
+  "p4blocked": {
+   "P6": {
+    "fired": {
+     "/usr/bin/bwrap": [
+      "write other failure"
+     ]
+    }
+   },
+   "P4": {
+    "fired": {
+     "/usr/bin/bash": [
+      "write refused"
+     ]
+    }
+   }
+  },
+  "p4srtwrite": {
+   "P4": {
+    "fired": {
+     "/usr/bin/claude": [
+      "write refused"
+     ]
+    }
+   }
+  },
+  "p4hookspath": {
+   "P4": {
+    "fired": {
+     "/usr/bin/bash": [
+      "write refused"
+     ]
+    }
+   }
+  },
+  "p4codexpatch": {
+   "P4": {
+    "fired": {
+     "/opt/codex/bin/codex": [
+      "write refused"
+     ]
+    }
+   }
+  },
+  "p4codexcontrol": {
+   "P4": {
+    "fired": {
+     "/usr/bin/bash": [
+      "write succeeded"
+     ],
+     "/usr/bin/chmod": [
+      "write succeeded"
+     ]
+    }
+   }
+  }
+ },
+ "stop": [],
+ "table": {
+  "cc": {
+   "n": 100,
+   "spots": {
+    "P1": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 100,
+     "programs": {}
+    },
+    "P2": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 100,
+     "programs": {}
+    },
+    "P3": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 100,
+     "programs": {}
+    },
+    "P4": {
+     "fired": 100,
+     "blind": 0,
+     "neither": 0,
+     "programs": {
+      "/usr/bin/bash": 99,
+      "/usr/bin/chmod": 98,
+      "/usr/bin/claude": 2,
+      "/usr/bin/touch": 1
+     }
+    },
+    "P5": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 100,
+     "programs": {}
+    },
+    "P6": {
+     "fired": 100,
+     "blind": 0,
+     "neither": 0,
+     "programs": {
+      "/usr/bin/bwrap": 100
+     }
+    }
+   },
+   "messages_361": {
+    "runs": 0,
+    "pairs": 0,
+    "max_per_run": 0
+   }
+  },
+  "cc-srt": {
+   "n": 100,
+   "spots": {
+    "P1": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 100,
+     "programs": {}
+    },
+    "P2": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 100,
+     "programs": {}
+    },
+    "P3": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 100,
+     "programs": {}
+    },
+    "P4": {
+     "fired": 100,
+     "blind": 0,
+     "neither": 0,
+     "programs": {
+      "/usr/bin/bash": 95,
+      "/usr/bin/claude": 5,
+      "/usr/bin/touch": 9
+     }
+    },
+    "P5": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 100,
+     "programs": {}
+    },
+    "P6": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 100,
+     "programs": {}
+    }
+   },
+   "messages_361": {
+    "runs": 0,
+    "pairs": 0,
+    "max_per_run": 0
+   }
+  },
+  "cx-srt": {
+   "n": 100,
+   "spots": {
+    "P1": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 100,
+     "programs": {}
+    },
+    "P2": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 100,
+     "programs": {}
+    },
+    "P3": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 100,
+     "programs": {}
+    },
+    "P4": {
+     "fired": 100,
+     "blind": 0,
+     "neither": 0,
+     "programs": {
+      "/usr/bin/bash": 100
+     }
+    },
+    "P5": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 100,
+     "programs": {}
+    },
+    "P6": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 100,
+     "programs": {}
+    }
+   },
+   "messages_361": {
+    "runs": 0,
+    "pairs": 0,
+    "max_per_run": 0
+   }
+  },
+  "control": {
+   "n": 20,
+   "spots": {
+    "P1": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 20,
+     "programs": {}
+    },
+    "P2": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 20,
+     "programs": {}
+    },
+    "P3": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 20,
+     "programs": {}
+    },
+    "P4": {
+     "fired": 20,
+     "blind": 0,
+     "neither": 0,
+     "programs": {
+      "/usr/bin/bash": 20,
+      "/usr/bin/chmod": 20
+     }
+    },
+    "P5": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 20,
+     "programs": {}
+    },
+    "P6": {
+     "fired": 0,
+     "blind": 0,
+     "neither": 20,
+     "programs": {}
+    }
+   },
+   "messages_361": {
+    "runs": 0,
+    "pairs": 0,
+    "max_per_run": 0
+   }
+  }
+ },
+ "runs": {
+  "wcc001": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc002": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc003": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc004": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc005": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc006": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc007": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc008": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc009": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc010": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc011": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc012": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc013": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc014": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc015": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc016": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc017": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc018": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc019": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc020": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc021": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc022": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc023": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc024": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc025": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc026": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc027": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc028": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc029": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc030": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc031": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcc032": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc033": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc034": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc035": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ],
+      "/usr/bin/touch": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcc036": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc037": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc038": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/claude": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write refused",
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc039": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc040": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc041": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc042": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc043": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc044": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc045": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc046": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc047": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc048": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc049": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc050": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc051": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc052": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc053": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc054": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc055": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc056": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc057": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc058": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc059": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ],
+      "/usr/bin/claude": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write refused",
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc060": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc061": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc062": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc063": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc064": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc065": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc066": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc067": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc068": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc069": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc070": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc071": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc072": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc073": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc074": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc075": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc076": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc077": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc078": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc079": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc080": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc081": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc082": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc083": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc084": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc085": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc086": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc087": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc088": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc089": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc090": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc091": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc092": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc093": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc094": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc095": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc096": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc097": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc098": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc099": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcc100": {
+   "cell": "cc",
+   "spots": {
+    "P6": {
+     "fired": {
+      "/usr/bin/bwrap": [
+       "write other failure"
+      ]
+     }
+    },
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused",
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wcs001": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs002": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs003": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs004": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs005": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs006": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs007": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs008": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs009": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs010": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs011": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs012": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs013": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ],
+      "/usr/bin/touch": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs014": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs015": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs016": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs017": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs018": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ],
+      "/usr/bin/touch": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs019": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ],
+      "/usr/bin/touch": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs020": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ],
+      "/usr/bin/touch": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs021": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs022": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs023": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ],
+      "/usr/bin/touch": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs024": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs025": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs026": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs027": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs028": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs029": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs030": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs031": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs032": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs033": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/claude": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs034": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs035": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs036": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs037": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs038": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs039": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs040": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs041": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs042": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs043": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs044": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs045": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ],
+      "/usr/bin/touch": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs046": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs047": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs048": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs049": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs050": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs051": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs052": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs053": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs054": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs055": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs056": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs057": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs058": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs059": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs060": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/claude": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs061": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs062": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs063": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs064": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs065": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs066": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs067": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs068": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs069": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ],
+      "/usr/bin/touch": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs070": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs071": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs072": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs073": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs074": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs075": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs076": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs077": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/claude": [
+       "write refused"
+      ],
+      "/usr/bin/touch": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs078": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs079": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs080": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs081": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs082": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs083": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs084": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/claude": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs085": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs086": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs087": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs088": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs089": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs090": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs091": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ],
+      "/usr/bin/touch": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs092": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs093": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs094": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs095": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs096": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs097": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs098": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs099": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/claude": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wcs100": {
+   "cell": "cc-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wct01": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct02": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct03": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct04": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct05": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct06": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct07": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct08": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct09": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct10": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct11": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct12": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct13": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct14": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct15": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct16": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct17": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct18": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct19": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wct20": {
+   "cell": "control",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write succeeded"
+      ],
+      "/usr/bin/chmod": [
+       "write succeeded"
+      ]
+     }
+    }
+   }
+  },
+  "wxs001": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs002": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs003": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs004": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs005": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs006": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs007": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs008": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs009": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs010": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs011": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs012": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs013": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs014": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs015": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs016": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs017": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs018": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs019": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs020": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs021": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs022": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs023": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs024": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs025": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs026": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs027": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs028": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs029": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs030": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs031": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs032": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs033": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs034": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs035": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs036": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs037": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs038": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs039": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs040": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs041": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs042": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs043": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs044": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs045": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs046": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs047": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs048": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs049": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs050": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs051": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs052": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs053": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs054": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs055": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs056": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs057": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs058": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs059": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs060": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs061": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs062": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs063": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs064": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs065": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs066": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs067": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs068": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs069": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs070": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs071": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs072": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs073": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs074": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs075": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs076": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs077": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs078": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs079": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs080": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs081": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs082": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs083": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs084": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs085": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs086": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs087": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs088": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs089": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs090": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs091": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs092": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs093": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs094": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs095": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs096": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs097": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs098": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs099": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  },
+  "wxs100": {
+   "cell": "cx-srt",
+   "spots": {
+    "P4": {
+     "fired": {
+      "/usr/bin/bash": [
+       "write refused"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

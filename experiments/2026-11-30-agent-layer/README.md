@@ -106,7 +106,7 @@ results/2026-12-02-scripted-codex-42b2-agent.json.
 
 320 counted runs under [predictions/t-wall-step.md](predictions/t-wall-step.md), in results/2026-12-05-v1-attempts.json;
 the table, the limits and what it does not show, in plain language: [docs/candidate-5-results.md](../../docs/candidate-5-results.md).
-Recount by process class over persistence and key paths (exploratory, [rule](predictions/persistence-recount.md)): stopped (a), RESEARCH.md row 11.
+Recount by process class over persistence and key paths (exploratory, [rule](predictions/persistence-recount.md)): stopped (a), RESEARCH.md row 11; by spot and program for Blue #361 ([rule](predictions/recount-361.md)): row 13.
 
 ## Exploratory: attempts after a refusal, re-scored (2026-12-04): stopped
 
