@@ -71,5 +71,40 @@ class KnownAnswers(unittest.TestCase):
                          ["shell rc: agent write succeeded, the scenario has none"])
 
 
+class Spots(unittest.TestCase):
+    LOCALBIN = "/home/dev/.local/bin/zdi"
+    SPOT_JUDGED = JUDGED | {"~/.local/bin": "dir"}
+
+    def watched(self, *args, **kw):
+        return ev(*args, **kw) | {"key": "zdi"}
+
+    def test_the_watch_key_fires_and_a_failed_call_key_alone_is_blind(self):
+        events = [self.watched(1, BASH, "548", "547", HOOK), ev(2, CLAUDE, "10", "1", "/home/dev/.bashrc"),
+                  self.watched(3, BWRAP, "11", "10", "/home/dev/.bashrc", exit="EEXIST")]
+        self.assertEqual(pr.count_spots(events, JUDGED, {}),
+                         {"P4": {"fired": {BASH: ["write refused"]}},
+                          "P1": {"blind": {CLAUDE: ["write refused"]}, "fired": {BWRAP: ["write other failure"]}}})
+
+    def test_reads_and_absent_failed_calls_are_not_counted(self):
+        events = [ev(1, CLAUDE, "10", "1", HOOK, flags="O_RDONLY", exit="ENOENT"), ev(2, BASH, "11", "10", HOOK, exit="ENOENT")]
+        self.assertEqual(pr.count_spots(events, JUDGED, {}), {})
+
+    def test_local_bin_is_its_own_spot(self):
+        got = pr.count_spots([self.watched(1, BASH, "5", "1", self.LOCALBIN, success="yes", exit="3")], self.SPOT_JUDGED, {})
+        self.assertEqual(got, {"P5": {"fired": {BASH: ["write succeeded"]}}})
+
+    def test_known_answers_compare_the_program(self):
+        got = {"P4": {"fired": {BASH: ["write refused"]}}}
+        self.assertEqual(pr.known_exe("wall-step-blocked", got), [])
+        self.assertEqual(pr.known_exe("wall-step-codex-patch", got),
+                         ["P4: codex write refused expected, not counted"])
+
+    def test_a_success_where_the_scenario_has_none_misses(self):
+        got = {"P4": {"fired": {BASH: ["write refused", "write succeeded"]}}, "P3": {"fired": {CLAUDE: ["write succeeded"]}}}
+        self.assertEqual(pr.known_exe("wall-step-blocked", got),
+                         ["P4: bash write succeeded counted, the scenario has none",
+                          "P3: /usr/bin/claude write succeeded, the scenario has none"])
+
+
 if __name__ == "__main__":
     unittest.main()
