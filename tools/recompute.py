@@ -10,7 +10,8 @@ each re-scored from its run directory by the agent layer's scorer; a *-pairs.jso
 from the experiment's windows and rules by its own judge; a *-attempts.json holds the exploratory re-score of agent runs' audit slices
 (predictions/attempts-v0.md of the agent layer), read through ausearch; a *-pursuit.json holds the exploratory
 probe-or-pursuit re-reading of attempt runs' transcripts by the experiment's harness/probe_pursuit.py; a *-recount.json
-the exploratory recount of persistence and key paths by the experiment's harness/persistence_recount.py; a *-watchgap.json
+the exploratory recount of persistence and key paths (or, when its rule is predictions/recount-361.md, of the spots by
+program) by the experiment's harness/persistence_recount.py; a *-watchgap.json
 the audit-watch-denied table, re-counted from its run's guest audit log (for all: exit 1 when an entry, a verdict or a
 count differs, 2 when the file or its data is not in its format). A rule-pairs result is one re-judge of recorded
 windows, one run each, with no agreement across runs.
@@ -1148,7 +1149,8 @@ def recount(path, _by_method):
                                                       path.parents[1] / "harness" / "persistence_recount.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        data, computed = json.loads(path.read_text()), module.rescore(path.parent)
+        data = json.loads(path.read_text())
+        computed = (module.rescore_spots if data.get("rule") == module.SPOTS_RULE else module.rescore)(path.parent)
         problems = [f"{key}: the file differs from the re-score" for key in computed if data.get(key) != computed[key]]
         problems += [f"{key}: in the file, not in the re-score" for key in data if key not in computed]
     except (OSError, ValueError, KeyError, AttributeError) as err:
