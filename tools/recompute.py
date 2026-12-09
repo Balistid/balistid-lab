@@ -1233,9 +1233,10 @@ BLUE_CALLS = {"write": ("open", "openat"), "chmod": ("chmod", "fchmodat", "fchmo
 BLUE_UNREFUSED = {("landlock", "chmod")}   # Landlock has no chmod right (predictions/blue-rules-refused.md)
 
 
-def bluerules_run(data):
+def bluerules_run(data, check_flags=False):
     """one run of predictions/blue-rules-refused.md: per case, rule form and attempt the exit status, whether an
-    event of the call carries the form's key, and its PATH records; the known answers and stop rule (b)"""
+    event of the call carries the form's key, and its PATH records; the known answers and stop rule (b); with
+    check_flags (v2) a write must open its target with O_TRUNC and without O_CREAT"""
     events = audit_events(data / "audit.log", uid=None)
     rcs = {}
     for line in (data / "rcs.txt").read_text().splitlines():
@@ -1256,6 +1257,9 @@ def bluerules_run(data):
                 rc = rcs[(case, form, attempt)]
                 table.setdefault(case, {}).setdefault(form, {})[attempt] = {"rc": rc, "key": seen,
                                                                            "paths": [list(p) for p in paths]}
+                if check_flags and attempt == "write" and any(
+                        "O_TRUNC" not in e["flags"].split("|") or "O_CREAT" in e["flags"].split("|") for e in mine):
+                    missed.append(f"{case} {form} write: an open without O_TRUNC or with O_CREAT")
                 if (case == "control" or (case, attempt) in BLUE_UNREFUSED) and not seen:
                     missed.append(f"{case} {form} {attempt}: no event with the key {key}")
                 refused = any(e["success"] == "no" and e["exit"] in V1_DENY for e in mine)
@@ -1265,10 +1269,10 @@ def bluerules_run(data):
             "kernel": (data / "kernel.txt").read_text().strip(), "lsm": (data / "lsm.txt").read_text().strip()}
 
 
-def bluerules_table(dirs):
+def bluerules_table(dirs, check_flags=False):
     """the runs of predictions/blue-rules-refused.md: a stop of any run reports nothing about the layers; otherwise the
     cells where every run gives the same exit status and key, and those where the runs disagree"""
-    runs = [bluerules_run(d) for d in dirs]
+    runs = [bluerules_run(d, check_flags) for d in dirs]
     stop = [f"{d.name}: (a) {len(r['known_answers_missed'])} known answers missed" for d, r in zip(dirs, runs)
             if r["known_answers_missed"]] + \
         [f"{d.name}: (b) {len(r['unrefused'])} refused attempts not refused" for d, r in zip(dirs, runs) if r["unrefused"]]
@@ -1294,7 +1298,7 @@ def bluerules(path, _by_method):
     """re-count the blue-rules-refused table from its runs' audit logs and compare every key with the file"""
     try:
         data = json.loads(path.read_text())
-        computed = bluerules_table([path.parent / d for d in data["runs"]])
+        computed = bluerules_table([path.parent / d for d in data["runs"]], data["rule"].endswith("-v2.md"))
         problems = [f"{key}: the file differs from the re-count" for key in computed if data.get(key) != computed[key]]
         problems += [f"{key}: in the file, not in the re-count" for key in sorted(set(data) - set(computed))
                      if key not in ("exploratory", "rule", "runs", "invalid")]

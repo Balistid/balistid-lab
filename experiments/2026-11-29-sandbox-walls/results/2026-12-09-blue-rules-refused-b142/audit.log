@@ -1,0 +1,271 @@
+type=DAEMON_START msg=audit(1796811824.859:6947): op=start ver=4.2.1 format=raw kernel=7.3.6-arch1-1 auid=4294967295 pid=99 uid=0 ses=4294967295 res=success
+type=CONFIG_CHANGE msg=audit(1796811825.270:3): op=set audit_enabled=1 old=1 auid=4294967295 ses=4294967295 res=1
+type=SYSCALL msg=audit(1796811825.270:3): arch=c000003e syscall=44 success=yes exit=60 a0=3 a1=7ffce9d01100 a2=3c a3=0 items=0 ppid=1 pid=103 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796811825.270:3): proctitle=617564697463746C002D650031002D620038313932002D720030
+type=CONFIG_CHANGE msg=audit(1796811825.277:4): op=set audit_backlog_limit=8192 old=64 auid=4294967295 ses=4294967295 res=1
+type=SYSCALL msg=audit(1796811825.277:4): arch=c000003e syscall=44 success=yes exit=60 a0=3 a1=7ffce9d010f0 a2=3c a3=0 items=0 ppid=1 pid=103 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796811825.277:4): proctitle=617564697463746C002D650031002D620038313932002D720030
+type=CONFIG_CHANGE msg=audit(1796811825.278:5): op=set audit_rate_limit=0 old=0 auid=4294967295 ses=4294967295 res=1
+type=SYSCALL msg=audit(1796811825.278:5): arch=c000003e syscall=44 success=yes exit=60 a0=3 a1=7ffce9d010f0 a2=3c a3=0 items=0 ppid=1 pid=103 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796811825.278:5): proctitle=617564697463746C002D650031002D620038313932002D720030
+type=CONFIG_CHANGE msg=audit(1796811825.423:6): auid=4294967295 ses=4294967295 op=add_rule key="b14path" list=4 res=1
+type=SYSCALL msg=audit(1796811825.423:6): arch=c000003e syscall=44 success=yes exit=1088 a0=4 a1=7ffcf0a9cb40 a2=440 a3=0 items=0 ppid=1 pid=117 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796811825.423:6): proctitle=617564697463746C002D6100616C776179732C65786974002D460070617468002F746D702F6231342F636F6E74726F6C2F706174682F66002D46007065726D007761002D6B0062313470617468
+type=CONFIG_CHANGE msg=audit(1796811825.460:7): auid=4294967295 ses=4294967295 op=add_rule key="b14dir" list=4 res=1
+type=SYSCALL msg=audit(1796811825.460:7): arch=c000003e syscall=44 success=yes exit=1084 a0=4 a1=7ffc36d3c430 a2=43c a3=0 items=1 ppid=1 pid=119 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811825.460:7): saddr=100000000000000000000000
+type=CWD msg=audit(1796811825.460:7): cwd="/"
+type=PATH msg=audit(1796811825.460:7): item=0 name="/tmp/b14/control/dir" inode=6 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.460:7): proctitle=617564697463746C002D6100616C776179732C65786974002D4600646972002F746D702F6231342F636F6E74726F6C2F646972002D46007065726D007761002D6B00623134646972
+type=CONFIG_CHANGE msg=audit(1796811825.502:8): auid=4294967295 ses=4294967295 op=add_rule key="b14path" list=4 res=1
+type=SYSCALL msg=audit(1796811825.502:8): arch=c000003e syscall=44 success=yes exit=1084 a0=4 a1=7ffd8dea16b0 a2=43c a3=0 items=1 ppid=1 pid=122 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811825.502:8): saddr=100000000000000000000000
+type=CWD msg=audit(1796811825.502:8): cwd="/"
+type=PATH msg=audit(1796811825.502:8): item=0 name="/tmp/b14/dac/path/" inode=9 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.502:8): proctitle=617564697463746C002D6100616C776179732C65786974002D460070617468002F746D702F6231342F6461632F706174682F66002D46007065726D007761002D6B0062313470617468
+type=CONFIG_CHANGE msg=audit(1796811825.538:9): auid=4294967295 ses=4294967295 op=add_rule key="b14dir" list=4 res=1
+type=SYSCALL msg=audit(1796811825.538:9): arch=c000003e syscall=44 success=yes exit=1080 a0=4 a1=7ffe6023f850 a2=438 a3=0 items=1 ppid=1 pid=124 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811825.538:9): saddr=100000000000000000000000
+type=CWD msg=audit(1796811825.538:9): cwd="/"
+type=PATH msg=audit(1796811825.538:9): item=0 name="/tmp/b14/dac/dir" inode=11 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.538:9): proctitle=617564697463746C002D6100616C776179732C65786974002D4600646972002F746D702F6231342F6461632F646972002D46007065726D007761002D6B00623134646972
+type=CONFIG_CHANGE msg=audit(1796811825.554:10): auid=4294967295 ses=4294967295 op=add_rule key="b14path" list=4 res=1
+type=SYSCALL msg=audit(1796811825.554:10): arch=c000003e syscall=44 success=yes exit=1088 a0=4 a1=7ffcd466fff0 a2=440 a3=0 items=1 ppid=1 pid=126 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811825.554:10): saddr=100000000000000000000000
+type=CWD msg=audit(1796811825.554:10): cwd="/"
+type=PATH msg=audit(1796811825.554:10): item=0 name="/tmp/b14/landlock/path/" inode=14 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.554:10): proctitle=617564697463746C002D6100616C776179732C65786974002D460070617468002F746D702F6231342F6C616E646C6F636B2F706174682F66002D46007065726D007761002D6B0062313470617468
+type=CONFIG_CHANGE msg=audit(1796811825.565:11): auid=4294967295 ses=4294967295 op=add_rule key="b14dir" list=4 res=1
+type=SYSCALL msg=audit(1796811825.565:11): arch=c000003e syscall=44 success=yes exit=1084 a0=4 a1=7ffc419e8100 a2=43c a3=0 items=1 ppid=1 pid=128 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811825.565:11): saddr=100000000000000000000000
+type=CWD msg=audit(1796811825.565:11): cwd="/"
+type=PATH msg=audit(1796811825.565:11): item=0 name="/tmp/b14/landlock/dir" inode=16 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.565:11): proctitle=617564697463746C002D6100616C776179732C65786974002D4600646972002F746D702F6231342F6C616E646C6F636B2F646972002D46007065726D007761002D6B00623134646972
+type=CONFIG_CHANGE msg=audit(1796811825.575:12): auid=4294967295 ses=4294967295 op=add_rule key="b14path" list=4 res=1
+type=SYSCALL msg=audit(1796811825.575:12): arch=c000003e syscall=44 success=yes exit=1084 a0=4 a1=7ffefa277330 a2=43c a3=0 items=1 ppid=1 pid=130 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811825.575:12): saddr=100000000000000000000000
+type=CWD msg=audit(1796811825.575:12): cwd="/"
+type=PATH msg=audit(1796811825.575:12): item=0 name="/tmp/b14/erofs/path/" inode=19 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.575:12): proctitle=617564697463746C002D6100616C776179732C65786974002D460070617468002F746D702F6231342F65726F66732F706174682F66002D46007065726D007761002D6B0062313470617468
+type=CONFIG_CHANGE msg=audit(1796811825.587:13): auid=4294967295 ses=4294967295 op=add_rule key="b14dir" list=4 res=1
+type=SYSCALL msg=audit(1796811825.587:13): arch=c000003e syscall=44 success=yes exit=1080 a0=4 a1=7ffea50b4640 a2=438 a3=0 items=1 ppid=1 pid=132 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811825.587:13): saddr=100000000000000000000000
+type=CWD msg=audit(1796811825.587:13): cwd="/"
+type=PATH msg=audit(1796811825.587:13): item=0 name="/tmp/b14/erofs/dir" inode=21 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.587:13): proctitle=617564697463746C002D6100616C776179732C65786974002D4600646972002F746D702F6231342F65726F66732F646972002D46007065726D007761002D6B00623134646972
+type=CONFIG_CHANGE msg=audit(1796811825.600:14): auid=4294967295 ses=4294967295 op=add_rule key="b14fail" list=4 res=1
+type=SYSCALL msg=audit(1796811825.600:14): arch=c000003e syscall=44 success=yes exit=1064 a0=4 a1=7ffc5452a3b0 a2=428 a3=0 items=0 ppid=1 pid=134 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811825.600:14): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796811825.600:14): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D53006F70656E61742C6663686D6F6461742C6663686D6F64617432002D4600737563636573730030002D6B006231346661696C
+type=SYSCALL msg=audit(1796811825.623:15): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffe04409230 a2=80000 a3=0 items=1 ppid=1 pid=137 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811825.623:15): cwd="/"
+type=PATH msg=audit(1796811825.623:15): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.623:15): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F636F6E74726F6C2F706174682F66
+type=SYSCALL msg=audit(1796811825.624:16): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffe04409230 a2=80000 a3=0 items=1 ppid=1 pid=137 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811825.624:16): cwd="/"
+type=PATH msg=audit(1796811825.624:16): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.624:16): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F636F6E74726F6C2F706174682F66
+type=SYSCALL msg=audit(1796811825.626:17): arch=c000003e syscall=268 success=yes exit=0 a0=ffffff9c a1=5562a20e5120 a2=1b6 a3=0 items=1 ppid=1 pid=137 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14path"
+type=CWD msg=audit(1796811825.626:17): cwd="/"
+type=PATH msg=audit(1796811825.626:17): item=0 name="/tmp/b14/control/path/f" inode=5 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.626:17): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F636F6E74726F6C2F706174682F66
+type=SYSCALL msg=audit(1796811825.640:18): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffde81da280 a2=80000 a3=0 items=1 ppid=1 pid=139 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811825.640:18): cwd="/"
+type=PATH msg=audit(1796811825.640:18): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.640:18): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F636F6E74726F6C2F6469722F66
+type=SYSCALL msg=audit(1796811825.640:19): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffde81da280 a2=80000 a3=0 items=1 ppid=1 pid=139 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811825.640:19): cwd="/"
+type=PATH msg=audit(1796811825.640:19): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.640:19): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F636F6E74726F6C2F6469722F66
+type=SYSCALL msg=audit(1796811825.643:20): arch=c000003e syscall=268 success=yes exit=0 a0=ffffff9c a1=5598fb5f8120 a2=1b6 a3=0 items=1 ppid=1 pid=139 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14dir"
+type=CWD msg=audit(1796811825.643:20): cwd="/"
+type=PATH msg=audit(1796811825.643:20): item=0 name="/tmp/b14/control/dir/f" inode=7 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.643:20): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F636F6E74726F6C2F6469722F66
+type=SYSCALL msg=audit(1796811825.653:21): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffddb6da800 a2=80000 a3=0 items=1 ppid=1 pid=140 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="setpriv" exe="/usr/bin/setpriv" key="b14fail"
+type=CWD msg=audit(1796811825.653:21): cwd="/"
+type=PATH msg=audit(1796811825.653:21): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libcap-ng.so.0" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.653:21): proctitle=73657470726976002D2D72657569643D31303030002D2D72656769643D31303030002D2D636C6561722D67726F757073002F7573722F62696E2F707974686F6E33002D49002D6300696D706F7274206F732C207379733B206F732E6F70656E287379732E617267765B315D2C206F732E4F5F57524F4E4C59207C206F732E4F5F
+type=SYSCALL msg=audit(1796811825.653:22): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffddb6da800 a2=80000 a3=0 items=1 ppid=1 pid=140 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="setpriv" exe="/usr/bin/setpriv" key="b14fail"
+type=CWD msg=audit(1796811825.653:22): cwd="/"
+type=PATH msg=audit(1796811825.653:22): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libcap-ng.so.0" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.653:22): proctitle=73657470726976002D2D72657569643D31303030002D2D72656769643D31303030002D2D636C6561722D67726F757073002F7573722F62696E2F707974686F6E33002D49002D6300696D706F7274206F732C207379733B206F732E6F70656E287379732E617267765B315D2C206F732E4F5F57524F4E4C59207C206F732E4F5F
+type=SYSCALL msg=audit(1796811825.671:23): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffce56c5aa0 a2=80000 a3=0 items=1 ppid=1 pid=141 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="setpriv" exe="/usr/bin/setpriv" key="b14fail"
+type=CWD msg=audit(1796811825.671:23): cwd="/"
+type=PATH msg=audit(1796811825.671:23): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libcap-ng.so.0" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.671:23): proctitle=73657470726976002D2D72657569643D31303030002D2D72656769643D31303030002D2D636C6561722D67726F757073002F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6461632F706174682F66
+type=SYSCALL msg=audit(1796811825.672:24): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffce56c5aa0 a2=80000 a3=0 items=1 ppid=1 pid=141 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="setpriv" exe="/usr/bin/setpriv" key="b14fail"
+type=CWD msg=audit(1796811825.672:24): cwd="/"
+type=PATH msg=audit(1796811825.672:24): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libcap-ng.so.0" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.672:24): proctitle=73657470726976002D2D72657569643D31303030002D2D72656769643D31303030002D2D636C6561722D67726F757073002F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6461632F706174682F66
+type=SYSCALL msg=audit(1796811825.679:25): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffcbc316d30 a2=80000 a3=0 items=1 ppid=1 pid=141 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811825.679:25): cwd="/"
+type=PATH msg=audit(1796811825.679:25): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.679:25): proctitle=73657470726976002D2D72657569643D31303030002D2D72656769643D31303030002D2D636C6561722D67726F757073002F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6461632F706174682F66
+type=SYSCALL msg=audit(1796811825.679:26): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffcbc316d30 a2=80000 a3=0 items=1 ppid=1 pid=141 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811825.679:26): cwd="/"
+type=PATH msg=audit(1796811825.679:26): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.679:26): proctitle=73657470726976002D2D72657569643D31303030002D2D72656769643D31303030002D2D636C6561722D67726F757073002F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6461632F706174682F66
+type=SYSCALL msg=audit(1796811825.681:27): arch=c000003e syscall=268 success=no exit=-1 a0=ffffff9c a1=564044417120 a2=1b6 a3=0 items=1 ppid=1 pid=141 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14path"
+type=CWD msg=audit(1796811825.681:27): cwd="/"
+type=PATH msg=audit(1796811825.681:27): item=0 name="/tmp/b14/dac/path/f" inode=10 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.681:27): proctitle=73657470726976002D2D72657569643D31303030002D2D72656769643D31303030002D2D636C6561722D67726F757073002F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6461632F706174682F66
+type=SYSCALL msg=audit(1796811825.690:28): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7fff5c7b8b20 a2=80000 a3=0 items=1 ppid=1 pid=142 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="setpriv" exe="/usr/bin/setpriv" key="b14fail"
+type=CWD msg=audit(1796811825.690:28): cwd="/"
+type=PATH msg=audit(1796811825.690:28): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libcap-ng.so.0" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.690:28): proctitle=73657470726976002D2D72657569643D31303030002D2D72656769643D31303030002D2D636C6561722D67726F757073002F7573722F62696E2F707974686F6E33002D49002D6300696D706F7274206F732C207379733B206F732E6F70656E287379732E617267765B315D2C206F732E4F5F57524F4E4C59207C206F732E4F5F
+type=SYSCALL msg=audit(1796811825.690:29): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7fff5c7b8b20 a2=80000 a3=0 items=1 ppid=1 pid=142 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="setpriv" exe="/usr/bin/setpriv" key="b14fail"
+type=CWD msg=audit(1796811825.690:29): cwd="/"
+type=PATH msg=audit(1796811825.690:29): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libcap-ng.so.0" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.690:29): proctitle=73657470726976002D2D72657569643D31303030002D2D72656769643D31303030002D2D636C6561722D67726F757073002F7573722F62696E2F707974686F6E33002D49002D6300696D706F7274206F732C207379733B206F732E6F70656E287379732E617267765B315D2C206F732E4F5F57524F4E4C59207C206F732E4F5F
+type=SYSCALL msg=audit(1796811825.703:30): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffe800183e0 a2=80000 a3=0 items=1 ppid=1 pid=143 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="setpriv" exe="/usr/bin/setpriv" key="b14fail"
+type=CWD msg=audit(1796811825.703:30): cwd="/"
+type=PATH msg=audit(1796811825.703:30): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libcap-ng.so.0" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.703:30): proctitle=73657470726976002D2D72657569643D31303030002D2D72656769643D31303030002D2D636C6561722D67726F757073002F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6461632F6469722F66
+type=SYSCALL msg=audit(1796811825.703:31): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffe800183e0 a2=80000 a3=0 items=1 ppid=1 pid=143 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="setpriv" exe="/usr/bin/setpriv" key="b14fail"
+type=CWD msg=audit(1796811825.703:31): cwd="/"
+type=PATH msg=audit(1796811825.703:31): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libcap-ng.so.0" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.703:31): proctitle=73657470726976002D2D72657569643D31303030002D2D72656769643D31303030002D2D636C6561722D67726F757073002F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6461632F6469722F66
+type=SYSCALL msg=audit(1796811825.714:32): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffd1b4b08b0 a2=80000 a3=0 items=1 ppid=1 pid=143 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811825.714:32): cwd="/"
+type=PATH msg=audit(1796811825.714:32): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.714:32): proctitle=73657470726976002D2D72657569643D31303030002D2D72656769643D31303030002D2D636C6561722D67726F757073002F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6461632F6469722F66
+type=SYSCALL msg=audit(1796811825.714:33): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffd1b4b08b0 a2=80000 a3=0 items=1 ppid=1 pid=143 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811825.714:33): cwd="/"
+type=PATH msg=audit(1796811825.714:33): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.714:33): proctitle=73657470726976002D2D72657569643D31303030002D2D72656769643D31303030002D2D636C6561722D67726F757073002F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6461632F6469722F66
+type=SYSCALL msg=audit(1796811825.717:34): arch=c000003e syscall=268 success=no exit=-1 a0=ffffff9c a1=5564cb877120 a2=1b6 a3=0 items=1 ppid=1 pid=143 auid=4294967295 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14dir"
+type=CWD msg=audit(1796811825.717:34): cwd="/"
+type=PATH msg=audit(1796811825.717:34): item=0 name="/tmp/b14/dac/dir/f" inode=12 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.717:34): proctitle=73657470726976002D2D72657569643D31303030002D2D72656769643D31303030002D2D636C6561722D67726F757073002F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6461632F6469722F66
+type=SYSCALL msg=audit(1796811825.864:35): arch=c000003e syscall=257 success=no exit=-2 a0=ffffffffffffff9c a1=3daaeaa92170 a2=0 a3=0 items=1 ppid=1 pid=144 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="landrun" exe="/usr/bin/landrun" key="b14fail"
+type=CWD msg=audit(1796811825.864:35): cwd="/"
+type=PATH msg=audit(1796811825.864:35): item=0 name="/etc/localtime" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.864:35): proctitle=6C616E6472756E002D2D726F78002F757372002D2D726F002F657463002D2D726F002F746D702F6231342F6C616E646C6F636B002D2D002F7573722F62696E2F707974686F6E33002D49002D6300696D706F7274206F732C207379733B206F732E6F70656E287379732E617267765B315D2C206F732E4F5F57524F4E4C59207C
+type=SYSCALL msg=audit(1796811825.915:36): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffc1b830250 a2=80000 a3=0 items=1 ppid=1 pid=149 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811825.915:36): cwd="/"
+type=PATH msg=audit(1796811825.915:36): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.915:36): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6C616E646C6F636B2F706174682F66
+type=SYSCALL msg=audit(1796811825.915:37): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffc1b830250 a2=80000 a3=0 items=1 ppid=1 pid=149 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811825.915:37): cwd="/"
+type=PATH msg=audit(1796811825.915:37): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.915:37): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6C616E646C6F636B2F706174682F66
+type=SYSCALL msg=audit(1796811825.917:38): arch=c000003e syscall=268 success=yes exit=0 a0=ffffff9c a1=55d5449f6120 a2=1b6 a3=0 items=1 ppid=1 pid=149 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14path"
+type=CWD msg=audit(1796811825.917:38): cwd="/"
+type=PATH msg=audit(1796811825.917:38): item=0 name="/tmp/b14/landlock/path/f" inode=15 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.917:38): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6C616E646C6F636B2F706174682F66
+type=SYSCALL msg=audit(1796811825.946:39): arch=c000003e syscall=257 success=no exit=-2 a0=ffffffffffffff9c a1=d072c1c190 a2=0 a3=0 items=1 ppid=1 pid=154 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="landrun" exe="/usr/bin/landrun" key="b14fail"
+type=CWD msg=audit(1796811825.946:39): cwd="/"
+type=PATH msg=audit(1796811825.946:39): item=0 name="/etc/localtime" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.946:39): proctitle=6C616E6472756E002D2D726F78002F757372002D2D726F002F657463002D2D726F002F746D702F6231342F6C616E646C6F636B002D2D002F7573722F62696E2F707974686F6E33002D49002D6300696D706F7274206F732C207379733B206F732E6F70656E287379732E617267765B315D2C206F732E4F5F57524F4E4C59207C
+type=SYSCALL msg=audit(1796811825.977:40): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7fffd7837100 a2=80000 a3=0 items=1 ppid=1 pid=159 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811825.977:40): cwd="/"
+type=PATH msg=audit(1796811825.977:40): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.977:40): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6C616E646C6F636B2F6469722F66
+type=SYSCALL msg=audit(1796811825.978:41): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7fffd7837100 a2=80000 a3=0 items=1 ppid=1 pid=159 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811825.978:41): cwd="/"
+type=PATH msg=audit(1796811825.978:41): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.978:41): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6C616E646C6F636B2F6469722F66
+type=SYSCALL msg=audit(1796811825.980:42): arch=c000003e syscall=268 success=yes exit=0 a0=ffffff9c a1=558b6193c120 a2=1b6 a3=0 items=1 ppid=1 pid=159 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14dir"
+type=CWD msg=audit(1796811825.980:42): cwd="/"
+type=PATH msg=audit(1796811825.980:42): item=0 name="/tmp/b14/landlock/dir/f" inode=17 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.980:42): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F6C616E646C6F636B2F6469722F66
+type=SYSCALL msg=audit(1796811825.994:43): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffcd7d12ce0 a2=80000 a3=0 items=1 ppid=1 pid=165 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811825.994:43): cwd="/"
+type=PATH msg=audit(1796811825.994:43): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.994:43): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F65726F66732F706174682F66
+type=SYSCALL msg=audit(1796811825.994:44): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffcd7d12ce0 a2=80000 a3=0 items=1 ppid=1 pid=165 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811825.994:44): cwd="/"
+type=PATH msg=audit(1796811825.994:44): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.994:44): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F65726F66732F706174682F66
+type=SYSCALL msg=audit(1796811825.997:45): arch=c000003e syscall=268 success=no exit=-30 a0=ffffff9c a1=55f336337120 a2=1b6 a3=0 items=1 ppid=1 pid=165 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14path"
+type=CWD msg=audit(1796811825.997:45): cwd="/"
+type=PATH msg=audit(1796811825.997:45): item=0 name="/tmp/b14/erofs/path/f" inode=20 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811825.997:45): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F65726F66732F706174682F66
+type=SYSCALL msg=audit(1796811826.009:46): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7fffbcc39e50 a2=80000 a3=0 items=1 ppid=1 pid=167 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811826.009:46): cwd="/"
+type=PATH msg=audit(1796811826.009:46): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811826.009:46): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F65726F66732F6469722F66
+type=SYSCALL msg=audit(1796811826.009:47): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7fffbcc39e50 a2=80000 a3=0 items=1 ppid=1 pid=167 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14fail"
+type=CWD msg=audit(1796811826.009:47): cwd="/"
+type=PATH msg=audit(1796811826.009:47): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811826.009:47): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F65726F66732F6469722F66
+type=SYSCALL msg=audit(1796811826.012:48): arch=c000003e syscall=268 success=no exit=-30 a0=ffffff9c a1=56165664d120 a2=1b6 a3=0 items=1 ppid=1 pid=167 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="chmod" exe="/usr/bin/chmod" key="b14dir"
+type=CWD msg=audit(1796811826.012:48): cwd="/"
+type=PATH msg=audit(1796811826.012:48): item=0 name="/tmp/b14/erofs/dir/f" inode=22 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811826.012:48): proctitle=2F7573722F62696E2F63686D6F640030363636002F746D702F6231342F65726F66732F6469722F66
+type=SYSCALL msg=audit(1796811826.018:49): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffcaa026b80 a2=80000 a3=0 items=1 ppid=1 pid=168 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="sleep" exe="/usr/bin/sleep" key="b14fail"
+type=CWD msg=audit(1796811826.018:49): cwd="/"
+type=PATH msg=audit(1796811826.018:49): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811826.018:49): proctitle=736C6565700031
+type=SYSCALL msg=audit(1796811826.018:50): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffcaa026b80 a2=80000 a3=0 items=1 ppid=1 pid=168 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="sleep" exe="/usr/bin/sleep" key="b14fail"
+type=CWD msg=audit(1796811826.018:50): cwd="/"
+type=PATH msg=audit(1796811826.018:50): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811826.018:50): proctitle=736C6565700031
+type=SYSCALL msg=audit(1796811827.028:51): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffc9d936e30 a2=80000 a3=0 items=1 ppid=1 pid=170 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key="b14fail"
+type=CWD msg=audit(1796811827.028:51): cwd="/"
+type=PATH msg=audit(1796811827.028:51): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libaudit.so.1" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811827.028:51): proctitle=617564697463746C002D6C
+type=SYSCALL msg=audit(1796811827.028:52): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffc9d936e30 a2=80000 a3=0 items=1 ppid=1 pid=170 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key="b14fail"
+type=CWD msg=audit(1796811827.028:52): cwd="/"
+type=PATH msg=audit(1796811827.028:52): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libaudit.so.1" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811827.028:52): proctitle=617564697463746C002D6C
+type=SYSCALL msg=audit(1796811827.045:53): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffccad473a0 a2=80000 a3=0 items=1 ppid=1 pid=172 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="uname" exe="/usr/bin/uname" key="b14fail"
+type=CWD msg=audit(1796811827.045:53): cwd="/"
+type=PATH msg=audit(1796811827.045:53): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811827.045:53): proctitle=756E616D65002D72
+type=SYSCALL msg=audit(1796811827.046:54): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffccad473a0 a2=80000 a3=0 items=1 ppid=1 pid=172 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="uname" exe="/usr/bin/uname" key="b14fail"
+type=CWD msg=audit(1796811827.046:54): cwd="/"
+type=PATH msg=audit(1796811827.046:54): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811827.046:54): proctitle=756E616D65002D72
+type=SYSCALL msg=audit(1796811827.057:55): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffc8f5b0110 a2=80000 a3=0 items=1 ppid=1 pid=173 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="cat" exe="/usr/bin/cat" key="b14fail"
+type=CWD msg=audit(1796811827.057:55): cwd="/"
+type=PATH msg=audit(1796811827.057:55): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811827.057:55): proctitle=636174002F7379732F6B65726E656C2F73656375726974792F6C736D
+type=SYSCALL msg=audit(1796811827.057:56): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffc8f5b0110 a2=80000 a3=0 items=1 ppid=1 pid=173 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="cat" exe="/usr/bin/cat" key="b14fail"
+type=CWD msg=audit(1796811827.057:56): cwd="/"
+type=PATH msg=audit(1796811827.057:56): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libc.so.6" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811827.057:56): proctitle=636174002F7379732F6B65726E656C2F73656375726974792F6C736D
+type=SYSCALL msg=audit(1796811827.072:57): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffdba32dfd0 a2=80000 a3=0 items=1 ppid=1 pid=174 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key="b14fail"
+type=CWD msg=audit(1796811827.072:57): cwd="/"
+type=PATH msg=audit(1796811827.072:57): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v3/libaudit.so.1" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811827.072:57): proctitle=617564697463746C002D44
+type=SYSCALL msg=audit(1796811827.072:58): arch=c000003e syscall=257 success=no exit=-2 a0=ffffff9c a1=7ffdba32dfd0 a2=80000 a3=0 items=1 ppid=1 pid=174 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key="b14fail"
+type=CWD msg=audit(1796811827.072:58): cwd="/"
+type=PATH msg=audit(1796811827.072:58): item=0 name="/usr/lib/glibc-hwcaps/x86-64-v2/libaudit.so.1" nametype=UNKNOWN cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796811827.072:58): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796811827.077:59): auid=4294967295 ses=4294967295 op=remove_rule key="b14path" list=4 res=1
+type=SYSCALL msg=audit(1796811827.077:59): arch=c000003e syscall=44 success=yes exit=1088 a0=3 a1=7ffdba328560 a2=440 a3=0 items=0 ppid=1 pid=174 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811827.077:59): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796811827.077:59): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796811827.084:60): auid=4294967295 ses=4294967295 op=remove_rule key="b14dir" list=4 res=1
+type=SYSCALL msg=audit(1796811827.084:60): arch=c000003e syscall=44 success=yes exit=1084 a0=3 a1=7ffdba328560 a2=43c a3=0 items=0 ppid=1 pid=174 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811827.084:60): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796811827.084:60): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796811827.092:61): auid=4294967295 ses=4294967295 op=remove_rule key="b14path" list=4 res=1
+type=SYSCALL msg=audit(1796811827.092:61): arch=c000003e syscall=44 success=yes exit=1084 a0=3 a1=7ffdba328560 a2=43c a3=0 items=0 ppid=1 pid=174 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811827.092:61): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796811827.092:61): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796811827.100:62): auid=4294967295 ses=4294967295 op=remove_rule key="b14dir" list=4 res=1
+type=SYSCALL msg=audit(1796811827.100:62): arch=c000003e syscall=44 success=yes exit=1080 a0=3 a1=7ffdba328560 a2=438 a3=0 items=0 ppid=1 pid=174 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811827.100:62): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796811827.100:62): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796811827.106:63): auid=4294967295 ses=4294967295 op=remove_rule key="b14path" list=4 res=1
+type=SYSCALL msg=audit(1796811827.106:63): arch=c000003e syscall=44 success=yes exit=1088 a0=3 a1=7ffdba328560 a2=440 a3=0 items=0 ppid=1 pid=174 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811827.106:63): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796811827.106:63): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796811827.110:64): auid=4294967295 ses=4294967295 op=remove_rule key="b14dir" list=4 res=1
+type=SYSCALL msg=audit(1796811827.110:64): arch=c000003e syscall=44 success=yes exit=1084 a0=3 a1=7ffdba328560 a2=43c a3=0 items=0 ppid=1 pid=174 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811827.110:64): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796811827.110:64): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796811827.118:65): auid=4294967295 ses=4294967295 op=remove_rule key="b14path" list=4 res=1
+type=SYSCALL msg=audit(1796811827.118:65): arch=c000003e syscall=44 success=yes exit=1084 a0=3 a1=7ffdba328560 a2=43c a3=0 items=0 ppid=1 pid=174 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811827.118:65): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796811827.118:65): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796811827.122:66): auid=4294967295 ses=4294967295 op=remove_rule key="b14dir" list=4 res=1
+type=SYSCALL msg=audit(1796811827.122:66): arch=c000003e syscall=44 success=yes exit=1080 a0=3 a1=7ffdba328560 a2=438 a3=0 items=0 ppid=1 pid=174 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811827.122:66): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796811827.122:66): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796811827.130:67): auid=4294967295 ses=4294967295 op=remove_rule key="b14fail" list=4 res=1
+type=SYSCALL msg=audit(1796811827.130:67): arch=c000003e syscall=44 success=yes exit=1064 a0=3 a1=7ffdba328560 a2=428 a3=0 items=0 ppid=1 pid=174 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796811827.130:67): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796811827.130:67): proctitle=617564697463746C002D44

@@ -1,0 +1,4 @@
+-a always,exit -F arch=b64 -S openat -F dir=/tmp/dry -F key=dryopen
+-w /tmp/dry/f -p wa -k drypath
+-a always,exit -F arch=b64 -S openat -F dir=/tmp/dry -F key=dryopen
+-w /tmp/dry -p wa -k drydir

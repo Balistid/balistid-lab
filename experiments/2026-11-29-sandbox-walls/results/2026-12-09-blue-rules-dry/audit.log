@@ -1,0 +1,47 @@
+type=DAEMON_START msg=audit(1796812001.318:6438): op=start ver=4.2.1 format=raw kernel=7.3.6-arch1-1 auid=4294967295 pid=98 uid=0 ses=4294967295 res=success
+type=CONFIG_CHANGE msg=audit(1796812001.774:3): op=set audit_enabled=1 old=1 auid=4294967295 ses=4294967295 res=1
+type=SYSCALL msg=audit(1796812001.774:3): arch=c000003e syscall=44 success=yes exit=60 a0=3 a1=7fff34458820 a2=3c a3=0 items=0 ppid=1 pid=102 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796812001.774:3): proctitle=617564697463746C002D650031002D620038313932002D720030
+type=CONFIG_CHANGE msg=audit(1796812001.776:4): op=set audit_backlog_limit=8192 old=64 auid=4294967295 ses=4294967295 res=1
+type=SYSCALL msg=audit(1796812001.776:4): arch=c000003e syscall=44 success=yes exit=60 a0=3 a1=7fff34458810 a2=3c a3=0 items=0 ppid=1 pid=102 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796812001.776:4): proctitle=617564697463746C002D650031002D620038313932002D720030
+type=CONFIG_CHANGE msg=audit(1796812001.777:5): op=set audit_rate_limit=0 old=0 auid=4294967295 ses=4294967295 res=1
+type=SYSCALL msg=audit(1796812001.777:5): arch=c000003e syscall=44 success=yes exit=60 a0=3 a1=7fff34458810 a2=3c a3=0 items=0 ppid=1 pid=102 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796812001.777:5): proctitle=617564697463746C002D650031002D620038313932002D720030
+type=CONFIG_CHANGE msg=audit(1796812001.804:6): auid=4294967295 ses=4294967295 op=add_rule key="dryopen" list=4 res=1
+type=SYSCALL msg=audit(1796812001.804:6): arch=c000003e syscall=44 success=yes exit=1072 a0=4 a1=7fff8602d420 a2=430 a3=0 items=0 ppid=1 pid=107 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796812001.804:6): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D53006F70656E6174002D4600646972002F746D702F647279002D6B006472796F70656E
+type=CONFIG_CHANGE msg=audit(1796812001.815:7): auid=4294967295 ses=4294967295 op=add_rule key="drypath" list=4 res=1
+type=SYSCALL msg=audit(1796812001.815:7): arch=c000003e syscall=44 success=yes exit=1076 a0=4 a1=7fffb9290280 a2=434 a3=0 items=1 ppid=1 pid=110 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796812001.815:7): saddr=100000000000000000000000
+type=CWD msg=audit(1796812001.815:7): cwd="/"
+type=PATH msg=audit(1796812001.815:7): item=0 name="/tmp/dry/" inode=2 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796812001.815:7): proctitle=617564697463746C002D6100616C776179732C65786974002D460070617468002F746D702F6472792F66002D46007065726D007761002D6B0064727970617468
+type=CONFIG_CHANGE msg=audit(1796812001.835:8): auid=4294967295 ses=4294967295 op=remove_rule key="drypath" list=4 res=1
+type=SYSCALL msg=audit(1796812001.835:8): arch=c000003e syscall=44 success=yes exit=1076 a0=4 a1=7fff8b232db0 a2=434 a3=0 items=0 ppid=1 pid=114 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796812001.835:8): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796812001.835:8): proctitle=617564697463746C002D6400616C776179732C65786974002D460070617468002F746D702F6472792F66002D46007065726D007761002D6B0064727970617468
+type=CONFIG_CHANGE msg=audit(1796812001.853:9): auid=4294967295 ses=4294967295 op=add_rule key="drydir" list=4 res=1
+type=SYSCALL msg=audit(1796812001.853:9): arch=c000003e syscall=44 success=yes exit=1072 a0=4 a1=7ffe3812d0d0 a2=430 a3=0 items=0 ppid=1 pid=116 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796812001.853:9): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796812001.853:9): proctitle=617564697463746C002D6100616C776179732C65786974002D4600646972002F746D702F647279002D46007065726D007761002D6B00647279646972
+type=CONFIG_CHANGE msg=audit(1796812001.867:10): auid=4294967295 ses=4294967295 op=remove_rule key="drydir" list=4 res=1
+type=SYSCALL msg=audit(1796812001.867:10): arch=c000003e syscall=44 success=yes exit=1072 a0=4 a1=7ffe4bfc1fa0 a2=430 a3=0 items=0 ppid=1 pid=120 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796812001.867:10): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796812001.867:10): proctitle=617564697463746C002D6400616C776179732C65786974002D4600646972002F746D702F647279002D46007065726D007761002D6B00647279646972
+type=SYSCALL msg=audit(1796812001.906:11): arch=c000003e syscall=257 success=yes exit=3 a0=ffffffffffffff9c a1=7ffd536f6f8a a2=0 a3=0 items=1 ppid=1 pid=122 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="cp" exe="/usr/bin/cp" key="dryopen"
+type=CWD msg=audit(1796812001.906:11): cwd="/"
+type=PATH msg=audit(1796812001.906:11): item=0 name="/tmp/dry/src" inode=3 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796812001.906:11): proctitle=2F7573722F62696E2F6370002F746D702F6472792F737263002F746D702F6472792F66
+type=SYSCALL msg=audit(1796812001.907:12): arch=c000003e syscall=257 success=yes exit=4 a0=ffffffffffffff9c a1=7ffd536f6f97 a2=201 a3=0 items=1 ppid=1 pid=122 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="cp" exe="/usr/bin/cp" key="dryopen"
+type=CWD msg=audit(1796812001.907:12): cwd="/"
+type=PATH msg=audit(1796812001.907:12): item=0 name="/tmp/dry/f" inode=4 dev=00:1c mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796812001.907:12): proctitle=2F7573722F62696E2F6370002F746D702F6472792F737263002F746D702F6472792F66
+type=SYSCALL msg=audit(1796812002.040:13): arch=c000003e syscall=257 success=yes exit=4 a0=ffffffffffffff9c a1=abb59dbe1e0 a2=280000 a3=0 items=1 ppid=1 pid=125 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="landrun" exe="/usr/bin/landrun" key="dryopen"
+type=CWD msg=audit(1796812002.040:13): cwd="/"
+type=PATH msg=audit(1796812002.040:13): item=0 name="/tmp/dry" inode=2 dev=00:1c mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796812002.040:13): proctitle=6C616E6472756E002D2D726F78002F757372002D2D726F002F657463002D2D726F002F746D702F647279002D2D002F7573722F62696E2F6370002D2D76657273696F6E
+type=CONFIG_CHANGE msg=audit(1796812003.076:14): auid=4294967295 ses=4294967295 op=remove_rule key="dryopen" list=4 res=1
+type=SYSCALL msg=audit(1796812003.076:14): arch=c000003e syscall=44 success=yes exit=1072 a0=3 a1=7fff54b267b0 a2=430 a3=0 items=0 ppid=1 pid=132 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796812003.076:14): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796812003.076:14): proctitle=617564697463746C002D44

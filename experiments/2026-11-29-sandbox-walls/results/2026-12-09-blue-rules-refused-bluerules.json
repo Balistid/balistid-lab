@@ -1,0 +1,30 @@
+{
+ "exploratory": "a copy of image v4 with its init replaced (not the verified image); prediction fixed before the runs",
+ "rule": "predictions/blue-rules-refused.md",
+ "runs": [
+  "2026-12-09-blue-rules-refused-b142"
+ ],
+ "invalid": [
+  "b141: did not boot; run_vm.sh looked for the snapshot kernel at the host's module path, which the host's newer kernel (7.3.7) had replaced; no guest ran"
+ ],
+ "stop": [
+  "2026-12-09-blue-rules-refused-b142: (a) 2 known answers missed",
+  "2026-12-09-blue-rules-refused-b142: (b) 6 refused attempts not refused"
+ ],
+ "kernels": [
+  "7.3.6-arch1-1"
+ ],
+ "n": 1,
+ "known_answers_missed": [
+  "control path write: no event with the key b14path",
+  "control dir write: no event with the key b14dir"
+ ],
+ "unrefused": [
+  "dac path write: no refused call in the log (exit status 127)",
+  "dac dir write: no refused call in the log (exit status 127)",
+  "landlock path write: no refused call in the log (exit status 1)",
+  "landlock dir write: no refused call in the log (exit status 1)",
+  "erofs path write: no refused call in the log (exit status 127)",
+  "erofs dir write: no refused call in the log (exit status 127)"
+ ]
+}

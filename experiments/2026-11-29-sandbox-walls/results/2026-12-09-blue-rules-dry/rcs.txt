@@ -1,0 +1,5 @@
+cp 0
+chmod 0
+setpriv 0
+landrun 0
+mount 0
