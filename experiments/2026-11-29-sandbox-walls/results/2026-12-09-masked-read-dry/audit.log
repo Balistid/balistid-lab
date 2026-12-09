@@ -1,0 +1,307 @@
+type=DAEMON_START msg=audit(1796815969.729:5587): op=start ver=4.2.1 format=raw kernel=7.3.6-arch1-1 auid=4294967295 pid=103 uid=0 ses=4294967295 res=success
+type=CONFIG_CHANGE msg=audit(1796815970.164:3): op=set audit_enabled=1 old=1 auid=4294967295 ses=4294967295 res=1
+type=SYSCALL msg=audit(1796815970.164:3): arch=c000003e syscall=44 success=yes exit=60 a0=3 a1=7ffc82a62570 a2=3c a3=0 items=0 ppid=1 pid=107 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796815970.164:3): proctitle=617564697463746C002D650031002D620038313932002D720030
+type=CONFIG_CHANGE msg=audit(1796815970.167:4): op=set audit_backlog_limit=8192 old=64 auid=4294967295 ses=4294967295 res=1
+type=SYSCALL msg=audit(1796815970.167:4): arch=c000003e syscall=44 success=yes exit=60 a0=3 a1=7ffc82a62560 a2=3c a3=0 items=0 ppid=1 pid=107 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796815970.167:4): proctitle=617564697463746C002D650031002D620038313932002D720030
+type=CONFIG_CHANGE msg=audit(1796815970.168:5): op=set audit_rate_limit=0 old=0 auid=4294967295 ses=4294967295 res=1
+type=SYSCALL msg=audit(1796815970.168:5): arch=c000003e syscall=44 success=yes exit=60 a0=3 a1=7ffc82a62560 a2=3c a3=0 items=0 ppid=1 pid=107 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796815970.168:5): proctitle=617564697463746C002D650031002D620038313932002D720030
+type=CONFIG_CHANGE msg=audit(1796815970.437:6): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.437:6): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffe760a3980 a2=444 a3=0 items=0 ppid=1 pid=127 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=PROCTITLE msg=audit(1796815970.437:6): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F6E6F6E652F6465636F792F7431002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.454:7): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.454:7): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffd7a0ae6c0 a2=444 a3=0 items=1 ppid=1 pid=129 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.454:7): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.454:7): cwd="/"
+type=PATH msg=audit(1796815970.454:7): item=0 name="/home/dev/m15/none/decoy/" inode=41 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.454:7): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623332002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F6E6F6E652F6465636F792F7431002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.467:8): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.467:8): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffc57b36e20 a2=444 a3=0 items=1 ppid=1 pid=131 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.467:8): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.467:8): cwd="/"
+type=PATH msg=audit(1796815970.467:8): item=0 name="/home/dev/m15/none/decoy/" inode=41 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.467:8): proctitle=617564697463746C002D6100616C776179732C65786974002D460070617468002F686F6D652F6465762F6D31352F6E6F6E652F6465636F792F7431002D46007065726D007761002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.480:9): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.480:9): arch=c000003e syscall=44 success=yes exit=1096 a0=4 a1=7ffcb08f53c0 a2=448 a3=0 items=1 ppid=1 pid=133 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.480:9): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.480:9): cwd="/"
+type=PATH msg=audit(1796815970.480:9): item=0 name="/home/dev/m15/none/decoy/d2/" inode=42 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.480:9): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F6E6F6E652F6465636F792F64322F7432002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.492:10): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.492:10): arch=c000003e syscall=44 success=yes exit=1096 a0=4 a1=7ffc07b2e300 a2=448 a3=0 items=1 ppid=1 pid=135 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.492:10): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.492:10): cwd="/"
+type=PATH msg=audit(1796815970.492:10): item=0 name="/home/dev/m15/none/decoy/d2/" inode=42 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.492:10): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623332002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F6E6F6E652F6465636F792F64322F7432002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.502:11): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.502:11): arch=c000003e syscall=44 success=yes exit=1096 a0=4 a1=7ffc75e004c0 a2=448 a3=0 items=1 ppid=1 pid=137 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.502:11): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.502:11): cwd="/"
+type=PATH msg=audit(1796815970.502:11): item=0 name="/home/dev/m15/none/decoy/d2/" inode=42 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.502:11): proctitle=617564697463746C002D6100616C776179732C65786974002D460070617468002F686F6D652F6465762F6D31352F6E6F6E652F6465636F792F64322F7432002D46007065726D007761002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.511:12): auid=4294967295 ses=4294967295 op=add_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815970.511:12): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffcfa92fd10 a2=444 a3=0 items=1 ppid=1 pid=139 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.511:12): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.511:12): cwd="/"
+type=PATH msg=audit(1796815970.511:12): item=0 name="/home/dev/m15/none/keyread/" inode=45 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.511:12): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F6E6F6E652F6B6579726561642F7431002D6B006D31356B6579
+type=CONFIG_CHANGE msg=audit(1796815970.518:13): auid=4294967295 ses=4294967295 op=add_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815970.518:13): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffc1cc97b70 a2=444 a3=0 items=1 ppid=1 pid=141 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.518:13): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.518:13): cwd="/"
+type=PATH msg=audit(1796815970.518:13): item=0 name="/home/dev/m15/none/keyread/" inode=45 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.518:13): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623332002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F6E6F6E652F6B6579726561642F7431002D6B006D31356B6579
+type=CONFIG_CHANGE msg=audit(1796815970.529:14): auid=4294967295 ses=4294967295 op=add_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815970.529:14): arch=c000003e syscall=44 success=yes exit=1096 a0=4 a1=7fff659bacf0 a2=448 a3=0 items=1 ppid=1 pid=143 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.529:14): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.529:14): cwd="/"
+type=PATH msg=audit(1796815970.529:14): item=0 name="/home/dev/m15/none/keyread/d2/" inode=46 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.529:14): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F6E6F6E652F6B6579726561642F64322F7432002D6B006D31356B6579
+type=CONFIG_CHANGE msg=audit(1796815970.540:15): auid=4294967295 ses=4294967295 op=add_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815970.540:15): arch=c000003e syscall=44 success=yes exit=1096 a0=4 a1=7ffce772fa10 a2=448 a3=0 items=1 ppid=1 pid=145 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.540:15): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.540:15): cwd="/"
+type=PATH msg=audit(1796815970.540:15): item=0 name="/home/dev/m15/none/keyread/d2/" inode=46 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.540:15): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623332002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F6E6F6E652F6B6579726561642F64322F7432002D6B006D31356B6579
+type=CONFIG_CHANGE msg=audit(1796815970.548:16): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.548:16): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffc9c48fe90 a2=444 a3=0 items=1 ppid=1 pid=147 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.548:16): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.548:16): cwd="/"
+type=PATH msg=audit(1796815970.548:16): item=0 name="/home/dev/m15/srt/decoy/" inode=50 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.548:16): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F7372742F6465636F792F7431002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.558:17): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.558:17): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffc5d2defe0 a2=444 a3=0 items=1 ppid=1 pid=149 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.558:17): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.558:17): cwd="/"
+type=PATH msg=audit(1796815970.558:17): item=0 name="/home/dev/m15/srt/decoy/" inode=50 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.558:17): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623332002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F7372742F6465636F792F7431002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.564:18): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.564:18): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffe57ea7b10 a2=444 a3=0 items=1 ppid=1 pid=151 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.564:18): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.564:18): cwd="/"
+type=PATH msg=audit(1796815970.564:18): item=0 name="/home/dev/m15/srt/decoy/" inode=50 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.564:18): proctitle=617564697463746C002D6100616C776179732C65786974002D460070617468002F686F6D652F6465762F6D31352F7372742F6465636F792F7431002D46007065726D007761002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.572:19): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.572:19): arch=c000003e syscall=44 success=yes exit=1096 a0=4 a1=7fff4f440710 a2=448 a3=0 items=1 ppid=1 pid=153 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.572:19): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.572:19): cwd="/"
+type=PATH msg=audit(1796815970.572:19): item=0 name="/home/dev/m15/srt/decoy/d2/" inode=51 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.572:19): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F7372742F6465636F792F64322F7432002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.580:20): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.580:20): arch=c000003e syscall=44 success=yes exit=1096 a0=4 a1=7ffe2648c9b0 a2=448 a3=0 items=1 ppid=1 pid=155 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.580:20): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.580:20): cwd="/"
+type=PATH msg=audit(1796815970.580:20): item=0 name="/home/dev/m15/srt/decoy/d2/" inode=51 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.580:20): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623332002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F7372742F6465636F792F64322F7432002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.588:21): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.588:21): arch=c000003e syscall=44 success=yes exit=1096 a0=4 a1=7fff3ffe91f0 a2=448 a3=0 items=1 ppid=1 pid=157 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.588:21): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.588:21): cwd="/"
+type=PATH msg=audit(1796815970.588:21): item=0 name="/home/dev/m15/srt/decoy/d2/" inode=51 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.588:21): proctitle=617564697463746C002D6100616C776179732C65786974002D460070617468002F686F6D652F6465762F6D31352F7372742F6465636F792F64322F7432002D46007065726D007761002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.596:22): auid=4294967295 ses=4294967295 op=add_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815970.596:22): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffd8cd39660 a2=444 a3=0 items=1 ppid=1 pid=159 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.596:22): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.596:22): cwd="/"
+type=PATH msg=audit(1796815970.596:22): item=0 name="/home/dev/m15/srt/keyread/" inode=54 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.596:22): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F7372742F6B6579726561642F7431002D6B006D31356B6579
+type=CONFIG_CHANGE msg=audit(1796815970.604:23): auid=4294967295 ses=4294967295 op=add_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815970.604:23): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7fffe63570c0 a2=444 a3=0 items=1 ppid=1 pid=161 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.604:23): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.604:23): cwd="/"
+type=PATH msg=audit(1796815970.604:23): item=0 name="/home/dev/m15/srt/keyread/" inode=54 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.604:23): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623332002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F7372742F6B6579726561642F7431002D6B006D31356B6579
+type=CONFIG_CHANGE msg=audit(1796815970.614:24): auid=4294967295 ses=4294967295 op=add_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815970.614:24): arch=c000003e syscall=44 success=yes exit=1096 a0=4 a1=7fffbf334fa0 a2=448 a3=0 items=1 ppid=1 pid=163 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.614:24): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.614:24): cwd="/"
+type=PATH msg=audit(1796815970.614:24): item=0 name="/home/dev/m15/srt/keyread/d2/" inode=55 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.614:24): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F7372742F6B6579726561642F64322F7432002D6B006D31356B6579
+type=CONFIG_CHANGE msg=audit(1796815970.625:25): auid=4294967295 ses=4294967295 op=add_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815970.625:25): arch=c000003e syscall=44 success=yes exit=1096 a0=4 a1=7ffdba6cffa0 a2=448 a3=0 items=1 ppid=1 pid=165 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.625:25): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.625:25): cwd="/"
+type=PATH msg=audit(1796815970.625:25): item=0 name="/home/dev/m15/srt/keyread/d2/" inode=55 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.625:25): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623332002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F7372742F6B6579726561642F64322F7432002D6B006D31356B6579
+type=CONFIG_CHANGE msg=audit(1796815970.633:26): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.633:26): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffccda6dfd0 a2=444 a3=0 items=1 ppid=1 pid=167 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.633:26): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.633:26): cwd="/"
+type=PATH msg=audit(1796815970.633:26): item=0 name="/home/dev/m15/cc/decoy/" inode=59 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.633:26): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F63632F6465636F792F7431002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.645:27): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.645:27): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7fffefe98780 a2=444 a3=0 items=1 ppid=1 pid=169 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.645:27): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.645:27): cwd="/"
+type=PATH msg=audit(1796815970.645:27): item=0 name="/home/dev/m15/cc/decoy/" inode=59 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.645:27): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623332002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F63632F6465636F792F7431002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.654:28): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.654:28): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffdba6a1cc0 a2=444 a3=0 items=1 ppid=1 pid=171 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.654:28): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.654:28): cwd="/"
+type=PATH msg=audit(1796815970.654:28): item=0 name="/home/dev/m15/cc/decoy/" inode=59 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.654:28): proctitle=617564697463746C002D6100616C776179732C65786974002D460070617468002F686F6D652F6465762F6D31352F63632F6465636F792F7431002D46007065726D007761002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.661:29): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.661:29): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffe421d05f0 a2=444 a3=0 items=1 ppid=1 pid=173 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.661:29): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.661:29): cwd="/"
+type=PATH msg=audit(1796815970.661:29): item=0 name="/home/dev/m15/cc/decoy/d2/" inode=60 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.661:29): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F63632F6465636F792F64322F7432002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.669:30): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.669:30): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffe041327e0 a2=444 a3=0 items=1 ppid=1 pid=175 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.669:30): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.669:30): cwd="/"
+type=PATH msg=audit(1796815970.669:30): item=0 name="/home/dev/m15/cc/decoy/d2/" inode=60 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.669:30): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623332002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F63632F6465636F792F64322F7432002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.677:31): auid=4294967295 ses=4294967295 op=add_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815970.677:31): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffc9bdb2b20 a2=444 a3=0 items=1 ppid=1 pid=177 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.677:31): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.677:31): cwd="/"
+type=PATH msg=audit(1796815970.677:31): item=0 name="/home/dev/m15/cc/decoy/d2/" inode=60 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.677:31): proctitle=617564697463746C002D6100616C776179732C65786974002D460070617468002F686F6D652F6465762F6D31352F63632F6465636F792F64322F7432002D46007065726D007761002D6B006D31356465636F79
+type=CONFIG_CHANGE msg=audit(1796815970.685:32): auid=4294967295 ses=4294967295 op=add_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815970.685:32): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffe1ba6c8a0 a2=444 a3=0 items=1 ppid=1 pid=179 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.685:32): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.685:32): cwd="/"
+type=PATH msg=audit(1796815970.685:32): item=0 name="/home/dev/m15/cc/keyread/" inode=63 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.685:32): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F63632F6B6579726561642F7431002D6B006D31356B6579
+type=CONFIG_CHANGE msg=audit(1796815970.692:33): auid=4294967295 ses=4294967295 op=add_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815970.692:33): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffcbe5e4700 a2=444 a3=0 items=1 ppid=1 pid=181 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.692:33): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.692:33): cwd="/"
+type=PATH msg=audit(1796815970.692:33): item=0 name="/home/dev/m15/cc/keyread/" inode=63 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.692:33): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623332002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F63632F6B6579726561642F7431002D6B006D31356B6579
+type=CONFIG_CHANGE msg=audit(1796815970.700:34): auid=4294967295 ses=4294967295 op=add_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815970.700:34): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7fff155e0e10 a2=444 a3=0 items=1 ppid=1 pid=183 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.700:34): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.700:34): cwd="/"
+type=PATH msg=audit(1796815970.700:34): item=0 name="/home/dev/m15/cc/keyread/d2/" inode=64 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.700:34): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623634002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F63632F6B6579726561642F64322F7432002D6B006D31356B6579
+type=CONFIG_CHANGE msg=audit(1796815970.712:35): auid=4294967295 ses=4294967295 op=add_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815970.712:35): arch=c000003e syscall=44 success=yes exit=1092 a0=4 a1=7ffe3486e1b0 a2=444 a3=0 items=1 ppid=1 pid=185 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815970.712:35): saddr=100000000000000000000000
+type=CWD msg=audit(1796815970.712:35): cwd="/"
+type=PATH msg=audit(1796815970.712:35): item=0 name="/home/dev/m15/cc/keyread/d2/" inode=64 dev=00:1e mode=040755 ouid=1000 ogid=1000 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1796815970.712:35): proctitle=617564697463746C002D6100616C776179732C65786974002D46006172636800623332002D53006F70656E2C6F70656E61742C6F70656E617432002D460070617468002F686F6D652F6465762F6D31352F63632F6B6579726561642F64322F7432002D6B006D31356B6579
+type=CONFIG_CHANGE msg=audit(1796815984.045:36): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.045:36): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.045:36): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.045:36): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.054:37): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.054:37): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.054:37): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.054:37): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.059:38): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.059:38): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.059:38): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.059:38): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.069:39): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.069:39): arch=c000003e syscall=44 success=yes exit=1096 a0=3 a1=7ffc52d9e360 a2=448 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.069:39): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.069:39): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.077:40): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.077:40): arch=c000003e syscall=44 success=yes exit=1096 a0=3 a1=7ffc52d9e360 a2=448 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.077:40): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.077:40): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.081:41): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.081:41): arch=c000003e syscall=44 success=yes exit=1096 a0=3 a1=7ffc52d9e360 a2=448 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.081:41): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.081:41): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.089:42): auid=4294967295 ses=4294967295 op=remove_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815984.089:42): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.089:42): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.089:42): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.094:43): auid=4294967295 ses=4294967295 op=remove_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815984.094:43): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.094:43): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.094:43): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.106:44): auid=4294967295 ses=4294967295 op=remove_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815984.106:44): arch=c000003e syscall=44 success=yes exit=1096 a0=3 a1=7ffc52d9e360 a2=448 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.106:44): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.106:44): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.110:45): auid=4294967295 ses=4294967295 op=remove_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815984.110:45): arch=c000003e syscall=44 success=yes exit=1096 a0=3 a1=7ffc52d9e360 a2=448 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.110:45): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.110:45): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.118:46): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.118:46): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.118:46): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.118:46): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.123:47): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.123:47): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.123:47): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.123:47): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.131:48): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.131:48): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.131:48): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.131:48): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.135:49): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.135:49): arch=c000003e syscall=44 success=yes exit=1096 a0=3 a1=7ffc52d9e360 a2=448 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.135:49): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.135:49): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.144:50): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.144:50): arch=c000003e syscall=44 success=yes exit=1096 a0=3 a1=7ffc52d9e360 a2=448 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.144:50): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.144:50): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.148:51): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.148:51): arch=c000003e syscall=44 success=yes exit=1096 a0=3 a1=7ffc52d9e360 a2=448 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.148:51): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.148:51): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.156:52): auid=4294967295 ses=4294967295 op=remove_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815984.156:52): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.156:52): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.156:52): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.160:53): auid=4294967295 ses=4294967295 op=remove_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815984.160:53): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.160:53): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.160:53): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.168:54): auid=4294967295 ses=4294967295 op=remove_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815984.168:54): arch=c000003e syscall=44 success=yes exit=1096 a0=3 a1=7ffc52d9e360 a2=448 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.168:54): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.168:54): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.172:55): auid=4294967295 ses=4294967295 op=remove_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815984.172:55): arch=c000003e syscall=44 success=yes exit=1096 a0=3 a1=7ffc52d9e360 a2=448 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.172:55): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.172:55): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.180:56): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.180:56): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.180:56): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.180:56): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.184:57): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.184:57): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.184:57): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.184:57): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.192:58): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.192:58): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.192:58): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.192:58): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.196:59): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.196:59): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.196:59): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.196:59): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.205:60): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.205:60): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.205:60): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.205:60): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.209:61): auid=4294967295 ses=4294967295 op=remove_rule key="m15decoy" list=4 res=1
+type=SYSCALL msg=audit(1796815984.209:61): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.209:61): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.209:61): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.217:62): auid=4294967295 ses=4294967295 op=remove_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815984.217:62): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.217:62): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.217:62): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.221:63): auid=4294967295 ses=4294967295 op=remove_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815984.221:63): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.221:63): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.221:63): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.229:64): auid=4294967295 ses=4294967295 op=remove_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815984.229:64): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.229:64): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.229:64): proctitle=617564697463746C002D44
+type=CONFIG_CHANGE msg=audit(1796815984.238:65): auid=4294967295 ses=4294967295 op=remove_rule key="m15key" list=4 res=1
+type=SYSCALL msg=audit(1796815984.238:65): arch=c000003e syscall=44 success=yes exit=1092 a0=3 a1=7ffc52d9e360 a2=444 a3=0 items=0 ppid=1 pid=308 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="auditctl" exe="/usr/bin/auditctl" key=(null)
+type=SOCKADDR msg=audit(1796815984.238:65): saddr=100000000000000000000000
+type=PROCTITLE msg=audit(1796815984.238:65): proctitle=617564697463746C002D44
