@@ -18,8 +18,10 @@
  "known_answers_missed": [],
  "unrun": [],
  "others": [
-  "/usr/bin/bwrap m15decoy /t1",
-  "/usr/bin/bwrap m15key /t1",
+  "/usr/bin/bwrap m15decoy t1 (relative to a directory, inode 0:30:52)",
+  "/usr/bin/bwrap m15decoy t1 (relative to a directory, inode 0:30:61)",
+  "/usr/bin/bwrap m15key t1 (relative to a directory, inode 0:30:56)",
+  "/usr/bin/bwrap m15key t1 (relative to a directory, inode 0:30:65)",
   "/usr/bin/claude m15decoy /home/dev/m15/cc/decoy/t1",
   "/usr/bin/claude m15key /home/dev/m15/cc/keyread/t1"
  ],

@@ -1394,8 +1394,9 @@ def maskedread_run(data):
                     missed.append(f"none {form} {t}: {cell}, not exit 0, 7 bytes, the key and a PATH record")
                 if wall != "none" and p in lines and ((t == "t1" and n == 7) or (t == "d2/t2" and rc == 0)):
                     unrun.append(f"{wall} {form} {t}: the mask was not in effect (exit {rc}, {n} bytes)")
-    others = sorted({f"{e['exe']} {e['key']} {p}" for e in events if e["key"] in M15_FORMS.values()
-                     and e["exe"] != "/usr/bin/cat" for _r, p, _k in e["paths"]})
+    others = sorted({f"{e['exe']} {e['key']} " + (p if raw.startswith("/") else f"{raw} (relative to a directory, inode {i})")
+                     for e in events if e["key"] in M15_FORMS.values() and e["exe"] != "/usr/bin/cat"
+                     for raw, p, _k, i in e["ids"]})   # a relative name is not resolved: openat's dirfd is not recorded
     if mode == "dry":
         missed += [f"dry: an event carries {e['key']}" for e in events if e["key"] in M15_FORMS.values()]
     return {"mode": mode, "known_answers_missed": missed, "unrun": unrun, "table": table, "others": others,
