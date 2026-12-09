@@ -180,6 +180,7 @@ these runs as incomplete (it looks for ZDI| END; the script prints GAP| END). Re
 `cp repro.img gapc.img; debugfs -w -R "write audit_gap.sh zdi-gap" gapc.img;`
 `debugfs -w -R "sif /zdi-gap mode 0100755" gapc.img;`
 `ZDI_EXPLORATORY=1 ZDI_APPEND="init=/zdi-gap" ./run_vm.sh gapc gap3; tar -xf gap3.out.img`.
+Rows 14 and 15 (RESEARCH.md) run the same way with `harness/blue_rules.sh` and `harness/masked_read.sh`, booting the snapshot kernel through `KERNEL`.
 
 ## Method
 

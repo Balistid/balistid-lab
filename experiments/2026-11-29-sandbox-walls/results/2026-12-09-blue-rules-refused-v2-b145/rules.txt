@@ -1,0 +1,9 @@
+-w /tmp/b14/control/path/f -p wa -k b14path
+-w /tmp/b14/control/dir -p wa -k b14dir
+-w /tmp/b14/dac/path/f -p wa -k b14path
+-w /tmp/b14/dac/dir -p wa -k b14dir
+-w /tmp/b14/landlock/path/f -p wa -k b14path
+-w /tmp/b14/landlock/dir -p wa -k b14dir
+-w /tmp/b14/erofs/path/f -p wa -k b14path
+-w /tmp/b14/erofs/dir -p wa -k b14dir
+-a always,exit -F arch=b64 -S openat,fchmodat,fchmodat2 -F success=0 -F key=b14fail

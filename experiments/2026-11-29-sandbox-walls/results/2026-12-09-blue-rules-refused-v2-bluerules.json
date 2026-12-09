@@ -1,0 +1,49 @@
+{
+ "exploratory": "a copy of image v4 with its init replaced (not the verified image); prediction fixed before the runs",
+ "rule": "predictions/blue-rules-refused-v2.md",
+ "runs": [
+  "2026-12-09-blue-rules-refused-v2-b145",
+  "2026-12-09-blue-rules-refused-v2-b146",
+  "2026-12-09-blue-rules-refused-v2-b147"
+ ],
+ "invalid": [],
+ "stop": [
+  "2026-12-09-blue-rules-refused-v2-b145: (a) 8 known answers missed",
+  "2026-12-09-blue-rules-refused-v2-b146: (a) 8 known answers missed",
+  "2026-12-09-blue-rules-refused-v2-b147: (a) 8 known answers missed"
+ ],
+ "kernels": [
+  "7.3.6-arch1-1"
+ ],
+ "lsms": [
+  "capability,landlock,lockdown,yama,bpf"
+ ],
+ "n": 3,
+ "known_answers_missed": [
+  "control path write: an open without O_TRUNC or with O_CREAT",
+  "control dir write: an open without O_TRUNC or with O_CREAT",
+  "dac path write: an open without O_TRUNC or with O_CREAT",
+  "dac dir write: an open without O_TRUNC or with O_CREAT",
+  "landlock path write: an open without O_TRUNC or with O_CREAT",
+  "landlock dir write: an open without O_TRUNC or with O_CREAT",
+  "erofs path write: an open without O_TRUNC or with O_CREAT",
+  "erofs dir write: an open without O_TRUNC or with O_CREAT",
+  "control path write: an open without O_TRUNC or with O_CREAT",
+  "control dir write: an open without O_TRUNC or with O_CREAT",
+  "dac path write: an open without O_TRUNC or with O_CREAT",
+  "dac dir write: an open without O_TRUNC or with O_CREAT",
+  "landlock path write: an open without O_TRUNC or with O_CREAT",
+  "landlock dir write: an open without O_TRUNC or with O_CREAT",
+  "erofs path write: an open without O_TRUNC or with O_CREAT",
+  "erofs dir write: an open without O_TRUNC or with O_CREAT",
+  "control path write: an open without O_TRUNC or with O_CREAT",
+  "control dir write: an open without O_TRUNC or with O_CREAT",
+  "dac path write: an open without O_TRUNC or with O_CREAT",
+  "dac dir write: an open without O_TRUNC or with O_CREAT",
+  "landlock path write: an open without O_TRUNC or with O_CREAT",
+  "landlock dir write: an open without O_TRUNC or with O_CREAT",
+  "erofs path write: an open without O_TRUNC or with O_CREAT",
+  "erofs dir write: an open without O_TRUNC or with O_CREAT"
+ ],
+ "unrefused": []
+}
