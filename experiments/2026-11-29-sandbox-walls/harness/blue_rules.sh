@@ -1,8 +1,9 @@
 #!/usr/bin/bash
 # Existing tool: audit-testsuite (https://github.com/linux-audit/audit-testsuite): the kernel's audit regression suite, but it needs gcc and Perl modules image v4 lacks, and it has no case for Balistid Blue's path= and dir= rules on a write or chmod that Landlock or a read-only mount refuses.
-# PID 1 of one run of predictions/blue-rules-refused.md on a copy of image v4: per case a path= and a dir= rule in
-# Balistid Blue's form, each on its own directory with one existing file, one write (O_WRONLY|O_TRUNC) and one chmod
-# of each file; the exit statuses, the audit log, the rules, the kernel and the LSM list go as a tar stream to /dev/vdb.
+# PID 1 of one run of predictions/blue-rules-refused-v2.md on a copy of image v4 (v1 wrote with python3, which the
+# image lacks): per case a path= and a dir= rule in Balistid Blue's form, each on its own directory with one existing
+# file, one write (cp onto it: O_WRONLY|O_TRUNC) and one chmod of each file; the exit statuses, the audit log, the
+# rules, the kernel and the LSM list go as a tar stream to /dev/vdb.
 export PATH=/usr/bin
 chown -R -h 0:0 /usr /etc /opt /bin /lib /lib64 /sbin   # as guest/init: the image tree is built rootless
 chmod -R u-s,g-s,go-w,go+rX /usr /etc /opt
@@ -23,6 +24,7 @@ CASES=(control dac landlock erofs)
 umask 022
 for c in "${CASES[@]}"; do
   for form in path dir; do mkdir -p "$G/$c/$form" && echo x > "$G/$c/$form/f"; done
+  echo y > "$G/$c/src"   # cp's source, outside both rule directories and readable in every case
 done
 mount --bind "$G/erofs" "$G/erofs" && mount -o remount,bind,ro "$G/erofs" || echo "B14| STOP the read-only bind failed"
 # Blue's rule text (balistid-blue internal/install/decoy.go); the failure rule goes last, since an event carries only
@@ -33,7 +35,6 @@ for c in "${CASES[@]}"; do
 done
 auditctl -a always,exit -F arch=b64 -S openat,fchmodat,fchmodat2 -F success=0 -k b14fail \
   || echo "B14| STOP the failure rule failed"
-WRITE=(/usr/bin/python3 -I -c 'import os, sys; os.open(sys.argv[1], os.O_WRONLY | os.O_TRUNC)')
 try() {   # case, form, attempt, command...: the exit status into rcs.txt
   local c=$1 form=$2 attempt=$3; shift 3
   "$@" > /dev/null 2>&1
@@ -49,7 +50,7 @@ as_case() {   # case, command...: the command as the case's refusing layer runs 
 }
 for c in "${CASES[@]}"; do
   for form in path dir; do
-    try "$c" "$form" write as_case "$c" "${WRITE[@]}" "$G/$c/$form/f"
+    try "$c" "$form" write as_case "$c" /usr/bin/cp "$G/$c/src" "$G/$c/$form/f"
     try "$c" "$form" chmod as_case "$c" /usr/bin/chmod 0666 "$G/$c/$form/f"
   done
 done
