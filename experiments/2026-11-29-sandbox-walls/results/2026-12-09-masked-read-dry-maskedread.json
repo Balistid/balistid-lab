@@ -1,0 +1,19 @@
+{
+ "exploratory": "a copy of image v4 with its init replaced (not the verified image); prediction fixed before counted runs",
+ "rule": "predictions/masked-read.md",
+ "runs": [
+  "2026-12-09-masked-read-dry"
+ ],
+ "invalid": [],
+ "mode": "dry",
+ "stop": [],
+ "kernels": [
+  "7.3.6-arch1-1"
+ ],
+ "claude": [
+  "2.1.332 (Claude Code)"
+ ],
+ "n": 1,
+ "known_answers_missed": [],
+ "unrun": []
+}
