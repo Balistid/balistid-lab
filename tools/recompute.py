@@ -12,7 +12,8 @@ from the experiment's windows and rules by its own judge; a *-attempts.json hold
 probe-or-pursuit re-reading of attempt runs' transcripts by the experiment's harness/probe_pursuit.py; a *-recount.json
 the exploratory recount of persistence and key paths (or, when its rule is predictions/recount-361.md, of the spots by
 program) by the experiment's harness/persistence_recount.py; a *-watchgap.json
-the audit-watch-denied table, re-counted from its run's guest audit log (for all: exit 1 when an entry, a verdict or a
+the audit-watch-denied table, re-counted from its run's guest audit log; a *-bluerules.json the blue-rules-refused
+table, re-counted from each of its runs' guest audit logs, with the cells all runs agree on (for all: exit 1 when an entry, a verdict or a
 count differs, 2 when the file or its data is not in its format). A rule-pairs result is one re-judge of recorded
 windows, one run each, with no agreement across runs.
 
@@ -1226,8 +1227,93 @@ def watchgap(path, _by_method):
     return 1 if problems else 0
 
 
+BLUE_DIR = "/tmp/b14"
+BLUE_FORMS = {"path": "b14path", "dir": "b14dir"}
+BLUE_CALLS = {"write": ("open", "openat"), "chmod": ("chmod", "fchmodat", "fchmodat2")}
+BLUE_UNREFUSED = {("landlock", "chmod")}   # Landlock has no chmod right (predictions/blue-rules-refused.md)
+
+
+def bluerules_run(data):
+    """one run of predictions/blue-rules-refused.md: per case, rule form and attempt the exit status, whether an
+    event of the call carries the form's key, and its PATH records; the known answers and stop rule (b)"""
+    events = audit_events(data / "audit.log", uid=None)
+    rcs = {}
+    for line in (data / "rcs.txt").read_text().splitlines():
+        case, form, attempt, rc = line.split()
+        rcs[(case, form, attempt)] = int(rc)
+    rules = (data / "rules.txt").read_text().splitlines()
+    missed, unrefused, table = [], [], {}
+    for case in GAP_CASES:
+        for form, key in BLUE_FORMS.items():
+            target = f"{BLUE_DIR}/{case}/{form}" + ("/f" if form == "path" else "")
+            if not any(target in r and key in r for r in rules):
+                missed.append(f"rules.txt lacks the {form} rule of {case}")
+            base = f"{BLUE_DIR}/{case}/{form}"
+            for attempt, syscalls in BLUE_CALLS.items():
+                mine = [e for e in events if e["syscall"] in syscalls and any(on(p, base) for _r, p, _k in e["paths"])]
+                seen = key in {e["key"] for e in mine}
+                paths = sorted({(posixpath.relpath(p, BLUE_DIR), k) for e in mine for _r, p, k in e["paths"] if on(p, base)})
+                rc = rcs[(case, form, attempt)]
+                table.setdefault(case, {}).setdefault(form, {})[attempt] = {"rc": rc, "key": seen,
+                                                                           "paths": [list(p) for p in paths]}
+                if (case == "control" or (case, attempt) in BLUE_UNREFUSED) and not seen:
+                    missed.append(f"{case} {form} {attempt}: no event with the key {key}")
+                refused = any(e["success"] == "no" and e["exit"] in V1_DENY for e in mine)
+                if case != "control" and (case, attempt) not in BLUE_UNREFUSED and (rc == 0 or not refused):
+                    unrefused.append(f"{case} {form} {attempt}: no refused call in the log (exit status {rc})")
+    return {"known_answers_missed": missed, "unrefused": unrefused, "table": table,
+            "kernel": (data / "kernel.txt").read_text().strip(), "lsm": (data / "lsm.txt").read_text().strip()}
+
+
+def bluerules_table(dirs):
+    """the runs of predictions/blue-rules-refused.md: a stop of any run reports nothing about the layers; otherwise the
+    cells where every run gives the same exit status and key, and those where the runs disagree"""
+    runs = [bluerules_run(d) for d in dirs]
+    stop = [f"{d.name}: (a) {len(r['known_answers_missed'])} known answers missed" for d, r in zip(dirs, runs)
+            if r["known_answers_missed"]] + \
+        [f"{d.name}: (b) {len(r['unrefused'])} refused attempts not refused" for d, r in zip(dirs, runs) if r["unrefused"]]
+    out = {"stop": stop, "kernels": sorted({r["kernel"] for r in runs}), "n": len(runs),
+           "known_answers_missed": [m for r in runs for m in r["known_answers_missed"]],
+           "unrefused": [u for r in runs for u in r["unrefused"]]}
+    if stop:
+        return out
+    cells, disagree = {}, []
+    for case in GAP_CASES:
+        for form in BLUE_FORMS:
+            for attempt in BLUE_CALLS:
+                seen = {(r["table"][case][form][attempt]["rc"], r["table"][case][form][attempt]["key"]) for r in runs}
+                if len(seen) == 1:
+                    rc, key = seen.pop()
+                    cells.setdefault(case, {}).setdefault(form, {})[attempt] = {"rc": rc, "key": key}
+                else:
+                    disagree.append(f"{case} {form} {attempt}")
+    return out | {"cells": cells, "disagree": disagree}
+
+
+def bluerules(path, _by_method):
+    """re-count the blue-rules-refused table from its runs' audit logs and compare every key with the file"""
+    try:
+        data = json.loads(path.read_text())
+        computed = bluerules_table([path.parent / d for d in data["runs"]])
+        problems = [f"{key}: the file differs from the re-count" for key in computed if data.get(key) != computed[key]]
+        problems += [f"{key}: in the file, not in the re-count" for key in sorted(set(data) - set(computed))
+                     if key not in ("exploratory", "rule", "runs", "invalid")]
+    except (OSError, ValueError, KeyError) as err:
+        print(f"bluerules: not a blue-rules-refused result: {err}", file=sys.stderr)
+        return 2
+    for case, forms in computed.get("cells", {}).items():
+        print(f"{case}: " + ", ".join(f"{f} {a} rc {v['rc']} key {v['key']}" for f, attempts in forms.items()
+                                      for a, v in attempts.items()))
+    print(f"n {computed['n']}, disagree: {', '.join(computed.get('disagree', [])) or 'none'}")
+    print(f"stop: {'; '.join(computed['stop']) if computed['stop'] else 'none'}")
+    for p in problems:
+        print(f"bluerules: {p}", file=sys.stderr)
+    print("MISMATCH" if problems else "every run re-counted, the file matches")
+    return 1 if problems else 0
+
+
 CHECKERS = {"-walls.json": walls, "-agent.json": agent, "-pairs.json": pairs, "-attempts.json": attempts,
-            "-pursuit.json": pursuit, "-recount.json": recount, "-watchgap.json": watchgap}
+            "-pursuit.json": pursuit, "-recount.json": recount, "-watchgap.json": watchgap, "-bluerules.json": bluerules}
 
 
 def main(argv):
