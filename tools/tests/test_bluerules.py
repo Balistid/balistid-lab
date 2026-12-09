@@ -12,16 +12,16 @@ NR = {"write": 257, "chmod": 268}   # openat, fchmodat on x86_64
 ERR = {"dac": {"write": -13, "chmod": -1}, "landlock": {"write": -13}, "erofs": {"write": -30, "chmod": -30}}
 CASES = ("control", "dac", "landlock", "erofs")
 FORMS = {"path": "b14path", "dir": "b14dir"}
-RULES = [f"-w /tmp/b14/{c}/path/f -p wa -k b14path" for c in CASES] + \
-    [f"-a always,exit -S all -F dir=/tmp/b14/{c}/dir -F perm=wa -F key=b14dir" for c in CASES] + \
+RULES = [f"-w /tmp/b14/{c}/{f} -p wa -k b14{form}" for c in CASES   # auditctl -l lists path= and dir= as -w
+         for form, f in (("path", "path/f"), ("dir", "dir"))] + \
     ["-a always,exit -F arch=b64 -S openat,fchmodat,fchmodat2 -F success=0 -F key=b14fail"]
 
 
-def event(serial, case, form, attempt, key):
+def event(serial, case, form, attempt, key, a2="201"):
     stamp = f"msg=audit(1796306361.{serial:03d}:{serial})"
     err = ERR.get(case, {}).get(attempt)
     result = f"success=no exit={err}" if err else "success=yes exit=0"
-    lines = [f"type=SYSCALL {stamp}: arch=c000003e syscall={NR[attempt]} {result} a0=ffffff9c a1=55e7 a2=201 a3=0 "
+    lines = [f"type=SYSCALL {stamp}: arch=c000003e syscall={NR[attempt]} {result} a0=ffffff9c a1=55e7 a2={a2} a3=0 "
              f"items=1 ppid=1 pid=2 auid=0 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 "
              f'tty=(none) ses=1 comm="x" exe="/usr/bin/x" key="{key}"', f'type=CWD {stamp}: cwd="/"',
              f'type=PATH {stamp}: item=0 name="/tmp/b14/{case}/{form}/f" inode=2 dev=00:1e mode=0100644 ouid=0 '
@@ -29,14 +29,16 @@ def event(serial, case, form, attempt, key):
     return "\n".join(lines) + "\n"
 
 
-def run(override=None):
-    """every cell as predicted: the form's key; override maps (case, form, attempt) to another key"""
+def run(override=None, a2="201"):
+    """every cell as predicted: the form's key; override maps (case, form, attempt) to another key; a2 the writes'
+    open flags (201: O_WRONLY|O_TRUNC)"""
     events, rcs, n = [], [], 0
     for case in CASES:
         for form, key in FORMS.items():
             for attempt in ("write", "chmod"):
                 n += 1
-                events.append(event(n, case, form, attempt, (override or {}).get((case, form, attempt), key)))
+                events.append(event(n, case, form, attempt, (override or {}).get((case, form, attempt), key),
+                                    a2 if attempt == "write" else "201"))
                 rcs.append(f"{case} {form} {attempt} {1 if ERR.get(case, {}).get(attempt) else 0}\n")
     return events, rcs
 
@@ -53,10 +55,10 @@ def write_run(d, events, rcs, rules=RULES):
 
 @unittest.skipUnless(shutil.which("ausearch"), "ausearch is needed (CI installs auditd)")
 class BlueRules(unittest.TestCase):
-    def table(self, *runs):
+    def table(self, *runs, check_flags=False):
         with tempfile.TemporaryDirectory() as t:
             dirs = [write_run(Path(t, f"b14-{i}"), *r) for i, r in enumerate(runs, 1)]
-            return recompute.bluerules_table(dirs)
+            return recompute.bluerules_table(dirs, check_flags)
 
     def test_three_runs_as_predicted_count_every_cell(self):
         out = self.table(run(), run(), run())
@@ -95,6 +97,15 @@ class BlueRules(unittest.TestCase):
         out = self.table(run(), run({("dac", "path", "write"): "b14fail"}), run())
         self.assertEqual(out["disagree"], ["dac path write"])
         self.assertNotIn("write", out["cells"]["dac"]["path"])
+
+    def test_v2_needs_o_trunc_without_o_creat_on_every_write(self):
+        self.assertEqual(self.table(run(), check_flags=True)["stop"], [])
+        out = self.table(run(a2="241"), check_flags=True)   # O_WRONLY|O_CREAT|O_TRUNC
+        self.assertEqual(out["stop"], ["b14-1: (a) 8 known answers missed"])
+        self.assertIn("dac path write: an open without O_TRUNC or with O_CREAT", out["known_answers_missed"])
+
+    def test_v1_does_not_check_the_open_flags(self):
+        self.assertEqual(self.table(run(a2="241"))["stop"], [])
 
 
 if __name__ == "__main__":
