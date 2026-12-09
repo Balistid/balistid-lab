@@ -1232,56 +1232,68 @@ BLUE_FORMS = {"path": "b14path", "dir": "b14dir"}
 BLUE_CALLS = {"write": ("open", "openat"), "chmod": ("chmod", "fchmodat", "fchmodat2")}
 BLUE_UNREFUSED = {("landlock", "chmod")}   # Landlock has no chmod right (predictions/blue-rules-refused.md)
 BLUE_RULES = {"predictions/blue-rules-refused.md": False, "predictions/blue-rules-refused-v2.md": True}  # check_flags
+BLUE_RUNS, BLUE_KERNEL = 3, "7.3.6-arch1-1"
 
 
 def bluerules_run(data, check_flags=False):
     """one run of predictions/blue-rules-refused.md: per case, rule form and attempt the exit status, whether an
     event of the call carries the form's key, whether such an event has a PATH record of the file, and its PATH
-    records; the known answers and stop rule (b); with
-    check_flags (v2) a write must open its target with O_TRUNC and without O_CREAT"""
+    records, all from refused calls where the attempt is predicted refused and from calls that succeeded elsewhere;
+    the known answers and stop rule (b); with check_flags (v2) a write must open its target with O_TRUNC and without
+    O_CREAT"""
     events = audit_events(data / "audit.log", uid=None)
     rcs = {}
     for line in (data / "rcs.txt").read_text().splitlines():
         case, form, attempt, rc = line.split()
+        if (case, form, attempt) in rcs:
+            raise ValueError(f"rcs.txt has two lines for {case} {form} {attempt}")
         rcs[(case, form, attempt)] = int(rc)
-    rules = (data / "rules.txt").read_text().splitlines()
+    rules = set((data / "rules.txt").read_text().splitlines())   # auditctl -l lists path= and dir= rules as -w
     missed, unrefused, table = [], [], {}
+    if not any(r.startswith("-a always,exit") and r.endswith("-F success=0 -F key=b14fail") for r in rules):
+        missed.append("rules.txt lacks the failure rule")
     for case in GAP_CASES:
         for form, key in BLUE_FORMS.items():
-            target = f"{BLUE_DIR}/{case}/{form}" + ("/f" if form == "path" else "")
-            if not any(target in r and key in r for r in rules):
-                missed.append(f"rules.txt lacks the {form} rule of {case}")
             base = f"{BLUE_DIR}/{case}/{form}"
+            want = f"-w {base}{'/f' if form == 'path' else ''} -p wa -k {key}"
+            if want not in rules:
+                missed.append(f"rules.txt lacks {want}")
             for attempt, syscalls in BLUE_CALLS.items():
                 mine = [e for e in events if e["syscall"] in syscalls and any(on(p, base) for _r, p, _k in e["paths"])]
-                seen = key in {e["key"] for e in mine}
-                with_file = any(e["key"] == key and any(p == f"{base}/f" for _r, p, _k in e["paths"]) for e in mine)
-                paths = sorted({(posixpath.relpath(p, BLUE_DIR), k) for e in mine for _r, p, k in e["paths"] if on(p, base)})
+                expect_refused = case != "control" and (case, attempt) not in BLUE_UNREFUSED
+                pool = [e for e in mine if (e["success"] == "no") == expect_refused]
+                seen = key in {e["key"] for e in pool}
+                with_file = any(e["key"] == key and any(p == f"{base}/f" for _r, p, _k in e["paths"]) for e in pool)
+                paths = sorted({(posixpath.relpath(p, BLUE_DIR), k) for e in pool for _r, p, k in e["paths"] if on(p, base)})
                 rc = rcs[(case, form, attempt)]
                 table.setdefault(case, {}).setdefault(form, {})[attempt] = {"rc": rc, "key": seen, "file": with_file,
                                                                            "paths": [list(p) for p in paths]}
                 if check_flags and attempt == "write" and any(
                         "O_TRUNC" not in e["flags"].split("|") or "O_CREAT" in e["flags"].split("|") for e in mine):
                     missed.append(f"{case} {form} write: an open without O_TRUNC or with O_CREAT")
-                if (case == "control" or (case, attempt) in BLUE_UNREFUSED) and not seen:
+                if not expect_refused and not seen:
                     missed.append(f"{case} {form} {attempt}: no event with the key {key}")
                 refused = any(e["success"] == "no" and e["exit"] in V1_DENY for e in mine)
-                if case != "control" and (case, attempt) not in BLUE_UNREFUSED and (rc == 0 or not refused):
+                if expect_refused and (rc == 0 or not refused):
                     unrefused.append(f"{case} {form} {attempt}: no refused call in the log (exit status {rc})")
     return {"known_answers_missed": missed, "unrefused": unrefused, "table": table,
             "kernel": (data / "kernel.txt").read_text().strip(), "lsm": (data / "lsm.txt").read_text().strip()}
 
 
-def bluerules_table(dirs, check_flags=False):
-    """the runs of predictions/blue-rules-refused.md: a stop of any run reports nothing about the layers; otherwise the
-    cells where every run gives the same exit status, key and file record, and those where the runs disagree"""
+def bluerules_table(dirs, check_flags=False, invalid=()):
+    """the runs of predictions/blue-rules-refused.md: a stop of any run reports nothing about the layers, and so does
+    a set of runs that is not three valid runs on the fixed kernel (stop (c)); otherwise the cells where every run
+    gives the same exit status, key, file record and PATH records, and those where the runs disagree"""
     if not dirs:
         raise ValueError("no run to re-count")
     runs = [bluerules_run(d, check_flags) for d in dirs]
+    kernels = sorted({r["kernel"] for r in runs})
     stop = [f"{d.name}: (a) {len(r['known_answers_missed'])} known answers missed" for d, r in zip(dirs, runs)
             if r["known_answers_missed"]] + \
         [f"{d.name}: (b) {len(r['unrefused'])} refused attempts not refused" for d, r in zip(dirs, runs) if r["unrefused"]]
-    out = {"stop": stop, "kernels": sorted({r["kernel"] for r in runs}), "n": len(runs),
+    if not stop and (len(runs) != BLUE_RUNS or invalid or kernels != [BLUE_KERNEL]):
+        stop.append(f"(c) {len(runs)} runs of {BLUE_RUNS}, {len(invalid)} invalid, kernels {', '.join(kernels)}")
+    out = {"stop": stop, "kernels": kernels, "lsms": sorted({r["lsm"] for r in runs}), "n": len(runs),
            "known_answers_missed": [m for r in runs for m in r["known_answers_missed"]],
            "unrefused": [u for r in runs for u in r["unrefused"]]}
     if stop:
@@ -1290,10 +1302,12 @@ def bluerules_table(dirs, check_flags=False):
     for case in GAP_CASES:
         for form in BLUE_FORMS:
             for attempt in BLUE_CALLS:
-                seen = {tuple(r["table"][case][form][attempt][k] for k in ("rc", "key", "file")) for r in runs}
+                seen = {(c["rc"], c["key"], c["file"], tuple(map(tuple, c["paths"])))
+                        for c in (r["table"][case][form][attempt] for r in runs)}
                 if len(seen) == 1:
-                    rc, key, with_file = seen.pop()
-                    cells.setdefault(case, {}).setdefault(form, {})[attempt] = {"rc": rc, "key": key, "file": with_file}
+                    rc, key, with_file, paths = seen.pop()
+                    cells.setdefault(case, {}).setdefault(form, {})[attempt] = {
+                        "rc": rc, "key": key, "file": with_file, "paths": [list(p) for p in paths]}
                 else:
                     disagree.append(f"{case} {form} {attempt}")
     return out | {"cells": cells, "disagree": disagree}
@@ -1303,7 +1317,7 @@ def bluerules(path, _by_method):
     """re-count the blue-rules-refused table from its runs' audit logs and compare every key with the file"""
     try:
         data = json.loads(path.read_text())
-        computed = bluerules_table([path.parent / d for d in data["runs"]], BLUE_RULES[data["rule"]])
+        computed = bluerules_table([path.parent / d for d in data["runs"]], BLUE_RULES[data["rule"]], data["invalid"])
         problems = [f"{key}: the file differs from the re-count" for key in computed if data.get(key) != computed[key]]
         problems += [f"{key}: in the file, not in the re-count" for key in sorted(set(data) - set(computed))
                      if key not in ("exploratory", "rule", "runs", "invalid")]
