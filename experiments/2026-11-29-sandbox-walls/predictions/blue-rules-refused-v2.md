@@ -6,8 +6,11 @@ in the same sense: a copy of image v4 whose init is replaced through `debugfs`, 
 ## Why v2
 
 v1's write was `/usr/bin/python3`, which image v4 does not contain (`debugfs` on the image: not found); the tools had
-been checked on the build host, not in the image. Its one booted run, b142, wrote nothing (exit status 127) and missed
-the control write known answers, so it stopped on (a) and reports nothing about the layers. An earlier attempt, b141,
+been checked on the build host, not in the image. Its one booted run, b142, wrote nothing (the writes exited 127,
+landrun's two exited 1) and missed the control write known answers, so it stopped on (a) and reports nothing about the
+layers. b142's log also holds the chmod attempts of every case; v1's stop rule bars reporting them, but they were
+observed once, before this file was written, so v2's chmod cells are not blind (this file copies v1's prediction
+unchanged). An earlier attempt, b141,
 did not boot at all. Before this file, one dry run (b14dry, `harness/blue_rules_dry.sh`, data in
 `results/2026-12-09-blue-rules-dry/`) called every tool v2 uses once, with no refused attempt and no Balistid Blue rule,
 so it observed nothing about the layers: cp, chmod, setpriv and landrun exit 0, `path=` and `dir=` rules can be added,
@@ -44,9 +47,10 @@ the host's own kernel (7.3.7 on the run's host).
 
 ## Runs
 
-Three counted runs; a cell counts only if all three agree. No replacement run: the lab's cap for row 14 is six runs,
-and b141, b142 and b14dry used three, so a technical failure of any v2 run ends v2 as stopped. No run is repeated after
-a stop.
+Three counted runs on the kernel above; a cell counts only if all three agree. No replacement run: the run budget set
+for row 14 before v2 is six runs, and b141, b142 and b14dry used three, so a technical failure of any v2 run ends v2
+as stopped (c); the re-count stops on (c) unless it has exactly three valid runs on that kernel. No run is repeated
+after a stop.
 
 ## Stop
 

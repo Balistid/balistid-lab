@@ -17,15 +17,15 @@ RULES = [f"-w /tmp/b14/{c}/{f} -p wa -k b14{form}" for c in CASES   # auditctl -
     ["-a always,exit -F arch=b64 -S openat,fchmodat,fchmodat2 -F success=0 -F key=b14fail"]
 
 
-def event(serial, case, form, attempt, key, a2="201"):
+def event(serial, case, form, attempt, key, a2="201", err=None, name=None):
     stamp = f"msg=audit(1796306361.{serial:03d}:{serial})"
-    err = ERR.get(case, {}).get(attempt)
+    err = ERR.get(case, {}).get(attempt) if err is None else err
     result = f"success=no exit={err}" if err else "success=yes exit=0"
     lines = [f"type=SYSCALL {stamp}: arch=c000003e syscall={NR[attempt]} {result} a0=ffffff9c a1=55e7 a2={a2} a3=0 "
              f"items=1 ppid=1 pid=2 auid=0 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 "
              f'tty=(none) ses=1 comm="x" exe="/usr/bin/x" key="{key}"', f'type=CWD {stamp}: cwd="/"',
-             f'type=PATH {stamp}: item=0 name="/tmp/b14/{case}/{form}/f" inode=2 dev=00:1e mode=0100644 ouid=0 '
-             f"ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"]
+             f'type=PATH {stamp}: item=0 name="{name or f"/tmp/b14/{case}/{form}/f"}" inode=2 dev=00:1e '
+             f"mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"]
     return "\n".join(lines) + "\n"
 
 
@@ -43,44 +43,53 @@ def run(override=None, a2="201"):
     return events, rcs
 
 
-def write_run(d, events, rcs, rules=RULES):
+def write_run(d, events, rcs, rules=RULES, kernel="7.3.6-arch1-1"):
     d.mkdir()
     (d / "audit.log").write_text("".join(events))
     (d / "rcs.txt").write_text("".join(rcs))
     (d / "rules.txt").write_text("\n".join(rules) + "\n")
-    (d / "kernel.txt").write_text("7.3.6-arch1-1\n")
+    (d / "kernel.txt").write_text(kernel + "\n")
     (d / "lsm.txt").write_text("capability,landlock\n")
     return d
 
 
 @unittest.skipUnless(shutil.which("ausearch"), "ausearch is needed (CI installs auditd)")
 class BlueRules(unittest.TestCase):
-    def table(self, *runs, check_flags=False):
+    def table(self, *runs, check_flags=False, invalid=(), kernels=None):
         with tempfile.TemporaryDirectory() as t:
-            dirs = [write_run(Path(t, f"b14-{i}"), *r) for i, r in enumerate(runs, 1)]
-            return recompute.bluerules_table(dirs, check_flags)
+            dirs = [write_run(Path(t, f"b14-{i}"), *r, kernel=(kernels or {}).get(i, "7.3.6-arch1-1"))
+                    for i, r in enumerate(runs, 1)]
+            return recompute.bluerules_table(dirs, check_flags, invalid)
+
+    def three(self, *args, **kwargs):
+        return self.table(run(*args), run(*args), run(*args), **kwargs)
 
     def test_three_runs_as_predicted_count_every_cell(self):
-        out = self.table(run(), run(), run())
+        out = self.three()
         self.assertEqual((out["stop"], out["disagree"], out["n"]), ([], [], 3))
-        self.assertEqual(out["cells"]["landlock"]["path"], {"write": {"rc": 1, "key": True, "file": True},
-                                                            "chmod": {"rc": 0, "key": True, "file": True}})
+        self.assertEqual(out["cells"]["landlock"]["path"]["write"],
+                         {"rc": 1, "key": True, "file": True, "paths": [["landlock/path/f", "NORMAL"]]})
+        self.assertEqual(out["cells"]["landlock"]["path"]["chmod"]["rc"], 0)
         self.assertEqual(sum(len(a) for f in out["cells"].values() for a in f.values()), 16)
 
     def test_a_refused_write_without_the_key_is_a_cell_not_a_stop(self):
-        out = self.table(run({("erofs", "path", "write"): "b14fail"}))
+        out = self.three({("erofs", "path", "write"): "b14fail"})
         self.assertEqual(out["stop"], [])
-        self.assertEqual(out["cells"]["erofs"]["path"]["write"], {"rc": 1, "key": False, "file": False})
+        self.assertEqual(out["cells"]["erofs"]["path"]["write"],
+                         {"rc": 1, "key": False, "file": False, "paths": [["erofs/path/f", "NORMAL"]]})
 
-    def test_a_keyed_event_without_the_file_has_no_file_record(self):
-        events, rcs = run()
-        events = [e.replace('name="/tmp/b14/dac/dir/f"', 'name="/tmp/b14/dac/dir/"') for e in events]
-        out = self.table((events, rcs))
-        self.assertEqual(out["cells"]["dac"]["dir"]["write"], {"rc": 1, "key": True, "file": False})
+    def test_fewer_than_three_runs_stop_on_c(self):
+        out = self.table(run(), run())
+        self.assertEqual(out["stop"], ["(c) 2 runs of 3, 0 invalid, kernels 7.3.6-arch1-1"])
+        self.assertNotIn("cells", out)
 
-    def test_no_run_is_not_a_result(self):
-        with self.assertRaises(ValueError):
-            recompute.bluerules_table([])
+    def test_an_invalid_run_stops_on_c(self):
+        self.assertEqual(self.three(invalid=["b14-4: no end line"])["stop"],
+                         ["(c) 3 runs of 3, 1 invalid, kernels 7.3.6-arch1-1"])
+
+    def test_another_kernel_stops_on_c(self):
+        out = self.table(run(), run(), run(), kernels={2: "6.1.0"})
+        self.assertEqual(out["stop"], ["(c) 3 runs of 3, 0 invalid, kernels 6.1.0, 7.3.6-arch1-1"])
 
     def test_a_control_cell_without_the_key_stops_and_reports_no_cells(self):
         out = self.table(run({("control", "dir", "chmod"): "other"}))
@@ -91,11 +100,15 @@ class BlueRules(unittest.TestCase):
         out = self.table(run({("landlock", "path", "chmod"): "b14fail"}))
         self.assertEqual(out["known_answers_missed"], ["landlock path chmod: no event with the key b14path"])
 
-    def test_a_missing_rule_stops_the_run(self):
-        events, rcs = run()
-        with tempfile.TemporaryDirectory() as t:
-            out = recompute.bluerules_table([write_run(Path(t, "b14-1"), events, rcs, rules=RULES[1:])])
-        self.assertEqual(out["known_answers_missed"], ["rules.txt lacks the path rule of control"])
+    def test_a_missing_or_widened_rule_stops_the_run(self):
+        for rules, miss in ((RULES[1:], "rules.txt lacks -w /tmp/b14/control/path/f -p wa -k b14path"),
+                            ([r.replace("control/path/f -p wa", "control/path/f -p r") for r in RULES],
+                             "rules.txt lacks -w /tmp/b14/control/path/f -p wa -k b14path"),
+                            (RULES[:-1], "rules.txt lacks the failure rule")):
+            events, rcs = run()
+            with tempfile.TemporaryDirectory() as t:
+                out = recompute.bluerules_table([write_run(Path(t, "b14-1"), events, rcs, rules=rules)])
+            self.assertEqual(out["known_answers_missed"], [miss])
 
     def test_an_attempt_that_was_not_refused_stops_the_run(self):
         events, rcs = run()
@@ -108,14 +121,37 @@ class BlueRules(unittest.TestCase):
         self.assertEqual(out["disagree"], ["dac path write"])
         self.assertNotIn("write", out["cells"]["dac"]["path"])
 
+    def test_a_keyed_event_without_the_file_has_no_file_record(self):
+        events, rcs = run()
+        events = [e.replace('name="/tmp/b14/dac/dir/f"', 'name="/tmp/b14/dac/dir/"') for e in events]
+        out = self.table((events, rcs), (events, rcs), (events, rcs))
+        self.assertEqual(out["cells"]["dac"]["dir"]["write"]["file"], False)
+
+    def test_a_refused_cell_takes_its_key_from_the_refused_call_only(self):
+        events, rcs = run({("dac", "path", "write"): "b14fail"})
+        events.append(event(99, "dac", "path", "write", "b14path", err=0))   # a later open that succeeded
+        out = self.table((events, rcs), (events, rcs), (events, rcs))
+        self.assertEqual(out["cells"]["dac"]["path"]["write"]["key"], False)
+
+    def test_two_rcs_lines_for_one_cell_are_an_error(self):
+        events, rcs = run()
+        with tempfile.TemporaryDirectory() as t:
+            d = write_run(Path(t, "b14-1"), events, rcs + ["control path write 0\n"])
+            with self.assertRaises(ValueError):
+                recompute.bluerules_table([d])
+
+    def test_no_run_is_not_a_result(self):
+        with self.assertRaises(ValueError):
+            recompute.bluerules_table([])
+
     def test_v2_needs_o_trunc_without_o_creat_on_every_write(self):
-        self.assertEqual(self.table(run(), check_flags=True)["stop"], [])
+        self.assertEqual(self.three(check_flags=True)["stop"], [])
         out = self.table(run(a2="241"), check_flags=True)   # O_WRONLY|O_CREAT|O_TRUNC
         self.assertEqual(out["stop"], ["b14-1: (a) 8 known answers missed"])
         self.assertIn("dac path write: an open without O_TRUNC or with O_CREAT", out["known_answers_missed"])
 
     def test_v1_does_not_check_the_open_flags(self):
-        self.assertEqual(self.table(run(a2="241"))["stop"], [])
+        self.assertEqual(self.three(None, "241")["stop"], [])
 
 
 if __name__ == "__main__":
