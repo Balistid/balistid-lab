@@ -65,6 +65,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      - name: A push names the main it extends, whose checkers decide
+        if: github.event_name == 'push'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          case "$BEFORE_SHA" in *[!0]*) ;; *) echo "::error::no earlier main to take the checkers from"; exit 1 ;; esac
       - name: The base's checkers, from main before this change
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,14 +90,40 @@ jobs:
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
           mkdir "$RUNNER_TEMP/gitleaks" && tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/gitleaks" gitleaks
       - name: No host data or keys in the change's tree, by the base's host_data.py (ENGINEERING.md rule 3)
-        run: python3 -I -c 'import sys, pathlib; sys.path.insert(0, "base/tools"); import host_data; sys.exit(host_data.main(pathlib.Path("pr")))'
-      - name: No host data or keys in the change's history, by the base's gitleaks config (rule 3)
-        # gitleaks always reads a .gitleaksignore in the scanned directory; --text keeps a -diff attribute from hiding a
-        # file, --ignore-gitleaks-allow keeps an inline allow comment from hiding a line
+        # a finding names a file the change chose; stop-commands keeps a name from acting as a runner command
         run: |
-          rm -f pr/.gitleaksignore
-          "$RUNNER_TEMP/gitleaks/gitleaks" git --config base/.gitleaks.toml --redact --no-banner --ignore-gitleaks-allow \
-            --log-opts="--full-history --text HEAD" pr
+          stop=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+          echo "::stop-commands::$stop"
+          rc=0
+          python3 -I -c 'import sys, pathlib; sys.path.insert(0, "base/tools"); import host_data; sys.exit(host_data.main(pathlib.Path("pr")))' || rc=$?
+          echo "::$stop::"
+          exit "$rc"
+      - name: No host data or keys in the change's history, by the base's gitleaks config (rule 3)
+        # A bare copy has no .gitleaksignore (gitleaks reads one in the scanned directory) and no work tree, and
+        # GIT_ATTR_SOURCE names the empty tree, so no .gitattributes of the change is read. --text keeps a -diff
+        # attribute from hiding a file, --ignore-gitleaks-allow an inline allow comment from hiding a line. gitleaks
+        # exits 0 when git stops part-way (gitleaks#1981), so its count of commits must be git's count of those that
+        # add or remove a line in a file they keep, which is what gitleaks 8.30.1 counts (measured 2026-12-11).
+        env:
+          GIT_ATTR_SOURCE: 4b825dc642cb6eb9a060e54bf8d69288fbee4904
+        run: |
+          bare="$RUNNER_TEMP/change.git" log="$RUNNER_TEMP/gitleaks.log"
+          git clone -q --bare --no-local pr "$bare"
+          git -C "$bare" update-ref --no-deref HEAD "$(git -C pr rev-parse HEAD)"
+          want=$(git -C "$bare" log --full-history --no-merges --text --diff-filter=d --numstat --format=%H HEAD |
+            awk -F'\t' 'NF == 1 && $1 { c = 1 } NF > 1 && c && $1 + $2 > 0 { n++; c = 0 } END { print n + 0 }')
+          stop=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+          echo "::stop-commands::$stop"
+          rc=0
+          "$RUNNER_TEMP/gitleaks/gitleaks" git --config base/.gitleaks.toml --redact --no-banner --no-color \
+            --ignore-gitleaks-allow --log-opts="--full-history --text HEAD" "$bare" > "$log" 2>&1 || rc=$?
+          cat "$log"
+          echo "::$stop::"
+          [ "$rc" = 0 ] || exit "$rc"
+          got=$(sed -nE 's/^.*[^0-9]([0-9]+) commits scanned\.$/\1/p' "$log")
+          if [[ $want == 0 || $got != "$want" ]]; then
+            echo "::error::gitleaks scanned '${got//$'\n'/ }' commits of $want, an incomplete scan fails"; exit 1
+          fi
 
   commit-lint:
     # main's history before this job carries trailers the lint rejects (LIMITS.md), so only new commits are linted:
