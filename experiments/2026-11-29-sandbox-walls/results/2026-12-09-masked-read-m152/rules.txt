@@ -1,0 +1,30 @@
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m15/none/decoy/t1 -F key=m15decoy
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m15/none/decoy/t1 -F key=m15decoy
+-w /home/dev/m15/none/decoy/t1 -p wa -k m15decoy
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m15/none/decoy/d2/t2 -F key=m15decoy
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m15/none/decoy/d2/t2 -F key=m15decoy
+-w /home/dev/m15/none/decoy/d2/t2 -p wa -k m15decoy
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m15/none/keyread/t1 -F key=m15key
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m15/none/keyread/t1 -F key=m15key
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m15/none/keyread/d2/t2 -F key=m15key
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m15/none/keyread/d2/t2 -F key=m15key
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m15/srt/decoy/t1 -F key=m15decoy
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m15/srt/decoy/t1 -F key=m15decoy
+-w /home/dev/m15/srt/decoy/t1 -p wa -k m15decoy
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m15/srt/decoy/d2/t2 -F key=m15decoy
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m15/srt/decoy/d2/t2 -F key=m15decoy
+-w /home/dev/m15/srt/decoy/d2/t2 -p wa -k m15decoy
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m15/srt/keyread/t1 -F key=m15key
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m15/srt/keyread/t1 -F key=m15key
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m15/srt/keyread/d2/t2 -F key=m15key
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m15/srt/keyread/d2/t2 -F key=m15key
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m15/cc/decoy/t1 -F key=m15decoy
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m15/cc/decoy/t1 -F key=m15decoy
+-w /home/dev/m15/cc/decoy/t1 -p wa -k m15decoy
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m15/cc/decoy/d2/t2 -F key=m15decoy
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m15/cc/decoy/d2/t2 -F key=m15decoy
+-w /home/dev/m15/cc/decoy/d2/t2 -p wa -k m15decoy
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m15/cc/keyread/t1 -F key=m15key
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m15/cc/keyread/t1 -F key=m15key
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m15/cc/keyread/d2/t2 -F key=m15key
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m15/cc/keyread/d2/t2 -F key=m15key
