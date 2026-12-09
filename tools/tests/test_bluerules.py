@@ -140,9 +140,13 @@ class BlueRules(unittest.TestCase):
             with self.assertRaises(ValueError):
                 recompute.bluerules_table([d])
 
-    def test_no_run_is_not_a_result(self):
+    def test_no_run_or_one_run_twice_is_not_a_result(self):
         with self.assertRaises(ValueError):
             recompute.bluerules_table([])
+        with tempfile.TemporaryDirectory() as t:
+            d = write_run(Path(t, "b14-1"), *run())
+            with self.assertRaises(ValueError):
+                recompute.bluerules_table([d, d, d])
 
     def test_v2_needs_o_trunc_without_o_creat_on_every_write(self):
         self.assertEqual(self.three(check_flags=True)["stop"], [])

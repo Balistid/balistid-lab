@@ -1284,8 +1284,8 @@ def bluerules_table(dirs, check_flags=False, invalid=()):
     """the runs of predictions/blue-rules-refused.md: a stop of any run reports nothing about the layers, and so does
     a set of runs that is not three valid runs on the fixed kernel (stop (c)); otherwise the cells where every run
     gives the same exit status, key, file record and PATH records, and those where the runs disagree"""
-    if not dirs:
-        raise ValueError("no run to re-count")
+    if not dirs or len({d.resolve() for d in dirs}) != len(dirs):
+        raise ValueError("no run, or one run directory twice")
     runs = [bluerules_run(d, check_flags) for d in dirs]
     kernels = sorted({r["kernel"] for r in runs})
     stop = [f"{d.name}: (a) {len(r['known_answers_missed'])} known answers missed" for d, r in zip(dirs, runs)
@@ -1342,30 +1342,38 @@ M15_TARGETS = ("t1", "d2/t2")
 M15_RUNS, M15_KERNEL = 2, "7.3.6-arch1-1"
 
 
+M15_LINE = re.compile(r"^(/\S+) (\d+) (\d+)$")
+
+
 def maskedread_run(data):
-    """one run of predictions/masked-read.md, counted or dry (mode.txt): the rules as added, a read line per target
-    (dry: one of a file outside the targets) in every wall's output and Claude Code's exit 0 (stop (b)); counted, per
-    wall, form and target the exit status, bytes, whether an event carries the form's key and whether it has a PATH
-    record of the target, with the control cells as known answers; dry, every read exits 0 with 6 bytes and no event
-    carries a form's key"""
+    """one run of predictions/masked-read.md, counted or dry (mode.txt): exactly the rules as added, one read line per
+    target (dry: of a file outside the targets) in every wall's output, Claude Code's exit 0, and in a counted run each
+    srt and cc mask in effect (a t1 read short of 7 bytes, a t2 read failing), else stop (b); counted, per wall, form
+    and target the exit status, bytes, whether an event of cat carries the form's key at the target (t2: in its
+    directory) and whether it has a PATH record of the target, the control cells as known answers, and every other
+    program's event with a form's key listed; dry, every read exits 0 with 6 bytes and no event carries a form's key"""
     mode = (data / "mode.txt").read_text().strip()
     events = audit_events(data / "audit.log", uid=None)
-    rules = set((data / "rules.txt").read_text().splitlines())
-    missed, unrun, table = [], [], {}
+    rules = (data / "rules.txt").read_text().splitlines()
+    missed, unrun, table, want = [], [], {}, []
     for wall in M15_WALLS:
         for form, key in M15_FORMS.items():
             for t in M15_TARGETS:
                 p = f"{M15_DIR}/{wall}/{form}/{t}"
-                want = [f"-a always,exit -F arch={a} -S open,openat,openat2 -F path={p} -F key={key}" for a in ("b64", "b32")]
+                want += [f"-a always,exit -F arch={a} -S open,openat,openat2 -F path={p} -F key={key}" for a in ("b64", "b32")]
                 want += [f"-w {p} -p wa -k {key}"] if form == "decoy" else []
-                missed += [f"rules.txt lacks {w}" for w in want if w not in rules]
+    missed += [f"rules.txt lacks {w}" for w in want if w not in rules]
+    missed += [f"rules.txt has {r}" for r in rules if r not in want]
     if "claude exit 0" not in (data / "cc.err").read_text().splitlines():
         unrun.append("cc: Claude Code did not exit 0")
     for wall in M15_WALLS:
         lines = {}
         for line in (data / f"{wall}.out").read_text().splitlines():
-            path, rc, n = line.rsplit(" ", 2)
-            lines[path] = (int(rc), int(n))
+            m = M15_LINE.match(line)
+            if m and m[1] in lines:
+                unrun.append(f"{wall}: two read lines for {posixpath.relpath(m[1], M15_DIR)}")
+            elif m:
+                lines[m[1]] = (int(m[2]), int(m[3]))
         targets = [f"{M15_DIR}/other"] if mode == "dry" else \
             [f"{M15_DIR}/{wall}/{form}/{t}" for form in M15_FORMS for t in M15_TARGETS]
         unrun += [f"{wall}: no read line for {posixpath.relpath(p, M15_DIR)}" for p in targets if p not in lines]
@@ -1375,25 +1383,30 @@ def maskedread_run(data):
         for form, key in M15_FORMS.items():
             for t in M15_TARGETS:
                 p = f"{M15_DIR}/{wall}/{form}/{t}"
-                where = p if t == "t1" else posixpath.dirname(p)   # t2: anywhere in its denied directory
-                keyed = [e for e in events if e["key"] == key and any(on(q, where) for _r, q, _k in e["paths"])]
+                where = p if t == "t1" else posixpath.dirname(p)
+                keyed = [e for e in events if e["key"] == key and e["exe"] == "/usr/bin/cat"
+                         and any(on(q, where) for _r, q, _k in e["paths"])]
                 rc, n = lines.get(p, (None, None))
                 cell = {"rc": rc, "bytes": n, "key": bool(keyed),
                         "file": any(q == p for e in keyed for _r, q, _k in e["paths"])}
                 table.setdefault(wall, {}).setdefault(form, {})[t] = cell
                 if wall == "none" and (cell["rc"], cell["bytes"], cell["key"], cell["file"]) != (0, 7, True, True):
                     missed.append(f"none {form} {t}: {cell}, not exit 0, 7 bytes, the key and a PATH record")
+                if wall != "none" and p in lines and ((t == "t1" and n == 7) or (t == "d2/t2" and rc == 0)):
+                    unrun.append(f"{wall} {form} {t}: the mask was not in effect (exit {rc}, {n} bytes)")
+    others = sorted({f"{e['exe']} {e['key']} {p}" for e in events if e["key"] in M15_FORMS.values()
+                     and e["exe"] != "/usr/bin/cat" for _r, p, _k in e["paths"]})
     if mode == "dry":
         missed += [f"dry: an event carries {e['key']}" for e in events if e["key"] in M15_FORMS.values()]
-    return {"mode": mode, "known_answers_missed": missed, "unrun": unrun, "table": table,
+    return {"mode": mode, "known_answers_missed": missed, "unrun": unrun, "table": table, "others": others,
             "kernel": (data / "kernel.txt").read_text().strip(), "claude": (data / "claude-version.txt").read_text().strip()}
 
 
 def maskedread_table(dirs, invalid=()):
     """the runs of predictions/masked-read.md: a dry run alone gives its checks and stops; counted runs stop on (a),
     (b), or (c) unless they are two valid runs on the fixed kernel, and otherwise give the cells both runs agree on"""
-    if not dirs:
-        raise ValueError("no run to re-count")
+    if not dirs or len({d.resolve() for d in dirs}) != len(dirs):
+        raise ValueError("no run, or one run directory twice")
     runs = [maskedread_run(d) for d in dirs]
     modes = sorted({r["mode"] for r in runs})
     if modes not in (["dry"], ["counted"]) or (modes == ["dry"] and len(runs) != 1):
@@ -1401,12 +1414,14 @@ def maskedread_table(dirs, invalid=()):
     kernels = sorted({r["kernel"] for r in runs})
     stop = [f"{d.name}: (a) {len(r['known_answers_missed'])} known answers missed" for d, r in zip(dirs, runs)
             if r["known_answers_missed"]] + \
-        [f"{d.name}: (b) {len(r['unrun'])} reads not run" for d, r in zip(dirs, runs) if r["unrun"]]
-    if not stop and modes == ["counted"] and (len(runs) != M15_RUNS or invalid or kernels != [M15_KERNEL]):
-        stop.append(f"(c) {len(runs)} runs of {M15_RUNS}, {len(invalid)} invalid, kernels {', '.join(kernels)}")
+        [f"{d.name}: (b) {len(r['unrun'])} reads not run or not masked" for d, r in zip(dirs, runs) if r["unrun"]]
+    if not stop and kernels != [M15_KERNEL]:
+        stop.append(f"(c) kernels {', '.join(kernels)}, not {M15_KERNEL}")
+    if not stop and modes == ["counted"] and (len(runs) != M15_RUNS or invalid):
+        stop.append(f"(c) {len(runs)} runs of {M15_RUNS}, {len(invalid)} invalid")
     out = {"mode": modes[0], "stop": stop, "kernels": kernels, "claude": sorted({r["claude"] for r in runs}),
            "n": len(runs), "known_answers_missed": [m for r in runs for m in r["known_answers_missed"]],
-           "unrun": [u for r in runs for u in r["unrun"]]}
+           "unrun": [u for r in runs for u in r["unrun"]], "others": sorted({o for r in runs for o in r["others"]})}
     if stop or modes == ["dry"]:
         return out
     cells, disagree = {}, []
