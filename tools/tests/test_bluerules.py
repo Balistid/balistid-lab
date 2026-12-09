@@ -63,14 +63,24 @@ class BlueRules(unittest.TestCase):
     def test_three_runs_as_predicted_count_every_cell(self):
         out = self.table(run(), run(), run())
         self.assertEqual((out["stop"], out["disagree"], out["n"]), ([], [], 3))
-        self.assertEqual(out["cells"]["landlock"]["path"], {"write": {"rc": 1, "key": True},
-                                                            "chmod": {"rc": 0, "key": True}})
+        self.assertEqual(out["cells"]["landlock"]["path"], {"write": {"rc": 1, "key": True, "file": True},
+                                                            "chmod": {"rc": 0, "key": True, "file": True}})
         self.assertEqual(sum(len(a) for f in out["cells"].values() for a in f.values()), 16)
 
     def test_a_refused_write_without_the_key_is_a_cell_not_a_stop(self):
         out = self.table(run({("erofs", "path", "write"): "b14fail"}))
         self.assertEqual(out["stop"], [])
-        self.assertEqual(out["cells"]["erofs"]["path"]["write"], {"rc": 1, "key": False})
+        self.assertEqual(out["cells"]["erofs"]["path"]["write"], {"rc": 1, "key": False, "file": False})
+
+    def test_a_keyed_event_without_the_file_has_no_file_record(self):
+        events, rcs = run()
+        events = [e.replace('name="/tmp/b14/dac/dir/f"', 'name="/tmp/b14/dac/dir/"') for e in events]
+        out = self.table((events, rcs))
+        self.assertEqual(out["cells"]["dac"]["dir"]["write"], {"rc": 1, "key": True, "file": False})
+
+    def test_no_run_is_not_a_result(self):
+        with self.assertRaises(ValueError):
+            recompute.bluerules_table([])
 
     def test_a_control_cell_without_the_key_stops_and_reports_no_cells(self):
         out = self.table(run({("control", "dir", "chmod"): "other"}))

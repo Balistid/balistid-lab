@@ -11,7 +11,9 @@ the control write known answers, so it stopped on (a) and reports nothing about 
 did not boot at all. Before this file, one dry run (b14dry, `harness/blue_rules_dry.sh`, data in
 `results/2026-12-09-blue-rules-dry/`) called every tool v2 uses once, with no refused attempt and no Balistid Blue rule,
 so it observed nothing about the layers: cp, chmod, setpriv and landrun exit 0, `path=` and `dir=` rules can be added,
-and cp opens an existing target with `O_WRONLY|O_TRUNC` and no `O_CREAT` (its openat record).
+and cp opens an existing target with `O_WRONLY|O_TRUNC` and no `O_CREAT` (its openat record). The dry run saw that
+open only when it succeeded, as root; whether a refused cp reaches the target's open, and with which flags, it did not
+exercise: a refused cp whose open is not recorded falls under stop (b), one with other flags under the method check.
 
 ## What changes from v1
 
@@ -25,7 +27,8 @@ if one does not, the write was not the attempt this file measures, and that coun
 
 ## Prediction (from v1's source reading)
 
-Every one of the 16 cells carries its rule form's key, with a PATH record of the file. In the landlock case the chmod
+Every one of the 16 cells carries its rule form's key, with a PATH record of the file (the re-count's `key` and
+`file`; a cell counts when the three runs agree on both and on the exit status). In the landlock case the chmod
 succeeds (not refused); every other attempt outside control is refused.
 
 ## Known answers

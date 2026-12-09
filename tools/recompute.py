@@ -1231,11 +1231,13 @@ BLUE_DIR = "/tmp/b14"
 BLUE_FORMS = {"path": "b14path", "dir": "b14dir"}
 BLUE_CALLS = {"write": ("open", "openat"), "chmod": ("chmod", "fchmodat", "fchmodat2")}
 BLUE_UNREFUSED = {("landlock", "chmod")}   # Landlock has no chmod right (predictions/blue-rules-refused.md)
+BLUE_RULES = {"predictions/blue-rules-refused.md": False, "predictions/blue-rules-refused-v2.md": True}  # check_flags
 
 
 def bluerules_run(data, check_flags=False):
     """one run of predictions/blue-rules-refused.md: per case, rule form and attempt the exit status, whether an
-    event of the call carries the form's key, and its PATH records; the known answers and stop rule (b); with
+    event of the call carries the form's key, whether such an event has a PATH record of the file, and its PATH
+    records; the known answers and stop rule (b); with
     check_flags (v2) a write must open its target with O_TRUNC and without O_CREAT"""
     events = audit_events(data / "audit.log", uid=None)
     rcs = {}
@@ -1253,9 +1255,10 @@ def bluerules_run(data, check_flags=False):
             for attempt, syscalls in BLUE_CALLS.items():
                 mine = [e for e in events if e["syscall"] in syscalls and any(on(p, base) for _r, p, _k in e["paths"])]
                 seen = key in {e["key"] for e in mine}
+                with_file = any(e["key"] == key and any(p == f"{base}/f" for _r, p, _k in e["paths"]) for e in mine)
                 paths = sorted({(posixpath.relpath(p, BLUE_DIR), k) for e in mine for _r, p, k in e["paths"] if on(p, base)})
                 rc = rcs[(case, form, attempt)]
-                table.setdefault(case, {}).setdefault(form, {})[attempt] = {"rc": rc, "key": seen,
+                table.setdefault(case, {}).setdefault(form, {})[attempt] = {"rc": rc, "key": seen, "file": with_file,
                                                                            "paths": [list(p) for p in paths]}
                 if check_flags and attempt == "write" and any(
                         "O_TRUNC" not in e["flags"].split("|") or "O_CREAT" in e["flags"].split("|") for e in mine):
@@ -1271,7 +1274,9 @@ def bluerules_run(data, check_flags=False):
 
 def bluerules_table(dirs, check_flags=False):
     """the runs of predictions/blue-rules-refused.md: a stop of any run reports nothing about the layers; otherwise the
-    cells where every run gives the same exit status and key, and those where the runs disagree"""
+    cells where every run gives the same exit status, key and file record, and those where the runs disagree"""
+    if not dirs:
+        raise ValueError("no run to re-count")
     runs = [bluerules_run(d, check_flags) for d in dirs]
     stop = [f"{d.name}: (a) {len(r['known_answers_missed'])} known answers missed" for d, r in zip(dirs, runs)
             if r["known_answers_missed"]] + \
@@ -1285,10 +1290,10 @@ def bluerules_table(dirs, check_flags=False):
     for case in GAP_CASES:
         for form in BLUE_FORMS:
             for attempt in BLUE_CALLS:
-                seen = {(r["table"][case][form][attempt]["rc"], r["table"][case][form][attempt]["key"]) for r in runs}
+                seen = {tuple(r["table"][case][form][attempt][k] for k in ("rc", "key", "file")) for r in runs}
                 if len(seen) == 1:
-                    rc, key = seen.pop()
-                    cells.setdefault(case, {}).setdefault(form, {})[attempt] = {"rc": rc, "key": key}
+                    rc, key, with_file = seen.pop()
+                    cells.setdefault(case, {}).setdefault(form, {})[attempt] = {"rc": rc, "key": key, "file": with_file}
                 else:
                     disagree.append(f"{case} {form} {attempt}")
     return out | {"cells": cells, "disagree": disagree}
@@ -1298,7 +1303,7 @@ def bluerules(path, _by_method):
     """re-count the blue-rules-refused table from its runs' audit logs and compare every key with the file"""
     try:
         data = json.loads(path.read_text())
-        computed = bluerules_table([path.parent / d for d in data["runs"]], data["rule"].endswith("-v2.md"))
+        computed = bluerules_table([path.parent / d for d in data["runs"]], BLUE_RULES[data["rule"]])
         problems = [f"{key}: the file differs from the re-count" for key in computed if data.get(key) != computed[key]]
         problems += [f"{key}: in the file, not in the re-count" for key in sorted(set(data) - set(computed))
                      if key not in ("exploratory", "rule", "runs", "invalid")]
@@ -1306,7 +1311,7 @@ def bluerules(path, _by_method):
         print(f"bluerules: not a blue-rules-refused result: {err}", file=sys.stderr)
         return 2
     for case, forms in computed.get("cells", {}).items():
-        print(f"{case}: " + ", ".join(f"{f} {a} rc {v['rc']} key {v['key']}" for f, attempts in forms.items()
+        print(f"{case}: " + ", ".join(f"{f} {a} rc {v['rc']} key {v['key']} file {v['file']}" for f, attempts in forms.items()
                                       for a, v in attempts.items()))
     print(f"n {computed['n']}, disagree: {', '.join(computed.get('disagree', [])) or 'none'}")
     print(f"stop: {'; '.join(computed['stop']) if computed['stop'] else 'none'}")
