@@ -97,8 +97,7 @@ Nothing has been sent upstream: it is documentation, and nono #2157, #2296 and #
    `~/.codex` grant on a fresh home is the closest to a tool defect; the same class is reported for the claude pack
    (nono-packs #44, closed), and nono #1796 (v0.75.0) reports the same silent drop for `--allow` on a missing
    path.
-6. Right after it is public: a ruleset on `main` (pull request, green `recompute`, `commit-lint` and `docs` checks,
-   CODEOWNERS review, rebase merges only), which GitHub's free plan enforces only on public repositories.
+6. Right after it is public: a ruleset on `main` (last point of "Limits of the repository", below).
 
 ## Conflicts of interest
 
@@ -133,9 +132,10 @@ Nothing has been sent upstream: it is documentation, and nono #2157, #2296 and #
 - 26 commits in the history carry attribution trailers (Co-Authored-By, Claude-Session) that the agent tooling added
   before `tools/commit_lint.py` rejected them on pull requests; the history is not rewritten, because the ledger and
   `verified.txt` cite commit SHAs.
-- The repository went public on 2026-12-03; since then a ruleset on `main` enforces "main only through a reviewed
-  pull request with green CI". Before that it was private on GitHub's free plan, which has no rulesets, and the rule
-  was kept by hand.
+- Public since 2026-12-03; since then a ruleset on `main` enforces a reviewed pull request, green CI and a rebase merge
+  (before, by hand). Each check is defined by a workflow file the pull request itself carries, so a change to
+  `.github/workflows/` can empty any of them, the leak scan included; only the code owner's approval stands against
+  that. No leak scan reads file names, older commits' audit hex, merge-only content or gitleaks' allowlisted paths.
 
 ## Related work
 
