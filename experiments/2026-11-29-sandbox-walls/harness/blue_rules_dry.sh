@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Existing tool: none for this check (searched audit-testsuite's file_* tests, which need gcc and Perl modules image v4 lacks); it only confirms the tools blue_rules.sh calls exist in image v4 and that cp opens an existing target with O_WRONLY|O_TRUNC and no O_CREAT.
+# Existing tool: none found (searched audit-testsuite file_* tests and this harness, 2026-12-09); it only confirms the tools blue_rules.sh calls exist in image v4 and that cp opens an existing target with O_WRONLY|O_TRUNC and no O_CREAT.
 # PID 1 of the dry run before predictions/blue-rules-refused-v2.md, on a copy of image v4: no refused attempt and no
 # Balistid Blue rule, so it says nothing about the layers; every tool of the v2 script once, cp on an existing file in
 # a directory watched by an openat rule, the exit statuses and the audit log as a tar stream to /dev/vdb.
