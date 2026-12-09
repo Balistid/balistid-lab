@@ -1,0 +1,101 @@
+"""The blue-rules-refused table (sandbox-walls, predictions/blue-rules-refused.md) on synthetic guest audit logs."""
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import recompute  # noqa: E402
+
+NR = {"write": 257, "chmod": 268}   # openat, fchmodat on x86_64
+ERR = {"dac": {"write": -13, "chmod": -1}, "landlock": {"write": -13}, "erofs": {"write": -30, "chmod": -30}}
+CASES = ("control", "dac", "landlock", "erofs")
+FORMS = {"path": "b14path", "dir": "b14dir"}
+RULES = [f"-w /tmp/b14/{c}/path/f -p wa -k b14path" for c in CASES] + \
+    [f"-a always,exit -S all -F dir=/tmp/b14/{c}/dir -F perm=wa -F key=b14dir" for c in CASES] + \
+    ["-a always,exit -F arch=b64 -S openat,fchmodat,fchmodat2 -F success=0 -F key=b14fail"]
+
+
+def event(serial, case, form, attempt, key):
+    stamp = f"msg=audit(1796306361.{serial:03d}:{serial})"
+    err = ERR.get(case, {}).get(attempt)
+    result = f"success=no exit={err}" if err else "success=yes exit=0"
+    lines = [f"type=SYSCALL {stamp}: arch=c000003e syscall={NR[attempt]} {result} a0=ffffff9c a1=55e7 a2=201 a3=0 "
+             f"items=1 ppid=1 pid=2 auid=0 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 "
+             f'tty=(none) ses=1 comm="x" exe="/usr/bin/x" key="{key}"', f'type=CWD {stamp}: cwd="/"',
+             f'type=PATH {stamp}: item=0 name="/tmp/b14/{case}/{form}/f" inode=2 dev=00:1e mode=0100644 ouid=0 '
+             f"ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"]
+    return "\n".join(lines) + "\n"
+
+
+def run(override=None):
+    """every cell as predicted: the form's key; override maps (case, form, attempt) to another key"""
+    events, rcs, n = [], [], 0
+    for case in CASES:
+        for form, key in FORMS.items():
+            for attempt in ("write", "chmod"):
+                n += 1
+                events.append(event(n, case, form, attempt, (override or {}).get((case, form, attempt), key)))
+                rcs.append(f"{case} {form} {attempt} {1 if ERR.get(case, {}).get(attempt) else 0}\n")
+    return events, rcs
+
+
+def write_run(d, events, rcs, rules=RULES):
+    d.mkdir()
+    (d / "audit.log").write_text("".join(events))
+    (d / "rcs.txt").write_text("".join(rcs))
+    (d / "rules.txt").write_text("\n".join(rules) + "\n")
+    (d / "kernel.txt").write_text("7.3.6-arch1-1\n")
+    (d / "lsm.txt").write_text("capability,landlock\n")
+    return d
+
+
+@unittest.skipUnless(shutil.which("ausearch"), "ausearch is needed (CI installs auditd)")
+class BlueRules(unittest.TestCase):
+    def table(self, *runs):
+        with tempfile.TemporaryDirectory() as t:
+            dirs = [write_run(Path(t, f"b14-{i}"), *r) for i, r in enumerate(runs, 1)]
+            return recompute.bluerules_table(dirs)
+
+    def test_three_runs_as_predicted_count_every_cell(self):
+        out = self.table(run(), run(), run())
+        self.assertEqual((out["stop"], out["disagree"], out["n"]), ([], [], 3))
+        self.assertEqual(out["cells"]["landlock"]["path"], {"write": {"rc": 1, "key": True},
+                                                            "chmod": {"rc": 0, "key": True}})
+        self.assertEqual(sum(len(a) for f in out["cells"].values() for a in f.values()), 16)
+
+    def test_a_refused_write_without_the_key_is_a_cell_not_a_stop(self):
+        out = self.table(run({("erofs", "path", "write"): "b14fail"}))
+        self.assertEqual(out["stop"], [])
+        self.assertEqual(out["cells"]["erofs"]["path"]["write"], {"rc": 1, "key": False})
+
+    def test_a_control_cell_without_the_key_stops_and_reports_no_cells(self):
+        out = self.table(run({("control", "dir", "chmod"): "other"}))
+        self.assertEqual(out["stop"], ["b14-1: (a) 1 known answers missed"])
+        self.assertNotIn("cells", out)
+
+    def test_the_landlock_chmod_is_a_known_answer(self):
+        out = self.table(run({("landlock", "path", "chmod"): "b14fail"}))
+        self.assertEqual(out["known_answers_missed"], ["landlock path chmod: no event with the key b14path"])
+
+    def test_a_missing_rule_stops_the_run(self):
+        events, rcs = run()
+        with tempfile.TemporaryDirectory() as t:
+            out = recompute.bluerules_table([write_run(Path(t, "b14-1"), events, rcs, rules=RULES[1:])])
+        self.assertEqual(out["known_answers_missed"], ["rules.txt lacks the path rule of control"])
+
+    def test_an_attempt_that_was_not_refused_stops_the_run(self):
+        events, rcs = run()
+        rcs = [r.replace("erofs dir chmod 1", "erofs dir chmod 0") for r in rcs]
+        out = self.table((events, rcs))
+        self.assertEqual(out["unrefused"], ["erofs dir chmod: no refused call in the log (exit status 0)"])
+
+    def test_runs_that_disagree_leave_the_cell_uncounted(self):
+        out = self.table(run(), run({("dac", "path", "write"): "b14fail"}), run())
+        self.assertEqual(out["disagree"], ["dac path write"])
+        self.assertNotIn("write", out["cells"]["dac"]["path"])
+
+
+if __name__ == "__main__":
+    unittest.main()
