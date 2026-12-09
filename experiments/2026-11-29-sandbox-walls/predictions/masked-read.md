@@ -3,8 +3,13 @@
 Exploratory in the sense of rows 12 and 14: a copy of image v4 whose init is replaced through `debugfs`
 (`harness/masked_read.sh`), not the verified image. Before this file, one dry run (m15dry, `zdimode=dry`) started each
 wall with no target in denyRead and read a file outside the targets: all three walls ran the read (exit 0, 6 bytes),
-Claude Code reported 2.1.332, and the 30 rules loaded; it observed nothing about masks. The prediction, known answers
-and stop rules are fixed here, before any counted run; a change after that is a new file.
+Claude Code reported 2.1.332, and the 30 rules loaded; it observed nothing about masks. The re-count
+(`maskedread` in tools/recompute.py, result `results/2026-12-09-masked-read-dry-maskedread.json`) ran over that dry
+run and passed every check a dry run can reach: the 30 rules exactly as added, a read line from every wall, Claude
+Code's exit 0, each read's exit 0 with 6 bytes, and no event carrying a form's key; each of these checks also fails on
+a copy of the dry data broken for it (tools/tests/test_maskedread.py). The counted cells, the known answers below and
+stop (c) were checked only on synthetic logs. The prediction, known answers and stop rules are fixed here, before any
+counted run; a change after that is a new file.
 
 ## Question
 
@@ -35,8 +40,8 @@ Bash call asked by the image's fake API, sandbox enabled, failIfUnavailable, no 
 off). Two rule forms (decoy, key read), each on its own paths, since an event carries only the key of the rule added
 earlier (run gap2). Two targets per wall and form: t1, a file listed in denyRead itself, and t2, a file inside a
 directory listed in denyRead. 12 cells. Each target is read once with `cat` by uid 1000 inside the wall; recorded per
-cell: the exit status, the bytes read, whether an event carries the form's key, and whether that event has a PATH
-record of the target. The settings files are written at run time in /tmp; the image's own settings are not used.
+cell: the exit status, the bytes read, whether an event carries the form's key with a PATH record at the target (for
+t2, anywhere in its denied directory), and whether such an event has a PATH record of the target itself. The settings files are written at run time in /tmp; the image's own settings are not used.
 
 ## Prediction
 
