@@ -59,6 +59,40 @@ jobs:
         # HEAD's history only: without --log-opts gitleaks reads every ref, other branches fetched here included
         run: gitleaks git --config .gitleaks.toml --redact --no-banner --log-opts="--full-history HEAD" .
 
+  leaks:
+    # rule 3 without running any code the change brings: the checkers and the scan's config come from the base (main
+    # before the change), the change is only data; in the recompute job its tests run before the checks (critic F2, #74)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: The base's checkers, from main before this change
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          path: base
+          persist-credentials: false
+      - name: The change, as data only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: pr
+          fetch-depth: 0   # gitleaks reads the whole history
+          persist-credentials: false
+      - name: Install gitleaks 8.30.1, pinned by the digest its release publishes
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/gitleaks" && tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/gitleaks" gitleaks
+      - name: No host data or keys in the change's tree, by the base's host_data.py (ENGINEERING.md rule 3)
+        run: python3 -I -c 'import sys, pathlib; sys.path.insert(0, "base/tools"); import host_data; sys.exit(host_data.main(pathlib.Path("pr")))'
+      - name: No host data or keys in the change's history, by the base's gitleaks config (rule 3)
+        # gitleaks always reads a .gitleaksignore in the scanned directory; --text keeps a -diff attribute from hiding a
+        # file, --ignore-gitleaks-allow keeps an inline allow comment from hiding a line
+        run: |
+          rm -f pr/.gitleaksignore
+          "$RUNNER_TEMP/gitleaks/gitleaks" git --config base/.gitleaks.toml --redact --no-banner --ignore-gitleaks-allow \
+            --log-opts="--full-history --text HEAD" pr
+
   commit-lint:
     # main's history before this job carries trailers the lint rejects (LIMITS.md), so only new commits are linted:
     # a pull request's base..head, and on a push to main the pushed range (after the fact, but it shows)
