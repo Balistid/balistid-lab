@@ -1,0 +1,2 @@
+ready 5
+open /home/dev/m17/watch/self

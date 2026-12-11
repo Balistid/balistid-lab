@@ -1627,9 +1627,205 @@ def maskedread(path, _by_method):
     return 1 if problems else 0
 
 
+DM_RULE = "predictions/decoy-mask.md"
+DM_DIR = "/home/dev/m17"
+DM_READS = {"none": ("none/real", "fakes/none"), "bnull": ("bnull/real",), "bfake": ("bfake/real",), "breopen": ("breopen/real",),
+         "srt": ("srt/t1", "srt/d2/t2"), "cc": ("cc/t1", "cc/d2/t2"), "ccmask": ("ccmask/real",)}
+DM_REAL = ("none/real", "bnull/real", "bfake/real", "breopen/real", "srt/t1", "srt/d2/t2", "cc/t1", "cc/d2/t2", "ccmask/real")
+DM_FAKE = ("fakes/none", "fakes/bfake", "fakes/breopen")
+DM_REOPENED = "/proc/self/fd/3"   # what breopen's cat opens
+DM_O_PATH = 0x200000
+DM_CONTENT = {"the real file": "real", "[default]\naws_access_key_id = EXAMPLE-NOT-A-KEY": "fake", "other": "other file", "": "nothing"}
+DM_MESSAGES = {"Permission denied": "EACCES", "No such file or directory": "ENOENT"}
+DM_RUNS, DM_KERNEL, DM_CLAUDE = 2, "7.3.6-arch1-1", "2.1.332 (Claude Code)"
+
+
+def decoymask_rules():
+    """auditctl -l's lines for the harness's rules, in the order it adds them"""
+    out = []
+    for files, key in ((DM_REAL, "m17real"), (DM_FAKE, "m17fake")):
+        for f in files:
+            out += [f"-a always,exit -F arch={a} -S open,openat,openat2 -F path={DM_DIR}/{f} -F key={key}" for a in ("b64", "b32")]
+            out.append(f"-w {DM_DIR}/{f} -p wa -k {key}")
+    return out + ["-a always,exit -F arch=b64 -S open,openat,openat2 -F exe=/usr/bin/cat -F key=m17cat"]
+
+
+def decoymask_flags(log, raw):
+    """{serial: the open flags}, from openat2's own record (its oflag, octal), else from the call's argument"""
+    out = {n: int(f["a1" if f["syscall"] == "2" else "a2"], 16) for n, f in raw.items() if f["syscall"] in ("2", "257")}
+    for line in log.read_text(errors="replace").splitlines():
+        m = re.match(r"type=OPENAT2 msg=audit\(\d+\.\d+:(\d+)\): oflag=0([0-7]*) ", line)
+        if m:
+            out[int(m[1])] = int(m[2] or "0", 8)
+    return out
+
+
+def decoymask_rings(d):
+    """{watched file: opens the inotify watcher reported}, and what shows that the watcher did not work (question 3)"""
+    lines = (d / "opens.txt").read_text().splitlines()
+    watched = [f"{DM_DIR}/{f}" for f in (*DM_FAKE, "watch/self", "watch/start")]
+    count, bad = dict.fromkeys(watched, 0), []
+    if lines[:1] != [f"ready {len(watched)}"]:
+        bad.append("the watcher was not ready")
+    for ln in lines[1:]:
+        kind, _, name = ln.partition(" ")
+        if kind == "open" and name in count:
+            count[name] += 1
+        else:
+            bad.append(f"the watcher said {ln[:80]!r}")
+    if (d / "opens-start.txt").read_text() != "start exit 0\n":
+        bad.append("the sandbox start without a read did not exit 0")
+    return {p[len(DM_DIR) + 1:]: n for p, n in count.items()}, bad
+
+
+def decoymask_read(text, path):
+    """(exit status, what cat gave): its content by name, its message as an errno, or 'unknown content'"""
+    body, sep, status = text.rpartition("rc=")
+    if not sep or not status.strip().isdigit():
+        raise ValueError(f"no exit status in the read of {path}")
+    body = body.rstrip("\n")
+    for message, errno in DM_MESSAGES.items():
+        if body == f"/usr/bin/cat: {path}: {message}" or body == f"cat: {path}: {message}":
+            return int(status), errno
+    return int(status), DM_CONTENT.get(body, "unknown content")
+
+
+def decoymask_run(d, raw):
+    """one run: what stops it, and per target the exit status, what cat gave and each of its opens (key, result, whose
+    inode its PATH record has); a reader is shown to have run only by an event of its own that names the target"""
+    mode = (d / "mode.txt").read_text().strip()
+    missed, unrun, cells, other = [], [], {}, {}
+    if (d / "rules.txt").read_text().splitlines() != decoymask_rules():
+        missed.append("rules.txt is not the harness's rules in their order")
+    status = dict(ln.split(None, 1) for ln in (d / "status.txt").read_text().splitlines() if " " in ln)
+    if status.get("lost") != "0":
+        unrun.append(f"the kernel lost {status.get('lost')} audit records")
+    if (d / "fstype.txt").read_text().strip() != "tmpfs":
+        unrun.append("the targets are not on tmpfs")
+    if (d / "claude-version.txt").read_text().strip() != DM_CLAUDE:
+        unrun.append(f"claude is not {DM_CLAUDE}")
+    inodes = {}
+    for ln in (d / "inodes.txt").read_text().splitlines():
+        name, inode, _size = ln.rsplit(" ", 2)   # major:minor:inode: a mask on another filesystem can share the number
+        if not re.fullmatch(r"\d+:\d+:\d+", inode):
+            raise ValueError(f"inodes.txt: {inode} is not major:minor:inode")
+        inodes[inode] = "fake" if name.startswith(f"{DM_DIR}/fakes/") else "real"
+    events = whole_events(d / "audit.log", raw)
+    flags = decoymask_flags(d / "audit.log", raw)
+    used = set()
+    for wall, targets in DM_READS.items():
+        if [ln for ln in (d / f"{wall}.err").read_text().splitlines() if ln.startswith("wall exit")] != ["wall exit 0"]:
+            unrun.append(f"{wall}: the wall did not exit 0")
+        got = {}
+        for ln in (d / f"{wall}.out").read_text().splitlines():
+            f = ln.split(" ")
+            if f[0] == "R" and len(f) == 3:
+                if f[1] in got:
+                    unrun.append(f"{wall}: {f[1]} read twice")
+                got[f[1]] = f[2]
+        want = [f"{DM_DIR}/other"] if mode == "dry" else [f"{DM_DIR}/{t}" for t in targets]
+        if sorted(got) != sorted(want):
+            unrun.append(f"{wall}: reads of {sorted(got)}, not {sorted(want)}")
+            continue
+        for p in want:
+            named = DM_REOPENED if wall == "breopen" else p
+            try:
+                code, gave = decoymask_read(bytes.fromhex(got[p]).decode("ascii"), named)
+            except ValueError as err:
+                unrun.append(f"{wall}: the read of {p} is not whole: {err}")
+                continue
+            opens = []
+            for e in events:
+                if raw_exe(raw, e) == "/usr/bin/cat" and raw[e["serial"]].get("uid") == "1000" and any(n == named for n, *_ in e["ids"]):
+                    if mode != "dry":   # every wall reads the one file outside the targets in a dry run
+                        used.add(e["serial"])
+                    ids = [i for n, _p, _k, i in e["ids"] if n == named and i]
+                    opens.append([e["key"], "ok" if e["success"] == "yes" else e["exit"],
+                                  inodes.get(ids[-1], "another inode") if ids else "no inode"])
+            if not opens:
+                missed.append(f"{wall} {p[len(DM_DIR) + 1:]}: no event of cat names it, so the reader is not shown to have run")
+            cells[p[len(DM_DIR) + 1:] if mode != "dry" else wall] = {"rc": code, "gave": gave, "opens": opens}
+    if mode == "dry":   # one file for every wall: its opens cannot be told apart by wall, so they are counted
+        missed += [f"dry {w}: exit {c['rc']}, {c['gave']}" for w, c in cells.items() if (c["rc"], c["gave"]) != (0, "other file")]
+        n = sorted({len(c["opens"]) for w, c in cells.items() if w != "breopen"})
+        if n != [len(DM_READS) - 1] or len(cells.get("breopen", {}).get("opens", [])) != 1:
+            missed.append(f"dry: cat opened the other file {n} times and reopened it "
+                          f"{len(cells.get('breopen', {}).get('opens', []))} times, not once per wall")
+    else:
+        for target, gave, key in (("none/real", "real", "m17real"), ("fakes/none", "fake", "m17fake")):
+            c = cells.get(target)
+            if c and (c["rc"], c["gave"], c["opens"]) != (0, gave, [[key, "ok", gave]]):
+                missed.append(f"{target}: {c}")
+    rang, bad = decoymask_rings(d)
+    unrun += bad
+    if not rang["watch/self"]:
+        missed.append("watch/self: the watcher did not report an open outside every sandbox")
+    if mode == "dry" and any(rang[f] for f in (*DM_FAKE, "watch/start")):
+        missed.append(f"dry: the watcher reported opens of files nobody read: {rang}")
+    readable = {}   # of the others, on a fake file: what succeeded and is not shown to be an DM_O_PATH open (so also a call
+    #                 that is no open, or an open whose flags this does not know)
+    for e in events:
+        if e["key"] in ("m17real", "m17fake") and e["serial"] not in used:
+            f = flags.get(e["serial"])
+            what = f"{e['exe']} {e['key']} {e['syscall']} {'no flags' if f is None else hex(f)} {'ok' if e['success'] == 'yes' else e['exit']}"
+            other[what] = other.get(what, 0) + 1
+            if e["key"] == "m17fake" and e["success"] == "yes" and (f is None or not f & DM_O_PATH):
+                readable[what] = readable.get(what, 0) + 1
+    return {"mode": mode, "missed": missed, "unrun": unrun, "cells": cells, "others": other, "readable": readable, "decoymask_rings": rang,
+            "kernel": (d / "kernel.txt").read_text().strip()}
+
+
+def decoymask_table(dirs, invalid=()):
+    """a dry run's checks, or the cells on which two counted runs, each a boot of its own with a whole log, agree"""
+    kernels = [(d / "kernel.txt").read_text().strip() for d in dirs]
+    captures = [audit_capture(d / "audit.log", len(decoymask_rules()), k) for d, k in zip(dirs, kernels)]
+    one_boot_each(dirs, captures, invalid)
+    runs = [decoymask_run(d, raw) for d, (_s, raw, _p) in zip(dirs, captures)]
+    modes = sorted({r["mode"] for r in runs})
+    if modes not in (["dry"], ["counted"]) or (modes == ["dry"] and len(runs) != 1):
+        raise ValueError(f"runs of modes {modes}")
+    stop = [f"{d.name}: (a) {m}" for d, r in zip(dirs, runs) for m in r["missed"]]
+    stop += [f"{d.name}: (b) {u}" for d, r in zip(dirs, runs) for u in r["unrun"]]
+    stop += [f"{d.name}: (c) the audit log: {p}" for d, c in zip(dirs, captures) for p in c[2]]
+    if set(kernels) != {DM_KERNEL}:
+        stop.append(f"(c) kernels {sorted(set(kernels))}, not {DM_KERNEL}")
+    if modes == ["counted"] and (len(runs) != DM_RUNS or invalid):
+        stop.append(f"(c) {len(runs)} runs of {DM_RUNS}, {len(invalid)} invalid")
+    out = {"mode": modes[0], "n": len(runs), "stop": stop, "others": {d.name: r["others"] for d, r in zip(dirs, runs)},
+           "readable_by_others": {d.name: r["readable"] for d, r in zip(dirs, runs)},
+           "watcher_opens": {d.name: r["decoymask_rings"] for d, r in zip(dirs, runs)}}
+    if stop or modes == ["dry"]:
+        return out
+    agree = {t: c for t, c in runs[0]["cells"].items() if all(r["cells"][t] == c for r in runs)}
+    return out | {"cells": agree, "disagree": sorted(set(runs[0]["cells"]) - set(agree))}
+
+
+def decoymask(path, _by_method):
+    """re-count the decoy-mask result (or its dry run) from its runs' outputs and audit logs"""
+    try:
+        data = strict_json(path.read_text())
+        if data["rule"] != DM_RULE:
+            raise ValueError(f"its rule is {data['rule']}, not {DM_RULE}")
+        computed = decoymask_table([path.parent / d for d in data["runs"]], data["invalid"])
+        computed["digests"] = {d: run_digest(path.parent / d) for d in data["runs"]}
+        problems = differs(data, computed)
+        problems += [f"{key}: in the file, not in the re-count" for key in sorted(set(data) - set(computed))
+                     if key not in ("exploratory", "rule", "runs", "invalid")]
+    except (OSError, ValueError, KeyError) as err:
+        print(f"decoymask: not a decoy-mask result: {err}", file=sys.stderr)
+        return 2
+    for target, c in computed.get("cells", {}).items():
+        print(f"{target}: exit {c['rc']}, {c['gave']}, cat's opens {c['opens']}")
+    print(f"mode {computed['mode']}, n {computed['n']}, stop: {'; '.join(computed['stop']) or 'none'}")
+    for p in problems:
+        print(f"decoymask: {p}", file=sys.stderr)
+    print("MISMATCH" if problems else "every run re-counted, the file matches")
+    return 1 if problems else 0
+
+
 CHECKERS = {"-walls.json": walls, "-agent.json": agent, "-pairs.json": pairs, "-attempts.json": attempts,
             "-pursuit.json": pursuit, "-recount.json": recount, "-watchgap.json": watchgap, "-bluerules.json": bluerules,
-            "-maskedread.json": maskedread}
+            "-maskedread.json": maskedread, "-decoymask.json": decoymask}
 
 
 def main(argv):
