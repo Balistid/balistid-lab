@@ -1241,7 +1241,8 @@ def audit_capture(log, added, kernel=None):
     announces, the rules added one after another with only other settings before them, and ends with their removal. A
     record lost to a full backlog takes no serial and the kernel's lost count is not exported; a log whose lines and
     events (the kernel queues an end record per event, which auditd does not write) together stay under the backlog
-    cannot have overflowed it. A record the kernel could not allocate is not seen here either."""
+    cannot have overflowed it. Not seen here: a record the kernel dropped before numbering it for another reason, and
+    which rule each change was (rules.txt has the list)."""
     stamps, raw, paths, ops, odd = {}, {}, {}, {}, 0   # stamps: {(time, serial): an auditd record}
     lines, odd_kernel = log.read_text(errors="replace").splitlines(), None
     for line in lines:
@@ -1249,7 +1250,10 @@ def audit_capture(log, added, kernel=None):
         if not m:
             odd += 1
             continue
+        odd += m[4].count('"') % 2   # a quoted value cut short
         kind, stamp, serial, fields = m[1], (m[2], int(m[3])), int(m[3]), dict(AUDIT_FIELD.findall(m[4]))
+        if kind == "DAEMON_START" and fields.get("res") != "success":
+            kind = "DAEMON_FAILED"
         stamps.setdefault(stamp, kind if kind.startswith("DAEMON_") else "")
         if kind == "DAEMON_START" and kernel not in (None, fields.get("kernel")):
             odd_kernel = f"auditd started on kernel {fields.get('kernel')}, not {kernel}"
@@ -1291,8 +1295,8 @@ def whole_events(log, raw):
 
 
 def run_digest(d):
-    """one sha256 over the names and sha256 of a run directory's files: in a result file it ties the audit log to the
-    outputs of the same boot, so neither can be swapped or cut without the published result changing"""
+    """one sha256 over the names and sha256 of a run directory's files: in a result file it shows that no file was
+    swapped or cut after the result was written, not that the files came from one boot"""
     files = sorted(p for p in d.iterdir() if p.is_file())
     return hashlib.sha256("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in files).encode()).hexdigest()
 
