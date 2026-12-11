@@ -292,6 +292,8 @@ class MaskedReadCounted(unittest.TestCase):
         for how in (lambda ls: [ln for ln in ls if not hits(ln)],
                     lambda ls: [ln.split(" ppid=")[0] + "\n" if hits(ln) else ln for ln in ls]):
             self.assertIn("an event lacks its SYSCALL record or a field of it", self.stops(how))
+        cut = self.stops(lambda ls: [ln.replace('key="m15decoy"', 'key="m15dec') if hits(ln) else ln for ln in ls])
+        self.assertRegex("\n".join(cut), r"(?m)^\d+ lines that are not audit records$")
 
     def test_a_rule_added_after_a_read_stops_on_c(self):
         def late(ls):   # the first read's records take the place, and the serial, of the last rule
@@ -316,6 +318,8 @@ class MaskedReadCounted(unittest.TestCase):
 
     def test_the_log_starts_with_auditds_one_start(self):
         self.assertEqual(self.stops(lambda ls: [ls[0].replace("DAEMON_START", "DAEMON_ROTATE"), *ls[1:]]),
+                         ["1 auditd records, not one start at its head"])
+        self.assertEqual(self.stops(lambda ls: [ls[0].replace("res=success", "res=failed"), *ls[1:]]),
                          ["1 auditd records, not one start at its head"])
         self.assertEqual(self.stops(lambda ls: [*ls[1:3], ls[0], *ls[3:]]), ["1 auditd records, not one start at its head"])
         self.assertEqual(self.stops(lambda ls: [*ls, ls[0].replace(".000:7000", ".500:7001")]),
