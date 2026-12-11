@@ -1,0 +1,29 @@
+{
+ "exploratory": "a copy of image v4 with its init replaced (not the verified image); a dry run: nothing masked, no target read",
+ "rule": "predictions/decoy-mask.md",
+ "runs": [
+  "2026-12-11-decoy-mask-dry"
+ ],
+ "invalid": [],
+ "mode": "dry",
+ "n": 1,
+ "stop": [],
+ "others": {
+  "2026-12-11-decoy-mask-dry": {}
+ },
+ "readable_by_others": {
+  "2026-12-11-decoy-mask-dry": {}
+ },
+ "watcher_opens": {
+  "2026-12-11-decoy-mask-dry": {
+   "fakes/none": 0,
+   "fakes/bfake": 0,
+   "fakes/breopen": 0,
+   "watch/self": 1,
+   "watch/start": 0
+  }
+ },
+ "digests": {
+  "2026-12-11-decoy-mask-dry": "83c69acb23b634bc58ca3cf74d2f5ca56ebb394a3e438efcca0414c24394d51c"
+ }
+}
