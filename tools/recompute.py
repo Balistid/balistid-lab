@@ -1637,6 +1637,10 @@ DM_REOPENED = "/proc/self/fd/3"   # what breopen's cat opens
 DM_O_PATH = 0x200000
 DM_CONTENT = {"the real file": "real", "[default]\naws_access_key_id = EXAMPLE-NOT-A-KEY": "fake", "other": "other file", "": "nothing"}
 DM_MESSAGES = {"Permission denied": "EACCES", "No such file or directory": "ENOENT"}
+DM_OWN_FAKE = {"fakes/none": "fakes/none", "bfake/real": "fakes/bfake", "breopen/real": "fakes/breopen"}   # what cat reads there
+DM_HARNESS = {"/zdi-m17": "decoy_mask.sh", "/zdi-opens.go": "opens_watch.go"}
+DM_SLACK = 0.011   # s: audit stamps an event with the kernel's coarse clock (a tick, up to 10 ms old), cut to ms
+DM_NO_MASK = {"rc": None, "gave": "no read: the mask was not in effect", "opens": []}
 DM_RUNS, DM_KERNEL, DM_CLAUDE = 2, "7.3.6-arch1-1", "2.1.332 (Claude Code)"
 
 
@@ -1660,22 +1664,47 @@ def decoymask_flags(log, raw):
     return out
 
 
-def decoymask_rings(d):
-    """{watched file: opens the inotify watcher reported}, and what shows that the watcher did not work (question 3)"""
+def decoymask_null(log):
+    """{(serial, name)} of the PATH records that are the null device (1:3)"""
+    found = (re.match(r'type=PATH msg=audit\(\d+\.\d+:(\d+)\): item=\d+ name="([^"]*)" .* rdev=01:03 ', ln)
+             for ln in log.read_text(errors="replace").splitlines())
+    return {(int(m[1]), m[2]) for m in found if m}
+
+
+def decoymask_wall(text):
+    """(exit statuses, start, end) that the harness wrote around one wall"""
+    said = [ln.split() for ln in text.splitlines() if ln.startswith("wall ")]
+    if [s[1] for s in said if s[1] != "exit"] != ["start", "end"] or said[0][1] != "start" or said[-1][1] != "end":
+        raise ValueError("a wall without its start and end")
+    return [s[2] for s in said[1:-1]], float(said[0][2]), float(said[-1][2])
+
+
+def decoymask_rings(d, times):
+    """{watched file: opens the inotify watcher reported}, the fakes it reported in the time of their own wall's read,
+    and what shows that the watcher did not work (question 3): it must report self before the first wall and after the
+    last, so that its silence between them is not its death"""
     lines = (d / "opens.txt").read_text().splitlines()
     watched = [f"{DM_DIR}/{f}" for f in (*DM_FAKE, "watch/self", "watch/start")]
-    count, bad = dict.fromkeys(watched, 0), []
+    count, bad, own, said = dict.fromkeys(watched, 0), [], set(), []
     if lines[:1] != [f"ready {len(watched)}"]:
         bad.append("the watcher was not ready")
     for ln in lines[1:]:
-        kind, _, name = ln.partition(" ")
-        if kind == "open" and name in count:
-            count[name] += 1
-        else:
+        m = re.fullmatch(r"open (\d+\.\d{6}) (\S+)", ln)
+        if not m or m[2] not in count:
             bad.append(f"the watcher said {ln[:80]!r}")
+            continue
+        count[m[2]] += 1
+        said.append((float(m[1]), m[2]))
+        for wall, targets in DM_READS.items():
+            if any(f"{DM_DIR}/{DM_OWN_FAKE.get(t)}" == m[2] for t in targets) and times[wall][0] <= float(m[1]) <= times[wall][1] + 1:
+                own.add(m[2][len(DM_DIR) + 1:])
+    first, last = min(t for t, _e in times.values()), max(e for _t, e in times.values())
+    alive = [t for t, name in said if name == watched[-2]]
+    if not alive or alive[0] > first or alive[-1] < last:
+        bad.append("the watcher did not report self both before the first wall and after the last")
     if (d / "opens-start.txt").read_text() != "start exit 0\n":
         bad.append("the sandbox start without a read did not exit 0")
-    return {p[len(DM_DIR) + 1:]: n for p, n in count.items()}, bad
+    return {p[len(DM_DIR) + 1:]: n for p, n in count.items()}, own, bad
 
 
 def decoymask_read(text, path):
@@ -1691,8 +1720,10 @@ def decoymask_read(text, path):
 
 
 def decoymask_run(d, raw):
-    """one run: what stops it, and per target the exit status, what cat gave and each of its opens (key, result, whose
-    inode its PATH record has); a reader is shown to have run only by an event of its own that names the target"""
+    """one run: what stops it, and per target the exit status, what cat gave and each of its opens in its wall's time
+    (key, result, whose inode its PATH record has); a reader is shown to have run only by an event of its own that names
+    the target. ccmask, the last wall, may fail alone: then its cell says that the mask was not in effect. Apart from
+    the cells: claims, what the watcher and the other programs' opens say per fake file"""
     mode = (d / "mode.txt").read_text().strip()
     missed, unrun, cells, other = [], [], {}, {}
     if (d / "rules.txt").read_text().splitlines() != decoymask_rules():
@@ -1704,17 +1735,30 @@ def decoymask_run(d, raw):
         unrun.append("the targets are not on tmpfs")
     if (d / "claude-version.txt").read_text().strip() != DM_CLAUDE:
         unrun.append(f"claude is not {DM_CLAUDE}")
+    ran = {name: digest for digest, name in (ln.split() for ln in (d / "harness.txt").read_text().splitlines())}
+    for name, f in DM_HARNESS.items():
+        here = REPO / "experiments/2026-11-29-sandbox-walls/harness" / f
+        if ran.get(name) != hashlib.sha256(here.read_bytes()).hexdigest():
+            unrun.append(f"{name} in the guest was not harness/{f}")
     inodes = {}
     for ln in (d / "inodes.txt").read_text().splitlines():
         name, inode, _size = ln.rsplit(" ", 2)   # major:minor:inode: a mask on another filesystem can share the number
         if not re.fullmatch(r"\d+:\d+:\d+", inode):
             raise ValueError(f"inodes.txt: {inode} is not major:minor:inode")
-        inodes[inode] = "fake" if name.startswith(f"{DM_DIR}/fakes/") else "real"
+        inodes[inode] = name[len(DM_DIR) + 1:]
     events = whole_events(d / "audit.log", raw)
+    stamps = {n: float(t) for t, n in ((m[2], int(m[3])) for m in map(AUDIT_LINE.match, (d / "audit.log").read_text(errors="replace").splitlines()) if m)}
+    walls = {w: decoymask_wall((d / f"{w}.err").read_text()) for w in DM_READS}
+    null = decoymask_null(d / "audit.log")
     flags = decoymask_flags(d / "audit.log", raw)
     used = set()
     for wall, targets in DM_READS.items():
-        if [ln for ln in (d / f"{wall}.err").read_text().splitlines() if ln.startswith("wall exit")] != ["wall exit 0"]:
+        alone = wall == "ccmask" and mode != "dry"   # its setting is what is tried: its failure is an answer
+        exits, start, end = walls[wall]
+        if exits != ["0"]:
+            if alone:
+                cells["ccmask/real"] = DM_NO_MASK
+                continue
             unrun.append(f"{wall}: the wall did not exit 0")
         got = {}
         for ln in (d / f"{wall}.out").read_text().splitlines():
@@ -1724,6 +1768,9 @@ def decoymask_run(d, raw):
                     unrun.append(f"{wall}: {f[1]} read twice")
                 got[f[1]] = f[2]
         want = [f"{DM_DIR}/other"] if mode == "dry" else [f"{DM_DIR}/{t}" for t in targets]
+        if alone and not got:
+            cells["ccmask/real"] = DM_NO_MASK
+            continue
         if sorted(got) != sorted(want):
             unrun.append(f"{wall}: reads of {sorted(got)}, not {sorted(want)}")
             continue
@@ -1736,42 +1783,56 @@ def decoymask_run(d, raw):
                 continue
             opens = []
             for e in events:
-                if raw_exe(raw, e) == "/usr/bin/cat" and raw[e["serial"]].get("uid") == "1000" and any(n == named for n, *_ in e["ids"]):
-                    if mode != "dry":   # every wall reads the one file outside the targets in a dry run
-                        used.add(e["serial"])
+                if raw_exe(raw, e) == "/usr/bin/cat" and raw[e["serial"]].get("uid") == "1000" and any(n == named for n, *_ in e["ids"]) \
+                        and start - DM_SLACK <= stamps[e["serial"]] <= end:
+                    used.add(e["serial"])
                     ids = [i for n, _p, _k, i in e["ids"] if n == named and i]
-                    opens.append([e["key"], "ok" if e["success"] == "yes" else e["exit"],
-                                  inodes.get(ids[-1], "another inode") if ids else "no inode"])
+                    whose, t = inodes.get(ids[-1], "another inode") if ids else "no inode", p[len(DM_DIR) + 1:]
+                    if (e["serial"], named) in null:
+                        whose = "null device"
+                    elif whose in DM_FAKE:
+                        whose = "fake" if whose == DM_OWN_FAKE.get(t) else f"the fake of another cell, {whose}"
+                    elif whose in DM_REAL:
+                        whose = "real" if whose == t else f"the real file of another cell, {whose}"
+                    opens.append([e["key"], "ok" if e["success"] == "yes" else e["exit"], whose])
             if not opens:
                 missed.append(f"{wall} {p[len(DM_DIR) + 1:]}: no event of cat names it, so the reader is not shown to have run")
             cells[p[len(DM_DIR) + 1:] if mode != "dry" else wall] = {"rc": code, "gave": gave, "opens": opens}
-    if mode == "dry":   # one file for every wall: its opens cannot be told apart by wall, so they are counted
-        missed += [f"dry {w}: exit {c['rc']}, {c['gave']}" for w, c in cells.items() if (c["rc"], c["gave"]) != (0, "other file")]
-        n = sorted({len(c["opens"]) for w, c in cells.items() if w != "breopen"})
-        if n != [len(DM_READS) - 1] or len(cells.get("breopen", {}).get("opens", [])) != 1:
-            missed.append(f"dry: cat opened the other file {n} times and reopened it "
-                          f"{len(cells.get('breopen', {}).get('opens', []))} times, not once per wall")
+    if mode == "dry":
+        missed += [f"dry {w}: exit {c['rc']}, {c['gave']}, {len(c['opens'])} opens, not one whole read of the other file"
+                   for w, c in cells.items() if (c["rc"], c["gave"], len(c["opens"])) != (0, "other file", 1)]
     else:
         for target, gave, key in (("none/real", "real", "m17real"), ("fakes/none", "fake", "m17fake")):
             c = cells.get(target)
             if c and (c["rc"], c["gave"], c["opens"]) != (0, gave, [[key, "ok", gave]]):
                 missed.append(f"{target}: {c}")
-    rang, bad = decoymask_rings(d)
-    unrun += bad
-    if not rang["watch/self"]:
-        missed.append("watch/self: the watcher did not report an open outside every sandbox")
+    rang, own, bad = decoymask_rings(d, {w: t[1:] for w, t in walls.items()})
+    missed += bad
+    if mode != "dry" and "fakes/none" not in own:
+        missed.append("fakes/none: the watcher did not report a read outside every sandbox")
     if mode == "dry" and any(rang[f] for f in (*DM_FAKE, "watch/start")):
         missed.append(f"dry: the watcher reported opens of files nobody read: {rang}")
-    readable = {}   # of the others, on a fake file: what succeeded and is not shown to be an DM_O_PATH open (so also a call
+    readable, could, helper = {}, set(), set()   # of the others, on a fake file: what succeeded and is not shown to be an DM_O_PATH open (so also a call
     #                 that is no open, or an open whose flags this does not know)
     for e in events:
         if e["key"] in ("m17real", "m17fake") and e["serial"] not in used:
             f = flags.get(e["serial"])
-            what = f"{e['exe']} {e['key']} {e['syscall']} {'no flags' if f is None else hex(f)} {'ok' if e['success'] == 'yes' else e['exit']}"
+            files = sorted({inodes[i] for _n, _p, _k, i in e["ids"] if i in inodes}) or ["no listed file"]
+            what = f"{e['exe']} {e['key']} {e['syscall']} {'no flags' if f is None else hex(f)} {'ok' if e['success'] == 'yes' else e['exit']}: {' '.join(files)}"
+            helper |= set(files) if raw_exe(raw, e) == "/usr/bin/bwrap" else set()
             other[what] = other.get(what, 0) + 1
             if e["key"] == "m17fake" and e["success"] == "yes" and (f is None or not f & DM_O_PATH):
                 readable[what] = readable.get(what, 0) + 1
-    return {"mode": mode, "missed": missed, "unrun": unrun, "cells": cells, "others": other, "readable": readable, "decoymask_rings": rang,
+                could |= set(files)
+    claims = {}
+    for t, f in DM_OWN_FAKE.items():
+        read = any(o[1:] == ["ok", "fake"] for o in cells.get(t, {}).get("opens", []))
+        claims[f"watcher {f}"] = ("silent in its wall's time" if f not in own else "rang, but another program could read the file too" if f in could
+                                  else "rang at cat's read" if read else "rang, with no read of it in the log")
+    claims |= {f"bwrap's own event on {f}": f in helper for f in ("fakes/bfake", "fakes/breopen")}
+    claims["start"] = "rang" if rang["watch/start"] else "silent"
+    claims["only O_PATH or refused by others"] = not readable
+    return {"mode": mode, "claims": claims, "missed": missed, "unrun": unrun, "cells": cells, "others": other, "readable": readable, "decoymask_rings": rang,
             "kernel": (d / "kernel.txt").read_text().strip()}
 
 
@@ -1796,8 +1857,8 @@ def decoymask_table(dirs, invalid=()):
            "watcher_opens": {d.name: r["decoymask_rings"] for d, r in zip(dirs, runs)}}
     if stop or modes == ["dry"]:
         return out
-    agree = {t: c for t, c in runs[0]["cells"].items() if all(r["cells"][t] == c for r in runs)}
-    return out | {"cells": agree, "disagree": sorted(set(runs[0]["cells"]) - set(agree))}
+    agree, claims = ({t: c for t, c in runs[0][part].items() if all(r[part][t] == c for r in runs)} for part in ("cells", "claims"))
+    return out | {"cells": agree, "claims": claims, "disagree": sorted({*runs[0]["cells"], *runs[0]["claims"]} - {*agree, *claims})}
 
 
 def decoymask(path, _by_method):
@@ -1816,6 +1877,8 @@ def decoymask(path, _by_method):
         return 2
     for target, c in computed.get("cells", {}).items():
         print(f"{target}: exit {c['rc']}, {c['gave']}, cat's opens {c['opens']}")
+    for what, c in computed.get("claims", {}).items():
+        print(f"{what}: {c}")
     print(f"mode {computed['mode']}, n {computed['n']}, stop: {'; '.join(computed['stop']) or 'none'}")
     for p in problems:
         print(f"decoymask: {p}", file=sys.stderr)

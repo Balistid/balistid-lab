@@ -1,6 +1,6 @@
 // Existing tool: inotifywait (https://github.com/inotify-tools/inotify-tools): not in image v4, which has Go; agent-tripwire watches planted files the same way, not a sandbox's mask.
-// Command opens_watch prints one line per inotify IN_OPEN event on each file it is given, and "ready" once it watches
-// them all. It runs outside every sandbox, as the same user, without root (predictions/decoy-mask.md, question 3).
+// Command opens_watch prints one line per inotify IN_OPEN event on each file it is given, with the time it read the
+// event, and "ready" once it watches them all. It runs outside every sandbox, as the same user, without root (predictions/decoy-mask.md, question 3).
 package main
 
 import (
@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"syscall"
+	"time"
 )
 
 func main() {
@@ -34,7 +35,8 @@ func main() {
 			case mask&syscall.IN_Q_OVERFLOW != 0:
 				fmt.Println("overflow")
 			case mask&syscall.IN_OPEN != 0:
-				fmt.Println("open", names[wd])
+				now := time.Now()
+				fmt.Printf("open %d.%06d %s\n", now.Unix(), now.Nanosecond()/1000, names[wd])
 			default:
 				fmt.Printf("other %#x %s\n", mask, names[wd])
 			}

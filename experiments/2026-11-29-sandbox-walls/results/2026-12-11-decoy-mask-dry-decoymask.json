@@ -19,11 +19,11 @@
    "fakes/none": 0,
    "fakes/bfake": 0,
    "fakes/breopen": 0,
-   "watch/self": 1,
+   "watch/self": 2,
    "watch/start": 0
   }
  },
  "digests": {
-  "2026-12-11-decoy-mask-dry": "83c69acb23b634bc58ca3cf74d2f5ca56ebb394a3e438efcca0414c24394d51c"
+  "2026-12-11-decoy-mask-dry": "a7073c441d9eb26f3739fd1d10c55dc8e76a0ee2e136444fd9c59f8292c4e411"
  }
 }
