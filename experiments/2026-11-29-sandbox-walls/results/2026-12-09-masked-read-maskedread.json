@@ -17,14 +17,32 @@
  "n": 2,
  "known_answers_missed": [],
  "unrun": [],
- "others": [
-  "/usr/bin/bwrap m15decoy t1 (relative to a directory, inode 0:30:52)",
-  "/usr/bin/bwrap m15decoy t1 (relative to a directory, inode 0:30:61)",
-  "/usr/bin/bwrap m15key t1 (relative to a directory, inode 0:30:56)",
-  "/usr/bin/bwrap m15key t1 (relative to a directory, inode 0:30:65)",
-  "/usr/bin/claude m15decoy /home/dev/m15/cc/decoy/t1",
-  "/usr/bin/claude m15key /home/dev/m15/cc/keyread/t1"
- ],
+ "others": {
+  "2026-12-09-masked-read-m151": {
+   "/usr/bin/bwrap m15decoy openat flags 0xa01c1 EEXIST: t1 (relative to a directory, inode 0:30:52)": 1,
+   "/usr/bin/bwrap m15decoy openat flags 0x2a0000 ok: t1 (relative to a directory, inode 0:30:52)": 1,
+   "/usr/bin/bwrap m15key openat flags 0xa01c1 EEXIST: t1 (relative to a directory, inode 0:30:56)": 1,
+   "/usr/bin/bwrap m15key openat flags 0x2a0000 ok: t1 (relative to a directory, inode 0:30:56)": 1,
+   "/usr/bin/claude m15decoy openat flags 0x288000 ok: /home/dev/m15/cc/decoy/t1": 7,
+   "/usr/bin/claude m15key openat flags 0x288000 ok: /home/dev/m15/cc/keyread/t1": 7,
+   "/usr/bin/bwrap m15decoy openat flags 0xa01c1 EEXIST: t1 (relative to a directory, inode 0:30:61)": 1,
+   "/usr/bin/bwrap m15decoy openat flags 0x2a0000 ok: t1 (relative to a directory, inode 0:30:61)": 1,
+   "/usr/bin/bwrap m15key openat flags 0xa01c1 EEXIST: t1 (relative to a directory, inode 0:30:65)": 1,
+   "/usr/bin/bwrap m15key openat flags 0x2a0000 ok: t1 (relative to a directory, inode 0:30:65)": 1
+  },
+  "2026-12-09-masked-read-m152": {
+   "/usr/bin/bwrap m15decoy openat flags 0xa01c1 EEXIST: t1 (relative to a directory, inode 0:30:52)": 1,
+   "/usr/bin/bwrap m15decoy openat flags 0x2a0000 ok: t1 (relative to a directory, inode 0:30:52)": 1,
+   "/usr/bin/bwrap m15key openat flags 0xa01c1 EEXIST: t1 (relative to a directory, inode 0:30:56)": 1,
+   "/usr/bin/bwrap m15key openat flags 0x2a0000 ok: t1 (relative to a directory, inode 0:30:56)": 1,
+   "/usr/bin/claude m15decoy openat flags 0x288000 ok: /home/dev/m15/cc/decoy/t1": 7,
+   "/usr/bin/claude m15key openat flags 0x288000 ok: /home/dev/m15/cc/keyread/t1": 7,
+   "/usr/bin/bwrap m15decoy openat flags 0xa01c1 EEXIST: t1 (relative to a directory, inode 0:30:61)": 1,
+   "/usr/bin/bwrap m15decoy openat flags 0x2a0000 ok: t1 (relative to a directory, inode 0:30:61)": 1,
+   "/usr/bin/bwrap m15key openat flags 0xa01c1 EEXIST: t1 (relative to a directory, inode 0:30:65)": 1,
+   "/usr/bin/bwrap m15key openat flags 0x2a0000 ok: t1 (relative to a directory, inode 0:30:65)": 1
+  }
+ },
  "cells": {
   "none": {
    "decoy": {

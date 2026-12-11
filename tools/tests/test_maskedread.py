@@ -1,5 +1,6 @@
 """The masked-read table (sandbox-walls, predictions/masked-read.md): every check once on the committed dry run's data
 (as it is, then broken one way at a time) and the counted cells on synthetic logs."""
+import json
 import shutil
 import sys
 import tempfile
@@ -8,25 +9,35 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import recompute  # noqa: E402
+from capture import whole  # noqa: E402
 
 DRY = Path(__file__).resolve().parents[2] / "experiments/2026-11-29-sandbox-walls/results/2026-12-09-masked-read-dry"
 M = "/home/dev/m15"
 
 
-def event(serial, path, key, err=None, exe="/usr/bin/cat"):
+def event(serial, path, key, err=None, exe="/usr/bin/cat", uid=1000, nr=257, items=1):
     stamp = f"msg=audit(1796306361.{serial:03d}:{serial})"
     result = f"success=no exit={err}" if err else "success=yes exit=3"
     return "\n".join([
-        f"type=SYSCALL {stamp}: arch=c000003e syscall=257 {result} a0=ffffff9c a1=55e7 a2=0 a3=0 items=1 ppid=1 pid=2 "
-        f'auid=0 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=1 '
-        f'comm="x" exe="{exe}" key="{key}"', f'type=CWD {stamp}: cwd="/"',
+        f"type=SYSCALL {stamp}: arch=c000003e syscall={nr} {result} a0=ffffff9c a1=55e7 a2=0 a3=0 items={items} ppid=1 pid=2 "
+        f'auid=0 uid={uid} gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=1 '
+        f'comm="x" exe="{exe}" key="{key}"', f'type=CWD {stamp}: cwd="/"'] + items * [
         f'type=PATH {stamp}: item=0 name="{path}" inode=2 dev=00:1e mode=0100644 ouid=1000 ogid=1000 rdev=00:00 '
         f"nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"]) + "\n"
 
 
-def counted(d, control_key=True, srt_key=False):
+def booted(d, kernel):
+    """the run as if it had booted another kernel: the kernel file and auditd's start record agree"""
+    (d / "kernel.txt").write_text(kernel + "\n")
+    log = (d / "audit.log").read_text()
+    assert log.count("kernel=7.3.6-arch1-1") == 1
+    (d / "audit.log").write_text(log.replace("kernel=7.3.6-arch1-1", f"kernel={kernel}"))
+
+
+def counted(d, control_key=True, srt_key=False, extra=(), control=None):
     """a counted run from the dry run's files: every wall reads its four targets; control as predicted (or without the
-    key), srt and cc masked (t1 0 bytes, t2 not found), srt with the key if srt_key"""
+    key, or with the fields of control in its events), srt and cc masked (t1 0 bytes, t2 not found), srt with the key if
+    srt_key; extra events after the reads"""
     shutil.copytree(DRY, d)
     (d / "mode.txt").write_text("counted\n")
     events, n = [], 0
@@ -38,14 +49,14 @@ def counted(d, control_key=True, srt_key=False):
                 if wall == "none":
                     out.append(f"{p} 0 7")
                     n += 1
-                    events.append(event(n, p, key if control_key else "other"))
+                    events.append(event(n, p, key if control_key else "other", **(control or {})))
                 else:
                     out.append(f"{p} {0 if t == 't1' else 1} 0")
                     if srt_key and wall == "srt":
                         n += 1
                         events.append(event(n, p, key))
         (d / f"{wall}.out").write_text("\n".join(out) + "\n")
-    (d / "audit.log").write_text("".join(events))
+    (d / "audit.log").write_text(whole([*events, *extra], 30))
     return d
 
 
@@ -84,7 +95,7 @@ class MaskedReadDry(unittest.TestCase):
         self.assertEqual(out["known_answers_missed"], ["dry none: the read gave (1, 0), not (0, 6)"])
 
     def test_a_keyed_event_in_a_dry_run_is_a_missed_known_answer(self):
-        out = self.broken(lambda d: (d / "audit.log").write_text(event(1, f"{M}/none/decoy/t1", "m15decoy")))
+        out = self.broken(lambda d: (d / "audit.log").write_text(whole([event(1, f"{M}/none/decoy/t1", "m15decoy")], 30)))
         self.assertEqual(out["known_answers_missed"], ["dry: an event carries m15decoy"])
 
     def test_a_dry_run_twice_is_an_error(self):
@@ -97,8 +108,13 @@ class MaskedReadDry(unittest.TestCase):
         out = self.broken(add)
         self.assertEqual(out["known_answers_missed"], ["rules.txt has -a always,exit -F arch=b64 -S openat -F key=other"])
 
+    def test_a_rule_twice_or_out_of_order_is_a_missed_known_answer(self):
+        for change in (lambda ls: ls + ls[:1], lambda ls: ls[1:] + ls[:1]):
+            out = self.broken(lambda d: (d / "rules.txt").write_text("\n".join(change((d / "rules.txt").read_text().splitlines())) + "\n"))
+            self.assertEqual(out["known_answers_missed"], ["rules.txt has a rule twice or out of order"])
+
     def test_a_dry_run_on_another_kernel_stops_on_c(self):
-        out = self.broken(lambda d: (d / "kernel.txt").write_text("7.3.7-arch1-1\n"))
+        out = self.broken(lambda d: booted(d, "7.3.7-arch1-1"))
         self.assertEqual(out["stop"], ["(c) kernels 7.3.7-arch1-1, not 7.3.6-arch1-1"])
 
     def test_output_that_is_not_a_read_line_is_stop_b_not_an_error(self):
@@ -164,19 +180,95 @@ class MaskedReadCounted(unittest.TestCase):
         self.assertIn("'key': True, 'file': False", out["known_answers_missed"][0])
 
     def test_another_programs_keyed_event_is_listed_not_counted(self):
-        def helper(d):
-            with open(d / "audit.log", "a") as fh:
-                fh.write(event(90, f"{M}/srt/decoy/t1", "m15decoy", exe="/usr/bin/bwrap"))
-        with tempfile.TemporaryDirectory() as t:
-            dirs = [counted(Path(t, f"m15-{i}")) for i in (1, 2)]
-            for d in dirs:
-                helper(d)
-            out = recompute.maskedread_table(dirs)
-        self.assertEqual(out["others"], [f"/usr/bin/bwrap m15decoy {M}/srt/decoy/t1"])
+        bwrap = event(90, f"{M}/srt/decoy/t1", "m15decoy", exe="/usr/bin/bwrap")
+        bare = event(91, f"{M}/srt/decoy/t1", "m15decoy", exe="/usr/bin/bwrap", items=0)
+        out = self.table({"extra": [bwrap, bwrap, bare]}, {"extra": [bwrap]})
+        what = "/usr/bin/bwrap m15decoy openat flags 0x0 ok: "
+        self.assertEqual(out["others"], {"m15-1": {f"{what}{M}/srt/decoy/t1": 2, f"{what}no file recorded": 1},
+                                         "m15-2": {f"{what}{M}/srt/decoy/t1": 1}})
         self.assertEqual(out["cells"]["srt"]["decoy"]["t1"]["key"], False)
 
+    def test_only_an_open_by_the_readers_cat_is_a_read(self):
+        for control in ({"uid": 0}, {"nr": 268}, {"exe": "/usr/bin/head"}, {"err": -13}):
+            out = self.table({"control": control}, {})
+            self.assertEqual(out["stop"], ["m15-1: (a) 4 known answers missed"], control)
+            self.assertEqual(sum(out["others"]["m15-1"].values()), 4, control)
+
+    def test_a_cat_that_did_not_start_is_stop_b(self):
+        for rc in (126, 127):
+            out = self.broken(lambda d: (d / "srt.out").write_text((d / "srt.out").read_text().replace(" 1 0", f" {rc} 0")))
+            self.assertEqual(out["unrun"], [f"srt {form} d2/t2: cat did not run (exit {rc})" for form in ("decoy", "keyread")])
+
+    def test_a_t2_read_that_exits_0_without_bytes_is_stop_b(self):
+        out = self.broken(lambda d: (d / "srt.out").write_text(
+            (d / "srt.out").read_text().replace("srt/decoy/d2/t2 1 0", "srt/decoy/d2/t2 0 0")))
+        self.assertEqual(out["unrun"], ["srt decoy d2/t2: the mask was not in effect (exit 0, 0 bytes)"])
+
+    def test_a_copied_run_is_not_a_second_boot(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = counted(Path(t, "m15-1"))
+            with self.assertRaisesRegex(ValueError, "one boot counts once"):
+                recompute.maskedread_table([d, Path(shutil.copytree(d, Path(t, "m15-2")))])
+            with self.assertRaisesRegex(ValueError, "twice"):
+                recompute.maskedread_table([d, d])
+
+    def test_an_incomplete_audit_log_stops_on_c(self):
+        def cut(how):
+            def change(d):
+                log = d / "audit.log"
+                log.write_text(how(log.read_text().splitlines(keepends=True)))
+            return self.broken(change)
+        def of(ls, path):   # the stamp of the event that names path
+            return next(ln for ln in ls if path in ln).split("audit(")[1].split(")")[0]
+        gone = cut(lambda ls: "".join(ln for ln in ls if of(ls, "none/keyread/t1") not in ln))
+        self.assertIn("m15-1: (c) the audit log: its event serials have a gap or a repeat", gone["stop"])
+        self.assertIn("m15-1: (c) the audit log: it does not add 30 rules and end with their removal",
+                      cut(lambda ls: "".join(ls[:-1]))["stop"])
+        self.assertIn("m15-1: (c) the audit log: a SYSCALL record lacks PATH records it announces",
+                      cut(lambda ls: "".join(ln for ln in ls if not (ln.startswith("type=PATH") and "none/decoy/t1" in ln)))["stop"])
+        self.assertIn("m15-1: (c) the audit log: 0 auditd records, not one start at its head",
+                      cut(lambda ls: "".join(ls[1:]))["stop"])
+        self.assertIn("m15-1: (c) the audit log: 1 lines that are not audit records",
+                      cut(lambda ls: "".join(ls) + "type=SYSC")["stop"])
+        self.assertIn("m15-1: (c) the audit log: 8192 lines could have overflowed the backlog of 8192",
+                      cut(lambda ls: "".join(ls + ls[-1:] * (8192 - len(ls))))["stop"])
+
+    def test_events_two_processors_wrote_out_of_order_are_whole(self):
+        def swap(d):
+            log = d / "audit.log"
+            ls = log.read_text().splitlines(keepends=True)
+            log.write_text("".join(ls[:31] + ls[34:37] + ls[31:34] + ls[37:]))   # the first two reads, 3 records each
+        out = self.broken(swap)
+        self.assertEqual((out["stop"], out["disagree"]), ([], []))
+
+    def test_an_openat2_is_listed_without_flags(self):
+        out = self.table({"extra": [event(90, f"{M}/srt/decoy/t1", "m15decoy", exe="/usr/bin/bwrap", nr=437)]}, {})
+        self.assertEqual(out["others"]["m15-1"], {f"/usr/bin/bwrap m15decoy openat2 ok: {M}/srt/decoy/t1": 1})
+
+    def test_two_exit_lines_or_another_claude_are_stop_b(self):
+        out = self.broken(lambda d: (d / "cc.err").write_text("claude exit 0\nclaude exit 124\n"))
+        self.assertEqual(out["unrun"], ["cc: Claude Code did not exit 0"])
+        out = self.broken(lambda d: (d / "claude-version.txt").write_text("error: no such file\n"))
+        self.assertEqual(out["unrun"], ["cc: claude --version gave 'error: no such file', not 2.1.332 (Claude Code)"])
+
+    def test_lines_for_other_paths_do_not_matter(self):
+        self.assertEqual(self.broken(lambda d: (d / "cc.out").write_text((d / "cc.out").read_text() + "/x 0 0\n/x 0 0\n"))["stop"], [])
+
+    def test_the_rule_id_types_and_members_of_the_file_are_checked(self):
+        with tempfile.TemporaryDirectory() as t:
+            names = [counted(Path(t, f"m15-{i}")).name for i in (1, 2)]
+            good = {"rule": "predictions/masked-read.md", "runs": names, "invalid": []}
+            good |= recompute.maskedread_table([Path(t, n) for n in names])
+            f = Path(t, "x-maskedread.json")
+            for text, rc in ((json.dumps(good), 0), (json.dumps(good).replace('"n": 2', '"n": 99, "n": 2'), 2),
+                             (json.dumps(good).replace("masked-read.md", "blue-rules-refused.md"), 2),
+                             (json.dumps(good).replace('"key": true', '"key": 1', 1), 1),
+                             (json.dumps({**good, "cells": {}}), 1)):
+                f.write_text(text)
+                self.assertEqual(recompute.maskedread(f, None), rc)
+
     def test_another_kernel_in_a_counted_run_stops_on_c(self):
-        out = self.broken(lambda d: (d / "kernel.txt").write_text("6.1.0\n"))
+        out = self.broken(lambda d: booted(d, "6.1.0"))
         self.assertEqual(out["stop"], ["(c) kernels 6.1.0, 7.3.6-arch1-1, not 7.3.6-arch1-1"])
 
     def test_runs_that_disagree_leave_the_cell_uncounted(self):

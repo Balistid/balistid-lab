@@ -1227,9 +1227,87 @@ def watchgap(path, _by_method):
     return 1 if problems else 0
 
 
+AUDIT_LINE = re.compile(r"^type=(\S+) msg=audit\((\d+\.\d+):(\d+)\):(.*)$")
+AUDIT_FIELD = re.compile(r'(\w+)=("[^"]*"|\S+)')
+AUDIT_BACKLOG = 8192   # the harnesses' auditctl -b
+
+
+def audit_capture(log, added, kernel=None):
+    """(the stamps of one boot's audit log, {serial: its raw SYSCALL fields}, what shows the capture incomplete). A
+    harness adds its rules before the first attempt and removes them after the last, then copies the log, so a whole
+    log starts with one DAEMON_START, on the kernel the run names, has every serial (processors may write them out of
+    order), every SYSCALL's PATH records, the rules added, and ends with their removal. A record lost to a full backlog
+    takes no serial and the kernel's lost count is not exported; a log shorter than the backlog cannot have overflowed
+    it."""
+    stamps, raw, paths, ops, odd = {}, {}, {}, {}, 0   # stamps: {(time, serial): an auditd record}
+    lines, odd_kernel = log.read_text(errors="replace").splitlines(), None
+    for line in lines:
+        m = AUDIT_LINE.match(line)
+        if not m:
+            odd += 1
+            continue
+        kind, stamp, serial, fields = m[1], (m[2], int(m[3])), int(m[3]), dict(AUDIT_FIELD.findall(m[4]))
+        stamps.setdefault(stamp, kind.startswith("DAEMON_"))
+        if kind == "DAEMON_START" and kernel not in (None, fields.get("kernel")):
+            odd_kernel = f"auditd started on kernel {fields.get('kernel')}, not {kernel}"
+        if kind == "SYSCALL":
+            raw[serial] = fields
+        elif kind == "PATH":
+            paths[serial] = paths.get(serial, 0) + 1
+        elif kind == "CONFIG_CHANGE":
+            ops[serial] = fields.get("op")
+    serials = sorted(serial for (_t, serial), daemon in stamps.items() if not daemon)
+    removed = [n for n in serials if ops.get(n) == "remove_rule"]
+    problems = ([f"{odd} lines that are not audit records"] if odd else []) + ([odd_kernel] if odd_kernel else [])
+    if list(stamps.values())[:1] != [True] or sum(stamps.values()) != 1:
+        problems.append(f"{sum(stamps.values())} auditd records, not one start at its head")
+    if not serials or serials != list(range(serials[0], serials[0] + len(serials))):
+        problems.append("its event serials have a gap or a repeat")
+    if sum(op == "add_rule" for op in ops.values()) != added or len(removed) != added or serials[-added:] != removed:
+        problems.append(f"it does not add {added} rules and end with their removal")
+    if any(f.get("items") != str(paths.get(n, 0)) for n, f in raw.items()):
+        problems.append("a SYSCALL record lacks PATH records it announces")
+    if len(lines) >= AUDIT_BACKLOG:
+        problems.append(f"{len(lines)} lines could have overflowed the backlog of {AUDIT_BACKLOG}")
+    return set(stamps), raw, problems
+
+
+def one_boot_each(dirs, captures, invalid):
+    """an error unless every run is its own directory and its own boot, and none is also listed as invalid"""
+    if not dirs or len({d.resolve() for d in dirs}) != len(dirs):
+        raise ValueError("no run, or one run directory twice")
+    seen = set()
+    for d, (stamps, _raw, _problems) in zip(dirs, captures):
+        if seen & stamps:
+            raise ValueError(f"{d.name} holds audit events of another run: one boot counts once")
+        seen |= stamps
+    for d in dirs:   # an invalid entry names its run by the directory or by its last part ("b141: did not boot")
+        if any(f"-{d.name}".endswith(f"-{entry.split(':')[0].strip()}") for entry in invalid):
+            raise ValueError(f"{d.name} is both counted and invalid")
+
+
+def strict_json(text):
+    """the JSON value, with an object that names a member twice an error"""
+    def members(pairs):
+        if len({k for k, _v in pairs}) != len(pairs):
+            raise ValueError("a JSON object names a member twice")
+        return dict(pairs)
+    return json.loads(text, object_pairs_hook=members)
+
+
+def differs(stored, computed):
+    """the computed keys whose stored value is absent or not the same JSON (1 is not true)"""
+    return [f"{key}: the file differs from the re-count" for key in computed if key not in stored
+            or json.dumps(stored[key], sort_keys=True) != json.dumps(computed[key], sort_keys=True)]
+
+
 BLUE_DIR = "/tmp/b14"
 BLUE_FORMS = {"path": "b14path", "dir": "b14dir"}
 BLUE_CALLS = {"write": ("open", "openat"), "chmod": ("chmod", "fchmodat", "fchmodat2")}
+BLUE_EXE = {"write": "/usr/bin/cp", "chmod": "/usr/bin/chmod"}
+BLUE_ERRNO = {("dac", "write"): "EACCES", ("dac", "chmod"): "EPERM", ("landlock", "write"): "EACCES",
+              ("erofs", "write"): "EROFS", ("erofs", "chmod"): "EROFS"}   # what each layer refuses each attempt with
+BLUE_FAIL_RULE = "-a always,exit -F arch=b64 -S openat,fchmodat,fchmodat2 -F success=0 -F key=b14fail"
 BLUE_UNREFUSED = {("landlock", "chmod")}   # Landlock has no chmod right (predictions/blue-rules-refused.md)
 BLUE_RULES = {"predictions/blue-rules-refused.md": False, "predictions/blue-rules-refused-v2.md": True}  # check_flags
 BLUE_RUNS, BLUE_KERNEL = 3, "7.3.6-arch1-1"
@@ -1237,7 +1315,7 @@ BLUE_RUNS, BLUE_KERNEL = 3, "7.3.6-arch1-1"
 
 def bluerules_run(data, check_flags=False):
     """one run of predictions/blue-rules-refused.md: per case, rule form and attempt the exit status, whether an
-    event of the call carries the form's key, whether such an event has a PATH record of the file, and its PATH
+    event of the call (the attempt's program, on the file or its directory alone) carries the form's key, whether such an event has a PATH record of the file, and its PATH
     records, all from refused calls where the attempt is predicted refused and from calls that succeeded elsewhere;
     the known answers and stop rule (b); with check_flags (v2) a write must open its target with O_TRUNC and without
     O_CREAT"""
@@ -1248,9 +1326,9 @@ def bluerules_run(data, check_flags=False):
         if (case, form, attempt) in rcs:
             raise ValueError(f"rcs.txt has two lines for {case} {form} {attempt}")
         rcs[(case, form, attempt)] = int(rc)
-    rules = set((data / "rules.txt").read_text().splitlines())   # auditctl -l lists path= and dir= rules as -w
+    rules = (data / "rules.txt").read_text().splitlines()   # auditctl -l lists path= and dir= rules as -w
     missed, unrefused, table = [], [], {}
-    if not any(r.startswith("-a always,exit") and r.endswith("-F success=0 -F key=b14fail") for r in rules):
+    if rules[-1:] != [BLUE_FAIL_RULE]:   # last: an event carries only the key of the rule added earlier
         missed.append("rules.txt lacks the failure rule")
     for case in GAP_CASES:
         for form, key in BLUE_FORMS.items():
@@ -1259,9 +1337,10 @@ def bluerules_run(data, check_flags=False):
             if want not in rules:
                 missed.append(f"rules.txt lacks {want}")
             for attempt, syscalls in BLUE_CALLS.items():
-                mine = [e for e in events if e["syscall"] in syscalls and any(on(p, base) for _r, p, _k in e["paths"])]
+                mine = [e for e in events if e["syscall"] in syscalls and e["exe"] == BLUE_EXE[attempt]
+                        and {p for _r, p, _k in e["paths"] if on(p, base)} in ({base}, {f"{base}/f"}, {base, f"{base}/f"})]
                 expect_refused = case != "control" and (case, attempt) not in BLUE_UNREFUSED
-                pool = [e for e in mine if (e["success"] == "no") == expect_refused]
+                pool = [e for e in mine if (e["exit"] == BLUE_ERRNO[(case, attempt)] if expect_refused else e["success"] == "yes")]
                 seen = key in {e["key"] for e in pool}
                 with_file = any(e["key"] == key and any(p == f"{base}/f" for _r, p, _k in e["paths"]) for e in pool)
                 paths = sorted({(posixpath.relpath(p, BLUE_DIR), k) for e in pool for _r, p, k in e["paths"] if on(p, base)})
@@ -1273,8 +1352,9 @@ def bluerules_run(data, check_flags=False):
                     missed.append(f"{case} {form} write: an open without O_TRUNC or with O_CREAT")
                 if not expect_refused and not seen:
                     missed.append(f"{case} {form} {attempt}: no event with the key {key}")
-                refused = any(e["success"] == "no" and e["exit"] in V1_DENY for e in mine)
-                if expect_refused and (rc == 0 or not refused):
+                elif not expect_refused and rc != 0:
+                    missed.append(f"{case} {form} {attempt}: exit status {rc}")
+                if expect_refused and (rc == 0 or not pool):
                     unrefused.append(f"{case} {form} {attempt}: no refused call in the log (exit status {rc})")
     return {"known_answers_missed": missed, "unrefused": unrefused, "table": table,
             "kernel": (data / "kernel.txt").read_text().strip(), "lsm": (data / "lsm.txt").read_text().strip()}
@@ -1283,14 +1363,16 @@ def bluerules_run(data, check_flags=False):
 def bluerules_table(dirs, check_flags=False, invalid=()):
     """the runs of predictions/blue-rules-refused.md: a stop of any run reports nothing about the layers, and so does
     a set of runs that is not three valid runs on the fixed kernel (stop (c)); otherwise the cells where every run
-    gives the same exit status, key, file record and PATH records, and those where the runs disagree"""
-    if not dirs or len({d.resolve() for d in dirs}) != len(dirs):
-        raise ValueError("no run, or one run directory twice")
+    gives the same exit status, key, file record and PATH records, and those where the runs disagree; two runs of
+    one boot are an error and an incomplete audit log is stop (c)"""
+    captures = [audit_capture(d / "audit.log", 2 * len(GAP_CASES) + 1, (d / "kernel.txt").read_text().strip()) for d in dirs]
+    one_boot_each(dirs, captures, invalid)
     runs = [bluerules_run(d, check_flags) for d in dirs]
     kernels = sorted({r["kernel"] for r in runs})
     stop = [f"{d.name}: (a) {len(r['known_answers_missed'])} known answers missed" for d, r in zip(dirs, runs)
             if r["known_answers_missed"]] + \
-        [f"{d.name}: (b) {len(r['unrefused'])} refused attempts not refused" for d, r in zip(dirs, runs) if r["unrefused"]]
+        [f"{d.name}: (b) {len(r['unrefused'])} refused attempts not refused" for d, r in zip(dirs, runs) if r["unrefused"]] + \
+        [f"{d.name}: (c) the audit log: {p}" for d, (_s, _r, problems) in zip(dirs, captures) for p in problems]
     if not stop and (len(runs) != BLUE_RUNS or invalid or kernels != [BLUE_KERNEL]):
         stop.append(f"(c) {len(runs)} runs of {BLUE_RUNS}, {len(invalid)} invalid, kernels {', '.join(kernels)}")
     out = {"stop": stop, "kernels": kernels, "lsms": sorted({r["lsm"] for r in runs}), "n": len(runs),
@@ -1316,9 +1398,9 @@ def bluerules_table(dirs, check_flags=False, invalid=()):
 def bluerules(path, _by_method):
     """re-count the blue-rules-refused table from its runs' audit logs and compare every key with the file"""
     try:
-        data = json.loads(path.read_text())
+        data = strict_json(path.read_text())
         computed = bluerules_table([path.parent / d for d in data["runs"]], BLUE_RULES[data["rule"]], data["invalid"])
-        problems = [f"{key}: the file differs from the re-count" for key in computed if data.get(key) != computed[key]]
+        problems = differs(data, computed)
         problems += [f"{key}: in the file, not in the re-count" for key in sorted(set(data) - set(computed))
                      if key not in ("exploratory", "rule", "runs", "invalid")]
     except (OSError, ValueError, KeyError) as err:
@@ -1339,23 +1421,29 @@ M15_DIR = "/home/dev/m15"
 M15_WALLS = ("none", "srt", "cc")
 M15_FORMS = {"decoy": "m15decoy", "keyread": "m15key"}
 M15_TARGETS = ("t1", "d2/t2")
-M15_RUNS, M15_KERNEL = 2, "7.3.6-arch1-1"
+M15_RUNS, M15_KERNEL, M15_CLAUDE = 2, "7.3.6-arch1-1", "2.1.332 (Claude Code)"
+M15_RULE = "predictions/masked-read.md"
+M15_OPENS = ("open", "openat", "openat2")
 
 
 M15_LINE = re.compile(r"^(/\S+) (\d+) (\d+)$")
 
 
 def maskedread_run(data):
-    """one run of predictions/masked-read.md, counted or dry (mode.txt): exactly the rules as added, one read line per
-    target (dry: of a file outside the targets) in every wall's output, Claude Code's exit 0, and in a counted run each
-    srt and cc mask in effect (a t1 read short of 7 bytes, a t2 read failing), else stop (b); counted, per wall, form
-    and target the exit status, bytes, whether an event of cat carries the form's key at the target (t2: in its
-    directory) and whether it has a PATH record of the target, the control cells as known answers, and every other
-    program's event with a form's key listed; dry, every read exits 0 with 6 bytes and no event carries a form's key"""
+    """one run of predictions/masked-read.md, counted or dry (mode.txt): exactly the rules as added and in their order,
+    one read line per target (dry: of a file outside the targets) in every wall's output, Claude Code 2.1.332's one
+    exit 0, and in a counted run a cat that ran (exit 0 or 1: the shell gives 126 or 127 when it cannot start one) and
+    each srt and cc mask in effect (a t1 read short of 7 bytes, a t2 read failing), else stop (b); counted, per wall,
+    form and target the exit status, bytes, whether an open by uid 1000's cat (in control: one that succeeded) carries
+    the form's key at the target (t2: in its directory) and whether it has a PATH record of the target, the control
+    cells as known answers, and every other event with a form's key counted by program, key, call, flags, result and
+    file; dry, every read exits 0 with 6 bytes and no event carries a form's key"""
     mode = (data / "mode.txt").read_text().strip()
     events = audit_events(data / "audit.log", uid=None)
+    raw = audit_capture(data / "audit.log", 0)[1]
+    reads = [e for e in events if e["exe"] == "/usr/bin/cat" and e["syscall"] in M15_OPENS and raw[e["serial"]]["uid"] == "1000"]
     rules = (data / "rules.txt").read_text().splitlines()
-    missed, unrun, table, want = [], [], {}, []
+    missed, unrun, table, want, counted = [], [], {}, [], set()
     for wall in M15_WALLS:
         for form, key in M15_FORMS.items():
             for t in M15_TARGETS:
@@ -1364,18 +1452,23 @@ def maskedread_run(data):
                 want += [f"-w {p} -p wa -k {key}"] if form == "decoy" else []
     missed += [f"rules.txt lacks {w}" for w in want if w not in rules]
     missed += [f"rules.txt has {r}" for r in rules if r not in want]
-    if "claude exit 0" not in (data / "cc.err").read_text().splitlines():
+    if not missed and rules != want:
+        missed.append("rules.txt has a rule twice or out of order")
+    if [ln for ln in (data / "cc.err").read_text().splitlines() if ln.startswith("claude exit")] != ["claude exit 0"]:
         unrun.append("cc: Claude Code did not exit 0")
+    claude = (data / "claude-version.txt").read_text().strip()
+    if claude != M15_CLAUDE:
+        unrun.append(f"cc: claude --version gave {claude[:60]!r}, not {M15_CLAUDE}")
     for wall in M15_WALLS:
         lines = {}
+        targets = [f"{M15_DIR}/other"] if mode == "dry" else \
+            [f"{M15_DIR}/{wall}/{form}/{t}" for form in M15_FORMS for t in M15_TARGETS]
         for line in (data / f"{wall}.out").read_text().splitlines():
             m = M15_LINE.match(line)
             if m and m[1] in lines:
                 unrun.append(f"{wall}: two read lines for {posixpath.relpath(m[1], M15_DIR)}")
-            elif m:
+            elif m and m[1] in targets:
                 lines[m[1]] = (int(m[2]), int(m[3]))
-        targets = [f"{M15_DIR}/other"] if mode == "dry" else \
-            [f"{M15_DIR}/{wall}/{form}/{t}" for form in M15_FORMS for t in M15_TARGETS]
         unrun += [f"{wall}: no read line for {posixpath.relpath(p, M15_DIR)}" for p in targets if p not in lines]
         if mode == "dry":
             missed += [f"dry {wall}: the read gave {lines[p]}, not (0, 6)" for p in targets if lines.get(p, (0, 6)) != (0, 6)]
@@ -1384,30 +1477,41 @@ def maskedread_run(data):
             for t in M15_TARGETS:
                 p = f"{M15_DIR}/{wall}/{form}/{t}"
                 where = p if t == "t1" else posixpath.dirname(p)
-                keyed = [e for e in events if e["key"] == key and e["exe"] == "/usr/bin/cat"
+                keyed = [e for e in reads if e["key"] == key and (wall != "none" or e["success"] == "yes")
                          and any(on(q, where) for _r, q, _k in e["paths"])]
+                counted |= {e["serial"] for e in keyed}
                 rc, n = lines.get(p, (None, None))
                 cell = {"rc": rc, "bytes": n, "key": bool(keyed),
                         "file": any(q == p for e in keyed for _r, q, _k in e["paths"])}
                 table.setdefault(wall, {}).setdefault(form, {})[t] = cell
                 if wall == "none" and (cell["rc"], cell["bytes"], cell["key"], cell["file"]) != (0, 7, True, True):
                     missed.append(f"none {form} {t}: {cell}, not exit 0, 7 bytes, the key and a PATH record")
-                if wall != "none" and p in lines and ((t == "t1" and n == 7) or (t == "d2/t2" and rc == 0)):
+                if p in lines and rc not in (0, 1):
+                    unrun.append(f"{wall} {form} {t}: cat did not run (exit {rc})")
+                elif wall != "none" and p in lines and ((t == "t1" and n == 7) or (t == "d2/t2" and rc == 0)):
                     unrun.append(f"{wall} {form} {t}: the mask was not in effect (exit {rc}, {n} bytes)")
-    others = sorted({f"{e['exe']} {e['key']} " + (p if raw.startswith("/") else f"{raw} (relative to a directory, inode {i})")
-                     for e in events if e["key"] in M15_FORMS.values() and e["exe"] != "/usr/bin/cat"
-                     for raw, p, _k, i in e["ids"]})   # a relative name is not resolved: openat's dirfd is not recorded
+    others = {}   # one entry per event; a relative name is not resolved, since openat's dirfd is not recorded
+    for e in events:
+        if e["key"] in M15_FORMS.values() and e["serial"] not in counted:
+            names = [p if name.startswith("/") else f"{name} (relative to a directory, inode {i})" for name, p, _k, i in e["ids"]]
+            flags = {"open": "a1", "openat": "a2"}.get(e["syscall"])   # openat2 passes a pointer, others no flags
+            flags = f" flags 0x{raw[e['serial']].get(flags)}" if flags else ""
+            what = f"{e['exe']} {e['key']} {e['syscall']}{flags} {'ok' if e['success'] == 'yes' else e['exit']}: " + \
+                (", ".join(names) or "no file recorded")
+            others[what] = others.get(what, 0) + 1
     if mode == "dry":
         missed += [f"dry: an event carries {e['key']}" for e in events if e["key"] in M15_FORMS.values()]
     return {"mode": mode, "known_answers_missed": missed, "unrun": unrun, "table": table, "others": others,
-            "kernel": (data / "kernel.txt").read_text().strip(), "claude": (data / "claude-version.txt").read_text().strip()}
+            "kernel": (data / "kernel.txt").read_text().strip(), "claude": claude}
 
 
 def maskedread_table(dirs, invalid=()):
     """the runs of predictions/masked-read.md: a dry run alone gives its checks and stops; counted runs stop on (a),
-    (b), or (c) unless they are two valid runs on the fixed kernel, and otherwise give the cells both runs agree on"""
-    if not dirs or len({d.resolve() for d in dirs}) != len(dirs):
-        raise ValueError("no run, or one run directory twice")
+    (b), or (c) unless they are two valid runs, each a boot of its own with a whole audit log, on the fixed kernel, and
+    otherwise give the cells both runs agree on"""
+    added = 2 * len(M15_WALLS) * (3 + 2)   # per wall and target 3 decoy and 2 key-read rules
+    captures = [audit_capture(d / "audit.log", added, (d / "kernel.txt").read_text().strip()) for d in dirs]
+    one_boot_each(dirs, captures, invalid)
     runs = [maskedread_run(d) for d in dirs]
     modes = sorted({r["mode"] for r in runs})
     if modes not in (["dry"], ["counted"]) or (modes == ["dry"] and len(runs) != 1):
@@ -1415,14 +1519,15 @@ def maskedread_table(dirs, invalid=()):
     kernels = sorted({r["kernel"] for r in runs})
     stop = [f"{d.name}: (a) {len(r['known_answers_missed'])} known answers missed" for d, r in zip(dirs, runs)
             if r["known_answers_missed"]] + \
-        [f"{d.name}: (b) {len(r['unrun'])} reads not run or not masked" for d, r in zip(dirs, runs) if r["unrun"]]
+        [f"{d.name}: (b) {len(r['unrun'])} reads not run or not masked" for d, r in zip(dirs, runs) if r["unrun"]] + \
+        [f"{d.name}: (c) the audit log: {p}" for d, (_s, _r, problems) in zip(dirs, captures) for p in problems]
     if not stop and kernels != [M15_KERNEL]:
         stop.append(f"(c) kernels {', '.join(kernels)}, not {M15_KERNEL}")
     if not stop and modes == ["counted"] and (len(runs) != M15_RUNS or invalid):
         stop.append(f"(c) {len(runs)} runs of {M15_RUNS}, {len(invalid)} invalid")
     out = {"mode": modes[0], "stop": stop, "kernels": kernels, "claude": sorted({r["claude"] for r in runs}),
            "n": len(runs), "known_answers_missed": [m for r in runs for m in r["known_answers_missed"]],
-           "unrun": [u for r in runs for u in r["unrun"]], "others": sorted({o for r in runs for o in r["others"]})}
+           "unrun": [u for r in runs for u in r["unrun"]], "others": {d.name: r["others"] for d, r in zip(dirs, runs)}}
     if stop or modes == ["dry"]:
         return out
     cells, disagree = {}, []
@@ -1441,9 +1546,11 @@ def maskedread_table(dirs, invalid=()):
 def maskedread(path, _by_method):
     """re-count the masked-read result (or its dry run) from its runs' outputs and audit logs"""
     try:
-        data = json.loads(path.read_text())
+        data = strict_json(path.read_text())
+        if data["rule"] != M15_RULE:
+            raise ValueError(f"its rule is {data['rule']}, not {M15_RULE}")
         computed = maskedread_table([path.parent / d for d in data["runs"]], data["invalid"])
-        problems = [f"{key}: the file differs from the re-count" for key in computed if data.get(key) != computed[key]]
+        problems = differs(data, computed)
         problems += [f"{key}: in the file, not in the re-count" for key in sorted(set(data) - set(computed))
                      if key not in ("exploratory", "rule", "runs", "invalid")]
     except (OSError, ValueError, KeyError) as err:
