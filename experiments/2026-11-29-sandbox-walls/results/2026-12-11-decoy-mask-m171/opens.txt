@@ -1,0 +1,6 @@
+ready 5
+open 1797001553.490302 /home/dev/m17/watch/self
+open 1797001553.620718 /home/dev/m17/fakes/none
+open 1797001553.743276 /home/dev/m17/fakes/bfake
+open 1797001554.968758 /home/dev/m17/fakes/breopen
+open 1797001568.912045 /home/dev/m17/watch/self

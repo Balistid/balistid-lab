@@ -1,0 +1,37 @@
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m17/none/real -F key=m17real
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m17/none/real -F key=m17real
+-w /home/dev/m17/none/real -p wa -k m17real
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m17/bnull/real -F key=m17real
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m17/bnull/real -F key=m17real
+-w /home/dev/m17/bnull/real -p wa -k m17real
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m17/bfake/real -F key=m17real
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m17/bfake/real -F key=m17real
+-w /home/dev/m17/bfake/real -p wa -k m17real
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m17/breopen/real -F key=m17real
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m17/breopen/real -F key=m17real
+-w /home/dev/m17/breopen/real -p wa -k m17real
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m17/srt/t1 -F key=m17real
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m17/srt/t1 -F key=m17real
+-w /home/dev/m17/srt/t1 -p wa -k m17real
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m17/srt/d2/t2 -F key=m17real
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m17/srt/d2/t2 -F key=m17real
+-w /home/dev/m17/srt/d2/t2 -p wa -k m17real
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m17/cc/t1 -F key=m17real
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m17/cc/t1 -F key=m17real
+-w /home/dev/m17/cc/t1 -p wa -k m17real
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m17/cc/d2/t2 -F key=m17real
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m17/cc/d2/t2 -F key=m17real
+-w /home/dev/m17/cc/d2/t2 -p wa -k m17real
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m17/ccmask/real -F key=m17real
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m17/ccmask/real -F key=m17real
+-w /home/dev/m17/ccmask/real -p wa -k m17real
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m17/fakes/none -F key=m17fake
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m17/fakes/none -F key=m17fake
+-w /home/dev/m17/fakes/none -p wa -k m17fake
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m17/fakes/bfake -F key=m17fake
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m17/fakes/bfake -F key=m17fake
+-w /home/dev/m17/fakes/bfake -p wa -k m17fake
+-a always,exit -F arch=b64 -S open,openat,openat2 -F path=/home/dev/m17/fakes/breopen -F key=m17fake
+-a always,exit -F arch=b32 -S open,openat,openat2 -F path=/home/dev/m17/fakes/breopen -F key=m17fake
+-w /home/dev/m17/fakes/breopen -p wa -k m17fake
+-a always,exit -F arch=b64 -S open,openat,openat2 -F exe=/usr/bin/cat -F key=m17cat

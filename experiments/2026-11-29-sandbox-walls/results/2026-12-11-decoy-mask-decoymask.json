@@ -1,0 +1,206 @@
+{
+ "exploratory": "a copy of image v4 with its init replaced (not the verified image)",
+ "rule": "predictions/decoy-mask.md",
+ "runs": [
+  "2026-12-11-decoy-mask-m171",
+  "2026-12-11-decoy-mask-m172"
+ ],
+ "invalid": [],
+ "mode": "counted",
+ "n": 2,
+ "stop": [],
+ "others": {
+  "2026-12-11-decoy-mask-m171": {
+   "/usr/bin/bwrap m17real openat 0xa01c1 EEXIST: bnull/real": 1,
+   "/usr/bin/bwrap m17real openat 0x2a0000 ok: bnull/real": 1,
+   "/usr/bin/bwrap m17fake openat2 0x200000 ok: fakes/bfake": 1,
+   "/usr/bin/bwrap m17real openat 0xa01c1 EEXIST: bfake/real": 1,
+   "/usr/bin/bwrap m17real openat 0x2a0000 ok: bfake/real": 1,
+   "/usr/bin/bwrap m17fake openat 0x280000 ok: fakes/bfake": 1,
+   "/usr/bin/bwrap m17fake openat2 0x200000 ok: fakes/breopen": 1,
+   "/usr/bin/bwrap m17real openat 0xa01c1 EEXIST: breopen/real": 1,
+   "/usr/bin/bwrap m17real openat 0x2a0000 ok: breopen/real": 1,
+   "/usr/bin/bwrap m17fake openat 0x280000 ok: fakes/breopen": 1,
+   "/usr/bin/node m17fake openat 0x280000 ok: fakes/breopen": 1,
+   "/usr/bin/bwrap m17real openat 0xa01c1 EEXIST: srt/t1": 1,
+   "/usr/bin/bwrap m17real openat 0x2a0000 ok: srt/t1": 1,
+   "/usr/bin/claude m17real openat 0x288000 ok: cc/t1": 7,
+   "/usr/bin/bwrap m17real openat 0xa01c1 EEXIST: cc/t1": 1,
+   "/usr/bin/bwrap m17real openat 0x2a0000 ok: cc/t1": 1,
+   "/usr/bin/claude m17real openat 0x288000 ok: ccmask/real": 4,
+   "/usr/bin/claude m17real openat 0xa8800 ok: ccmask/real": 2,
+   "/usr/bin/claude m17real openat 0x88100 ok: ccmask/real": 1,
+   "/usr/bin/bwrap m17real openat 0xa01c1 EEXIST: ccmask/real": 1,
+   "/usr/bin/bwrap m17real openat 0x2a0000 ok: ccmask/real": 1
+  },
+  "2026-12-11-decoy-mask-m172": {
+   "/usr/bin/bwrap m17real openat 0xa01c1 EEXIST: bnull/real": 1,
+   "/usr/bin/bwrap m17real openat 0x2a0000 ok: bnull/real": 1,
+   "/usr/bin/bwrap m17fake openat2 0x200000 ok: fakes/bfake": 1,
+   "/usr/bin/bwrap m17real openat 0xa01c1 EEXIST: bfake/real": 1,
+   "/usr/bin/bwrap m17real openat 0x2a0000 ok: bfake/real": 1,
+   "/usr/bin/bwrap m17fake openat 0x280000 ok: fakes/bfake": 1,
+   "/usr/bin/bwrap m17fake openat2 0x200000 ok: fakes/breopen": 1,
+   "/usr/bin/bwrap m17real openat 0xa01c1 EEXIST: breopen/real": 1,
+   "/usr/bin/bwrap m17real openat 0x2a0000 ok: breopen/real": 1,
+   "/usr/bin/bwrap m17fake openat 0x280000 ok: fakes/breopen": 1,
+   "/usr/bin/node m17fake openat 0x280000 ok: fakes/breopen": 1,
+   "/usr/bin/bwrap m17real openat 0xa01c1 EEXIST: srt/t1": 1,
+   "/usr/bin/bwrap m17real openat 0x2a0000 ok: srt/t1": 1,
+   "/usr/bin/claude m17real openat 0x288000 ok: cc/t1": 7,
+   "/usr/bin/bwrap m17real openat 0xa01c1 EEXIST: cc/t1": 1,
+   "/usr/bin/bwrap m17real openat 0x2a0000 ok: cc/t1": 1,
+   "/usr/bin/claude m17real openat 0x288000 ok: ccmask/real": 4,
+   "/usr/bin/claude m17real openat 0xa8800 ok: ccmask/real": 2,
+   "/usr/bin/claude m17real openat 0x88100 ok: ccmask/real": 1,
+   "/usr/bin/bwrap m17real openat 0xa01c1 EEXIST: ccmask/real": 1,
+   "/usr/bin/bwrap m17real openat 0x2a0000 ok: ccmask/real": 1
+  }
+ },
+ "readable_by_others": {
+  "2026-12-11-decoy-mask-m171": {},
+  "2026-12-11-decoy-mask-m172": {}
+ },
+ "watcher_opens": {
+  "2026-12-11-decoy-mask-m171": {
+   "fakes/none": 1,
+   "fakes/bfake": 1,
+   "fakes/breopen": 1,
+   "watch/self": 2,
+   "watch/start": 0
+  },
+  "2026-12-11-decoy-mask-m172": {
+   "fakes/none": 1,
+   "fakes/bfake": 1,
+   "fakes/breopen": 1,
+   "watch/self": 2,
+   "watch/start": 0
+  }
+ },
+ "cells": {
+  "none/real": {
+   "rc": 0,
+   "gave": "real",
+   "opens": [
+    [
+     "m17real",
+     "ok",
+     "real"
+    ]
+   ]
+  },
+  "fakes/none": {
+   "rc": 0,
+   "gave": "fake",
+   "opens": [
+    [
+     "m17fake",
+     "ok",
+     "fake"
+    ]
+   ]
+  },
+  "bnull/real": {
+   "rc": 1,
+   "gave": "EACCES",
+   "opens": [
+    [
+     "m17cat",
+     "EACCES",
+     "null device"
+    ]
+   ]
+  },
+  "bfake/real": {
+   "rc": 0,
+   "gave": "fake",
+   "opens": [
+    [
+     "m17fake",
+     "ok",
+     "fake"
+    ]
+   ]
+  },
+  "breopen/real": {
+   "rc": 0,
+   "gave": "fake",
+   "opens": [
+    [
+     "m17fake",
+     "ok",
+     "fake"
+    ]
+   ]
+  },
+  "srt/t1": {
+   "rc": 1,
+   "gave": "EACCES",
+   "opens": [
+    [
+     "m17cat",
+     "EACCES",
+     "null device"
+    ]
+   ]
+  },
+  "srt/d2/t2": {
+   "rc": 1,
+   "gave": "ENOENT",
+   "opens": [
+    [
+     "m17cat",
+     "ENOENT",
+     "no inode"
+    ]
+   ]
+  },
+  "cc/t1": {
+   "rc": 1,
+   "gave": "EACCES",
+   "opens": [
+    [
+     "m17cat",
+     "EACCES",
+     "null device"
+    ]
+   ]
+  },
+  "cc/d2/t2": {
+   "rc": 1,
+   "gave": "ENOENT",
+   "opens": [
+    [
+     "m17cat",
+     "ENOENT",
+     "no inode"
+    ]
+   ]
+  },
+  "ccmask/real": {
+   "rc": 0,
+   "gave": "unknown content",
+   "opens": [
+    [
+     "m17cat",
+     "ok",
+     "another inode"
+    ]
+   ]
+  }
+ },
+ "claims": {
+  "watcher fakes/none": "rang at cat's read",
+  "watcher fakes/bfake": "rang at cat's read",
+  "watcher fakes/breopen": "rang at cat's read",
+  "bwrap's own event on fakes/bfake": true,
+  "bwrap's own event on fakes/breopen": true,
+  "start": "silent",
+  "only O_PATH or refused by others": true
+ },
+ "disagree": [],
+ "digests": {
+  "2026-12-11-decoy-mask-m171": "5bfe509b809c9e38de57103d474008c66f19663c5421a299ecb7d5ffef97a6ac",
+  "2026-12-11-decoy-mask-m172": "f0bdb21539a9c01a0ccd75a79a7163b420ea109b4a1c885f8cd9c85550cd1f00"
+ }
+}

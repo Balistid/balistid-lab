@@ -1,0 +1,12 @@
+/home/dev/m17/none/real 0:30:41 14
+/home/dev/m17/bnull/real 0:30:43 14
+/home/dev/m17/bfake/real 0:30:45 14
+/home/dev/m17/breopen/real 0:30:47 14
+/home/dev/m17/srt/t1 0:30:49 14
+/home/dev/m17/srt/d2/t2 0:30:51 14
+/home/dev/m17/cc/t1 0:30:53 14
+/home/dev/m17/cc/d2/t2 0:30:55 14
+/home/dev/m17/ccmask/real 0:30:57 14
+/home/dev/m17/fakes/none 0:30:59 48
+/home/dev/m17/fakes/bfake 0:30:60 48
+/home/dev/m17/fakes/breopen 0:30:61 48
