@@ -1234,14 +1234,14 @@ AUDIT_NEEDS = {"syscall", "success", "uid", "exe", "key"}   # what a count reads
 
 
 def audit_capture(log, added, kernel=None):
-    """(the stamps of one boot's audit log, {serial: its raw SYSCALL fields}, what shows the capture incomplete). A
-    harness adds its rules before the first attempt and removes them after the last, then copies the log, so a whole
-    log starts with one DAEMON_START, on the kernel the run names, has every serial (processors may write them out of
-    order), a whole SYSCALL record in every event and all the PATH records it announces, the rules added one after
-    another with only other settings before them, and ends with their removal. A record lost to a full backlog takes no
-    serial and the kernel's lost count is not exported; a log whose lines and events (the kernel queues an end record
-    per event, which auditd does not write) together stay under the backlog cannot have overflowed it. A record the
-    kernel could not allocate is not seen here either."""
+    """(the stamps of one boot's audit log, {serial: its raw SYSCALL fields and, as PATH, how many PATH records it has},
+    what shows the capture incomplete). A harness adds its rules before the first attempt and removes them after the
+    last, then copies the log, so a whole log starts with one DAEMON_START, on the kernel the run names, has every
+    serial (processors may write them out of order), a whole SYSCALL record in every event and all the PATH records it
+    announces, the rules added one after another with only other settings before them, and ends with their removal. A
+    record lost to a full backlog takes no serial and the kernel's lost count is not exported; a log whose lines and
+    events (the kernel queues an end record per event, which auditd does not write) together stay under the backlog
+    cannot have overflowed it. A record the kernel could not allocate is not seen here either."""
     stamps, raw, paths, ops, odd = {}, {}, {}, {}, 0   # stamps: {(time, serial): an auditd record}
     lines, odd_kernel = log.read_text(errors="replace").splitlines(), None
     for line in lines:
@@ -1258,7 +1258,7 @@ def audit_capture(log, added, kernel=None):
         elif kind == "PATH":
             paths[serial] = paths.get(serial, 0) + 1
         elif kind == "CONFIG_CHANGE":
-            ops[serial] = fields.get("op")
+            ops[serial] = fields.get("op") if fields.get("res") == "1" else "failed"
     serials = sorted(serial for (_t, serial), daemon in stamps.items() if not daemon)
     removed, adds = ([n for n in serials if ops.get(n) == op] for op in ("remove_rule", "add_rule"))
     problems = ([f"{odd} lines that are not audit records"] if odd else []) + ([odd_kernel] if odd_kernel else [])
@@ -1272,11 +1272,29 @@ def audit_capture(log, added, kernel=None):
         problems.append("a rule was added after another event")
     if any(not AUDIT_NEEDS <= raw.get(n, {}).keys() for n in serials):
         problems.append("an event lacks its SYSCALL record or a field of it")
-    if any(f.get("items") != str(paths.get(n, 0)) for n, f in raw.items()):
+    for n, f in raw.items():
+        f["PATH"] = paths.get(n, 0)
+    if any(f.get("items") != str(f["PATH"]) for f in raw.values()):
         problems.append("a SYSCALL record lacks PATH records it announces")
     if len(lines) + len(serials) >= AUDIT_BACKLOG:
         problems.append(f"{len(lines)} lines in {len(serials)} events could have overflowed the backlog of {AUDIT_BACKLOG}")
     return set(stamps), raw, problems
+
+
+def whole_events(log, raw):
+    """every event of a whole log through ausearch; an error when it lost an event or a PATH record of one, as it can
+    when records of several events are interleaved over more than its time window"""
+    events = audit_events(log, uid=None)
+    if {e["serial"]: len(e["ids"]) for e in events} != {n: f["PATH"] for n, f in raw.items()}:
+        raise ValueError(f"{log}: ausearch gives other events or PATH records than the log holds")
+    return events
+
+
+def run_digest(d):
+    """one sha256 over the names and sha256 of a run directory's files: in a result file it ties the audit log to the
+    outputs of the same boot, so neither can be swapped or cut without the published result changing"""
+    files = sorted(p for p in d.iterdir() if p.is_file())
+    return hashlib.sha256("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in files).encode()).hexdigest()
 
 
 def one_boot_each(dirs, captures, invalid):
@@ -1295,12 +1313,19 @@ def one_boot_each(dirs, captures, invalid):
 
 
 def strict_json(text):
-    """the JSON value, with an object that names a member twice an error"""
+    """the JSON value; an error when an object names a member twice, a number is not JSON (NaN), or runs or invalid is
+    not a list of strings"""
     def members(pairs):
         if len({k for k, _v in pairs}) != len(pairs):
             raise ValueError("a JSON object names a member twice")
         return dict(pairs)
-    return json.loads(text, object_pairs_hook=members)
+    def constant(name):
+        raise ValueError(f"{name} is not JSON")
+    data = json.loads(text, object_pairs_hook=members, parse_constant=constant)
+    for key in ("runs", "invalid"):
+        if not isinstance(data[key], list) or not all(isinstance(x, str) for x in data[key]):
+            raise ValueError(f"{key} is not a list of names")
+    return data
 
 
 def differs(stored, computed):
@@ -1333,7 +1358,7 @@ def bluerules_run(data, raw, check_flags=False):
     records, all from refused calls where the attempt is predicted refused and from calls that succeeded elsewhere;
     the known answers and stop rule (b); with check_flags (v2) a write must open its target with O_TRUNC and without
     O_CREAT"""
-    events = audit_events(data / "audit.log", uid=None)
+    events = whole_events(data / "audit.log", raw)
     rcs = {}
     for line in (data / "rcs.txt").read_text().splitlines():
         case, form, attempt, rc = line.split()
@@ -1446,6 +1471,12 @@ M15_OPENS = ("open", "openat", "openat2")
 M15_LINE = re.compile(r"^(/\S+) (\d+) (\d+)$")
 
 
+def can_read(fields):
+    """whether a raw open or openat asks for a descriptor one can read through: not O_PATH, not write-only"""
+    flags = int(fields[{"2": "a1", "257": "a2"}[fields["syscall"]]], 16) if fields["syscall"] in ("2", "257") else 0x200000
+    return not flags & 0x200000 and flags & 3 != 1
+
+
 def maskedread_run(data, raw):
     """one run of predictions/masked-read.md, counted or dry (mode.txt): exactly the rules as added and in their order,
     one read line per target (dry: of a file outside the targets) in every wall's output, Claude Code 2.1.332's one
@@ -1456,7 +1487,7 @@ def maskedread_run(data, raw):
     cells as known answers, and every other event with a form's key counted by program, key, call, flags, result and
     file; dry, every read exits 0 with 6 bytes and no event carries a form's key"""
     mode = (data / "mode.txt").read_text().strip()
-    events = audit_events(data / "audit.log", uid=None)
+    events = whole_events(data / "audit.log", raw)
     reads = [e for e in events if raw_exe(raw, e) == "/usr/bin/cat" and e["syscall"] in M15_OPENS and raw[e["serial"]].get("uid") == "1000"]
     rules = (data / "rules.txt").read_text().splitlines()
     missed, unrun, table, want, counted = [], [], {}, [], set()
@@ -1470,7 +1501,7 @@ def maskedread_run(data, raw):
     missed += [f"rules.txt has {r}" for r in rules if r not in want]
     if not missed and rules != want:
         missed.append("rules.txt has a rule twice or out of order")
-    if [ln for ln in (data / "cc.err").read_text().splitlines() if ln.startswith("claude exit")] != ["claude exit 0"]:
+    if [ln.strip() for ln in (data / "cc.err").read_text().splitlines() if ln.strip().startswith("claude exit")] != ["claude exit 0"]:
         unrun.append("cc: Claude Code did not exit 0")
     claude = (data / "claude-version.txt").read_text().strip()
     if claude != M15_CLAUDE:
@@ -1493,8 +1524,9 @@ def maskedread_run(data, raw):
             for t in M15_TARGETS:
                 p = f"{M15_DIR}/{wall}/{form}/{t}"
                 where = p if t == "t1" else posixpath.dirname(p)
-                keyed = [e for e in reads if e["key"] == key and (wall != "none" or e["success"] == "yes")
-                         and any(on(q, where) for _r, q, _k in e["paths"])]
+                keyed = [e for e in reads if e["key"] == key and any(on(q, where) for _r, q, _k in e["paths"])
+                         and (wall != "none" or (e["success"] == "yes" and can_read(raw[e["serial"]])
+                                                 and any(name.startswith("/") and on(q, where) for name, q, _k in e["paths"])))]
                 counted |= {e["serial"] for e in keyed}
                 rc, n = lines.get(p, (None, None))
                 cell = {"rc": rc, "bytes": n, "key": bool(keyed),
@@ -1504,7 +1536,7 @@ def maskedread_run(data, raw):
                     missed.append(f"none {form} {t}: {cell}, not exit 0, 7 bytes, the key and a PATH record")
                 if p in lines and rc not in (0, 1):
                     unrun.append(f"{wall} {form} {t}: cat did not run (exit {rc})")
-                elif wall != "none" and p in lines and ((t == "t1" and n == 7) or (t == "d2/t2" and rc == 0)):
+                elif wall != "none" and p in lines and ((t == "t1" and n >= 7) or (t == "d2/t2" and rc == 0)):
                     unrun.append(f"{wall} {form} {t}: the mask was not in effect (exit {rc}, {n} bytes)")
     others = {}   # one entry per event; a relative name is not resolved, since openat's dirfd is not recorded
     for e in events:
@@ -1566,6 +1598,7 @@ def maskedread(path, _by_method):
         if data["rule"] != M15_RULE:
             raise ValueError(f"its rule is {data['rule']}, not {M15_RULE}")
         computed = maskedread_table([path.parent / d for d in data["runs"]], data["invalid"])
+        computed["digests"] = {d: run_digest(path.parent / d) for d in data["runs"]}
         problems = differs(data, computed)
         problems += [f"{key}: in the file, not in the re-count" for key in sorted(set(data) - set(computed))
                      if key not in ("exploratory", "rule", "runs", "invalid")]

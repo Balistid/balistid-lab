@@ -135,5 +135,9 @@
    }
   }
  },
- "disagree": []
+ "disagree": [],
+ "digests": {
+  "2026-12-09-masked-read-m151": "79c917e4c4cdbb7e417558ce6df58d54797d5a8a259cf7821ae9c7aee101cb55",
+  "2026-12-09-masked-read-m152": "aba87601f348305cedb845a4dce66bec48c93db67abb6da8691b51823363570b"
+ }
 }
