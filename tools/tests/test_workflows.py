@@ -3,6 +3,7 @@ and keeps it briefly (M5, F11)."""
 
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import textwrap
@@ -90,6 +91,26 @@ class LeaksJob(unittest.TestCase):
                 out = self.bash(script, Path(t), BEFORE_SHA=before)
                 self.assertEqual((out.returncode, "::error::" in out.stdout), (rc, rc == 1), before)
 
+    @unittest.skipUnless(shutil.which("gitleaks") or os.environ.get("CI"), "gitleaks is needed (CI installs a pinned one)")
+    def test_real_gitleaks_finds_a_key_that_a_later_commit_removed(self):
+        step = "No host data or keys in the change's history"
+        env = dict(re.findall(r"^          ([A-Z_]+): (\S+)$", self.job.split(step)[1], re.M))
+        for line, rc in (("x", 0), ("aws = " + "AKIA" + "Q3EGR7XK2MNP5TLW", 1)):
+            with tempfile.TemporaryDirectory() as t:
+                root = Path(t)
+                made = self.bash(f"""git init -q -b main pr; cd pr
+                    git config user.name t; git config user.email t@example.invalid
+                    echo 1 > a; git add a; git commit -qm one; echo '{line}' > b; echo 'b -diff' > .gitattributes
+                    git add -A; git commit -qm two; echo y > b; git commit -qam three""", root)
+                self.assertEqual(made.returncode, 0, made.stderr)
+                (root / "base").mkdir()
+                shutil.copy(REPO / ".gitleaks.toml", root / "base")
+                (root / "temp" / "gitleaks").mkdir(parents=True)
+                (root / "temp" / "gitleaks" / "gitleaks").symlink_to(shutil.which("gitleaks"))
+                out = self.bash(self.script(step), root, RUNNER_TEMP=str(root / "temp"), **env)
+                self.assertEqual((out.returncode, "3 commits scanned." in out.stdout, "leaks found: 1" in out.stdout),
+                                 (rc, True, rc == 1), out.stdout + out.stderr)
+
     def history(self, scanned, rc=0):
         """the history step over a change of two commits and a merge, with a gitleaks that reports `scanned` commits"""
         script = self.script("No host data or keys in the change's history")
@@ -122,7 +143,8 @@ class LeaksJob(unittest.TestCase):
 
     def test_an_incomplete_scan_fails_though_gitleaks_exits_0(self):
         for scanned in ("0 commits scanned.", "1 commits scanned.", "3 commits scanned.", "scan stopped",
-                        "2 commits scanned.\nINF 2 commits scanned."):
+                        "2 commits scanned.\nINF 2 commits scanned.",
+                        '2 commits scanned."; echo "1:00PM ERR error=stderr is not empty'):
             out = self.history(scanned)
             self.assertEqual((out.returncode, "an incomplete scan fails" in out.stdout), (1, True), scanned)
 
