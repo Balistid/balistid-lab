@@ -1166,6 +1166,8 @@ def recount(path, _by_method):
 
 GAP_CASES = ("control", "dac", "landlock", "erofs")
 GAP_CALLS = {"rm": ("unlink", "unlinkat"), "mv": ("rename", "renameat", "renameat2")}
+GAP_EXE = {"rm": "/usr/bin/rm", "mv": "/usr/bin/mv"}
+GAP_ERRNO = {"dac": "EACCES", "landlock": "EACCES", "erofs": "EROFS"}   # what each layer refuses with
 GAP_DIR = "/tmp/gap"
 
 
@@ -1173,7 +1175,8 @@ def watchgap_table(data):
     """the sandbox-walls audit-watch-denied table (predictions/audit-watch-denied.md) from one run's audit log and
     exit statuses: per case and call the exit status, whether an event of the call carries the watch's key gap or the
     failure rule's key gapfail, and its PATH records (path under the case directory, nametype); the known answers
-    and the stop rules (a) and (b)"""
+    and the stop rules (a) and (b). A case's event is the one call its own rm or mv made, refused with its layer's
+    error; an audit log that is not whole stops the re-count"""
     events = audit_events(data / "audit.log", uid=None)
     rcs = {}
     for line in (data / "rcs.txt").read_text().splitlines():
@@ -1181,6 +1184,8 @@ def watchgap_table(data):
         rcs.setdefault(case, {})[call] = int(rc)
     rules = (data / "rules.txt").read_text().splitlines()
     want = [f"-w {GAP_DIR}/{c}/{f} -p wa -k gap" for c in GAP_CASES for f in ("u", "r")]
+    kernel = (data / "kernel.txt").read_text().strip()
+    _stamps, raw, broken = audit_capture(data / "audit.log", len(want) + 1, kernel)
     missed = [f"rules.txt lacks {w}" for w in want if w not in rules]
     if not any(r.startswith("-a always,exit") and r.endswith("-F success=0 -F key=gapfail") for r in rules):
         missed.append("rules.txt lacks the failure rule")
@@ -1188,7 +1193,10 @@ def watchgap_table(data):
     for case in GAP_CASES:
         for call, syscalls in GAP_CALLS.items():
             base = f"{GAP_DIR}/{case}"
-            mine = [e for e in events if e["syscall"] in syscalls and any(on(p, base) for _r, p, _k in e["paths"])]
+            mine = [e for e in events if e["syscall"] in syscalls and raw_exe(raw, e) == GAP_EXE[call]
+                    and any(on(p, base) for _r, p, _k in e["paths"])]
+            if len(mine) > 1:
+                missed.append(f"{case} {call}: {len(mine)} calls in the log, not one")
             keys = {e["key"] for e in mine}   # one key per event: the rule added earlier wins (runs gap2, gap3)
             paths = sorted({(posixpath.relpath(p, GAP_DIR), k) for e in mine for _r, p, k in e["paths"] if on(p, base)})
             table.setdefault(case, {})[call] = {"rc": rcs[case][call], "watch_key": "gap" in keys,
@@ -1197,22 +1205,22 @@ def watchgap_table(data):
                 missed.append(f"{case} {call}: no event with the watch's key")
             if case == "control" and rcs[case][call] != 0:
                 missed.append(f"control {call}: exit status {rcs[case][call]}")
-            refused = any(e["success"] == "no" and e["exit"] in V1_DENY for e in mine)
+            refused = any(e["success"] == "no" and e["exit"] == GAP_ERRNO.get(case) for e in mine)
             if case != "control" and (rcs[case][call] == 0 or not refused):
                 unrefused.append(f"{case} {call}: no refused call in the log (exit status {rcs[case][call]})")
     stop = ([f"(a) {len(missed)} known answers missed"] if missed else []) + \
         ([f"(b) {len(unrefused)} refused cases not refused"] if unrefused else [])
-    out = {"known_answers_missed": missed, "unrefused": unrefused, "stop": stop,
-           "kernel": (data / "kernel.txt").read_text().strip(), "lsm": (data / "lsm.txt").read_text().strip()}
+    stop += [f"the audit log: {p}" for p in broken]
+    out = {"known_answers_missed": missed, "unrefused": unrefused, "stop": stop, "kernel": kernel, "lsm": (data / "lsm.txt").read_text().strip()}
     return out if stop else out | {"table": table}   # a stop reports nothing about the layers
 
 
 def watchgap(path, _by_method):
     """re-count the audit-watch-denied table from the run's audit log and compare every key with the file"""
     try:
-        data = json.loads(path.read_text())
+        data = strict_json(path.read_text(), names=())   # its runs is a sentence
         computed = watchgap_table(path.parent / data["data"])
-        problems = [f"{key}: the file differs from the re-count" for key in computed if data.get(key) != computed[key]]
+        problems = differs(data, computed)
         problems += [f"{key}: in the file, not in the re-count" for key in sorted(set(data) - set(computed))
                      if key not in ("exploratory", "rule", "data", "runs")]
     except (OSError, ValueError, KeyError) as err:
@@ -1316,9 +1324,9 @@ def one_boot_each(dirs, captures, invalid):
             raise ValueError(f"{d.name} is both counted and invalid")
 
 
-def strict_json(text):
-    """the JSON value; an error when an object names a member twice, a number is not JSON (NaN), or runs or invalid is
-    not a list of strings"""
+def strict_json(text, names=("runs", "invalid")):
+    """the JSON value; an error when an object names a member twice, a number is not JSON (NaN), or a member of names
+    is not a list of strings"""
     def members(pairs):
         if len({k for k, _v in pairs}) != len(pairs):
             raise ValueError("a JSON object names a member twice")
@@ -1326,7 +1334,7 @@ def strict_json(text):
     def constant(name):
         raise ValueError(f"{name} is not JSON")
     data = json.loads(text, object_pairs_hook=members, parse_constant=constant)
-    for key in ("runs", "invalid"):
+    for key in names:
         if not isinstance(data[key], list) or not all(isinstance(x, str) for x in data[key]):
             raise ValueError(f"{key} is not a list of names")
     return data

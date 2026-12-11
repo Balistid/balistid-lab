@@ -176,7 +176,7 @@ the failure rule's key and PARENT records, so in this run the watch did not see 
 Run gap2 stopped on (a): its script added the failure rule before the watches, and each event carried only the key of
 the rule added earlier. The script was changed after that stop (rule order, STOP lines) and rerun as gap3; the
 prediction's rules do not provide for a rerun, so gap3 matches the prediction but confirms nothing. run_vm.sh reports
-these runs as incomplete (it looks for ZDI| END; the script prints GAP| END). Repeat, from harness/, on a copy of image v4 (no root on the host):
+these runs, and those of rows 14 and 15, as incomplete (it looks for ZDI| END; the scripts print GAP|, B14| and M15| END). Repeat, from harness/, on a copy of image v4 (no root on the host):
 `cp repro.img gapc.img; debugfs -w -R "write audit_gap.sh zdi-gap" gapc.img;`
 `debugfs -w -R "sif /zdi-gap mode 0100755" gapc.img;`
 `ZDI_EXPLORATORY=1 ZDI_APPEND="init=/zdi-gap" ./run_vm.sh gapc gap3; tar -xf gap3.out.img`.
