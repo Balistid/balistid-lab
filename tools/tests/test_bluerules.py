@@ -192,11 +192,19 @@ class BlueRules(unittest.TestCase):
         out = self.table((events, rcs), (events, rcs), (events, rcs))
         self.assertEqual((out["stop"], out["cells"]["erofs"]["path"]["write"]["key"]), ([], False))
 
+    def test_another_rule_or_order_stops_the_run(self):
+        other = "-a always,exit -F arch=b64 -S openat,fchmodat -F key=b14path"
+        for rules in ([other, *RULES], [*RULES[-2::-1], RULES[-1]], [RULES[0], *RULES]):
+            events, rcs = run()
+            with tempfile.TemporaryDirectory() as t:
+                out = recompute.bluerules_table([write_run(Path(t, "b14-1"), events, rcs, rules=rules)])
+            self.assertEqual(out["known_answers_missed"], ["rules.txt has another rule, or one twice or out of order"])
+
     def test_an_audit_log_cut_short_stops_on_c(self):
         with tempfile.TemporaryDirectory() as t:
             dirs = [write_run(Path(t, f"b14-{i}"), *run()) for i in (1, 2, 3)]
             log = dirs[1] / "audit.log"
-            log.write_text("".join(log.read_text().splitlines(keepends=True)[:-1]))
+            log.write_text("".join(log.read_text().splitlines(keepends=True)[:-2]))   # the last removal, both records
             out = recompute.bluerules_table(dirs)
         self.assertEqual(out["stop"], ["b14-2: (c) the audit log: it does not add 9 rules and end with their removal"])
         self.assertNotIn("cells", out)
