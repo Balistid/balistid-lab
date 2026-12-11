@@ -22,6 +22,7 @@ ip link set lo up || fail "loopback did not come up"   # the fake API listens on
 MODE=$(tr ' ' '\n' < /proc/cmdline | sed -n 's/^zdimode=//p')
 OUT=/run/m17
 mkdir -p /run/audit $OUT && chmod 0700 /run/audit
+sha256sum "$0" /zdi-opens.go > $OUT/harness.txt || fail "no sha256 of the harness"
 ( auditd -n -c /etc/audit; echo "auditd exited rc=$?" ) > /run/audit/auditd.out 2>&1 &
 AUDITD=$!   # the subshell ends when auditd does (the image has no pgrep)
 for _ in {1..20}; do [[ -e /run/audit/audit.log ]] && break; sleep 0.5; done
@@ -111,16 +112,21 @@ for w in "${WALLS[@]}"; do
   over=()
   [[ $MODE != dry && $w == bnull ]] && over=(--ro-bind /dev/null "$M/bnull/real")
   [[ $MODE != dry && ($w == bfake || $w == breopen) ]] && over=(--ro-bind "$M/fakes/$w" "$M/$w/real")   # srt's form of a credential mask
+  {
+  echo "wall start $EPOCHREALTIME" >&2   # an event outside its wall's time is not that wall's read
   case $w in
     none) as_user /usr/bin/bash -c "$loop"; echo "wall exit $?" >&2 ;;
     bnull|bfake|breopen) as_user "${bw[@]}" "${over[@]}" -- /usr/bin/bash -c "$loop"; echo "wall exit $?" >&2 ;;
     srt) as_user /usr/bin/node /opt/srt-0.0.77/dist/cli.js --settings /tmp/m17-srt.json -- /usr/bin/bash -c "$loop"
          echo "wall exit $?" >&2 ;;
     cc|ccmask) claude_run "/tmp/m17-$w.json" "$loop" ;;
-  esac > "$OUT/$w.out" 2> "$OUT/$w.err"
+  esac
+  echo "wall end $EPOCHREALTIME" >&2
+  } > "$OUT/$w.out" 2> "$OUT/$w.err"
   [[ $w == cc* ]] && head -c 4000 /tmp/m17-claude.out > "$OUT/$w.claude"
   echo "M17| $w: $(grep -c '^R ' "$OUT/$w.out") reads"
 done
+: < "$M/watch/self"   # again after the last read: a watcher that died would else look like silence
 sleep 1
 auditctl -s > $OUT/status.txt || fail "auditctl -s failed"   # its lost count must be 0
 auditctl -l > $OUT/rules.txt
