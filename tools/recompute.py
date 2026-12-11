@@ -1230,15 +1230,18 @@ def watchgap(path, _by_method):
 AUDIT_LINE = re.compile(r"^type=(\S+) msg=audit\((\d+\.\d+):(\d+)\):(.*)$")
 AUDIT_FIELD = re.compile(r'(\w+)=("[^"]*"|\S+)')
 AUDIT_BACKLOG = 8192   # the harnesses' auditctl -b
+AUDIT_NEEDS = {"syscall", "success", "uid", "exe", "key"}   # what a count reads from a SYSCALL record
 
 
 def audit_capture(log, added, kernel=None):
     """(the stamps of one boot's audit log, {serial: its raw SYSCALL fields}, what shows the capture incomplete). A
     harness adds its rules before the first attempt and removes them after the last, then copies the log, so a whole
     log starts with one DAEMON_START, on the kernel the run names, has every serial (processors may write them out of
-    order), every SYSCALL's PATH records, the rules added, and ends with their removal. A record lost to a full backlog
-    takes no serial and the kernel's lost count is not exported; a log shorter than the backlog cannot have overflowed
-    it."""
+    order), a whole SYSCALL record in every event and all the PATH records it announces, the rules added one after
+    another with only other settings before them, and ends with their removal. A record lost to a full backlog takes no
+    serial and the kernel's lost count is not exported; a log whose lines and events (the kernel queues an end record
+    per event, which auditd does not write) together stay under the backlog cannot have overflowed it. A record the
+    kernel could not allocate is not seen here either."""
     stamps, raw, paths, ops, odd = {}, {}, {}, {}, 0   # stamps: {(time, serial): an auditd record}
     lines, odd_kernel = log.read_text(errors="replace").splitlines(), None
     for line in lines:
@@ -1247,7 +1250,7 @@ def audit_capture(log, added, kernel=None):
             odd += 1
             continue
         kind, stamp, serial, fields = m[1], (m[2], int(m[3])), int(m[3]), dict(AUDIT_FIELD.findall(m[4]))
-        stamps.setdefault(stamp, kind.startswith("DAEMON_"))
+        stamps.setdefault(stamp, kind if kind.startswith("DAEMON_") else "")
         if kind == "DAEMON_START" and kernel not in (None, fields.get("kernel")):
             odd_kernel = f"auditd started on kernel {fields.get('kernel')}, not {kernel}"
         if kind == "SYSCALL":
@@ -1257,25 +1260,30 @@ def audit_capture(log, added, kernel=None):
         elif kind == "CONFIG_CHANGE":
             ops[serial] = fields.get("op")
     serials = sorted(serial for (_t, serial), daemon in stamps.items() if not daemon)
-    removed = [n for n in serials if ops.get(n) == "remove_rule"]
+    removed, adds = ([n for n in serials if ops.get(n) == op] for op in ("remove_rule", "add_rule"))
     problems = ([f"{odd} lines that are not audit records"] if odd else []) + ([odd_kernel] if odd_kernel else [])
-    if list(stamps.values())[:1] != [True] or sum(stamps.values()) != 1:
-        problems.append(f"{sum(stamps.values())} auditd records, not one start at its head")
+    if list(stamps.values())[:1] != ["DAEMON_START"] or sum(map(bool, stamps.values())) != 1:
+        problems.append(f"{sum(map(bool, stamps.values()))} auditd records, not one start at its head")
     if not serials or serials != list(range(serials[0], serials[0] + len(serials))):
         problems.append("its event serials have a gap or a repeat")
-    if sum(op == "add_rule" for op in ops.values()) != added or len(removed) != added or serials[-added:] != removed:
+    if len(adds) != added or serials[-added:] != removed:
         problems.append(f"it does not add {added} rules and end with their removal")
+    elif any(n not in ops for n in serials if n < adds[-1]):
+        problems.append("a rule was added after another event")
+    if any(not AUDIT_NEEDS <= raw.get(n, {}).keys() for n in serials):
+        problems.append("an event lacks its SYSCALL record or a field of it")
     if any(f.get("items") != str(paths.get(n, 0)) for n, f in raw.items()):
         problems.append("a SYSCALL record lacks PATH records it announces")
-    if len(lines) >= AUDIT_BACKLOG:
-        problems.append(f"{len(lines)} lines could have overflowed the backlog of {AUDIT_BACKLOG}")
+    if len(lines) + len(serials) >= AUDIT_BACKLOG:
+        problems.append(f"{len(lines)} lines in {len(serials)} events could have overflowed the backlog of {AUDIT_BACKLOG}")
     return set(stamps), raw, problems
 
 
 def one_boot_each(dirs, captures, invalid):
-    """an error unless every run is its own directory and its own boot, and none is also listed as invalid"""
-    if not dirs or len({d.resolve() for d in dirs}) != len(dirs):
-        raise ValueError("no run, or one run directory twice")
+    """an error unless every run is its own directory, with a name of its own (results list runs by it), and its own
+    boot, and none is also listed as invalid"""
+    if not dirs or len({d.resolve() for d in dirs}) != len(dirs) or len({d.name for d in dirs}) != len(dirs):
+        raise ValueError("no run, or one run directory or name twice")
     seen = set()
     for d, (stamps, _raw, _problems) in zip(dirs, captures):
         if seen & stamps:
@@ -1313,7 +1321,13 @@ BLUE_RULES = {"predictions/blue-rules-refused.md": False, "predictions/blue-rule
 BLUE_RUNS, BLUE_KERNEL = 3, "7.3.6-arch1-1"
 
 
-def bluerules_run(data, check_flags=False):
+def raw_exe(raw, event):
+    """the event's program from its raw record: quoted there, or hex when its name holds a space or a quote, which
+    ausearch's line would cut at the space"""
+    return raw[event["serial"]].get("exe", "").strip('"') if event["serial"] in raw else ""
+
+
+def bluerules_run(data, raw, check_flags=False):
     """one run of predictions/blue-rules-refused.md: per case, rule form and attempt the exit status, whether an
     event of the call (the attempt's program, on the file or its directory alone) carries the form's key, whether such an event has a PATH record of the file, and its PATH
     records, all from refused calls where the attempt is predicted refused and from calls that succeeded elsewhere;
@@ -1330,6 +1344,9 @@ def bluerules_run(data, check_flags=False):
     missed, unrefused, table = [], [], {}
     if rules[-1:] != [BLUE_FAIL_RULE]:   # last: an event carries only the key of the rule added earlier
         missed.append("rules.txt lacks the failure rule")
+    listed = [f"-w {BLUE_DIR}/{c}/{f}{'/f' if f == 'path' else ''} -p wa -k {k}" for c in GAP_CASES for f, k in BLUE_FORMS.items()]
+    if {*listed, BLUE_FAIL_RULE} <= set(rules) and rules[-1:] == [BLUE_FAIL_RULE] and rules != [*listed, BLUE_FAIL_RULE]:
+        missed.append("rules.txt has another rule, or one twice or out of order")
     for case in GAP_CASES:
         for form, key in BLUE_FORMS.items():
             base = f"{BLUE_DIR}/{case}/{form}"
@@ -1337,7 +1354,7 @@ def bluerules_run(data, check_flags=False):
             if want not in rules:
                 missed.append(f"rules.txt lacks {want}")
             for attempt, syscalls in BLUE_CALLS.items():
-                mine = [e for e in events if e["syscall"] in syscalls and e["exe"] == BLUE_EXE[attempt]
+                mine = [e for e in events if e["syscall"] in syscalls and raw_exe(raw, e) == BLUE_EXE[attempt]
                         and {p for _r, p, _k in e["paths"] if on(p, base)} in ({base}, {f"{base}/f"}, {base, f"{base}/f"})]
                 expect_refused = case != "control" and (case, attempt) not in BLUE_UNREFUSED
                 pool = [e for e in mine if (e["exit"] == BLUE_ERRNO[(case, attempt)] if expect_refused else e["success"] == "yes")]
@@ -1367,7 +1384,7 @@ def bluerules_table(dirs, check_flags=False, invalid=()):
     one boot are an error and an incomplete audit log is stop (c)"""
     captures = [audit_capture(d / "audit.log", 2 * len(GAP_CASES) + 1, (d / "kernel.txt").read_text().strip()) for d in dirs]
     one_boot_each(dirs, captures, invalid)
-    runs = [bluerules_run(d, check_flags) for d in dirs]
+    runs = [bluerules_run(d, raw, check_flags) for d, (_s, raw, _p) in zip(dirs, captures)]
     kernels = sorted({r["kernel"] for r in runs})
     stop = [f"{d.name}: (a) {len(r['known_answers_missed'])} known answers missed" for d, r in zip(dirs, runs)
             if r["known_answers_missed"]] + \
@@ -1429,7 +1446,7 @@ M15_OPENS = ("open", "openat", "openat2")
 M15_LINE = re.compile(r"^(/\S+) (\d+) (\d+)$")
 
 
-def maskedread_run(data):
+def maskedread_run(data, raw):
     """one run of predictions/masked-read.md, counted or dry (mode.txt): exactly the rules as added and in their order,
     one read line per target (dry: of a file outside the targets) in every wall's output, Claude Code 2.1.332's one
     exit 0, and in a counted run a cat that ran (exit 0 or 1: the shell gives 126 or 127 when it cannot start one) and
@@ -1440,8 +1457,7 @@ def maskedread_run(data):
     file; dry, every read exits 0 with 6 bytes and no event carries a form's key"""
     mode = (data / "mode.txt").read_text().strip()
     events = audit_events(data / "audit.log", uid=None)
-    raw = audit_capture(data / "audit.log", 0)[1]
-    reads = [e for e in events if e["exe"] == "/usr/bin/cat" and e["syscall"] in M15_OPENS and raw[e["serial"]]["uid"] == "1000"]
+    reads = [e for e in events if raw_exe(raw, e) == "/usr/bin/cat" and e["syscall"] in M15_OPENS and raw[e["serial"]].get("uid") == "1000"]
     rules = (data / "rules.txt").read_text().splitlines()
     missed, unrun, table, want, counted = [], [], {}, [], set()
     for wall in M15_WALLS:
@@ -1512,7 +1528,7 @@ def maskedread_table(dirs, invalid=()):
     added = 2 * len(M15_WALLS) * (3 + 2)   # per wall and target 3 decoy and 2 key-read rules
     captures = [audit_capture(d / "audit.log", added, (d / "kernel.txt").read_text().strip()) for d in dirs]
     one_boot_each(dirs, captures, invalid)
-    runs = [maskedread_run(d) for d in dirs]
+    runs = [maskedread_run(d, raw) for d, (_s, raw, _p) in zip(dirs, captures)]
     modes = sorted({r["mode"] for r in runs})
     if modes not in (["dry"], ["counted"]) or (modes == ["dry"] and len(runs) != 1):
         raise ValueError(f"runs of modes {modes}: one dry run or counted runs only")

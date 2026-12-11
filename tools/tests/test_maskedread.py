@@ -1,6 +1,7 @@
 """The masked-read table (sandbox-walls, predictions/masked-read.md): every check once on the committed dry run's data
 (as it is, then broken one way at a time) and the counted cells on synthetic logs."""
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -21,7 +22,7 @@ def event(serial, path, key, err=None, exe="/usr/bin/cat", uid=1000, nr=257, ite
     return "\n".join([
         f"type=SYSCALL {stamp}: arch=c000003e syscall={nr} {result} a0=ffffff9c a1=55e7 a2=0 a3=0 items={items} ppid=1 pid=2 "
         f'auid=0 uid={uid} gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=1 '
-        f'comm="x" exe="{exe}" key="{key}"', f'type=CWD {stamp}: cwd="/"'] + items * [
+        f'comm="x" exe={exe if exe.isalnum() else chr(34) + exe + chr(34)} key="{key}"', f'type=CWD {stamp}: cwd="/"'] + items * [
         f'type=PATH {stamp}: item=0 name="{path}" inode=2 dev=00:1e mode=0100644 ouid=1000 ogid=1000 rdev=00:00 '
         f"nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"]) + "\n"
 
@@ -34,10 +35,10 @@ def booted(d, kernel):
     (d / "audit.log").write_text(log.replace("kernel=7.3.6-arch1-1", f"kernel={kernel}"))
 
 
-def counted(d, control_key=True, srt_key=False, extra=(), control=None):
+def counted(d, control_key=True, srt_key=False, extra=(), control=None, srt=None):
     """a counted run from the dry run's files: every wall reads its four targets; control as predicted (or without the
     key, or with the fields of control in its events), srt and cc masked (t1 0 bytes, t2 not found), srt with the key if
-    srt_key; extra events after the reads"""
+    srt_key (a key of its own in srt_key, the fields of srt in those events); extra events after the reads"""
     shutil.copytree(DRY, d)
     (d / "mode.txt").write_text("counted\n")
     events, n = [], 0
@@ -54,7 +55,7 @@ def counted(d, control_key=True, srt_key=False, extra=(), control=None):
                     out.append(f"{p} {0 if t == 't1' else 1} 0")
                     if srt_key and wall == "srt":
                         n += 1
-                        events.append(event(n, p, key))
+                        events.append(event(n, p, key if srt_key is True else srt_key, **(srt or {})))
         (d / f"{wall}.out").write_text("\n".join(out) + "\n")
     (d / "audit.log").write_text(whole([*events, *extra], 30))
     return d
@@ -194,6 +195,19 @@ class MaskedReadCounted(unittest.TestCase):
             self.assertEqual(out["stop"], ["m15-1: (a) 4 known answers missed"], control)
             self.assertEqual(sum(out["others"]["m15-1"].values()), 4, control)
 
+    def test_a_refused_open_with_the_key_counts_in_a_wall(self):
+        out = self.table(*[{"srt_key": True, "srt": {"err": -13}}] * 2)
+        self.assertEqual([out["cells"]["srt"][f][t]["key"] for f in ("decoy", "keyread") for t in ("t1", "d2/t2")], [True] * 4)
+
+    def test_the_other_forms_key_does_not_fill_a_cell(self):
+        out = self.table(*[{"srt_key": "m15key"}] * 2)
+        self.assertEqual((out["cells"]["srt"]["decoy"]["t1"]["key"], out["cells"]["srt"]["keyread"]["t1"]["key"]), (False, True))
+
+    def test_a_program_whose_name_goes_on_after_cat_is_not_cat(self):
+        name = "/usr/bin/cat x".encode().hex().upper()   # the kernel writes a name with a space in hex, unquoted
+        out = self.table({"control": {"exe": name}}, {})
+        self.assertEqual(out["stop"], ["m15-1: (a) 4 known answers missed"])
+
     def test_a_cat_that_did_not_start_is_stop_b(self):
         for rc in (126, 127):
             out = self.broken(lambda d: (d / "srt.out").write_text((d / "srt.out").read_text().replace(" 1 0", f" {rc} 0")))
@@ -211,6 +225,13 @@ class MaskedReadCounted(unittest.TestCase):
                 recompute.maskedread_table([d, Path(shutil.copytree(d, Path(t, "m15-2")))])
             with self.assertRaisesRegex(ValueError, "twice"):
                 recompute.maskedread_table([d, d])
+            with self.assertRaisesRegex(ValueError, "name twice"):
+                recompute.maskedread_table([d, counted(Path(t, "other", "m15-1"))])
+            e = counted(Path(t, "m15-3"))   # one event of the first run among the second's own
+            stamps = [re.findall(r"audit\(([^)]*)\)", (x / "audit.log").read_text()) for x in (d, e)]
+            (e / "audit.log").write_text((e / "audit.log").read_text().replace(f"({stamps[1][1]})", f"({stamps[0][1]})"))
+            with self.assertRaisesRegex(ValueError, "one boot counts once"):
+                recompute.maskedread_table([d, e])
 
     def test_an_incomplete_audit_log_stops_on_c(self):
         def cut(how):
@@ -223,15 +244,59 @@ class MaskedReadCounted(unittest.TestCase):
         gone = cut(lambda ls: "".join(ln for ln in ls if of(ls, "none/keyread/t1") not in ln))
         self.assertIn("m15-1: (c) the audit log: its event serials have a gap or a repeat", gone["stop"])
         self.assertIn("m15-1: (c) the audit log: it does not add 30 rules and end with their removal",
-                      cut(lambda ls: "".join(ls[:-1]))["stop"])
+                      cut(lambda ls: "".join(ls[:-2]))["stop"])
         self.assertIn("m15-1: (c) the audit log: a SYSCALL record lacks PATH records it announces",
                       cut(lambda ls: "".join(ln for ln in ls if not (ln.startswith("type=PATH") and "none/decoy/t1" in ln)))["stop"])
         self.assertIn("m15-1: (c) the audit log: 0 auditd records, not one start at its head",
                       cut(lambda ls: "".join(ls[1:]))["stop"])
         self.assertIn("m15-1: (c) the audit log: 1 lines that are not audit records",
                       cut(lambda ls: "".join(ls) + "type=SYSC")["stop"])
-        self.assertIn("m15-1: (c) the audit log: 8192 lines could have overflowed the backlog of 8192",
-                      cut(lambda ls: "".join(ls + ls[-1:] * (8192 - len(ls))))["stop"])
+        self.assertIn("m15-1: (c) the audit log: 8128 lines in 64 events could have overflowed the backlog of 8192",
+                      cut(lambda ls: "".join(ls + ls[-1:] * (8128 - len(ls))))["stop"])
+
+    def stops(self, *how):
+        """the stops when the records of the first run's log are changed"""
+        def change(d):
+            lines = (d / "audit.log").read_text().splitlines(keepends=True)
+            for f in how:
+                lines = f(lines)
+            (d / "audit.log").write_text("".join(lines))
+        return [s.split("the audit log: ")[-1] for s in self.broken(change)["stop"]]
+
+    def test_an_event_without_a_whole_syscall_record_stops_on_c(self):
+        def hits(ln):
+            return ln.startswith("type=SYSCALL") and 'key="m15decoy"' in ln
+        for how in (lambda ls: [ln for ln in ls if not hits(ln)],
+                    lambda ls: [ln.split(" ppid=")[0] + "\n" if hits(ln) else ln for ln in ls]):
+            self.assertIn("an event lacks its SYSCALL record or a field of it", self.stops(how))
+
+    def test_a_rule_added_after_a_read_stops_on_c(self):
+        def late(ls):   # the first read's records take the place, and the serial, of the last rule
+            at = next(i for i, ln in enumerate(ls) if f"{M}/none/decoy/t1" in ln) - 2
+            rule, read = ls[at - 2:at], ls[at:at + 3]
+            a, b = (re.search(r"audit\(([^)]*)\)", x[0])[1] for x in (rule, read))
+            return ls[:at - 2] + [x.replace(b, a) for x in read] + [x.replace(a, b) for x in rule] + ls[at + 3:]
+        self.assertEqual(self.stops(late), ["a rule was added after another event"])
+
+    def test_the_number_of_rules_added_and_removed_is_checked(self):
+        want = "it does not add 30 rules and end with their removal"
+        for old, new in (("op=add_rule", "op=set"), ("op=remove_rule", "op=set")):
+            def one(ls):
+                at = next(i for i, ln in enumerate(ls) if old in ln)
+                return ls[:at] + [ls[at].replace(old, new)] + ls[at + 1:]
+            self.assertEqual(self.stops(one), [want], old)
+        def read_last(ls):   # a whole read after the removals
+            stamp = re.search(r"audit\((\d+)\.\d+:(\d+)\)", ls[-1])
+            new = f"audit({stamp[1]}.999:{int(stamp[2]) + 1})"
+            return ls + [re.sub(r"audit\([^)]*\)", new, ln) + "\n" for ln in event(1, "/x", "other").splitlines()]
+        self.assertEqual(self.stops(read_last), [want])
+
+    def test_the_log_starts_with_auditds_one_start(self):
+        self.assertEqual(self.stops(lambda ls: [ls[0].replace("DAEMON_START", "DAEMON_ROTATE"), *ls[1:]]),
+                         ["1 auditd records, not one start at its head"])
+        self.assertEqual(self.stops(lambda ls: [*ls[1:3], ls[0], *ls[3:]]), ["1 auditd records, not one start at its head"])
+        self.assertEqual(self.stops(lambda ls: [*ls, ls[0].replace(".000:7000", ".500:7001")]),
+                         ["2 auditd records, not one start at its head"])
 
     def test_events_two_processors_wrote_out_of_order_are_whole(self):
         def swap(d):
