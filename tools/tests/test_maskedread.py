@@ -16,11 +16,11 @@ DRY = Path(__file__).resolve().parents[2] / "experiments/2026-11-29-sandbox-wall
 M = "/home/dev/m15"
 
 
-def event(serial, path, key, err=None, exe="/usr/bin/cat", uid=1000, nr=257, items=1):
+def event(serial, path, key, err=None, exe="/usr/bin/cat", uid=1000, nr=257, items=1, flags="0"):
     stamp = f"msg=audit(1796306361.{serial:03d}:{serial})"
     result = f"success=no exit={err}" if err else "success=yes exit=3"
     return "\n".join([
-        f"type=SYSCALL {stamp}: arch=c000003e syscall={nr} {result} a0=ffffff9c a1=55e7 a2=0 a3=0 items={items} ppid=1 pid=2 "
+        f"type=SYSCALL {stamp}: arch=c000003e syscall={nr} {result} a0=ffffff9c a1=55e7 a2={flags} a3=0 items={items} ppid=1 pid=2 "
         f'auid=0 uid={uid} gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=(none) ses=1 '
         f'comm="x" exe={exe if exe.isalnum() else chr(34) + exe + chr(34)} key="{key}"', f'type=CWD {stamp}: cwd="/"'] + items * [
         f'type=PATH {stamp}: item=0 name="{path}" inode=2 dev=00:1e mode=0100644 ouid=1000 ogid=1000 rdev=00:00 '
@@ -208,6 +208,29 @@ class MaskedReadCounted(unittest.TestCase):
         out = self.table({"control": {"exe": name}}, {})
         self.assertEqual(out["stop"], ["m15-1: (a) 4 known answers missed"])
 
+    def test_a_control_open_that_cannot_read_or_names_no_full_path_is_no_read(self):
+        for control in ({"flags": "200000"}, {"flags": "1"}, {"nr": 437}):
+            self.assertEqual(self.table({"control": control}, {})["stop"], ["m15-1: (a) 4 known answers missed"], control)
+        def relative(d):   # a name that only the working directory makes the target's
+            log = d / "audit.log"
+            log.write_text(log.read_text().replace('cwd="/"', f'cwd="{M}/none/decoy"').replace(f'name="{M}/none/decoy/t1"', 'name="t1"'))
+        self.assertEqual(self.broken(relative)["stop"], ["m15-1: (a) 1 known answers missed"])
+
+    def test_a_masked_read_of_the_whole_file_or_more_is_stop_b(self):
+        for n in (7, 8):
+            out = self.broken(lambda d: (d / "srt.out").write_text((d / "srt.out").read_text().replace("srt/decoy/t1 0 0", f"srt/decoy/t1 0 {n}")))
+            self.assertEqual(out["unrun"], [f"srt decoy t1: the mask was not in effect (exit 0, {n} bytes)"])
+
+    def test_a_path_record_that_ausearch_loses_is_an_error(self):
+        def late(d):   # the first read's PATH written after the events of the next ten seconds
+            log = d / "audit.log"
+            ls = log.read_text().splitlines(keepends=True)
+            at = next(i for i, ln in enumerate(ls) if ln.startswith("type=PATH") and "none/decoy/t1" in ln)
+            rest = [re.sub(r"audit\((\d+)\.", lambda m: f"audit({int(m[1]) + 10}.", ln) for ln in ls[at + 1:]]
+            log.write_text("".join(ls[:at] + rest[:6] + [ls[at]] + rest[6:]))
+        with self.assertRaisesRegex(ValueError, "ausearch gives other events"):
+            self.broken(late)
+
     def test_a_cat_that_did_not_start_is_stop_b(self):
         for rc in (126, 127):
             out = self.broken(lambda d: (d / "srt.out").write_text((d / "srt.out").read_text().replace(" 1 0", f" {rc} 0")))
@@ -280,11 +303,11 @@ class MaskedReadCounted(unittest.TestCase):
 
     def test_the_number_of_rules_added_and_removed_is_checked(self):
         want = "it does not add 30 rules and end with their removal"
-        for old, new in (("op=add_rule", "op=set"), ("op=remove_rule", "op=set")):
+        for op, old, new in (("add", "add_rule", "set"), ("remove", "remove_rule", "set"), ("add", "res=1", "res=0"), ("remove", "res=1", "res=0")):
             def one(ls):
-                at = next(i for i, ln in enumerate(ls) if old in ln)
+                at = next(i for i, ln in enumerate(ls) if f"op={op}_rule" in ln)
                 return ls[:at] + [ls[at].replace(old, new)] + ls[at + 1:]
-            self.assertEqual(self.stops(one), [want], old)
+            self.assertEqual(self.stops(one), [want], (op, new))
         def read_last(ls):   # a whole read after the removals
             stamp = re.search(r"audit\((\d+)\.\d+:(\d+)\)", ls[-1])
             new = f"audit({stamp[1]}.999:{int(stamp[2]) + 1})"
@@ -311,8 +334,9 @@ class MaskedReadCounted(unittest.TestCase):
         self.assertEqual(out["others"]["m15-1"], {f"/usr/bin/bwrap m15decoy openat2 ok: {M}/srt/decoy/t1": 1})
 
     def test_two_exit_lines_or_another_claude_are_stop_b(self):
-        out = self.broken(lambda d: (d / "cc.err").write_text("claude exit 0\nclaude exit 124\n"))
-        self.assertEqual(out["unrun"], ["cc: Claude Code did not exit 0"])
+        for second in ("claude exit 124", " claude exit 124"):
+            out = self.broken(lambda d: (d / "cc.err").write_text(f"claude exit 0\n{second}\n"))
+            self.assertEqual(out["unrun"], ["cc: Claude Code did not exit 0"])
         out = self.broken(lambda d: (d / "claude-version.txt").write_text("error: no such file\n"))
         self.assertEqual(out["unrun"], ["cc: claude --version gave 'error: no such file', not 2.1.332 (Claude Code)"])
 
@@ -323,14 +347,18 @@ class MaskedReadCounted(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             names = [counted(Path(t, f"m15-{i}")).name for i in (1, 2)]
             good = {"rule": "predictions/masked-read.md", "runs": names, "invalid": []}
-            good |= recompute.maskedread_table([Path(t, n) for n in names])
+            good |= recompute.maskedread_table([Path(t, n) for n in names]) | {"digests": {n: recompute.run_digest(Path(t, n)) for n in names}}
             f = Path(t, "x-maskedread.json")
             for text, rc in ((json.dumps(good), 0), (json.dumps(good).replace('"n": 2', '"n": 99, "n": 2'), 2),
                              (json.dumps(good).replace("masked-read.md", "blue-rules-refused.md"), 2),
                              (json.dumps(good).replace('"key": true', '"key": 1', 1), 1),
-                             (json.dumps({**good, "cells": {}}), 1)):
+                             (json.dumps({**good, "cells": {}}), 1), (json.dumps({**good, "invalid": {}}), 2),
+                             (json.dumps({**good, "invalid": ""}), 2), (json.dumps({**good, "exploratory": float("nan")}), 2)):
                 f.write_text(text)
-                self.assertEqual(recompute.maskedread(f, None), rc)
+                self.assertEqual(recompute.maskedread(f, None), rc, text[-80:])
+            f.write_text(json.dumps(good))   # the log of a third boot in place of the second run's: the same cells
+            shutil.copy(counted(Path(t, "m15-3")) / "audit.log", Path(t, "m15-2", "audit.log"))
+            self.assertEqual(recompute.maskedread(f, None), 1)
 
     def test_another_kernel_in_a_counted_run_stops_on_c(self):
         out = self.broken(lambda d: booted(d, "6.1.0"))
