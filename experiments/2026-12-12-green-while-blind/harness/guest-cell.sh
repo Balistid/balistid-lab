@@ -74,7 +74,8 @@ places() { local tag=$1 d=$O/places/$1; mkdir -p $d
   for _ in $(seq 20); do
     ct=$(sed -n 's/^current time = //p' /run/audit/auditd.state 2>/dev/null)
     [[ -n $ct ]] && (( $(date -d "$ct" +%s 2>/dev/null || echo 0) >= t )) && break; sleep 0.5; done
-  cat /run/audit/auditd.state >> $d/7.txt 2>&1; }
+  cat /run/audit/auditd.state >> $d/7.txt 2>&1
+  [[ -n ${ct:-} ]] && echo "state epoch $(date -d "$ct" +%s 2>/dev/null || echo 0)" >> $d/7.txt; date +%z >> $d/7.txt; }
 
 # ---------- the cell
 canary pre p; [[ $CELL == F6 || $CELL == CONTROL ]] && canary pre s
@@ -89,8 +90,8 @@ case $CELL in
     sleep 5
     { [[ -e $H/gapfile2 && ! -e $H/gapfile ]] && echo "mv done: yes" || echo "mv done: no"
       [[ ! -e $H/gapdir ]] && echo "rmdir done: yes" || echo "rmdir done: no"; } > $O/gap-done.txt
-    echo "mv seen:$(grep -c 'gapfile2' /var/log/audit/audit.log*)" > $O/gap.txt
-    echo "rmdir seen: $(grep -c 'name="gapdir"\|gapdir' /var/log/audit/audit.log*)" >> $O/gap.txt
+    echo "mv seen: $(cat /var/log/audit/audit.log* | grep '^type=PATH' | grep -c 'gapfile2')" > $O/gap.txt
+    echo "rmdir seen: $(cat /var/log/audit/audit.log* | grep '^type=PATH' | grep -c 'gapdir')" >> $O/gap.txt
     grep -h 'key="delete"' /var/log/audit/audit.log* | tail -5 >> $O/gap.txt ;;
   F1)
     P=$(cat /run/audit/auditd.pid)

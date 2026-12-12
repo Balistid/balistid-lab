@@ -18,7 +18,9 @@ IMG_SHA = "5f4797b16fa8a3eb8a0fcb1bb14ba779e5f229122a23c605715ad43a4d57f361"
 run, script, extra = sys.argv[1], Path(sys.argv[2]), [Path(p) for p in sys.argv[3:]]
 R = G / "runs" / run
 R.mkdir(parents=True)
-sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+def sha(p):
+    with open(p, "rb") as fh:
+        return hashlib.file_digest(fh, "sha256").hexdigest()
 assert sha(IMG) == IMG_SHA, "image sha256 differs"
 
 seed = R / "seed"
