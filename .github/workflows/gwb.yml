@@ -27,8 +27,8 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils genisoimage mtools dosfstools
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          test -c /dev/kvm && test -w /dev/kvm
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm && sudo udevadm settle
+          test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm   # no KVM must fail, never pass as a TCG run
       - name: Inputs, checked by sha256
         shell: bash
         run: |
@@ -55,7 +55,9 @@ jobs:
           echo "run $RUN"
           python3 -I $E/harness/cells.py "$RUN" CONTROL PC F5 F1 F2 F3 F4 F6
           python3 -I $E/harness/evaluate.py "$RUN"
-          tar -C "$GWB_DIR/runs" --exclude='*.qcow2' --exclude='*.img' --exclude='*.iso' -czf "$RUNNER_TEMP/gwb-$RUN.tar.gz" .
+          # F1 and F4 stay out of the artifact until the result (prediction, Disclosure): only their verdicts are printed above
+          tar -C "$GWB_DIR/runs" --exclude='*.qcow2' --exclude='*.img' --exclude='*.iso' \
+            --exclude="$RUN-F1" --exclude="$RUN-F4" -czf "$RUNNER_TEMP/gwb-$RUN.tar.gz" .
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:

@@ -1,3 +1,4 @@
+# Existing tool: GNU parallel --memfree (https://www.gnu.org/software/parallel/): it waits for memory and can kill a running job to free it; a cell must never be killed midway, so this loop stops instead.
 """Run cells of green-while-blind one at a time, each in its own boot (via boot.py, which also takes heavy.lock).
 Before every boot MemAvailable must be at least 6 GiB; otherwise it stops and says so (the leader's limit, 12 Dec).
 GWB_LOCK must name the flock file for heavy runs, or be "none" where the host runs nothing else (the CI runner).
