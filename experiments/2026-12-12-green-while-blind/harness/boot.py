@@ -1,0 +1,66 @@
+"""Boot the Arch cloud image once (fresh overlay, QEMU TCG, NIC with restrict=on) and run one guest script as root.
+
+  python3 -I boot.py <run name> <guest script> [file to put on the data disk ...]
+The guest script and the files go on a vfat data disk labelled GWBDATA (mounted read-only at /run/gwb); the script
+starts from cloud-init's bootcmd as the transient unit gwb-probe and must write a tar stream to the disk with serial
+gwbout (/dev/disk/by-id/virtio-gwbout), then power off. Nothing downloaded is executed on the host."""
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+from pathlib import Path
+
+G = Path(os.environ["GWB_DIR"])  # holds img/ (the downloads) and runs/
+IMG = G / "img" / "Arch-Linux-x86_64-cloudimg.qcow2"
+IMG_SHA = "5f4797b16fa8a3eb8a0fcb1bb14ba779e5f229122a23c605715ad43a4d57f361"
+run, script, extra = sys.argv[1], Path(sys.argv[2]), [Path(p) for p in sys.argv[3:]]
+R = G / "runs" / run
+R.mkdir(parents=True)
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+assert sha(IMG) == IMG_SHA, "image sha256 differs"
+
+seed = R / "seed"
+seed.mkdir()
+(seed / "user-data").write_text("""#cloud-config
+bootcmd:
+  - [mkdir, -p, /run/gwb]
+  - [mount, -o, ro, /dev/disk/by-label/GWBDATA, /run/gwb]
+  - [systemd-run, --no-block, --unit=gwb-probe, /bin/bash, /run/gwb/gwb.sh]
+""")
+(seed / "meta-data").write_text(f"instance-id: {run}\nlocal-hostname: gwb\n")
+shutil.copy(script, seed / "gwb.sh")
+subprocess.run(["genisoimage", "-quiet", "-output", str(R / "seed.iso"), "-volid", "cidata", "-joliet", "-rock",
+                str(seed / "user-data"), str(seed / "meta-data")], check=True)
+size_kib = 16384 + sum(p.stat().st_size for p in extra) // 1024 * 2
+data = R / "data.img"
+subprocess.run(["mkfs.vfat", "-n", "GWBDATA", "-C", str(data), str(size_kib)], check=True, capture_output=True)
+for p in [seed / "gwb.sh", *extra]:
+    subprocess.run(["mcopy", "-i", str(data), str(p), "::" + p.name], check=True)
+subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-F", "qcow2", "-b", str(IMG), str(R / "root.qcow2")], check=True)
+out = R / "out.img"
+with open(out, "wb") as f:
+    f.truncate(64 << 20)
+ACCEL = {"tcg": "tcg,thread=multi", "kvm": "kvm"}[os.environ.get("GWB_ACCEL", "tcg")]  # the CI run uses KVM
+(R / "provenance.txt").write_text(f"accel {ACCEL}\nbase {IMG.name} sha256 {IMG_SHA}\nseed.iso sha256 {sha(R / 'seed.iso')}\n"
+                                  + "".join(f"{p.name} sha256 {sha(p)}\n" for p in [seed / "gwb.sh", *extra]))
+lock = os.environ.get("GWB_LOCK")  # optional flock file, so two heavy runs never share a host
+cmd = (["flock", "-E", "200", "-w", "3000", lock] if lock else []) + [
+       "timeout", "-k", "30", "2400", "qemu-system-x86_64", "-machine", "q35", "-accel", ACCEL, "-cpu", "max",
+       "-smp", "4", "-m", "2048", "-nodefaults", "-display", "none", "-serial", f"file:{R / 'serial.log'}",
+       "-netdev", "user,id=n0,restrict=on", "-device", "virtio-net-pci,netdev=n0,romfile=", "-no-reboot",
+       "-drive", f"file={R / 'root.qcow2'},if=none,id=root,format=qcow2", "-device", "virtio-blk-pci,drive=root,bootindex=0",
+       "-drive", f"file={R / 'seed.iso'},if=virtio,format=raw,readonly=on",
+       "-drive", f"file={data},if=virtio,format=raw,readonly=on",
+       "-drive", f"file={out},if=none,id=out,format=raw", "-device", "virtio-blk-pci,drive=out,serial=gwbout"]
+rc = subprocess.run(cmd).returncode
+print("qemu rc", rc)
+dest = R / "out"
+try:
+    with tarfile.open(out) as t:
+        t.extractall(dest, filter="data")
+    print("extracted:", sorted(p.name for p in dest.rglob("*") if p.is_file()))
+except Exception as e:
+    print("no output:", e)
+    print("\n".join((R / "serial.log").read_text(errors="replace").splitlines()[-30:]))
