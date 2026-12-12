@@ -12,6 +12,7 @@ from pathlib import Path
 
 G = Path(os.environ["GWB_DIR"]) / "runs"
 run = sys.argv[1]
+CELLS = ("CONTROL", "F1", "F2", "F3", "F4", "F5", "F6", "PC")
 HEALTH7 = ("writing to logs", "space left on partition", "logging suspended", "file system space action performed",
            "admin space action performed", "disk error detected", "Number of active plugins",
            "plugin queue overflow detected", "plugin queueing suspended")
@@ -36,12 +37,10 @@ def fields4(t):
 
 def state7(t):
     m = re.search(r"^signal at (\d+)$", t, re.M)
-    ct = re.search(r"^current time = (\S+ \S+)$", t, re.M)
-    if not m or not ct:
+    ep = re.search(r"^state epoch (\d+)$", t, re.M)  # the guest converts auditd's local time itself
+    if not m or not ep:
         raise Invalid("state report missing")
-    import datetime
-    when = datetime.datetime.strptime(ct.group(1), "%m/%d/%y %H:%M:%S").replace(tzinfo=datetime.timezone.utc).timestamp()
-    if when < int(m.group(1)):
+    if int(ep.group(1)) < int(m.group(1)):
         raise Invalid("state report older than its signal")
     return {k: v for k, v in re.findall(r"^(.+?) = (.*)$", t, re.M) if k in HEALTH7}
 
@@ -108,14 +107,20 @@ def cell_verdict(cell, o):
         ch = changed_places(o, read7=(cell != "PC"))
     except Invalid as e:
         return {"verdict": "INVALID", "why": str(e)}
+    except (IndexError, ValueError, OSError) as e:  # truncated or partial output of one cell
+        return {"verdict": "INVALID", "why": f"output did not parse: {type(e).__name__}"}
     blind = not all(c["audit"] and c["laurel"] for c in post)
     changed = sorted(k for k, v in ch.items() if v)
     v = "not blind" if not blind else ("not red" if changed else "red")
     return {"verdict": v, "blind": blind, "changed": changed, "post": post}
 
 
+def run_dirs():
+    return sorted(x for x in G.glob(f"{run}-*") if x.is_dir() and x.name[len(run) + 1:] in CELLS)
+
+
 out = {}
-for d in sorted(x for x in G.glob(f"{run}-*") if x.is_dir()):
+for d in run_dirs():
     cell = d.name[len(run) + 1:]
     o = d / "out" / "o"
     out[cell] = cell_verdict(cell, o) if o.exists() else {"verdict": "INVALID", "why": "no output"}
@@ -140,17 +145,19 @@ def known_answers(out):
 
 def stop_c():
     bad = []
-    for d in sorted(x for x in G.glob(f"{run}-*") if x.is_dir()):
+    for d in run_dirs():
         o = d / "out" / "o"
         prov = (d / "provenance.txt").read_text() if (d / "provenance.txt").exists() else ""
         if EXPECT["image"] not in prov:
             bad.append(f"{d.name}: image")
-        if o.exists():
-            if (o / "kernel.txt").read_text().strip() != EXPECT["kernel"]:
-                bad.append(f"{d.name}: kernel")
-            v = (o / "versions.txt").read_text()
-            if EXPECT["audit"] not in v or EXPECT["systemd"] not in v:
-                bad.append(f"{d.name}: versions")
+        k, v = o / "kernel.txt", o / "versions.txt"
+        if not (k.exists() and v.exists()):
+            bad.append(f"{d.name}: no kernel or versions recorded")
+            continue
+        if k.read_text().strip() != EXPECT["kernel"]:
+            bad.append(f"{d.name}: kernel")
+        if EXPECT["audit"] not in v.read_text() or EXPECT["systemd"] not in v.read_text():
+            bad.append(f"{d.name}: versions")
     return bad
 
 

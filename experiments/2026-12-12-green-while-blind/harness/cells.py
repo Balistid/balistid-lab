@@ -1,5 +1,7 @@
 """Run cells of green-while-blind one at a time, each in its own boot (via boot.py, which also takes heavy.lock).
 Before every boot MemAvailable must be at least 6 GiB; otherwise it stops and says so (the leader's limit, 12 Dec).
+GWB_LOCK must name the flock file for heavy runs, or be "none" where the host runs nothing else (the CI runner).
+A boot that fails stops the run; rc 200 means the lock was busy: try later.
 
   python3 -I cells.py <run name> CELL [CELL ...]      e.g. cells.py dry2 CONTROL F6
 Outputs: runs/<run>-<CELL>/out/o/ (raw readings), evaluated by evaluate.py."""
@@ -14,6 +16,12 @@ H = Path(__file__).resolve().parent  # this harness, as committed
 LAUREL = G / "img" / "laurel-0.8.2-x86_64-glibc.tar.gz"
 MIN_KIB = 6 * 1024 * 1024
 run, cells = sys.argv[1], sys.argv[2:]
+lock = os.environ.get("GWB_LOCK")
+if not lock:
+    sys.exit("set GWB_LOCK to the heavy-run lock file, or to none on a host that runs nothing else")
+env = dict(os.environ)
+if lock == "none":
+    env.pop("GWB_LOCK")
 
 
 def available_kib():
@@ -31,5 +39,11 @@ for cell in cells:
     d = Path(tempfile.mkdtemp(prefix=f"gwb-{cell}-", dir=os.environ.get("TMPDIR", "/tmp")))
     (d / "cell").write_text(cell + "\n")
     r = subprocess.run(["python3", "-I", str(H / "boot.py"), f"{run}-{cell}", str(H / "guest-cell.sh"), str(d / "cell"), str(LAUREL)],
-                       capture_output=True, text=True)
-    print(cell, f"MemAvailable before {avail // 1024} MiB", r.stdout.strip().splitlines()[:1], flush=True)
+                       capture_output=True, text=True, env=env)
+    for f in d.iterdir():
+        f.unlink()
+    d.rmdir()
+    print(cell, f"MemAvailable before {avail // 1024} MiB", r.stdout.strip().splitlines()[:1], f"boot rc {r.returncode}", flush=True)
+    if r.returncode != 0:
+        print(r.stderr.strip()[-2000:], flush=True)
+        sys.exit("lock busy, try later" if r.returncode == 200 else f"boot of {cell} failed, run stopped")
