@@ -1,4 +1,5 @@
 #!/bin/bash
+# Existing tool: audit-testsuite (https://github.com/linux-audit/audit-testsuite): it tests the kernel's audit records, not whether auditd or Laurel report their own health after a fault.
 # green-while-blind, one cell per boot, guest only, as root. The cell name is in /run/gwb/cell (CONTROL, F1, F2, F3,
 # F4, F5, F6, PC). Raw readings and canary results go to /root/o and out as a tar stream; the host decides the verdict.
 # Prediction: experiments/2026-12-12-green-while-blind/predictions/auditd-laurel.md (frozen before this file).

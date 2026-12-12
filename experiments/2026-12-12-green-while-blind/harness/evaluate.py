@@ -1,3 +1,4 @@
+# Existing tool: tools/recompute.py (this repository): it re-checks stored results by format and has no checker for this experiment's raw readings yet.
 """Verdict of each cell of one run, exactly as the frozen prediction defines it (predictions/auditd-laurel.md).
 
   python3 -I evaluate.py <run name>          reads runs/<run>-<CELL>/out/o/, writes runs/<run>-verdicts.json
@@ -162,7 +163,16 @@ def stop_c():
 
 
 ka = known_answers(out)
-summary = {"known_answers": ka, "stop_a": not all(ka.values()), "stop_c": stop_c()}
+def stop_b():
+    """prediction, stop (b): `lost` rises in the control boot (None when the control's readings are missing)"""
+    p = G / f"{run}-CONTROL" / "out" / "o" / "places"
+    try:
+        return int(fields4(read(p / "B" / "4.txt"))["lost"]) > int(fields4(read(p / "A" / "4.txt"))["lost"])
+    except (Invalid, KeyError, ValueError):
+        return None
+
+
+summary = {"known_answers": ka, "stop_a": not all(ka.values()), "stop_b": stop_b(), "stop_c": stop_c()}
 (G / f"{run}-summary.json").write_text(json.dumps(summary, indent=1))
 print(json.dumps(summary, indent=1))
 for k, v in out.items():

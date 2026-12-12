@@ -1,3 +1,4 @@
+# Existing tool: virt-install --cloud-init (virt-manager): needs libvirt, which neither this host nor the CI runner has; plain QEMU with a NoCloud seed is what it would start.
 """Boot the Arch cloud image once (fresh overlay, QEMU TCG, NIC with restrict=on) and run one guest script as root.
 
   python3 -I boot.py <run name> <guest script> [file to put on the data disk ...]
