@@ -59,6 +59,8 @@ cmd = (["flock", "-E", "200", "-w", "3000", lock] if lock else []) + [
        "-drive", f"file={out},if=none,id=out,format=raw", "-device", "virtio-blk-pci,drive=out,serial=gwbout"]
 rc = subprocess.run(cmd).returncode
 print("qemu rc", rc)
+if rc == 200:
+    sys.exit(200)   # flock: the lock was busy, nothing ran
 dest = R / "out"
 try:
     with tarfile.open(out) as t:
@@ -67,3 +69,6 @@ try:
 except Exception as e:
     print("no output:", e)
     print("\n".join((R / "serial.log").read_text(errors="replace").splitlines()[-30:]))
+    sys.exit(3)
+if rc != 0:
+    sys.exit(rc)   # 200 from flock: the lock was busy; 124 from timeout: the guest did not power off in time
