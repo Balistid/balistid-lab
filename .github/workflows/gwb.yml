@@ -1,0 +1,63 @@
+name: gwb
+
+# green-while-blind, row 17: the third run (n = 3) on a machine other than the maintainer's, with KVM. Every cell boots
+# Arch's cloud image fresh; inputs are checked by sha256 before use. A run is counted only on the commit that adds
+# experiments/2026-12-12-green-while-blind/ci-run.txt (its first line names the run); any other run is a dry run.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "experiments/2026-12-12-green-while-blind/harness/**"
+      - "experiments/2026-12-12-green-while-blind/ci-run.txt"
+      - ".github/workflows/gwb.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cells:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: QEMU and KVM for the runner user
+        shell: bash
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils genisoimage mtools dosfstools
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          test -c /dev/kvm && test -w /dev/kvm
+      - name: Inputs, checked by sha256
+        shell: bash
+        run: |
+          D=$RUNNER_TEMP/gwb/img
+          mkdir -p "$D"
+          curl -fsSL --retry 3 -o "$D/Arch-Linux-x86_64-cloudimg.qcow2" \
+            https://geo.mirror.pkgbuild.com/images/v20261201.633489/Arch-Linux-x86_64-cloudimg-20261201.633489.qcow2
+          curl -fsSL --retry 3 -o "$D/laurel-0.8.2-x86_64-glibc.tar.gz" \
+            https://github.com/threathunters-io/laurel/releases/download/v0.8.2/laurel-0.8.2-x86_64-glibc.tar.gz
+          sha256sum -c - <<EOF
+          5f4797b16fa8a3eb8a0fcb1bb14ba779e5f229122a23c605715ad43a4d57f361  $D/Arch-Linux-x86_64-cloudimg.qcow2
+          c9b495acf67e9941760b24308145b513b2ee2a0a5bfe0a5bd70d5133c27c6e6c  $D/laurel-0.8.2-x86_64-glibc.tar.gz
+          EOF
+      - name: Cells, one boot each
+        shell: bash
+        env:
+          GWB_LOCK: none   # a throwaway runner that runs nothing else
+          GWB_ACCEL: kvm
+        run: |
+          export GWB_DIR=$RUNNER_TEMP/gwb
+          E=experiments/2026-12-12-green-while-blind
+          RUN=cidry
+          if [[ -f $E/ci-run.txt ]]; then RUN=$(head -1 "$E/ci-run.txt" | tr -dc 'a-z0-9'); fi
+          echo "run $RUN"
+          python3 -I $E/harness/cells.py "$RUN" CONTROL PC F5 F1 F2 F3 F4 F6
+          python3 -I $E/harness/evaluate.py "$RUN"
+          tar -C "$GWB_DIR/runs" --exclude='*.qcow2' --exclude='*.img' --exclude='*.iso' -czf "$RUNNER_TEMP/gwb-$RUN.tar.gz" .
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: gwb-runs
+          path: ${{ runner.temp }}/gwb-*.tar.gz
