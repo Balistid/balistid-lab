@@ -9,8 +9,14 @@ cloud image, with the STIG sample rules auditd ships.
 
 ## Files
 - [predictions/auditd-laurel.md](predictions/auditd-laurel.md): the frozen prediction. Its sha256 stands in the pull
-  request that adds it, pushed before the first counted run.
-- Harness and results come in later commits, after the prediction.
+  request that adds it, pushed before the first counted run. Amendments
+  [1](predictions/auditd-laurel-amendment-1.md) (after the first dry run) and
+  [2](predictions/auditd-laurel-amendment-2.md) (after the critic: runs 1 and 2 not counted, three new runs) change
+  procedures and checks, not predicted verdicts.
+- [predictions/falco.md](predictions/falco.md): the second sensor, row 18, frozen before its fault code.
+- [harness/](harness/): one fresh boot per cell (`boot.py`, `cells.py`, `guest-cell.sh`) and the scorer
+  (`evaluate.py`), tested in [tests/](tests/). Falco's harness comes with its result (its prediction says why).
+- Results come in later commits.
 
 ## Already observed while reading defaults (no fault, not a cell)
 The STIG set loaded exactly as `/usr/share/audit-rules/README-rules` says stops at the first `-F dir=` rule whose

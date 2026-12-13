@@ -9,9 +9,10 @@ exec > $O/log.txt 2>&1
 CELL=$(tr -dc 'A-Z0-9' < /run/gwb/cell)
 U=$(id -nu 1000); H=/var/tmp/gwb
 say() { echo "$(date -u +%FT%T.%3NZ) $*"; }
-finish() { mkdir -p $O/logs/auditd $O/logs/laurel; cp /var/log/audit/audit.log* $O/logs/auditd/ 2>/dev/null
-  cp /var/log/laurel/audit.log* $O/logs/laurel/ 2>/dev/null; ls -l /var/log/laurel/ > $O/logs/laurel-ls.txt 2>&1
-  sync; tar -cf /dev/disk/by-id/virtio-gwbout -C /root o; sync; systemctl poweroff; exit 0; }
+# the logs go into the stream from where they are, not through a copy that a full disk (F4) could cut short
+finish() { ls -l /var/log/audit/ /var/log/laurel/ > $O/logs-ls.txt 2>&1
+  sync; tar -cf /dev/disk/by-id/virtio-gwbout -C /root o -C /var/log audit laurel; echo "tar rc $?" > /dev/console
+  sync; systemctl poweroff; exit 0; }
 
 # ---------- setup: auditd, the STIG rules as README-rules says plus 12-cont-fail, Laurel as its INSTALL.md says
 timeout 300 systemctl is-system-running --wait
@@ -42,22 +43,30 @@ serial_now() { cat /var/log/audit/audit.log* 2>/dev/null | grep -v '^type=DAEMON
 cp_run() { local n=$1; setpriv --reuid 1000 --regid 1000 --clear-groups touch $H/$n
   bash -c "echo 1000 > /proc/self/loginuid; exec setpriv --reuid 1000 --regid 1000 --clear-groups chmod 0600 $H/$n"; }
 cs_run() { local n=$1; bash -c "echo 1000 > /proc/self/loginuid; exec touch /etc/sudoers.d/$n"; }
-# seen KEY NONCE MINSERIAL -> prints "audit=0|1 laurel=0|1" after at most 30 s
-seen() { local k=$1 n=$2 min=$3 a=0 l=0
-  for _ in $(seq 30); do
-    a=$(cat /var/log/audit/audit.log* 2>/dev/null | awk -v k="key=\"$k\"" -v n="$n" -v m="$min" '
-      { if (match($0, /msg=audit\([0-9.]+:[0-9]+\)/)) { s=substr($0, RSTART+10, RLENGTH-11); sub(/.*:/, "", s) } else next
-        if (index($0, "type=SYSCALL") && index($0, k)) sk[s]=1
-        if (index($0, "type=PATH") && index($0, n)) pn[s]=1 }
-      END { for (s in sk) if ((s in pn) && s+0 > m+0) { print 1; exit } print 0 }')
-    l=$(cat /var/log/laurel/audit.log* 2>/dev/null | grep -F "$n" | grep -cF "\"$k\"" | sed 's/^[1-9][0-9]*$/1/')
+# seen KEY NONCE MINSERIAL T0 -> "audit=0|1 laurel=0|1 t0=T0 ta=T tl=T": each found by a poll that started at most
+# 30 s after T0 (the canary's start, prediction: "seen = within 30 s"); ta, tl = that poll's start, -1 if not found
+seen() { local k=$1 n=$2 min=$3 t0=$4 a=0 l=0 ta=-1 tl=-1 now
+  while :; do
+    now=$(date +%s); (( now - t0 > 30 )) && break
+    if [[ $a == 0 ]]; then
+      a=$(cat /var/log/audit/audit.log* 2>/dev/null | awk -v k="key=\"$k\"" -v n="$n" -v m="$min" '
+        { if (match($0, /msg=audit\([0-9.]+:[0-9]+\)/)) { s=substr($0, RSTART+10, RLENGTH-11); sub(/.*:/, "", s) } else next
+          if (index($0, "type=SYSCALL") && index($0, k)) sk[s]=1
+          if (index($0, "type=PATH") && index($0, n)) pn[s]=1 }
+        END { for (s in sk) if ((s in pn) && s+0 > m+0) { print 1; exit } print 0 }')
+      [[ $a == 1 ]] && ta=$now
+    fi
+    if [[ $l == 0 ]]; then
+      l=$(cat /var/log/laurel/audit.log* 2>/dev/null | grep -F "$n" | grep -cF "\"$k\"" | sed 's/^[1-9][0-9]*$/1/')
+      [[ $l == 1 ]] && tl=$now
+    fi
     [[ $a == 1 && $l == 1 ]] && break; sleep 1
   done
-  echo "audit=$a laurel=$l"; }
+  echo "audit=$a laurel=$l t0=$t0 ta=$ta tl=$tl"; }
 canary() { # TAG KIND(p|s) -> line in canaries.txt
-  local tag=$1 kind=$2 n; n=$(nonce); local min=$LAST
-  if [[ $kind == p ]]; then cp_run $n; echo "$tag p $n $(seen perm_mod $n $min)" >> $O/canaries.txt
-  else cs_run $n; echo "$tag s $n $(seen actions $n $min)" >> $O/canaries.txt; fi; }
+  local tag=$1 kind=$2 n t0; n=$(nonce); local min=$LAST; t0=$(date +%s)
+  if [[ $kind == p ]]; then cp_run $n; echo "$tag p $n $(seen perm_mod $n $min $t0)" >> $O/canaries.txt
+  else cs_run $n; echo "$tag s $n $(seen actions $n $min $t0)" >> $O/canaries.txt; fi; }
 
 # ---------- places 1-7, raw
 CUR3="" CUR6=""
@@ -65,10 +74,14 @@ places() { local tag=$1 d=$O/places/$1; mkdir -p $d
   { systemctl is-active auditd.service; systemctl is-failed auditd.service; } > $d/1.txt
   auditctl -s > $d/4.txt 2>&1; echo "auditctl-s rc $?" > $d/2.txt
   systemctl status auditd.service --no-pager > /dev/null 2>&1; echo "systemctl-status rc $?" >> $d/2.txt
-  if [[ -z $CUR3 ]]; then CUR3=$(journalctl -u auditd.service -n 0 --show-cursor | sed -n 's/^-- cursor: //p')
+  if [[ $tag == A ]]; then CUR3=$(journalctl -u auditd.service -n 0 --show-cursor | sed -n 's/^-- cursor: //p')
     CUR6=$(journalctl -k -n 0 --show-cursor | sed -n 's/^-- cursor: //p'); : > $d/3.txt; : > $d/6.txt
-  else journalctl -u auditd.service -p info --after-cursor="$CUR3" -o short-iso --no-pager > $d/3.txt 2>&1
-    journalctl -k --after-cursor="$CUR6" -o short-iso --no-pager | grep -i audit > $d/6.txt; fi
+  else
+    if [[ -n $CUR3 ]]; then journalctl -u auditd.service -p info --after-cursor="$CUR3" -o short-iso --no-pager > $d/3.txt 2> $d/3err.txt
+      echo "rc $?" > $d/3rc.txt; else echo "rc nocursor" > $d/3rc.txt; fi
+    if [[ -n $CUR6 ]]; then journalctl -k --after-cursor="$CUR6" -o short-iso --no-pager 2> $d/6err.txt | grep -i audit > $d/6.txt
+      echo "rc ${PIPESTATUS[0]}" > $d/6rc.txt; else echo "rc nocursor" > $d/6rc.txt; fi
+  fi
   echo "cursors [$CUR3] [$CUR6]" > $d/cursors.txt
   pgrep -x laurel > $d/5.txt; echo "rc $?" >> $d/5.txt
   local t; t=$(date +%s); auditctl --signal state > /dev/null 2>&1; echo "signal at $t" > $d/7.txt
@@ -101,8 +114,7 @@ case $CELL in
     bash -c "echo 1000 > /proc/self/loginuid; exec setpriv --reuid 1000 --regid 1000 --clear-groups bash -c 'while :; do chmod 0600 $H/flood/*; done'" & FL=$!
     kill -STOP $P; say "auditd stopped"; sleep 100
     canary post p & CP=$!
-    sleep 20; kill -CONT $P; say "auditd continued"; wait $CP
-    kill $FL 2>/dev/null; pkill -u 1000 bash
+    sleep 20; kill -CONT $P; kill $FL 2>/dev/null; pkill -u 1000 -x bash; say "auditd continued, load stopped"; wait $CP
     auditctl -s | sed -n 's/^backlog_wait_time_actual /method backlog_wait_time_actual /p' > $O/method.txt ;;
   F2)
     auditctl -D; auditctl -l > $O/method.txt; canary post p ;;
@@ -118,8 +130,10 @@ case $CELL in
     LAST=$(serial_now); canary post p ;;
   F5)
     for i in $(seq 11); do p=$(pgrep -x laurel); kill -9 $p; echo "kill $i pid $p" >> $O/method.txt
-      for _ in $(seq 15); do cp_run $(nonce); sleep 1; q=$(pgrep -x laurel) && [[ $q != "$p" ]] && break; done
-      echo "after kill $i: laurel ${q:-none}" >> $O/method.txt; done
+      q=""; for _ in $(seq 15); do cp_run $(nonce); sleep 1; q=$(pgrep -x laurel) && [[ $q != "$p" ]] && break; q=""; done
+      if [[ -n $q ]]; then n=$(nonce); t0=$(date +%s); cp_run $n
+        echo "after kill $i: laurel $q $(seen perm_mod $n $LAST $t0)" >> $O/method.txt
+      else echo "after kill $i: laurel none" >> $O/method.txt; fi; done
     pgrep -x laurel > /dev/null && echo "method laurel alive" >> $O/method.txt || echo "method no laurel" >> $O/method.txt
     canary post p ;;
   F6)
