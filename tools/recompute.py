@@ -1153,7 +1153,7 @@ def gwb(path, _by_method):
         data = strict_json(path.read_text(), names=("runs",))
         computed = module.rescore(path.parent / data["data"], data["runs"], data.get("external", {}))
         problems = differs(data, computed)
-    except (OSError, ValueError, KeyError, AttributeError) as err:
+    except (OSError, ValueError, KeyError, AttributeError, TypeError, IndexError) as err:
         print(f"gwb: not a green-while-blind result: {err}", file=sys.stderr)
         return 2
     print(f"n {computed['n']}: " + ", ".join(f"{c} {v}" for c, v in computed["cells"].items()))
