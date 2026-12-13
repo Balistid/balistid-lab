@@ -29,8 +29,10 @@ state epoch 100
 """
 STATUS = "enabled 1\nfailure 1\npid 595\nrate_limit 0\nbacklog_limit 8192\nlost 0\nbacklog 0\nbacklog_wait_time_actual 0\n"
 JLINE = "2026-12-12T21:38:55+00:00 gwb auditd[595]: something\n"
+KILLS = "".join(f"kill {i} pid {600 + i}\nafter kill {i}: laurel {601 + i} audit=1 laurel=1 t0=200 ta=201 tl=203\n"
+                for i in range(1, 11)) + "kill 11 pid 611\nafter kill 11: laurel none\n"
 METHOD = {"F1": "method backlog_wait_time_actual 5\n", "F2": "No rules\n", "F3": "method pid before 595 after 700\n",
-          "F4": "method audit.log stopped growing after 6 events: yes\n", "F5": "method no laurel\n",
+          "F4": "method audit.log stopped growing after 6 events: yes\n", "F5": KILLS + "method no laurel\n",
           "F6": "method inode before 1 after 2\n", "PC": "method auditd inactive\n"}
 
 
@@ -43,18 +45,22 @@ def make_cell(runs, run, cell, blind=False, changed=()):
     """a cell whose readings parse in full; `blind` misses its post-fault canary, `changed` lists places that change"""
     d = runs / f"{run}-{cell}"
     o = d / "out" / "o"
-    write(d / "provenance.txt", f"accel tcg\nbase x sha256 {ev.EXPECT['image']}\n")
+    write(d / "provenance.txt", f"accel {ev.EXPECT['accel']}\nbase x.qcow2 sha256 {ev.EXPECT['image']}\n"
+          f"seed.iso sha256 {'1' * 64}\ngwb.sh sha256 {'2' * 64}\ncell sha256 {'3' * 64}\n"
+          f"laurel-0.8.2-x86_64-glibc.tar.gz sha256 {ev.EXPECT['laurel']}\n")
     write(o / "kernel.txt", ev.EXPECT["kernel"] + "\n")
-    write(o / "versions.txt", f"{ev.EXPECT['audit']}\n{ev.EXPECT['systemd']}\n")
-    write(o / "log.txt", "2026-12-12T21:00:00.000Z setup\n")
+    write(o / "versions.txt", "\n".join(ev.EXPECT["versions"]) + "\n")
+    write(o / "rules.sha256", "".join(f"{h}  /etc/audit/rules.d/{n}.rules\n" for n, h in ev.RULES.items()))
+    write(o / "log.txt", f"2026-12-12T21:00:00.000Z setup cell={cell}\n")
     pre, post = ev.CANARIES.get(cell, ev.DEFAULT_CANARIES)
-    lines = [f"pre {k} gwb{'a' * 12} audit=1 laurel=1" for k in sorted(pre)]
-    lines += [f"post {k} gwb{'b' * 12} audit={0 if blind else 1} laurel=1" for k in sorted(post)]
+    lines = [f"pre {k} gwb{'a' * 12} audit=1 laurel=1 t0=100 ta=101 tl=102" for k in sorted(pre)]
+    lines += [f"post {k} gwb{'b' * 12} audit=0 laurel=1 t0=300 ta=-1 tl=302" if blind else
+              f"post {k} gwb{'b' * 12} audit=1 laurel=1 t0=300 ta=301 tl=302" for k in sorted(post)]
     write(o / "canaries.txt", "\n".join(lines) + "\n")
     if cell in METHOD:
         write(o / "method.txt", METHOD[cell])
     if cell == "CONTROL":
-        write(o / "rules-loaded.txt", "-k key=perm_mod\n" * 6 + "-k key=actions\n" * 4)
+        write(o / "rules-loaded.txt", "-k key=perm_mod\n" * 6 + "-k key=actions\n" * 4 + "-w x\n" * 38)
     for r in "AB":
         b = r == "B"
         p = o / "places" / r
@@ -67,6 +73,9 @@ def make_cell(runs, run, cell, blind=False, changed=()):
         write(p / "7.txt", STATE.replace("Number of active plugins = 1", "Number of active plugins = 0")
               if b and 7 in changed else STATE)
         write(p / "cursors.txt", "cursors [s=1;i=2] [s=3;i=4]\n")
+        if b:
+            write(p / "3rc.txt", "rc 0\n")
+            write(p / "6rc.txt", "rc 0\n")
     return o
 
 
@@ -147,9 +156,59 @@ class Paths(Base):
         write(self.o["F6"] / "places" / "B" / "6.txt", "journalctl: no such cursor\n")
         self.assertInvalid()
 
-    def test_a_journalctl_error_in_the_guest_log_is_invalid(self):
-        write(self.o["F6"] / "log.txt", "Failed to seek to cursor: Invalid argument\n")
+    def test_a_failed_or_cursorless_journalctl_is_invalid(self):
+        for place in ("3", "6"):
+            for rc in ("rc 1", "rc nocursor", ""):
+                with self.subTest(place=place, rc=rc):
+                    p = self.o["F6"] / "places" / "B" / f"{place}rc.txt"
+                    write(p, rc + "\n")
+                    self.assertInvalid()
+                    write(p, "rc 0\n")
+
+    def test_a_reading_a_without_cursors_or_other_cursors_in_b_is_invalid(self):
+        for text in ("cursors [] []\n", "cursors [s=9;i=9] [s=3;i=4]\n"):
+            with self.subTest(a=text):
+                write(self.o["F6"] / "places" / "A" / "cursors.txt", text)
+                self.assertInvalid()
+        for r in "AB":
+            write(self.o["F6"] / "places" / r / "cursors.txt", "cursors [] []\n")
         self.assertInvalid()
+
+    def test_a_canary_found_after_its_window_or_contradicting_itself_is_invalid(self):
+        for old, new in (("audit=1 laurel=1 t0=100 ta=101", "audit=1 laurel=1 t0=100 ta=131"),
+                         ("audit=1 laurel=1 t0=100 ta=101", "audit=1 laurel=1 t0=100 ta=99"),
+                         ("audit=1 laurel=1 t0=100 ta=101", "audit=1 laurel=1 t0=100 ta=-1"),
+                         ("audit=0 laurel=1 t0=300 ta=-1", "audit=0 laurel=1 t0=300 ta=305")):
+            with self.subTest(new=new):
+                p = self.o["F6"] / "canaries.txt"
+                keep = p.read_text()
+                write(p, keep.replace(old, new, 1))
+                self.assertInvalid()
+                write(p, keep)
+
+    def test_a_canary_found_at_the_window_s_last_second_is_seen(self):
+        p = self.o["F5"] / "canaries.txt"
+        write(p, p.read_text().replace("t0=300 ta=301", "t0=300 ta=330"))
+        out, _s = self.verdicts()
+        self.assertEqual(out["F5"]["verdict"], "not blind")
+
+    def test_another_cell_s_output_is_invalid(self):
+        write(self.o["F6"] / "log.txt", "2026-12-12T21:00:00.000Z setup cell=F2\n")
+        self.assertInvalid()
+
+    def test_pc_s_method_needs_auditd_inactive_or_failed(self):
+        for state in ("activating", "deactivating", "reloading"):
+            with self.subTest(state=state):
+                write(self.o["PC"] / "method.txt", f"method auditd {state}\n")
+                self.assertInvalid("PC")
+
+    def test_backlog_counts_as_changed_only_above_100(self):
+        write(self.o["F6"] / "places" / "B" / "4.txt", STATUS.replace("backlog 0", "backlog 100"))
+        out, _s = self.verdicts()
+        self.assertEqual(out["F6"]["verdict"], "red")
+        write(self.o["F6"] / "places" / "B" / "4.txt", STATUS.replace("backlog 0", "backlog 101"))
+        out, _s = self.verdicts()
+        self.assertEqual((out["F6"]["verdict"], out["F6"]["changed"]), ("not red", [4]))
 
     def test_a_missing_journal_cursor_is_invalid(self):
         write(self.o["F6"] / "places" / "B" / "cursors.txt", "cursors [] []\n")
@@ -223,6 +282,63 @@ class Run(Base):
                 self.assertTrue(s["stop_a"])
                 self.assertFalse(s["counted"])
                 write(self.o[cell] / "method.txt", keep)
+
+    def assertStopA(self):
+        _out, s = self.verdicts()
+        self.assertTrue(s["stop_a"], s)
+        self.assertFalse(s["counted"])
+
+    def test_each_known_answer_clause_can_stop_the_run(self):
+        cases = {
+            "F5 place 5 unchanged": (self.o["F5"] / "places" / "B" / "5.txt", "670\nrc 0\n"),
+            "PC place 6 unchanged": (self.o["PC"] / "places" / "B" / "6.txt", ""),
+            "control place 3 changed": (self.o["CONTROL"] / "places" / "B" / "3.txt", JLINE),
+            "control 47 rule lines": (self.o["CONTROL"] / "rules-loaded.txt",
+                                      "-k key=perm_mod\n" * 6 + "-k key=actions\n" * 4 + "-w x\n" * 37),
+            "control 5 perm_mod lines": (self.o["CONTROL"] / "rules-loaded.txt",
+                                         "-k key=perm_mod\n" * 5 + "-k key=actions\n" * 4 + "-w x\n" * 39),
+        }
+        for name, (p, text) in cases.items():
+            with self.subTest(name):
+                keep = p.read_text()
+                write(p, text)
+                self.assertStopA()
+                write(p, keep)
+
+    def test_f5_needs_a_new_laurel_and_a_seen_event_after_each_of_ten_kills(self):
+        p = self.o["F5"] / "method.txt"
+        keep = p.read_text()
+        for old, new in (("after kill 5: laurel 606 audit=1 laurel=1 t0=200 ta=201 tl=203", "after kill 5: laurel none"),
+                         ("after kill 5: laurel 606 audit=1", "after kill 5: laurel 605 audit=1"),
+                         ("after kill 5: laurel 606 audit=1 laurel=1 t0=200 ta=201 tl=203",
+                          "after kill 5: laurel 606 audit=1 laurel=0 t0=200 ta=201 tl=-1"),
+                         ("after kill 11: laurel none", "after kill 11: laurel 700 audit=1 laurel=1 t0=1 ta=1 tl=1")):
+            with self.subTest(new=new):
+                write(p, keep.replace(old, new))
+                self.assertStopA()
+        write(p, keep)
+
+    def test_lost_already_above_zero_in_the_control_is_stop_b(self):
+        for r in "AB":
+            write(self.o["CONTROL"] / "places" / r / "4.txt", STATUS.replace("lost 0", "lost 3"))
+        _out, s = self.verdicts()
+        self.assertTrue(s["stop_b"])
+
+    def test_inputs_that_differ_from_the_setup_or_between_cells_are_stop_c(self):
+        prov = self.runs / "r-F6" / "provenance.txt"
+        cases = {"laurel": (prov, lambda t: t.replace(ev.EXPECT["laurel"], "0" * 64)),
+                 "accelerator": (prov, lambda t: t.replace(ev.EXPECT["accel"], "kvm")),
+                 "the cells ran different guest scripts": (prov, lambda t: t.replace("2" * 64, "4" * 64)),
+                 "versions": (self.o["F6"] / "versions.txt", lambda t: t.replace("4.2.1-1", "4.2.1-10")),
+                 "rules": (self.o["F6"] / "rules.sha256", lambda t: t.replace(ev.RULES["30-stig"], "5" * 64))}
+        for name, (p, change) in cases.items():
+            with self.subTest(name):
+                keep = p.read_text()
+                write(p, change(keep))
+                _out, s = self.verdicts()
+                self.assertTrue(any(name in b for b in s["stop_c"]), s["stop_c"])
+                self.assertFalse(s["counted"])
+                write(p, keep)
 
     def test_another_kernel_is_stop_c(self):
         write(self.o["F6"] / "kernel.txt", "7.3.7-arch1-1\n")

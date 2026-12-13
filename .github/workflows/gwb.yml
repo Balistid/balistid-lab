@@ -1,13 +1,13 @@
 name: gwb
 
-# green-while-blind, row 17: the third run (n = 3) on a machine other than the maintainer's, with KVM. Every cell boots
-# Arch's cloud image fresh; inputs are checked by sha256 before use. A run is counted only on the commit that adds
-# experiments/2026-12-12-green-while-blind/ci-run.txt (its first line names the run); any other run is a dry run.
+# green-while-blind, row 17: the third run (n = 3) on a machine other than the maintainer's, under QEMU TCG as the
+# prediction's Setup fixes. Every cell boots Arch's cloud image fresh; inputs are checked by sha256 before use. A run
+# is counted only on the commit that adds experiments/2026-12-12-green-while-blind/ci-run.txt (its first line names
+# the run); any other run of this workflow is a dry run.
 on:
   pull_request:
     branches: [main]
     paths:
-      - "experiments/2026-12-12-green-while-blind/harness/**"
       - "experiments/2026-12-12-green-while-blind/ci-run.txt"
       - ".github/workflows/gwb.yml"
 
@@ -17,18 +17,14 @@ permissions:
 jobs:
   cells:
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: QEMU and KVM for the runner user
+      - name: QEMU
         shell: bash
-        run: |
-          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils genisoimage mtools dosfstools
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm && sudo udevadm settle
-          test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm   # no KVM must fail, never pass as a TCG run
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils genisoimage mtools dosfstools
       - name: Inputs, checked by sha256
         shell: bash
         run: |
@@ -46,20 +42,30 @@ jobs:
         shell: bash
         env:
           GWB_LOCK: none   # a throwaway runner that runs nothing else
-          GWB_ACCEL: kvm
+          GWB_ACCEL: tcg
         run: |
           export GWB_DIR=$RUNNER_TEMP/gwb
           E=experiments/2026-12-12-green-while-blind
           RUN=cidry
           if [[ -f $E/ci-run.txt ]]; then RUN=$(head -1 "$E/ci-run.txt" | tr -dc 'a-z0-9'); fi
           echo "run $RUN"
-          python3 -I $E/harness/cells.py "$RUN" CONTROL PC F5 F1 F2 F3 F4 F6
-          python3 -I $E/harness/evaluate.py "$RUN"
-          # F1 and F4 stay out of the artifact until the result (prediction, Disclosure): only their verdicts are printed above
+          rc=0
+          python3 -I $E/harness/cells.py "$RUN" CONTROL PC F5 F1 F2 F3 F4 F6 || rc=$?
+          python3 -I $E/harness/evaluate.py "$RUN" || { e=$?; [[ $rc != 0 ]] || rc=$e; }
+          # F1 and F4: their verdicts are printed above (a count); their raw readings stay off the public artifact until
+          # the result (leader, 12 Dec), only their sha256 goes into this log
+          for c in F1 F4; do
+            if [[ -d $GWB_DIR/runs/$RUN-$c ]]; then
+              echo "$RUN-$c raw sha256 $(tar -C "$GWB_DIR/runs" --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+                --exclude='*.qcow2' --exclude='*.img' --exclude='*.iso' -cf - "$RUN-$c" | sha256sum | cut -d' ' -f1)"
+            fi
+          done
           tar -C "$GWB_DIR/runs" --exclude='*.qcow2' --exclude='*.img' --exclude='*.iso' \
             --exclude="$RUN-F1" --exclude="$RUN-F4" -czf "$RUNNER_TEMP/gwb-$RUN.tar.gz" .
+          exit "$rc"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
           name: gwb-runs
           path: ${{ runner.temp }}/gwb-*.tar.gz
+          if-no-files-found: error

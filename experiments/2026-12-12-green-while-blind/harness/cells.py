@@ -1,11 +1,12 @@
 # Existing tool: GNU parallel --memfree (https://www.gnu.org/software/parallel/): it waits for memory and can kill a running job to free it; a cell must never be killed midway, so this loop stops instead.
-"""Run cells of green-while-blind one at a time, each in its own boot (via boot.py, which also takes heavy.lock).
+"""Run cells of green-while-blind one at a time, each in its own boot (via boot.py, which takes the lock GWB_LOCK names).
 Before every boot MemAvailable must be at least 6 GiB; otherwise it stops and says so (the leader's limit, 12 Dec).
 GWB_LOCK must name the flock file for heavy runs, or be "none" where the host runs nothing else (the CI runner).
 A boot that fails stops the run; rc 200 means the lock was busy: try later.
 
   python3 -I cells.py <run name> CELL [CELL ...]      e.g. cells.py dry2 CONTROL F6
 Outputs: runs/<run>-<CELL>/out/o/ (raw readings), evaluated by evaluate.py."""
+import hashlib
 import os
 import subprocess
 import sys
@@ -15,11 +16,15 @@ from pathlib import Path
 G = Path(os.environ["GWB_DIR"])
 H = Path(__file__).resolve().parent  # this harness, as committed
 LAUREL = G / "img" / "laurel-0.8.2-x86_64-glibc.tar.gz"
+LAUREL_SHA = "c9b495acf67e9941760b24308145b513b2ee2a0a5bfe0a5bd70d5133c27c6e6c"  # prediction, Setup
 MIN_KIB = 6 * 1024 * 1024
 run, cells = sys.argv[1], sys.argv[2:]
 lock = os.environ.get("GWB_LOCK")
 if not lock:
     sys.exit("set GWB_LOCK to the heavy-run lock file, or to none on a host that runs nothing else")
+with open(LAUREL, "rb") as fh:
+    if hashlib.file_digest(fh, "sha256").hexdigest() != LAUREL_SHA:
+        sys.exit("the Laurel tarball is not the pinned one")
 env = dict(os.environ)
 if lock == "none":
     env.pop("GWB_LOCK")

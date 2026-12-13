@@ -44,7 +44,7 @@ for p in [seed / "gwb.sh", *extra]:
 subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-F", "qcow2", "-b", str(IMG), str(R / "root.qcow2")], check=True)
 out = R / "out.img"
 with open(out, "wb") as f:
-    f.truncate(64 << 20)
+    f.truncate(1 << 30)   # sparse; F1 writes more than 64 MiB of logs (runs 1 and 2 were cut there)
 ACCEL = {"tcg": "tcg,thread=multi", "kvm": "kvm"}[os.environ.get("GWB_ACCEL", "tcg")]  # the CI run uses KVM
 (R / "provenance.txt").write_text(f"accel {ACCEL}\nbase {IMG.name} sha256 {IMG_SHA}\nseed.iso sha256 {sha(R / 'seed.iso')}\n"
                                   + "".join(f"{p.name} sha256 {sha(p)}\n" for p in [seed / "gwb.sh", *extra]))
@@ -65,7 +65,10 @@ dest = R / "out"
 try:
     with tarfile.open(out) as t:
         t.extractall(dest, filter="data")
-    print("extracted:", sorted(p.name for p in dest.rglob("*") if p.is_file()))
+    files = sorted(p.name for p in dest.rglob("*") if p.is_file())
+    print("extracted:", files)
+    if not files:   # a zeroed disk opens as an empty archive without an error: no tar stream came out
+        raise ValueError("the output disk holds no archive")
 except Exception as e:
     print("no output:", e)
     print("\n".join((R / "serial.log").read_text(errors="replace").splitlines()[-30:]))
