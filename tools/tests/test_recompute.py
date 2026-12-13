@@ -991,6 +991,17 @@ class GwbResult(unittest.TestCase):
         self.assertEqual(self.check({k: v for k, v in base.items() if k != "data"}), 2)
         self.assertEqual(self.check({**base, "runs": "r1"}), 2)
 
+    def test_a_harness_that_raises_typeerror_is_not_its_format(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exp = Path(tmp) / "exp"
+            (exp / "results").mkdir(parents=True)
+            (exp / "harness").mkdir()
+            (exp / "harness" / "table.py").write_text("def rescore(data_dir, runs, external):\n    return external['c'][0]['verdict']\n")
+            f = exp / "results" / "x-gwb.json"
+            f.write_text(json.dumps({"data": "d", "runs": ["c"], "external": {"c": ["F1"]}}))
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(recompute.main(["recompute", str(f)]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

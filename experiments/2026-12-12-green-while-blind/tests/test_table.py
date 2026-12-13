@@ -60,6 +60,20 @@ class Table(unittest.TestCase):
         with self.assertRaises(ValueError):
             table.rescore(self.d, ["a"], {"a": {"F6": {"verdict": "red"}}})
 
+    def test_an_invalid_cell_keeps_its_run_out(self):
+        (self.d / "c-F3" / "out" / "o" / "places" / "A" / "cursors.txt").write_text("")
+        r = table.rescore(self.d, ["a", "b", "c"])
+        self.assertEqual((r["n"], r["counted_runs"]), (2, ["a", "b"]))
+        self.assertEqual(r["per_run"]["c"]["summary"]["cells_invalid"], ["F3"])
+
+    def test_external_needs_a_verdict_and_a_named_run(self):
+        shutil.rmtree(self.d / "c-F1")
+        for bad in ("not red", {"verdict": "typo"}, {}):
+            with self.assertRaises(ValueError):
+                table.rescore(self.d, ["a", "b", "c"], {"c": {"F1": bad}})
+        with self.assertRaises(ValueError):
+            table.rescore(self.d, ["a", "b"], {"c": {"F1": {"verdict": "not red"}}})
+
     def test_a_run_that_does_not_count_stays_out(self):
         shutil.rmtree(self.d / "c-F2")
         r = table.rescore(self.d, ["a", "b", "c"])

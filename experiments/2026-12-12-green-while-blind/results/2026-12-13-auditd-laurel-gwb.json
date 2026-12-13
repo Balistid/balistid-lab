@@ -139,7 +139,9 @@
     "stop_a": false,
     "stop_b": false,
     "stop_c": [],
-    "counted": true
+    "counted": true,
+    "cells_invalid": [],
+    "external_cells": []
    }
   },
   "run4": {
@@ -208,7 +210,9 @@
     "stop_a": false,
     "stop_b": false,
     "stop_c": [],
-    "counted": true
+    "counted": true,
+    "cells_invalid": [],
+    "external_cells": []
    }
   },
   "ci1": {
@@ -272,7 +276,12 @@
     "stop_a": false,
     "stop_b": false,
     "stop_c": [],
-    "counted": true
+    "counted": true,
+    "cells_invalid": [],
+    "external_cells": [
+     "F1",
+     "F4"
+    ]
    }
   }
  },
