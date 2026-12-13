@@ -1,0 +1,5 @@
+id: ‘1000’: no such user
+2026-12-13T14:54:38.689Z setup cell=F5
+Created symlink '/etc/systemd/system/multi-user.target.wants/auditd.service' → '/usr/lib/systemd/system/auditd.service'.
+2026-12-13T14:54:50.353Z fault F5, last serial 403
+2026-12-13T14:56:42.227Z done

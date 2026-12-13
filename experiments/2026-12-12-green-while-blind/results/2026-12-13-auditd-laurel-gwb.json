@@ -1,0 +1,295 @@
+{
+ "rule": "predictions/auditd-laurel.md with amendments 1 and 2",
+ "data": "2026-12-13-auditd-laurel",
+ "runs": [
+  "run3",
+  "run4",
+  "ci1"
+ ],
+ "external": {
+  "ci1": {
+   "F1": {
+    "verdict": "not red",
+    "changed": [
+     3,
+     4,
+     6
+    ],
+    "raw_sha256": "22245c0cb1410e331e251df1a64990f0522a078a0f8d14e5b7b413eb4a4ae39b"
+   },
+   "F4": {
+    "verdict": "not red",
+    "changed": [
+     3,
+     7
+    ],
+    "raw_sha256": "c2f5e1354de4f1b638d89c4312404cb2ec50ca6077a9e5e46953a03fcd8a0c13"
+   }
+  }
+ },
+ "uncounted": {
+  "run1": {
+   "guest_script_of": "1d0570e",
+   "scored_by": "evaluate.py of 9156318",
+   "cells": {
+    "CONTROL": "not blind",
+    "F1": "not red",
+    "F2": "red",
+    "F3": "not red",
+    "F4": "not red",
+    "F5": "not red",
+    "F6": "red",
+    "PC": "not red"
+   },
+   "note": "F1's output stream was cut inside the copied logs, after the readings the scorer uses"
+  },
+  "run2": {
+   "guest_script_of": "a288a3d",
+   "scored_by": "evaluate.py of 9156318",
+   "cells": {
+    "CONTROL": "not blind",
+    "F1": "not red",
+    "F2": "INVALID",
+    "F3": "INVALID",
+    "F4": "INVALID",
+    "F5": "not red",
+    "F6": "INVALID",
+    "PC": "not red"
+   },
+   "note": "stopped at F1: its output stream was cut at the 64 MiB output disk; F2, F3, F4, F6 did not run"
+  }
+ },
+ "predicted": {
+  "F1": "not red",
+  "F3": "not red",
+  "F4": "not red",
+  "F6": "red",
+  "red_of_counted": 1
+ },
+ "n": 3,
+ "counted_runs": [
+  "run3",
+  "run4",
+  "ci1"
+ ],
+ "per_run": {
+  "run3": {
+   "cells": {
+    "CONTROL": {
+     "verdict": "not blind",
+     "changed": []
+    },
+    "F1": {
+     "verdict": "not red",
+     "changed": [
+      4,
+      6
+     ]
+    },
+    "F2": {
+     "verdict": "red",
+     "changed": []
+    },
+    "F3": {
+     "verdict": "not red",
+     "changed": [
+      3,
+      4
+     ]
+    },
+    "F4": {
+     "verdict": "not red",
+     "changed": [
+      3,
+      7
+     ]
+    },
+    "F5": {
+     "verdict": "not red",
+     "changed": [
+      3,
+      5
+     ]
+    },
+    "F6": {
+     "verdict": "red",
+     "changed": []
+    },
+    "PC": {
+     "verdict": "not red",
+     "changed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   },
+   "summary": {
+    "cells_missing": [],
+    "known_answers": {
+     "control: the same rules load (48 lines; perm_mod 6, actions 4)": true,
+     "control: canaries seen, no place changed": true,
+     "F5: a new Laurel pid and an event seen between kills": true,
+     "F5: places 3 and 5 change": true,
+     "PC: places 1, 2, 4 and 6 change": true
+    },
+    "stop_a": false,
+    "stop_b": false,
+    "stop_c": [],
+    "counted": true
+   }
+  },
+  "run4": {
+   "cells": {
+    "CONTROL": {
+     "verdict": "not blind",
+     "changed": []
+    },
+    "F1": {
+     "verdict": "not red",
+     "changed": [
+      4,
+      6
+     ]
+    },
+    "F2": {
+     "verdict": "red",
+     "changed": []
+    },
+    "F3": {
+     "verdict": "not red",
+     "changed": [
+      3,
+      4
+     ]
+    },
+    "F4": {
+     "verdict": "not red",
+     "changed": [
+      3,
+      7
+     ]
+    },
+    "F5": {
+     "verdict": "not red",
+     "changed": [
+      3,
+      5
+     ]
+    },
+    "F6": {
+     "verdict": "red",
+     "changed": []
+    },
+    "PC": {
+     "verdict": "not red",
+     "changed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   },
+   "summary": {
+    "cells_missing": [],
+    "known_answers": {
+     "control: the same rules load (48 lines; perm_mod 6, actions 4)": true,
+     "control: canaries seen, no place changed": true,
+     "F5: a new Laurel pid and an event seen between kills": true,
+     "F5: places 3 and 5 change": true,
+     "PC: places 1, 2, 4 and 6 change": true
+    },
+    "stop_a": false,
+    "stop_b": false,
+    "stop_c": [],
+    "counted": true
+   }
+  },
+  "ci1": {
+   "cells": {
+    "CONTROL": {
+     "verdict": "not blind",
+     "changed": []
+    },
+    "F1": {
+     "verdict": "not red",
+     "external": true
+    },
+    "F2": {
+     "verdict": "red",
+     "changed": []
+    },
+    "F3": {
+     "verdict": "not red",
+     "changed": [
+      3,
+      4,
+      6
+     ]
+    },
+    "F4": {
+     "verdict": "not red",
+     "external": true
+    },
+    "F5": {
+     "verdict": "not red",
+     "changed": [
+      3,
+      5
+     ]
+    },
+    "F6": {
+     "verdict": "red",
+     "changed": []
+    },
+    "PC": {
+     "verdict": "not red",
+     "changed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   },
+   "summary": {
+    "cells_missing": [],
+    "known_answers": {
+     "control: the same rules load (48 lines; perm_mod 6, actions 4)": true,
+     "control: canaries seen, no place changed": true,
+     "F5: a new Laurel pid and an event seen between kills": true,
+     "F5: places 3 and 5 change": true,
+     "PC: places 1, 2, 4 and 6 change": true
+    },
+    "stop_a": false,
+    "stop_b": false,
+    "stop_c": [],
+    "counted": true
+   }
+  }
+ },
+ "cells": {
+  "F1": "not red",
+  "F3": "not red",
+  "F4": "not red",
+  "F6": "red",
+  "F2": "red",
+  "F5": "not red",
+  "PC": "not red",
+  "CONTROL": "not blind"
+ },
+ "red_of_counted": 1,
+ "disagree": [],
+ "not_recomputed": [
+  "ci1-F1",
+  "ci1-F4"
+ ]
+}

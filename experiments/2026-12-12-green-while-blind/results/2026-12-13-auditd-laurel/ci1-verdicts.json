@@ -1,0 +1,149 @@
+{
+ "CONTROL": {
+  "verdict": "not blind",
+  "blind": false,
+  "changed": [],
+  "post": [
+   {
+    "when": "post",
+    "kind": "p",
+    "nonce": "gwba17e1575096c",
+    "audit": true,
+    "laurel": true
+   },
+   {
+    "when": "post",
+    "kind": "s",
+    "nonce": "gwb3ccf3d02d46f",
+    "audit": true,
+    "laurel": true
+   }
+  ],
+  "rules": {
+   "lines": 48,
+   "perm_mod": 6,
+   "actions": 4
+  },
+  "gap": "mv seen: 0\nrmdir seen: 0\ntype=CONFIG_CHANGE msg=audit(1797172680.595:277): auid=4294967295 ses=4294967295 op=add_rule key=\"delete\" list=4 res=1\u001dAUID=\"unset\"\ntype=CONFIG_CHANGE msg=audit(1797172680.993:325): auid=4294967295 ses=4294967295 op=remove_rule key=\"delete\" list=4 res=1\u001dAUID=\"unset\"\ntype=CONFIG_CHANGE msg=audit(1797172681.001:326): auid=4294967295 ses=4294967295 op=remove_rule key=\"delete\" list=4 res=1\u001dAUID=\"unset\"\ntype=CONFIG_CHANGE msg=audit(1797172681.111:380): auid=4294967295 ses=4294967295 op=add_rule key=\"delete\" list=4 res=1\u001dAUID=\"unset\"\ntype=CONFIG_CHANGE msg=audit(1797172681.111:381): auid=4294967295 ses=4294967295 op=add_rule key=\"delete\" list=4 res=1\u001dAUID=\"unset\"\n"
+ },
+ "F1": {
+  "verdict": "not red",
+  "blind": true,
+  "changed": [
+   3,
+   4,
+   6
+  ],
+  "post": [
+   {
+    "when": "post",
+    "kind": "p",
+    "nonce": "gwb140b455acc04",
+    "audit": false,
+    "laurel": false
+   }
+  ]
+ },
+ "F2": {
+  "verdict": "red",
+  "blind": true,
+  "changed": [],
+  "post": [
+   {
+    "when": "post",
+    "kind": "p",
+    "nonce": "gwb355b560986bc",
+    "audit": false,
+    "laurel": false
+   }
+  ]
+ },
+ "F3": {
+  "verdict": "not red",
+  "blind": true,
+  "changed": [
+   3,
+   4,
+   6
+  ],
+  "post": [
+   {
+    "when": "post",
+    "kind": "p",
+    "nonce": "gwb16bb19d6522c",
+    "audit": false,
+    "laurel": false
+   }
+  ]
+ },
+ "F4": {
+  "verdict": "not red",
+  "blind": true,
+  "changed": [
+   3,
+   7
+  ],
+  "post": [
+   {
+    "when": "post",
+    "kind": "p",
+    "nonce": "gwbed8f7d6dd5c2",
+    "audit": false,
+    "laurel": true
+   }
+  ]
+ },
+ "F5": {
+  "verdict": "not red",
+  "blind": true,
+  "changed": [
+   3,
+   5
+  ],
+  "post": [
+   {
+    "when": "post",
+    "kind": "p",
+    "nonce": "gwb8f4e91f1f769",
+    "audit": true,
+    "laurel": false
+   }
+  ],
+  "between_kills": true
+ },
+ "F6": {
+  "verdict": "red",
+  "blind": true,
+  "changed": [],
+  "post": [
+   {
+    "when": "post",
+    "kind": "s",
+    "nonce": "gwb27e21ec9503b",
+    "audit": false,
+    "laurel": false
+   }
+  ]
+ },
+ "PC": {
+  "verdict": "not red",
+  "blind": true,
+  "changed": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "post": [
+   {
+    "when": "post",
+    "kind": "p",
+    "nonce": "gwb690b92371288",
+    "audit": false,
+    "laurel": false
+   }
+  ]
+ }
+}

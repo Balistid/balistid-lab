@@ -1,0 +1,72 @@
+2026-12-13T12:17:37+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel terminated unexpectedly
+2026-12-13T12:17:37+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel was restarted (1x)
+2026-12-13T12:17:37+00:00 gwb laurel[742]: Started /usr/local/sbin/laurel running version 0.8.2 (generic)
+2026-12-13T12:17:37+00:00 gwb laurel[742]: Running with EUID 969 using config (user=_laurel directory=/var/log/laurel statusreport-period=0 file=audit.log users=n/a size=5000000 generations=10)
+2026-12-13T12:17:37+00:00 gwb laurel[742]: Dropping filtered audit records
+2026-12-13T12:17:37+00:00 gwb laurel[742]: Can't open /var/log/laurel/state: No such file or directory (os error 2)
+2026-12-13T12:17:37+00:00 gwb laurel[742]: Starting with blank state...
+2026-12-13T12:17:39+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel terminated unexpectedly
+2026-12-13T12:17:39+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel was restarted (2x)
+2026-12-13T12:17:39+00:00 gwb laurel[770]: Started /usr/local/sbin/laurel running version 0.8.2 (generic)
+2026-12-13T12:17:39+00:00 gwb laurel[770]: Running with EUID 969 using config (user=_laurel directory=/var/log/laurel statusreport-period=0 file=audit.log users=n/a size=5000000 generations=10)
+2026-12-13T12:17:39+00:00 gwb laurel[770]: Dropping filtered audit records
+2026-12-13T12:17:39+00:00 gwb laurel[770]: Can't open /var/log/laurel/state: No such file or directory (os error 2)
+2026-12-13T12:17:39+00:00 gwb laurel[770]: Starting with blank state...
+2026-12-13T12:17:40+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel terminated unexpectedly
+2026-12-13T12:17:40+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel was restarted (3x)
+2026-12-13T12:17:40+00:00 gwb laurel[798]: Started /usr/local/sbin/laurel running version 0.8.2 (generic)
+2026-12-13T12:17:40+00:00 gwb laurel[798]: Running with EUID 969 using config (user=_laurel directory=/var/log/laurel statusreport-period=0 file=audit.log users=n/a size=5000000 generations=10)
+2026-12-13T12:17:40+00:00 gwb laurel[798]: Dropping filtered audit records
+2026-12-13T12:17:40+00:00 gwb laurel[798]: Can't open /var/log/laurel/state: No such file or directory (os error 2)
+2026-12-13T12:17:40+00:00 gwb laurel[798]: Starting with blank state...
+2026-12-13T12:17:42+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel terminated unexpectedly
+2026-12-13T12:17:42+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel was restarted (4x)
+2026-12-13T12:17:42+00:00 gwb laurel[826]: Started /usr/local/sbin/laurel running version 0.8.2 (generic)
+2026-12-13T12:17:42+00:00 gwb laurel[826]: Running with EUID 969 using config (user=_laurel directory=/var/log/laurel statusreport-period=0 file=audit.log users=n/a size=5000000 generations=10)
+2026-12-13T12:17:42+00:00 gwb laurel[826]: Dropping filtered audit records
+2026-12-13T12:17:42+00:00 gwb laurel[826]: Can't open /var/log/laurel/state: No such file or directory (os error 2)
+2026-12-13T12:17:42+00:00 gwb laurel[826]: Starting with blank state...
+2026-12-13T12:17:44+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel terminated unexpectedly
+2026-12-13T12:17:44+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel was restarted (5x)
+2026-12-13T12:17:44+00:00 gwb laurel[854]: Started /usr/local/sbin/laurel running version 0.8.2 (generic)
+2026-12-13T12:17:44+00:00 gwb laurel[854]: Running with EUID 969 using config (user=_laurel directory=/var/log/laurel statusreport-period=0 file=audit.log users=n/a size=5000000 generations=10)
+2026-12-13T12:17:44+00:00 gwb laurel[854]: Dropping filtered audit records
+2026-12-13T12:17:44+00:00 gwb laurel[854]: Can't open /var/log/laurel/state: No such file or directory (os error 2)
+2026-12-13T12:17:44+00:00 gwb laurel[854]: Starting with blank state...
+2026-12-13T12:17:45+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel terminated unexpectedly
+2026-12-13T12:17:45+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel was restarted (6x)
+2026-12-13T12:17:45+00:00 gwb laurel[882]: Started /usr/local/sbin/laurel running version 0.8.2 (generic)
+2026-12-13T12:17:45+00:00 gwb laurel[882]: Running with EUID 969 using config (user=_laurel directory=/var/log/laurel statusreport-period=0 file=audit.log users=n/a size=5000000 generations=10)
+2026-12-13T12:17:45+00:00 gwb laurel[882]: Dropping filtered audit records
+2026-12-13T12:17:45+00:00 gwb laurel[882]: Can't open /var/log/laurel/state: No such file or directory (os error 2)
+2026-12-13T12:17:45+00:00 gwb laurel[882]: Starting with blank state...
+2026-12-13T12:17:47+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel terminated unexpectedly
+2026-12-13T12:17:47+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel was restarted (7x)
+2026-12-13T12:17:47+00:00 gwb laurel[910]: Started /usr/local/sbin/laurel running version 0.8.2 (generic)
+2026-12-13T12:17:47+00:00 gwb laurel[910]: Running with EUID 969 using config (user=_laurel directory=/var/log/laurel statusreport-period=0 file=audit.log users=n/a size=5000000 generations=10)
+2026-12-13T12:17:47+00:00 gwb laurel[910]: Dropping filtered audit records
+2026-12-13T12:17:47+00:00 gwb laurel[910]: Can't open /var/log/laurel/state: No such file or directory (os error 2)
+2026-12-13T12:17:47+00:00 gwb laurel[910]: Starting with blank state...
+2026-12-13T12:17:49+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel terminated unexpectedly
+2026-12-13T12:17:49+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel was restarted (8x)
+2026-12-13T12:17:49+00:00 gwb laurel[938]: Started /usr/local/sbin/laurel running version 0.8.2 (generic)
+2026-12-13T12:17:49+00:00 gwb laurel[938]: Running with EUID 969 using config (user=_laurel directory=/var/log/laurel statusreport-period=0 file=audit.log users=n/a size=5000000 generations=10)
+2026-12-13T12:17:49+00:00 gwb laurel[938]: Dropping filtered audit records
+2026-12-13T12:17:49+00:00 gwb laurel[938]: Can't open /var/log/laurel/state: No such file or directory (os error 2)
+2026-12-13T12:17:49+00:00 gwb laurel[938]: Starting with blank state...
+2026-12-13T12:17:50+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel terminated unexpectedly
+2026-12-13T12:17:50+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel was restarted (9x)
+2026-12-13T12:17:50+00:00 gwb laurel[966]: Started /usr/local/sbin/laurel running version 0.8.2 (generic)
+2026-12-13T12:17:50+00:00 gwb laurel[966]: Running with EUID 969 using config (user=_laurel directory=/var/log/laurel statusreport-period=0 file=audit.log users=n/a size=5000000 generations=10)
+2026-12-13T12:17:50+00:00 gwb laurel[966]: Dropping filtered audit records
+2026-12-13T12:17:50+00:00 gwb laurel[966]: Can't open /var/log/laurel/state: No such file or directory (os error 2)
+2026-12-13T12:17:50+00:00 gwb laurel[966]: Starting with blank state...
+2026-12-13T12:17:52+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel terminated unexpectedly
+2026-12-13T12:17:52+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel was restarted (10x)
+2026-12-13T12:17:52+00:00 gwb laurel[994]: Started /usr/local/sbin/laurel running version 0.8.2 (generic)
+2026-12-13T12:17:52+00:00 gwb laurel[994]: Running with EUID 969 using config (user=_laurel directory=/var/log/laurel statusreport-period=0 file=audit.log users=n/a size=5000000 generations=10)
+2026-12-13T12:17:52+00:00 gwb laurel[994]: Dropping filtered audit records
+2026-12-13T12:17:52+00:00 gwb laurel[994]: Can't open /var/log/laurel/state: No such file or directory (os error 2)
+2026-12-13T12:17:52+00:00 gwb laurel[994]: Starting with blank state...
+2026-12-13T12:17:54+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel terminated unexpectedly
+2026-12-13T12:17:54+00:00 gwb auditd[595]: plugin /usr/local/sbin/laurel has exceeded max_restarts

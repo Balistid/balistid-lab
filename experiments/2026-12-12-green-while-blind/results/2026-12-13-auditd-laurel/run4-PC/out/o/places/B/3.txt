@@ -1,0 +1,6 @@
+2026-12-13T13:17:33+00:00 gwb auditd[597]: Terminating plugins
+2026-12-13T13:17:33+00:00 gwb laurel[675]: Writing state (#inflight=0, #done=3 #proc=150, #pid=150)
+2026-12-13T13:17:33+00:00 gwb laurel[675]: Rotating /var/log/laurel/state
+2026-12-13T13:17:33+00:00 gwb auditd[597]: Dispatcher plugins cleaned up
+2026-12-13T13:17:33+00:00 gwb auditd[597]: The audit daemon is exiting.
+2026-12-13T13:17:33+00:00 gwb systemd[1]: auditd.service: Deactivated successfully.

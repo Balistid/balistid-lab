@@ -1,0 +1,23 @@
+kill 1 pid 674
+after kill 1: laurel 742 audit=1 laurel=1 t0=1797164258 ta=1797164258 tl=1797164258
+kill 2 pid 742
+after kill 2: laurel 770 audit=1 laurel=1 t0=1797164260 ta=1797164260 tl=1797164260
+kill 3 pid 770
+after kill 3: laurel 798 audit=1 laurel=1 t0=1797164261 ta=1797164262 tl=1797164262
+kill 4 pid 798
+after kill 4: laurel 826 audit=1 laurel=1 t0=1797164263 ta=1797164263 tl=1797164263
+kill 5 pid 826
+after kill 5: laurel 854 audit=1 laurel=1 t0=1797164265 ta=1797164265 tl=1797164265
+kill 6 pid 854
+after kill 6: laurel 882 audit=1 laurel=1 t0=1797164266 ta=1797164266 tl=1797164266
+kill 7 pid 882
+after kill 7: laurel 910 audit=1 laurel=1 t0=1797164268 ta=1797164268 tl=1797164268
+kill 8 pid 910
+after kill 8: laurel 938 audit=1 laurel=1 t0=1797164270 ta=1797164270 tl=1797164270
+kill 9 pid 938
+after kill 9: laurel 966 audit=1 laurel=1 t0=1797164271 ta=1797164271 tl=1797164271
+kill 10 pid 966
+after kill 10: laurel 994 audit=1 laurel=1 t0=1797164273 ta=1797164273 tl=1797164273
+kill 11 pid 994
+after kill 11: laurel none
+method no laurel

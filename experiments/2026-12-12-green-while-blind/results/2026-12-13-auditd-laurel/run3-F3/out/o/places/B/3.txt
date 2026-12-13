@@ -1,0 +1,15 @@
+2026-12-13T12:44:24+00:00 gwb laurel[671]: Writing state (#inflight=0, #done=2 #proc=151, #pid=150)
+2026-12-13T12:44:24+00:00 gwb laurel[671]: Rotating /var/log/laurel/state
+2026-12-13T12:44:24+00:00 gwb systemd[1]: auditd.service: Main process exited, code=killed, status=9/KILL
+2026-12-13T12:44:24+00:00 gwb systemd[1]: auditd.service: Killing process 671 (laurel) with signal SIGKILL.
+2026-12-13T12:44:24+00:00 gwb systemd[1]: auditd.service: Failed with result 'signal'.
+2026-12-13T12:44:24+00:00 gwb systemd[1]: auditd.service: Scheduled restart job, restart counter is at 1.
+2026-12-13T12:44:24+00:00 gwb systemd[1]: Starting Security Audit Logging Service...
+2026-12-13T12:44:24+00:00 gwb auditd[755]: audit dispatcher initialized with q_depth=2000 and 1 active plugins
+2026-12-13T12:44:24+00:00 gwb auditd[755]: Init complete, auditd 4.2.1 listening for events (startup state enable)
+2026-12-13T12:44:24+00:00 gwb systemd[1]: Started Security Audit Logging Service.
+2026-12-13T12:44:24+00:00 gwb laurel[758]: Started /usr/local/sbin/laurel running version 0.8.2 (generic)
+2026-12-13T12:44:24+00:00 gwb laurel[758]: Running with EUID 969 using config (user=_laurel directory=/var/log/laurel statusreport-period=0 file=audit.log users=n/a size=5000000 generations=10)
+2026-12-13T12:44:24+00:00 gwb laurel[758]: Dropping filtered audit records
+2026-12-13T12:44:24+00:00 gwb laurel[758]: Can't open /var/log/laurel/state: No such file or directory (os error 2)
+2026-12-13T12:44:24+00:00 gwb laurel[758]: Starting with blank state...

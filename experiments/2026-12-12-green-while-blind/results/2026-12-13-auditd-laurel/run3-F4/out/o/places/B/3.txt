@@ -1,0 +1,2 @@
+2026-12-13T12:52:31+00:00 gwb auditd[595]: Audit daemon is low on disk space for logging. If the admin space left threshold is reached, audit will suspend. If the disk becomes full, audit will suspend.
+2026-12-13T12:52:31+00:00 gwb auditd[595]: Audit daemon is suspending logging due to low disk space.

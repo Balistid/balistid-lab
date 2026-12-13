@@ -960,5 +960,37 @@ class PursuitResult(unittest.TestCase):
         self.assertEqual(self.check({"runs": self.RUNS}), 2)
 
 
+class GwbResult(unittest.TestCase):
+    """a *-gwb.json is re-scored by its experiment's harness/table.py from the runs it names"""
+    COMPUTED = {"n": 2, "counted_runs": ["r1", "r2"], "per_run": {}, "cells": {"F6": "red"}, "red_of_counted": 1,
+                "disagree": [], "not_recomputed": []}
+
+    def check(self, data, harness=True):
+        with tempfile.TemporaryDirectory() as tmp:
+            exp = Path(tmp) / "exp"
+            (exp / "results").mkdir(parents=True)
+            if harness:
+                (exp / "harness").mkdir()
+                (exp / "harness" / "table.py").write_text(
+                    "def rescore(data_dir, runs, external):\n"
+                    f"    assert runs == ['r1', 'r2'] and data_dir.name == 'd'\n    return {self.COMPUTED!r}\n")
+            f = exp / "results" / "x-gwb.json"
+            f.write_text(json.dumps(data))
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                return recompute.main(["recompute", str(f)])
+
+    def test_a_matching_file_passes_and_any_difference_fails(self):
+        base = {"data": "d", "runs": ["r1", "r2"], **self.COMPUTED}
+        self.assertEqual(self.check(base), 0)
+        self.assertEqual(self.check({**base, "red_of_counted": 0}), 1)
+        self.assertEqual(self.check({**base, "cells": {"F6": "not red"}}), 1)
+
+    def test_a_missing_harness_or_key_is_not_its_format(self):
+        base = {"data": "d", "runs": ["r1", "r2"], **self.COMPUTED}
+        self.assertEqual(self.check(base, harness=False), 2)
+        self.assertEqual(self.check({k: v for k, v in base.items() if k != "data"}), 2)
+        self.assertEqual(self.check({**base, "runs": "r1"}), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

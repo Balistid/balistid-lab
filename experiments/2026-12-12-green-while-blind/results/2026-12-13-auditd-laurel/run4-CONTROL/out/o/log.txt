@@ -1,0 +1,5 @@
+id: ‘1000’: no such user
+2026-12-13T13:09:14.780Z setup cell=CONTROL
+Created symlink '/etc/systemd/system/multi-user.target.wants/auditd.service' → '/usr/lib/systemd/system/auditd.service'.
+2026-12-13T13:09:22.050Z fault CONTROL, last serial 307
+2026-12-13T13:10:58.596Z done

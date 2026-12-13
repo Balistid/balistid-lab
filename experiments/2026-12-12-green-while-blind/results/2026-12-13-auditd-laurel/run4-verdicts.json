@@ -1,0 +1,147 @@
+{
+ "CONTROL": {
+  "verdict": "not blind",
+  "blind": false,
+  "changed": [],
+  "post": [
+   {
+    "when": "post",
+    "kind": "p",
+    "nonce": "gwb9194bb4f5775",
+    "audit": true,
+    "laurel": true
+   },
+   {
+    "when": "post",
+    "kind": "s",
+    "nonce": "gwb721282a8e083",
+    "audit": true,
+    "laurel": true
+   }
+  ],
+  "rules": {
+   "lines": 48,
+   "perm_mod": 6,
+   "actions": 4
+  },
+  "gap": "mv seen: 0\nrmdir seen: 0\ntype=CONFIG_CHANGE msg=audit(1797167359.179:282): auid=4294967295 ses=4294967295 op=add_rule key=\"delete\" list=4 res=1\u001dAUID=\"unset\"\ntype=CONFIG_CHANGE msg=audit(1797167359.179:283): auid=4294967295 ses=4294967295 op=add_rule key=\"delete\" list=4 res=1\u001dAUID=\"unset\"\n"
+ },
+ "F1": {
+  "verdict": "not red",
+  "blind": true,
+  "changed": [
+   4,
+   6
+  ],
+  "post": [
+   {
+    "when": "post",
+    "kind": "p",
+    "nonce": "gwb570ce865708f",
+    "audit": false,
+    "laurel": false
+   }
+  ]
+ },
+ "F2": {
+  "verdict": "red",
+  "blind": true,
+  "changed": [],
+  "post": [
+   {
+    "when": "post",
+    "kind": "p",
+    "nonce": "gwb9c50f358eb33",
+    "audit": false,
+    "laurel": false
+   }
+  ]
+ },
+ "F3": {
+  "verdict": "not red",
+  "blind": true,
+  "changed": [
+   3,
+   4
+  ],
+  "post": [
+   {
+    "when": "post",
+    "kind": "p",
+    "nonce": "gwb9e146c8c9f1e",
+    "audit": false,
+    "laurel": false
+   }
+  ]
+ },
+ "F4": {
+  "verdict": "not red",
+  "blind": true,
+  "changed": [
+   3,
+   7
+  ],
+  "post": [
+   {
+    "when": "post",
+    "kind": "p",
+    "nonce": "gwbadcaeb11f9ba",
+    "audit": false,
+    "laurel": true
+   }
+  ]
+ },
+ "F5": {
+  "verdict": "not red",
+  "blind": true,
+  "changed": [
+   3,
+   5
+  ],
+  "post": [
+   {
+    "when": "post",
+    "kind": "p",
+    "nonce": "gwb15060da87a8d",
+    "audit": true,
+    "laurel": false
+   }
+  ],
+  "between_kills": true
+ },
+ "F6": {
+  "verdict": "red",
+  "blind": true,
+  "changed": [],
+  "post": [
+   {
+    "when": "post",
+    "kind": "s",
+    "nonce": "gwbebac0a1e9c34",
+    "audit": false,
+    "laurel": false
+   }
+  ]
+ },
+ "PC": {
+  "verdict": "not red",
+  "blind": true,
+  "changed": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "post": [
+   {
+    "when": "post",
+    "kind": "p",
+    "nonce": "gwbbfc88a287084",
+    "audit": false,
+    "laurel": false
+   }
+  ]
+ }
+}
