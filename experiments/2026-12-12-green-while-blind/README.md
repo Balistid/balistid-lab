@@ -1,6 +1,35 @@
 # green-while-blind: do sensors report that they stopped seeing?
 
-Status: **registered, not run.** Row 17 of [RESEARCH.md](../../RESEARCH.md).
+Status: row 17 (auditd and Laurel) **done, as predicted**; row 18 (Falco) registered, not run.
+Rows 17 and 18 of [RESEARCH.md](../../RESEARCH.md).
+
+## Result, row 17
+n = 3 counted runs: `run3` and `run4` on the maintainer's machine, `ci1` on a GitHub runner (workflow run
+49119530536); QEMU TCG, image `v20261201.633489`, linux 7.3.6-arch1-2, audit 4.2.1, Laurel 0.8.2, harness `a2b77da`.
+A place is one of the seven where auditd and Laurel report their own health (the prediction lists them).
+
+| Cell | Fault (by root) | run3 | run4 | ci1 | Places that changed |
+|---|---|---|---|---|---|
+| F1 | auditd stopped 120 s under load: records lost | not red | not red | not red | 4 (`lost` 0 → 157, 162), 6 (kernel); ci1 also 3 |
+| F3 | auditd killed, systemd restarts it | not red | not red | not red | 3, 4; ci1 also 6 |
+| F4 | disk full, auditd stops writing | not red | not red | not red | 3 (journal), 7 (state report) |
+| **F6** | `/etc/sudoers.d` replaced (`mv`, `mkdir`), as a restore would | **red** | **red** | **red** | none |
+| F2 (apart) | `auditctl -D` | red | red | red | none |
+| F5 (control) | Laurel killed 11 times, auditd gives it up | not red | not red | not red | 3, 5 |
+| PC (control) | auditd stopped | not red | not red | not red | 1–6 |
+
+Predicted 1 red of 4 counted (F6); found 1 red of 4, the same in every run. In F6 the `-F dir=` rule of the STIG set
+keeps watching the old directory's inode: a file made in the new `/etc/sudoers.d` leaves no record in auditd or
+Laurel, and nothing in the seven places changes. Also seen in every run: after auditd gave Laurel up, its state report
+still said `Number of active plugins = 1` (amendment 1); `mv` and `rmdir` of a user's own files left no record under
+the STIG `delete` key.
+
+Not counted (amendment 2): run1 and run2 ran on a harness the critic had not passed; run1 agrees with the prediction in
+every counted cell, run2 stopped at F1 (its output was cut at the 64 MiB output disk). Both are in the result file.
+
+Limits: one image, one kernel, emulated; what this setup did, not why. ci1's F1 and F4 raw readings are not kept
+(amendment 2, point 7): their verdicts come from the workflow log, with their sha256. Recompute:
+`python3 tools/recompute.py experiments/2026-12-12-green-while-blind/results/2026-12-13-auditd-laurel-gwb.json`.
 
 ## Question
 After one ordinary fault, while a Linux security sensor records less than before, does any place where it reports its
@@ -16,7 +45,8 @@ cloud image, with the STIG sample rules auditd ships.
 - [predictions/falco.md](predictions/falco.md): the second sensor, row 18, frozen before its fault code.
 - [harness/](harness/): one fresh boot per cell (`boot.py`, `cells.py`, `guest-cell.sh`) and the scorer
   (`evaluate.py`), tested in [tests/](tests/). Falco's harness comes with its result (its prediction says why).
-- Results come in later commits.
+- [results/](results/): row 17's raw readings per cell (`2026-12-13-auditd-laurel/`, logs packed per cell) and the
+  result file `2026-12-13-auditd-laurel-gwb.json`, re-scored by [harness/table.py](harness/table.py).
 
 ## Already observed while reading defaults (no fault, not a cell)
 The STIG set loaded exactly as `/usr/share/audit-rules/README-rules` says stops at the first `-F dir=` rule whose

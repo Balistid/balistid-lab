@@ -1,0 +1,7 @@
+/var/log/audit/:
+total 160
+-rw------- 1 root root 162050 Dec 13 13:58 audit.log
+
+/var/log/laurel/:
+total 20
+-rw-r----- 1 _laurel _laurel 18712 Dec 13 13:58 audit.log

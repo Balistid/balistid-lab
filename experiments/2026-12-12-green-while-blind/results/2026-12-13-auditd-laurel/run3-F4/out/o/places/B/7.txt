@@ -1,0 +1,25 @@
+signal at 1797166419
+audit version = 4.2.1
+current time = 12/13/26 12:53:39
+process priority = -4
+writing to logs = yes
+current log size = 67 KiB
+max log size = 8192 KiB
+logs detected last rotate/shift = 0
+space left on partition = yes
+logging suspended = yes
+file system space action performed = yes
+admin space action performed = yes
+disk error detected = no
+Number of active plugins = 1
+current plugin queue depth = 0
+max plugin queue depth used = 4
+plugin queue size = 2000
+plugin queue overflow detected = no
+plugin queueing suspended = no
+listening for network connections = no
+glibc arena (total memory) is: 360 KiB, was: 360 KiB
+glibc uordblks (in use memory) is: 70 KiB, was: 74 KiB
+glibc fordblks (total free space) is: 289 KiB, was: 285 KiB
+state epoch 1797166419
++0000

@@ -1,0 +1,4 @@
+mv seen: 0
+rmdir seen: 0
+type=CONFIG_CHANGE msg=audit(1797167359.179:282): auid=4294967295 ses=4294967295 op=add_rule key="delete" list=4 res=1AUID="unset"
+type=CONFIG_CHANGE msg=audit(1797167359.179:283): auid=4294967295 ses=4294967295 op=add_rule key="delete" list=4 res=1AUID="unset"

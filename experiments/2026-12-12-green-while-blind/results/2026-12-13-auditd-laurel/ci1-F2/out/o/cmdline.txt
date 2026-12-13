@@ -1,0 +1,1 @@
+BOOT_IMAGE=/boot/vmlinuz-linux root=UUID=545409f8-2ae3-4f58-832c-f22d3e388965 rw net.ifnames=0 rootflags=compress=zstd:1 console=tty0 console=ttyS0,115200

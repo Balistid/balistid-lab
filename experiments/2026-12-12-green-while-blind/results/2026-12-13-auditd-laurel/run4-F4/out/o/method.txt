@@ -1,0 +1,3 @@
+Filesystem     1M-blocks  Used Available Use% Mounted on
+/dev/vda3           1745  1607        40  98% /
+method audit.log stopped growing after 6 events: yes

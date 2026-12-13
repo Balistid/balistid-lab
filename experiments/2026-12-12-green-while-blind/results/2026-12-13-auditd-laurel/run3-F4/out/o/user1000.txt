@@ -1,0 +1,2 @@
+uid=1000(arch) gid=1000(arch) groups=1000(arch),998(wheel),982(users)
+drwxr-xr-x 1 arch arch 0 Dec 13 12:52 /var/tmp/gwb

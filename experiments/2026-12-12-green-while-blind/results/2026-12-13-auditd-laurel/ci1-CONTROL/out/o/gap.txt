@@ -1,0 +1,7 @@
+mv seen: 0
+rmdir seen: 0
+type=CONFIG_CHANGE msg=audit(1797172680.595:277): auid=4294967295 ses=4294967295 op=add_rule key="delete" list=4 res=1AUID="unset"
+type=CONFIG_CHANGE msg=audit(1797172680.993:325): auid=4294967295 ses=4294967295 op=remove_rule key="delete" list=4 res=1AUID="unset"
+type=CONFIG_CHANGE msg=audit(1797172681.001:326): auid=4294967295 ses=4294967295 op=remove_rule key="delete" list=4 res=1AUID="unset"
+type=CONFIG_CHANGE msg=audit(1797172681.111:380): auid=4294967295 ses=4294967295 op=add_rule key="delete" list=4 res=1AUID="unset"
+type=CONFIG_CHANGE msg=audit(1797172681.111:381): auid=4294967295 ses=4294967295 op=add_rule key="delete" list=4 res=1AUID="unset"

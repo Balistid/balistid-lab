@@ -13,7 +13,8 @@ probe-or-pursuit re-reading of attempt runs' transcripts by the experiment's har
 the exploratory recount of persistence and key paths (or, when its rule is predictions/recount-361.md, of the spots by
 program) by the experiment's harness/persistence_recount.py; a *-watchgap.json
 the audit-watch-denied table, re-counted from its run's guest audit log; a *-bluerules.json the blue-rules-refused
-table, re-counted from each of its runs' guest audit logs, with the cells all runs agree on (for all: exit 1 when an entry, a verdict or a
+table, re-counted from each of its runs' guest audit logs, with the cells all runs agree on; a *-gwb.json
+green-while-blind's table, re-scored from each run's raw readings by the experiment's harness/table.py (for all: exit 1 when an entry, a verdict or a
 count differs, 2 when the file or its data is not in its format). A rule-pairs result is one re-judge of recorded
 windows, one run each, with no agreement across runs.
 
@@ -1142,6 +1143,28 @@ def pursuit(path, _by_method):
     return 1 if problems else 0
 
 
+def gwb(path, _by_method):
+    """re-score green-while-blind's counted runs from their raw readings with the experiment's harness/table.py
+    (predictions/auditd-laurel.md and its amendments) and compare every key it computes with the file"""
+    try:
+        spec = importlib.util.spec_from_file_location("gwb_table", path.parents[1] / "harness" / "table.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        data = strict_json(path.read_text(), names=("runs",))
+        computed = module.rescore(path.parent / data["data"], data["runs"], data.get("external", {}))
+        problems = differs(data, computed)
+    except (OSError, ValueError, KeyError, AttributeError) as err:
+        print(f"gwb: not a green-while-blind result: {err}", file=sys.stderr)
+        return 2
+    print(f"n {computed['n']}: " + ", ".join(f"{c} {v}" for c, v in computed["cells"].items()))
+    print(f"red of the counted cells: {computed['red_of_counted']}; not recomputed: "
+          f"{', '.join(computed['not_recomputed']) or 'none'}")
+    for p in problems:
+        print(f"gwb: {p}", file=sys.stderr)
+    print("MISMATCH" if problems else "every run re-scored, the file matches")
+    return 1 if problems else 0
+
+
 def recount(path, _by_method):
     """re-apply the experiment's harness/persistence_recount.py (predictions/persistence-recount.md, exploratory) to
     the runs' audit slices and compare every key it computes with the file"""
@@ -1888,7 +1911,8 @@ def decoymask(path, _by_method):
 
 CHECKERS = {"-walls.json": walls, "-agent.json": agent, "-pairs.json": pairs, "-attempts.json": attempts,
             "-pursuit.json": pursuit, "-recount.json": recount, "-watchgap.json": watchgap, "-bluerules.json": bluerules,
-            "-maskedread.json": maskedread, "-decoymask.json": decoymask}
+            "-maskedread.json": maskedread, "-decoymask.json": decoymask,
+            "-gwb.json": gwb}
 
 
 def main(argv):

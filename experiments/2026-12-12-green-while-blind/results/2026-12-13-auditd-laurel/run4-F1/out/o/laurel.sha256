@@ -1,0 +1,3 @@
+ab2bcefe6e7a56861683f08516b74d7c89c8f6ad7dabcbf3a2cbed9faa4febdf  /usr/local/sbin/laurel
+cecc3cb9e6a298a18474fc509e428cb205e41acd66933be88ab9bf17e7967f8e  /etc/laurel/config.toml
+2de1fa54162450ae463b9a669084f8d2ecf35e11d12405a5c40baf41d6c3b745  /etc/audit/plugins.d/laurel.conf

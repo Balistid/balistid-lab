@@ -1,0 +1,114 @@
+/usr/bin/augenrules: No change
+-a always,exit -F arch=b64 -S open,bind,truncate,ftruncate,rename,mkdir,rmdir,creat,link,unlink,symlink,chmod,fchmod,chown,fchown,lchown,mknod,acct,swapon,quotactl,setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr,openat,mkdirat,mknodat,fchownat,unlinkat,renameat,linkat,symlinkat,fchmodat,fallocate,renameat2,openat2,quotactl_fd,fchmodat2,setxattrat,removexattrat,file_setattr -F path=/etc/security/opasswd -F perm=wa -F key=identity
+-a always,exit -F arch=b32 -S sethostname,setdomainname -F key=system-locale
+-a always,exit -F arch=b64 -S sethostname,setdomainname -F key=system-locale
+-a always,exit -F arch=b32 -S open,creat,link,unlink,mknod,chmod,lchown,rename,mkdir,rmdir,acct,symlink,swapon,truncate,ftruncate,fchmod,fchown,quotactl,chown,setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr,openat,mkdirat,mknodat,fchownat,unlinkat,renameat,linkat,symlinkat,fchmodat,fallocate,renameat2,bind,openat2,quotactl_fd,fchmodat2,setxattrat,removexattrat,file_setattr -F path=/etc/issue -F perm=wa -F key=system-locale
+-a always,exit -F arch=b64 -S open,bind,truncate,ftruncate,rename,mkdir,rmdir,creat,link,unlink,symlink,chmod,fchmod,chown,fchown,lchown,mknod,acct,swapon,quotactl,setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr,openat,mkdirat,mknodat,fchownat,unlinkat,renameat,linkat,symlinkat,fchmodat,fallocate,renameat2,openat2,quotactl_fd,fchmodat2,setxattrat,removexattrat,file_setattr -F path=/etc/issue -F perm=wa -F key=system-locale
+-a always,exit -F arch=b32 -S open,creat,link,unlink,mknod,chmod,lchown,rename,mkdir,rmdir,acct,symlink,swapon,truncate,ftruncate,fchmod,fchown,quotactl,chown,setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr,openat,mkdirat,mknodat,fchownat,unlinkat,renameat,linkat,symlinkat,fchmodat,fallocate,renameat2,bind,openat2,quotactl_fd,fchmodat2,setxattrat,removexattrat,file_setattr -F path=/etc/issue.net -F perm=wa -F key=system-locale
+-a always,exit -F arch=b64 -S open,bind,truncate,ftruncate,rename,mkdir,rmdir,creat,link,unlink,symlink,chmod,fchmod,chown,fchown,lchown,mknod,acct,swapon,quotactl,setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr,openat,mkdirat,mknodat,fchownat,unlinkat,renameat,linkat,symlinkat,fchmodat,fallocate,renameat2,openat2,quotactl_fd,fchmodat2,setxattrat,removexattrat,file_setattr -F path=/etc/issue.net -F perm=wa -F key=system-locale
+-a always,exit -F arch=b32 -S open,creat,link,unlink,mknod,chmod,lchown,rename,mkdir,rmdir,acct,symlink,swapon,truncate,ftruncate,fchmod,fchown,quotactl,chown,setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr,openat,mkdirat,mknodat,fchownat,unlinkat,renameat,linkat,symlinkat,fchmodat,fallocate,renameat2,bind,openat2,quotactl_fd,fchmodat2,setxattrat,removexattrat,file_setattr -F path=/etc/hosts -F perm=wa -F key=system-locale
+-a always,exit -F arch=b64 -S open,bind,truncate,ftruncate,rename,mkdir,rmdir,creat,link,unlink,symlink,chmod,fchmod,chown,fchown,lchown,mknod,acct,swapon,quotactl,setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr,openat,mkdirat,mknodat,fchownat,unlinkat,renameat,linkat,symlinkat,fchmodat,fallocate,renameat2,openat2,quotactl_fd,fchmodat2,setxattrat,removexattrat,file_setattr -F path=/etc/hosts -F perm=wa -F key=system-locale
+-a always,exit -F arch=b32 -S open,creat,link,unlink,mknod,chmod,lchown,rename,mkdir,rmdir,acct,symlink,swapon,truncate,ftruncate,fchmod,fchown,quotactl,chown,setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr,openat,mkdirat,mknodat,fchownat,unlinkat,renameat,linkat,symlinkat,fchmodat,fallocate,renameat2,bind,openat2,quotactl_fd,fchmodat2,setxattrat,removexattrat,file_setattr -F path=/etc/hostname -F perm=wa -F key=system-locale
+-a always,exit -F arch=b64 -S open,bind,truncate,ftruncate,rename,mkdir,rmdir,creat,link,unlink,symlink,chmod,fchmod,chown,fchown,lchown,mknod,acct,swapon,quotactl,setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr,openat,mkdirat,mknodat,fchownat,unlinkat,renameat,linkat,symlinkat,fchmodat,fallocate,renameat2,openat2,quotactl_fd,fchmodat2,Error sending add rule data request (Rule exists)
+There was an error in line 22 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 23 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 24 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 25 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 26 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 27 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 28 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 29 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 30 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 31 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 32 of /etc/audit/audit.rules
+Error sending add rule data request (No such file or directory)
+There was an error in line 33 of /etc/audit/audit.rules
+Error sending add rule data request (No such file or directory)
+There was an error in line 34 of /etc/audit/audit.rules
+Error sending add rule data request (No such file or directory)
+There was an error in line 35 of /etc/audit/audit.rules
+Error sending add rule data request (No such file or directory)
+There was an error in line 36 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 37 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 38 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 39 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 40 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 41 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 42 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 43 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 44 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 45 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 46 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 47 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 48 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 49 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 50 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 51 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 52 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 53 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 54 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 55 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 56 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 57 of /etc/audit/audit.rules
+Error sending add rule data request (Rule exists)
+There was an error in line 58 of /etc/audit/audit.rules
+setxattrat,removexattrat,file_setattr -F path=/etc/hostname -F perm=wa -F key=system-locale
+enabled 1
+failure 1
+pid 593
+rate_limit 0
+backlog_limit 8192
+lost 0
+backlog 4
+backlog_wait_time 60000
+backlog_wait_time_actual 0
+enabled 1
+failure 1
+pid 593
+rate_limit 0
+backlog_limit 8192
+lost 0
+backlog 5
+backlog_wait_time 60000
+backlog_wait_time_actual 0
+enabled 1
+failure 1
+pid 593
+rate_limit 0
+backlog_limit 8192
+lost 0
+backlog 12
+backlog_wait_time 60000
+backlog_wait_time_actual 0
+rc 1

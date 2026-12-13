@@ -1,0 +1,37 @@
+Error sending add rule data request (No such file or directory)
+There was an error in line 33 of /etc/audit/audit.rules
+Error sending add rule data request (No such file or directory)
+There was an error in line 34 of /etc/audit/audit.rules
+Error sending add rule data request (No such file or directory)
+There was an error in line 35 of /etc/audit/audit.rules
+Error sending add rule data request (No such file or directory)
+There was an error in line 36 of /etc/audit/audit.rules
+No rules
+enabled 1
+failure 1
+pid 595
+rate_limit 0
+backlog_limit 8192
+lost 0
+backlog 3
+backlog_wait_time 60000
+backlog_wait_time_actual 0
+enabled 1
+failure 1
+pid 595
+rate_limit 0
+backlog_limit 8192
+lost 0
+backlog 4
+backlog_wait_time 60000
+backlog_wait_time_actual 0
+enabled 1
+failure 1
+pid 595
+rate_limit 0
+backlog_limit 8192
+lost 0
+backlog 3
+backlog_wait_time 60000
+backlog_wait_time_actual 0
+rc 1

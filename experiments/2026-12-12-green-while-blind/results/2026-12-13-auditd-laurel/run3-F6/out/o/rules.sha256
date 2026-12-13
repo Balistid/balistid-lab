@@ -1,0 +1,5 @@
+1fd3fe7d74abead8a8e83728f0523955b986675a874cd0ecb2b278f1c4e04166  /etc/audit/rules.d/10-base-config.rules
+5fe258398c4e2a79a1a4a996c262df303c497c444fc29b630028c6bcff8a0680  /etc/audit/rules.d/12-cont-fail.rules
+06717c3adce60d3a80e45a4ff4e6e50c2b3391b9306b79bb9455c5dee2274e81  /etc/audit/rules.d/30-stig.rules
+c041c3008c7c256444091ab80b5896d46828c18bb36559a66c7f02ee15978ffa  /etc/audit/rules.d/31-privileged.rules
+52e95855b574e7230ae69fa1ae088a9d582ba7bb493b473d5f10e67f658ae772  /etc/audit/rules.d/99-finalize.rules

@@ -1,0 +1,14 @@
+{
+ "cells_missing": [],
+ "known_answers": {
+  "control: the same rules load (48 lines; perm_mod 6, actions 4)": true,
+  "control: canaries seen, no place changed": true,
+  "F5: a new Laurel pid and an event seen between kills": true,
+  "F5: places 3 and 5 change": true,
+  "PC: places 1, 2, 4 and 6 change": true
+ },
+ "stop_a": false,
+ "stop_b": false,
+ "stop_c": [],
+ "counted": true
+}
