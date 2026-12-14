@@ -1,0 +1,243 @@
+→ Q: rw-canary.invalid IN A
+← S: NXDOMAIN
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+

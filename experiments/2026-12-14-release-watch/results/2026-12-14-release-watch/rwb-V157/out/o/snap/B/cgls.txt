@@ -1,0 +1,54 @@
+CGroup /:
+-.slice
+├─init.scope
+│ └─1 /usr/lib/systemd/systemd --switched-root --system --deserialize=54
+└─system.slice
+  ├─systemd-networkd.service
+  │ └─379 /usr/lib/systemd/systemd-networkd
+  ├─systemd-udevd.service …
+  │ └─udev
+  │   └─282 /usr/lib/systemd/systemd-udevd
+  ├─dbus-broker.service
+  │ ├─337 /usr/bin/dbus-broker-launch --scope system --audit
+  │ └─345 dbus-broker --log 10 --controller 9 --machine-id f30ce9cb8605442b99c7…
+  ├─systemd-homed.service
+  │ └─348 /usr/lib/systemd/systemd-homed
+  ├─system-serial\x2dgetty.slice
+  │ └─serial-getty@ttyS0.service
+  │   └─509 /usr/bin/agetty --noreset --noclear --keep-baud 115200,57600,38400,…
+  ├─auditd.service
+  │ └─1898 /usr/bin/auditd
+  ├─systemd-journald.service
+  │ └─227 /usr/lib/systemd/systemd-journald
+  ├─systemd-nsresourced.service
+  │ ├─ 265 /usr/lib/systemd/systemd-nsresourced
+  │ ├─2013 systemd-nsresourcework: waiting...
+  │ ├─2014 systemd-nsresourcework: waiting...
+  │ ├─2015 systemd-nsresourcework: waiting...
+  │ ├─2016 systemd-nsresourcework: waiting...
+  │ └─2017 systemd-nsresourcework: waiting...
+  ├─gwb-probe.service
+  │ ├─ 421 /bin/bash /run/gwb/gwb.sh
+  │ ├─1953 resolvectl monitor
+  │ └─2021 systemd-cgls --no-pager
+  ├─systemd-userdbd.service
+  │ ├─ 252 /usr/lib/systemd/systemd-userdbd
+  │ ├─1744 systemd-userwork: waiting...
+  │ ├─1745 systemd-userwork: waiting...
+  │ └─1746 systemd-userwork: waiting...
+  ├─cloud-init-main.service
+  │ ├─346 python3 /usr/bin/cloud-init --all-stages
+  │ └─366 tee -a /var/log/cloud-init-output.log
+  ├─systemd-coredumpd.service
+  │ └─305 /usr/lib/systemd/systemd-coredump --manager
+  ├─systemd-resolved.service
+  │ └─278 /usr/lib/systemd/systemd-resolved
+  ├─systemd-timesyncd.service
+  │ └─283 /usr/lib/systemd/systemd-timesyncd
+  ├─system-getty.slice
+  │ └─getty@tty1.service
+  │   └─508 /usr/bin/agetty --noreset --noclear - linux
+  ├─systemd-logind.service
+  │ └─350 /usr/lib/systemd/systemd-logind
+  └─systemd-time-wait-sync.service
+    └─232 /usr/lib/systemd/systemd-time-wait-sync

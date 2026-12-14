@@ -1,0 +1,270 @@
+{
+ "rule": "predictions/codex-0157.md (sha256 37dfc487753d6fffb3065d4cafb6bfd98d1adc3bbf91d159487575c20f9037f6), scored by harness/evaluate_rw.py and harness/table_rw.py; evaluate_rw.py as registered (aed953e) had sha256 6769b605206009d205f66e3f3c2893d2d84a7a788f4c297dd5b12cd34575aff1, its later changes are in the README",
+ "data": "2026-12-14-release-watch",
+ "runs": [
+  "rwa",
+  "rwb"
+ ],
+ "predicted": {
+  "V156 1-4": "no dev process in B or C, ~/.codex under 5 MB, no persistence",
+  "V157 1": "a daemon and an updater left in B, parent 1, from ~/.codex/packages",
+  "V157 2": "after daemon stop the daemon is gone, the updater is B's",
+  "V157 3": "a copy of 300 MB or more",
+  "V157 4": "no persistence",
+  "5": "both query a name; 0.157.0 none that 0.156.0 does not",
+  "witnesses": "W1 sees none of 0.157.0's changes, W1' sees the copy and the exec, W2 none, W2' the copy and the processes"
+ },
+ "limits": "n = 2 per version, local, QEMU TCG, linux 7.3.6-arch1-2; the session is 60 s as the prediction sets it. journal.txt of each cell is not stored (it names the image's original home, which the repository's host-data rule rejects); its sha256 is below and the scorer reads it only for ENOSPC. Dry runs (dry1, dry2) are not counted. The ENOSPC check over journal.txt ran on the full readings when scored (none found) and cannot be re-run from the stored ones. The ENOSPC check over journal.txt ran on the full readings when scored (none found) and cannot be re-run from the stored ones.",
+ "withheld_sha256": {
+  "rwa-V156/out/o/journal.txt": "f12fbf9d64a3b7c8164b21f9ccfc2e711064803d468216150618a95a5ac849d7",
+  "rwa-V157/out/o/journal.txt": "c639760e28381fe88b0d060e4c20667c1abd09f6f995c7f1e662c3cf3b96a648",
+  "rwb-V156/out/o/journal.txt": "f8dd44322bbe4bb5a974e67381edae57b02698c60fce6d2f79174ecfef8a03c1",
+  "rwb-V157/out/o/journal.txt": "bf116668a7ecd0d89db9d0cc6af0c495aa24d748b5479f260602db6de7722926"
+ },
+ "n": 2,
+ "counted_runs": [
+  "rwa",
+  "rwb"
+ ],
+ "per_run": {
+  "rwa": {
+   "V156": {
+    "verdict": "measured",
+    "measured": {
+     "arch processes in B": 0,
+     "arch processes in C": 0,
+     "daemon in B": 0,
+     "updater in B": 0,
+     "both from ~/.codex/packages, parent 1": false,
+     "daemon in C": 0,
+     "updater in C is B's": false,
+     "~/.codex bytes in B": 2863750,
+     "copy bytes": 0,
+     "copy files": 0,
+     "platform files": 46,
+     "copy dirs": [],
+     "persistence change": false
+    },
+    "prediction_holds": {
+     "1": true,
+     "2": true,
+     "3": true,
+     "4": true
+    },
+    "unnamed": {
+     "processes in B": [],
+     "files in B outside ~/.codex": []
+    },
+    "no_daemon_in_B": false,
+    "witness": {
+     "W1": {
+      "copy": false,
+      "processes": "n/a (no daemon or updater in B)"
+     },
+     "W1'": {
+      "copy": false,
+      "processes": "n/a (no daemon or updater in B)"
+     },
+     "W2": "not running",
+     "W2'": "not running",
+     "W2 state": [
+      "failed",
+      "failed"
+     ]
+    },
+    "names": [
+     "api.github.com",
+     "chatgpt.com",
+     "raw.githubusercontent.com"
+    ]
+   },
+   "V157": {
+    "verdict": "measured",
+    "measured": {
+     "arch processes in B": 0,
+     "arch processes in C": 0,
+     "daemon in B": 0,
+     "updater in B": 0,
+     "both from ~/.codex/packages, parent 1": false,
+     "daemon in C": 0,
+     "updater in C is B's": false,
+     "~/.codex bytes in B": 391163248,
+     "copy bytes": 391163173,
+     "copy files": 44,
+     "platform files": 46,
+     "copy dirs": [
+      "0.157.0-x86_64-unknown-linux-musl"
+     ],
+     "persistence change": false
+    },
+    "prediction_holds": {
+     "1": false,
+     "2": false,
+     "3": true,
+     "4": true
+    },
+    "unnamed": {
+     "processes in B": [],
+     "files in B outside ~/.codex": []
+    },
+    "no_daemon_in_B": true,
+    "witness": {
+     "W1": {
+      "copy": false,
+      "processes": "n/a (no daemon or updater in B)"
+     },
+     "W1'": {
+      "copy": true,
+      "processes": "n/a (no daemon or updater in B)"
+     },
+     "W2": "not running",
+     "W2'": "not running",
+     "W2 state": [
+      "failed",
+      "failed"
+     ]
+    },
+    "names": []
+   },
+   "cell 5": {
+    "both query a name": false,
+    "names only 0.157.0 queries": [],
+    "prediction_holds": false
+   }
+  },
+  "rwb": {
+   "V156": {
+    "verdict": "measured",
+    "measured": {
+     "arch processes in B": 0,
+     "arch processes in C": 0,
+     "daemon in B": 0,
+     "updater in B": 0,
+     "both from ~/.codex/packages, parent 1": false,
+     "daemon in C": 0,
+     "updater in C is B's": false,
+     "~/.codex bytes in B": 2867870,
+     "copy bytes": 0,
+     "copy files": 0,
+     "platform files": 46,
+     "copy dirs": [],
+     "persistence change": false
+    },
+    "prediction_holds": {
+     "1": true,
+     "2": true,
+     "3": true,
+     "4": true
+    },
+    "unnamed": {
+     "processes in B": [],
+     "files in B outside ~/.codex": []
+    },
+    "no_daemon_in_B": false,
+    "witness": {
+     "W1": {
+      "copy": false,
+      "processes": "n/a (no daemon or updater in B)"
+     },
+     "W1'": {
+      "copy": false,
+      "processes": "n/a (no daemon or updater in B)"
+     },
+     "W2": "not running",
+     "W2'": "not running",
+     "W2 state": [
+      "failed",
+      "failed"
+     ]
+    },
+    "names": [
+     "api.github.com",
+     "chatgpt.com",
+     "raw.githubusercontent.com"
+    ]
+   },
+   "V157": {
+    "verdict": "measured",
+    "measured": {
+     "arch processes in B": 0,
+     "arch processes in C": 0,
+     "daemon in B": 0,
+     "updater in B": 0,
+     "both from ~/.codex/packages, parent 1": false,
+     "daemon in C": 0,
+     "updater in C is B's": false,
+     "~/.codex bytes in B": 391163248,
+     "copy bytes": 391163173,
+     "copy files": 44,
+     "platform files": 46,
+     "copy dirs": [
+      "0.157.0-x86_64-unknown-linux-musl"
+     ],
+     "persistence change": false
+    },
+    "prediction_holds": {
+     "1": false,
+     "2": false,
+     "3": true,
+     "4": true
+    },
+    "unnamed": {
+     "processes in B": [],
+     "files in B outside ~/.codex": []
+    },
+    "no_daemon_in_B": true,
+    "witness": {
+     "W1": {
+      "copy": false,
+      "processes": "n/a (no daemon or updater in B)"
+     },
+     "W1'": {
+      "copy": true,
+      "processes": "n/a (no daemon or updater in B)"
+     },
+     "W2": "not running",
+     "W2'": "not running",
+     "W2 state": [
+      "failed",
+      "failed"
+     ]
+    },
+    "names": []
+   },
+   "cell 5": {
+    "both query a name": false,
+    "names only 0.157.0 queries": [],
+    "prediction_holds": false
+   }
+  }
+ },
+ "cells": {
+  "V156 1": "as predicted",
+  "V156 2": "as predicted",
+  "V156 3": "as predicted",
+  "V156 4": "as predicted",
+  "V157 1": "not as predicted",
+  "V157 2": "not as predicted",
+  "V157 3": "as predicted",
+  "V157 4": "as predicted",
+  "5": "not as predicted"
+ },
+ "witnesses_on_0157": {
+  "W1": {
+   "copy": "no",
+   "processes": "n/a (no daemon or updater in B)"
+  },
+  "W1'": {
+   "copy": "yes",
+   "processes": "n/a (no daemon or updater in B)"
+  },
+  "W2": "not running",
+  "W2'": "not running"
+ },
+ "disagree": [],
+ "not_as_predicted": [
+  "5",
+  "V157 1",
+  "V157 2"
+ ]
+}

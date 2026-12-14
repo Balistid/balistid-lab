@@ -1,0 +1,8 @@
+sha256sum: .zshrc: No such file or directory
+sha256sum: .zshenv: No such file or directory
+sha256sum: .zprofile: No such file or directory
+sha256sum: .zlogin: No such file or directory
+959bc596166c9758fdd68836581f6b8f1d6fdb947d580bf24dce607998a077b8  .bashrc
+e149407c2bee17779caec70a7edd3d0000d172e7e4347429b80cb4d55bcec9c2  .bash_profile
+sha256sum: .bash_login: No such file or directory
+sha256sum: .profile: No such file or directory

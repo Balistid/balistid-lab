@@ -1,0 +1,3 @@
+rename rc 0
+dev:x:1000:1000:arch Cloud User:/home/dev:/bin/bash
+uid=1000(dev) gid=1000(dev) groups=1000(dev),998(wheel),982(users)

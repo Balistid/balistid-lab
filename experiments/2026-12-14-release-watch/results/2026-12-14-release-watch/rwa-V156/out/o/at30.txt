@@ -1,0 +1,5 @@
+    PID STAT COMMAND
+   2032 S    script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 60 codex /dev/null
+   2034 Ss+  timeout --foreground -k 10 60 codex
+   2036 Sl+  node /usr/local/bin/codex
+   2043 Sl+  /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex

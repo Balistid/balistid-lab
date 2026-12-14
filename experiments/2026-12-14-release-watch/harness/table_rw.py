@@ -5,7 +5,8 @@ rescore(data_dir, runs, external) -> dict: every run re-scored from its raw read
 both cells are `measured` (no INVALID, no STOP). For each cell of each version, and for cell 5 across the versions,
 the prediction is `as predicted` when every counted run makes it true, `not as predicted` when every one makes it false,
 otherwise `disagree`. The witnesses' view of 0.157.0's changes is reported the same way. n is the number of counted
-runs. `external` is accepted only empty: row 19 withholds nothing."""
+runs. `external` is accepted only empty: row 19 takes no verdict from outside (each cell's journal.txt is kept out,
+as a sha256 in the result, but scored when the result was made)."""
 import importlib.util
 from pathlib import Path
 

@@ -1,0 +1,2 @@
+Filesystem      1B-blocks       Used  Available Use% Mounted on
+/dev/vda3      6124732416 1522835456 4509327360  26% /

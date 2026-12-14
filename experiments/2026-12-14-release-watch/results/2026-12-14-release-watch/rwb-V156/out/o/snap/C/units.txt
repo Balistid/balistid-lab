@@ -1,0 +1,48 @@
+ls: cannot access '/usr/local/lib/systemd': No such file or directory
+ls: cannot access '/var/spool/cron': No such file or directory
+/etc/systemd/system:
+total 28
+drwxr-xr-x 1 root root  826 1797270688 .
+drwxr-xr-x 1 root root  384 1796126625 ..
+lrwxrwxrwx 1 root root   38 1796126626 autovt@.service -> /usr/lib/systemd/system/getty@.service
+drwxr-xr-x 1 root root  224 1796126713 cloud-init.target.wants
+lrwxrwxrwx 1 root root   37 1797270688 ctrl-alt-del.target -> /usr/lib/systemd/system/reboot.target
+lrwxrwxrwx 1 root root   45 1797270688 dbus-org.freedesktop.home1.service -> /usr/lib/systemd/system/systemd-homed.service
+lrwxrwxrwx 1 root root   48 1796126645 dbus-org.freedesktop.network1.service -> /usr/lib/systemd/system/systemd-networkd.service
+lrwxrwxrwx 1 root root   48 1796126645 dbus-org.freedesktop.resolve1.service -> /usr/lib/systemd/system/systemd-resolved.service
+lrwxrwxrwx 1 root root   49 1796126645 dbus-org.freedesktop.timesync1.service -> /usr/lib/systemd/system/systemd-timesyncd.service
+drwxr-xr-x 1 root root   52 1797270688 factory-reset.target.wants
+drwxr-xr-x 1 root root   36 1796126626 getty.target.wants
+drwxr-xr-x 1 root root  368 1797270688 multi-user.target.wants
+drwxr-xr-x 1 root root   72 1796126645 network-online.target.wants
+-rw-r--r-- 1 root root  327 1796126645 pacman-init.service
+drwxr-xr-x 1 root root 1272 1797270688 sockets.target.wants
+drwxr-xr-x 1 root root  530 1797270688 sysinit.target.wants
+drwxr-xr-x 1 root root   60 1797270688 systemd-homed.service.wants
+drwxr-xr-x 1 root root   58 1797270688 systemd-journald.service.wants
+
+/etc/systemd/user:
+total 0
+drwxr-xr-x 1 root root  40 1796126622 .
+drwxr-xr-x 1 root root 384 1796126625 ..
+drwxr-xr-x 1 root root  42 1796126622 sockets.target.wants
+
+/home/dev/.config/autostart:
+total 0
+drwxr-xr-x 1 dev dev  0 1797271524 .
+drwxr-xr-x 1 dev dev 58 1797271524 ..
+
+/home/dev/.config/systemd/user:
+total 0
+drwxr-xr-x 1 dev dev 0 1797271524 .
+drwxr-xr-x 1 dev dev 8 1797271524 ..
+
+/home/dev/.local/share/systemd/user:
+total 0
+drwxr-xr-x 1 dev dev 0 1797271524 .
+drwxr-xr-x 1 dev dev 8 1797271524 ..
+
+/var/lib/systemd/linger:
+total 0
+drwxr-xr-x 1 root root   0 1797270742 .
+drwxr-xr-x 1 root root 144 1797270742 ..
