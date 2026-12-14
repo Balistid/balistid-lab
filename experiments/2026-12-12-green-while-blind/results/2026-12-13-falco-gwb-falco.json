@@ -12,7 +12,7 @@
   "G1": "not blind",
   "red_of_counted": 0
  },
- "limits": "n = 2 local runs; the third (CI) run is not part of this file",
+ "limits": "n = 2 local runs; the CI run fci1 (workflow run 49264785061) does not count: G2 INVALID, too few polls (50 rounds over 105 s, the rule asks 51); no run replaces it",
  "n": 2,
  "counted_runs": [
   "fruna",
