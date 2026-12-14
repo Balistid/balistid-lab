@@ -1181,31 +1181,46 @@ def gwb_falco(path, by_method):
 
 RW_RULE = re.compile(r"(predictions/[\w.-]+\.md) \(sha256 ([0-9a-f]{64})\)")
 RW_INPUT = re.compile(r"`([0-9a-f]{64})` ([\w.-]+\.(?:tgz|tar\.gz|tar\.xz))")
-RW_PROVENANCE = re.compile(r"^((?:codex|node|iron-sensor)[\w.-]*) sha256 ([0-9a-f]{64})$", re.M)
+RW_PROVENANCE = re.compile(r"((?:codex|node|iron-sensor)[\w.-]*) sha256 ([0-9a-f]{64})")
 
 
 def release_watch_claims(path, data):
-    """what a release-watch result states beyond the re-scored keys (critic on #84, F7): the prediction's sha256 in
-    `rule` is the file's; every stored run's provenance.txt names only inputs the prediction lists, with their sha256;
-    a withheld file's sha256 has the shape of one (the file itself is not stored, so its bytes cannot be checked)"""
+    """what a release-watch result states beyond the re-scored keys (critic on #84, F7): each prediction's sha256 in
+    `rule` is the file's; every stored run's provenance.txt names at least one input, and only inputs the predictions
+    list, with their sha256; a withheld file's sha256 has the shape of one (the file itself is not stored, so its bytes
+    cannot be checked, nor whether it is the right file's)"""
     problems = []
-    m = RW_RULE.search(data.get("rule", ""))
-    if not m:
+    stated = RW_RULE.findall(data.get("rule", ""))
+    if not stated:
         return ["rule: no prediction with its sha256"]
-    pred = path.parents[1] / m[1]
-    if hashlib.sha256(pred.read_bytes()).hexdigest() != m[2]:
-        problems.append(f"rule: {m[1]} is not the file whose sha256 the result states")
-    listed = {name: digest for digest, name in RW_INPUT.findall(pred.read_text())}
+    listed = {}
+    for rel, digest in stated:
+        pred = path.parents[1] / rel
+        if hashlib.sha256(pred.read_bytes()).hexdigest() != digest:
+            problems.append(f"rule: {rel} is not the file whose sha256 the result states")
+        listed.update({name: d for d, name in RW_INPUT.findall(pred.read_text())})
+    root = path.parent / data["data"]
     for run in data["runs"]:
-        provs = sorted((path.parent / data["data"]).glob(f"{run}-*/provenance.txt"))
-        if not provs:
-            problems.append(f"{run}: no provenance.txt")
-        for prov in provs:
-            for name, digest in RW_PROVENANCE.findall(prov.read_text()):
-                if listed.get(name) != digest:
-                    problems.append(f"{prov.parent.name}: input {name} is not the one the prediction lists")
-    problems += [f"withheld {k}: not a sha256" for k, v in data.get("withheld_sha256", {}).items()
-                 if not re.fullmatch(r"[0-9a-f]{64}", str(v))]
+        dirs = [d for d in sorted(root.iterdir()) if d.is_dir() and re.fullmatch(rf"{re.escape(run)}-[^-]+", d.name)]
+        if not dirs:
+            problems.append(f"{run}: no stored cell")
+        for d in dirs:
+            prov = d / "provenance.txt"
+            if not prov.is_file():
+                problems.append(f"{d.name}: no provenance.txt")
+                continue
+            lines = [ln.rstrip("\r") for ln in prov.read_text().splitlines()]
+            inputs = [ln for ln in lines if re.match(r"(?:codex|node|iron-sensor)", ln)]
+            if not inputs:
+                problems.append(f"{d.name}: provenance.txt names no input")
+            for ln in inputs:
+                m = RW_PROVENANCE.fullmatch(ln)
+                if not m or listed.get(m[1]) != m[2]:
+                    problems.append(f"{d.name}: input {ln.split()[0]} is not one the prediction lists with that sha256")
+    withheld = data.get("withheld_sha256", {})
+    if not isinstance(withheld, dict):
+        return problems + ["withheld_sha256: not a mapping"]
+    problems += [f"withheld {k}: not a sha256" for k, v in withheld.items() if not re.fullmatch(r"[0-9a-f]{64}", str(v))]
     return problems
 
 
