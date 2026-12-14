@@ -123,9 +123,11 @@ def changed_places(o):
     if len(a) != 2 or len(b) not in (1, 2):
         raise Invalid("place 2 did not parse")
     msgs = journal_new(o)
-    alerts = [ALERT.match(m) for m in msgs]
-    rl0 = ps[0]["rl"]
+    alerts = [ALERT.match(m.split("\n", 1)[0]) for m in msgs]   # a multi-line alert is an alert by its first line
     counted = [p for p in ps if p["ref"]]   # a round whose reference server failed too is not a change
+    if 2 * len(counted) < len(ps):   # places 1 and 5 were observed in fewer than half the rounds
+        raise Invalid("the reference server failed in most poll rounds")
+    rl0 = counted[0]["rl"]
     ch = {1: any(not p["hz"] for p in counted),
           2: a != b,
           3: any(m is None for m in alerts),

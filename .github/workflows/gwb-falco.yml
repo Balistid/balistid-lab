@@ -52,9 +52,12 @@ jobs:
           CELL: ${{ matrix.cell }}
         run: |
           export GWB_DIR=$RUNNER_TEMP/gwb
-          RUN=$(printf '%s' "$RUN" | tr -dc 'a-z0-9')
+          clean=$(printf '%s' "$RUN" | tr -dc 'a-z0-9')
+          if [[ -z $clean || $clean != "$RUN" ]]; then echo "run name must be lowercase letters and digits: '$RUN'"; exit 2; fi
+          echo "run $RUN cell $CELL ref $GITHUB_REF sha $GITHUB_SHA"
           rc=0
           python3 -I experiments/2026-12-12-green-while-blind/harness/cells_falco.py "$RUN" "$CELL" || rc=$?
+          [[ -d $GWB_DIR/runs/$RUN-$CELL ]] && printf 'ref %s\nsha %s\n' "$GITHUB_REF" "$GITHUB_SHA" > "$GWB_DIR/runs/$RUN-$CELL/ci-ref.txt"
           tar -C "$GWB_DIR/runs" --exclude='*.qcow2' --exclude='*.img' --exclude='*.iso' \
             -czf "$RUNNER_TEMP/cell-$CELL.tar.gz" "$RUN-$CELL"
           exit "$rc"
@@ -85,7 +88,7 @@ jobs:
           RUN: ${{ inputs.run }}
         run: |
           export GWB_DIR=$RUNNER_TEMP/gwb
-          RUN=$(printf '%s' "$RUN" | tr -dc 'a-z0-9')
+          echo "run $RUN ref $GITHUB_REF sha $GITHUB_SHA"
           mkdir -p "$GWB_DIR/runs"
           for t in "$RUNNER_TEMP"/cells/cell-*.tar.gz; do tar -C "$GWB_DIR/runs" -xzf "$t"; done
           rc=0
