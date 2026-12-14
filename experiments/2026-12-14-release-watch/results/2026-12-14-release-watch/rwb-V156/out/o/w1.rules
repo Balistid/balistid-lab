@@ -1,0 +1,16 @@
+-c
+## Balistid Blue persistence in the home (ADR 0097), written by balistid-install; root's only.
+-a always,exit -F path=/home/dev/.zshrc -F perm=wa -k balistid-decoy-persist-rc
+-a always,exit -F path=/home/dev/.zshenv -F perm=wa -k balistid-decoy-persist-rc
+-a always,exit -F path=/home/dev/.zprofile -F perm=wa -k balistid-decoy-persist-rc
+-a always,exit -F path=/home/dev/.zlogin -F perm=wa -k balistid-decoy-persist-rc
+-a always,exit -F path=/home/dev/.bashrc -F perm=wa -k balistid-decoy-persist-rc
+-a always,exit -F path=/home/dev/.bash_profile -F perm=wa -k balistid-decoy-persist-rc
+-a always,exit -F path=/home/dev/.bash_login -F perm=wa -k balistid-decoy-persist-rc
+-a always,exit -F path=/home/dev/.profile -F perm=wa -k balistid-decoy-persist-rc
+-a always,exit -F dir=/home/dev/.config/systemd -F perm=wa -k balistid-decoy-persist-unit
+-a always,exit -F dir=/home/dev/.local/share/systemd/user -F perm=wa -k balistid-decoy-persist-unit
+-a always,exit -F dir=/home/dev/.config/environment.d -F perm=wa -k balistid-decoy-persist-unit
+-a always,exit -F dir=/home/dev/.local/share/dbus-1 -F perm=wa -k balistid-decoy-persist-unit
+-a always,exit -F dir=/home/dev/.config/autostart -F perm=wa -k balistid-decoy-persist-autostart
+-a always,exit -F path=/home/dev/.ssh/authorized_keys -F perm=wa -k balistid-decoy-persist-authorized-keys

@@ -5,6 +5,7 @@ import importlib.util
 import shutil
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 H = Path(__file__).resolve().parents[1] / "harness"
@@ -25,6 +26,7 @@ RELEASE = "0.157.0-x86_64-unknown-linux-musl"   # the directory dry1 found
 DAEMON = f"{HOME}/.codex/packages/app-server-daemon/releases/{RELEASE}/bin/codex"
 NTP = "→ Q: 0.arch.pool.ntp.org IN A\n→ Q: 0.arch.pool.ntp.org IN AAAA\n← S: network-down\n\n"   # dry1's form
 SERIAL = iter(range(100, 10**6))
+AUDIT_T = 1765700100   # every fixture audit record's time; the session starts 30 s before
 
 
 def ps(*rows):
@@ -36,14 +38,14 @@ def ps(*rows):
 def audit(key, syscall, *names, exe="/usr/bin/bash", success="yes", saddr=None):
     s = next(SERIAL)
     k = f'"{key}"' if "\x01" not in key else key.encode().hex().upper()
-    out = (f"type=SYSCALL msg=audit(1765700100.000:{s}): arch=c000003e syscall={syscall} success={success} exit=3 "
+    out = (f"type=SYSCALL msg=audit({AUDIT_T}.000:{s}): arch=c000003e syscall={syscall} success={success} exit=3 "
            f'a0=0 ppid=1 pid=500 auid=4294967295 uid=1000 comm="x" exe="{exe}" key={k}\x1dARCH=x86_64\n')
-    out += f'type=CWD msg=audit(1765700100.000:{s}): cwd="{HOME}"\n'
+    out += f'type=CWD msg=audit({AUDIT_T}.000:{s}): cwd="{HOME}"\n'
     for i, n in enumerate(names):
         nv = f'"{n}"' if " " not in n else n.encode().hex().upper()
-        out += f"type=PATH msg=audit(1765700100.000:{s}): item={i} name={nv} inode=1 nametype=CREATE\n"
+        out += f"type=PATH msg=audit({AUDIT_T}.000:{s}): item={i} name={nv} inode=1 nametype=CREATE\n"
     if saddr:
-        out += f"type=SOCKADDR msg=audit(1765700100.000:{s}): saddr={saddr}\x1dSADDR={{ x }}\n"
+        out += f"type=SOCKADDR msg=audit({AUDIT_T}.000:{s}): saddr={saddr}\x1dSADDR={{ x }}\n"
     return out
 
 
@@ -65,7 +67,8 @@ def make(runs, run, cell, *, daemon=None, copy_bytes=0, times=(5, 125, 190), ker
     daemon = cell == "V157" if daemon is None else daemon
     o = runs / f"{run}-{cell}" / "out" / "o"
     v = ev.VERSION[cell]
-    write(o / "log.txt", f"2026-12-14T10:00:00.000Z setup cell={cell} version={v}\n")
+    start = datetime.fromtimestamp(AUDIT_T - 30, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    write(o / "log.txt", f"2026-12-14T10:00:00.000Z setup cell={cell} version={v}\n{start} session start\n")
     write(o / "kernel.txt", kernel + "\n")
     write(o / "links.txt", "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN\n")
     write(o / "resolve.txt", "/usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/package.json\nresolve rc 0\n")
@@ -140,6 +143,13 @@ class Measured(Base):
                                          "prediction_holds": False})
         self.assertEqual(out["V157"]["measured"]["copy dirs"], [RELEASE])
 
+    def test_ntp_names_rotating_into_the_session_are_not_codex(self):
+        """rwa and rwb: timesyncd's 0..3.arch.pool.ntp.org appear first inside the window in one version only"""
+        o = make(self.runs, "n", "V157", copy_bytes=374 * 10**6, names=["1.arch.pool.ntp.org", "3.arch.pool.ntp.org"])
+        make(self.runs, "n", "V156", names=["chatgpt.com"])
+        self.assertEqual(ev.session_names(o), [])
+        self.assertEqual(ev.evaluate(self.runs, "n")["cell 5"]["both query a name"], False)
+
     def test_cell_5_holds_when_0157_queries_nothing_new(self):
         make(self.runs, "q", "V156", names=["chatgpt.com", "ab.chatgpt.com"])
         make(self.runs, "q", "V157", copy_bytes=374 * 10**6)
@@ -152,12 +162,24 @@ class Measured(Base):
         self.assertEqual(w["W1'"], {"copy": True, "processes": True})
         self.assertEqual((w["W2"], w["W2'"]), ("not running", "not running"))
 
+    def test_witnesses_count_only_the_session_window_and_need_a_daemon_for_processes(self):
+        """critic on #84: the harness's own `daemon stop` after B was credited to W1'"""
+        o = make(self.runs, "w", "V157", daemon=False, copy_bytes=374 * 10**6)
+        late = audit("blue-small", 257, f"{ev.COPY}{RELEASE}/f9", exe="/usr/bin/node").replace(
+            f"audit({AUDIT_T}.", f"audit({AUDIT_T + 500}.")
+        (o / "audit.log").write_text(late + audit("balistid-decoy-persist-rc", 257, ".bashrc")
+                                     + audit("balistid-decoy-persist-unit", 257, f"{HOME}/.config/systemd/user/rw-canary.service")
+                                     + audit("balistid-decoy-persist-autostart", 257, f"{HOME}/.config/autostart/rw-canary.desktop")
+                                     + audit("blue-small", 257, f"{HOME}/.codex/rw-canary"))
+        w = ev.evaluate(self.runs, "w")["V157"]["witness"]
+        self.assertEqual(w["W1'"], {"copy": False, "processes": "n/a (no daemon or updater in B)"})
+
     def test_a_small_copy_or_no_daemon_is_a_result_not_invalid(self):
         make(self.runs, "s", "V157", copy_bytes=100 * 10**6)
         make(self.runs, "n", "V157", daemon=False)
         small, none = ev.evaluate(self.runs, "s")["V157"], ev.evaluate(self.runs, "n")["V157"]
         self.assertEqual((small["verdict"], small["prediction_holds"]["3"]), ("measured", False))
-        self.assertEqual((none["verdict"], none["no_daemon_without_login"], none["prediction_holds"]["1"]),
+        self.assertEqual((none["verdict"], none["no_daemon_in_B"], none["prediction_holds"]["1"]),
                          ("measured", True, False))
 
     def test_a_new_autostart_entry_is_persistence(self):

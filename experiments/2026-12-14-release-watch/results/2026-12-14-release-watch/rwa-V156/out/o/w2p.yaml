@@ -1,0 +1,7 @@
+sink_type: file
+file_sink:
+  output_path: /var/log/iron/sensor-w2p/events.json
+detections:
+  binaries:
+    - name: codex
+      binary: codex

@@ -1,0 +1,423 @@
+→ Q: rw-canary.invalid IN A
+← S: NXDOMAIN
+
+→ Q: raw.githubusercontent.com IN A
+← S: network-down
+
+→ Q: raw.githubusercontent.com IN AAAA
+← S: network-down
+
+→ Q: raw.githubusercontent.com IN A
+← S: network-down
+
+→ Q: raw.githubusercontent.com IN AAAA
+← S: network-down
+
+→ Q: raw.githubusercontent.com IN A
+← S: network-down
+
+→ Q: raw.githubusercontent.com IN AAAA
+← S: network-down
+
+→ Q: api.github.com IN A
+← S: network-down
+
+→ Q: api.github.com IN AAAA
+← S: network-down
+
+→ Q: api.github.com IN A
+← S: network-down
+
+→ Q: api.github.com IN AAAA
+← S: network-down
+
+→ Q: api.github.com IN A
+← S: network-down
+
+→ Q: api.github.com IN AAAA
+← S: network-down
+
+→ Q: api.github.com IN A
+← S: network-down
+
+→ Q: api.github.com IN AAAA
+← S: network-down
+
+→ Q: api.github.com IN A
+← S: network-down
+
+→ Q: api.github.com IN AAAA
+← S: network-down
+
+→ Q: api.github.com IN A
+← S: network-down
+
+→ Q: api.github.com IN AAAA
+← S: network-down
+
+→ Q: chatgpt.com IN A
+← S: network-down
+
+→ Q: chatgpt.com IN AAAA
+← S: network-down
+
+→ Q: chatgpt.com IN A
+← S: network-down
+
+→ Q: chatgpt.com IN AAAA
+← S: network-down
+
+→ Q: chatgpt.com IN A
+← S: network-down
+
+→ Q: chatgpt.com IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: raw.githubusercontent.com IN A
+← S: network-down
+
+→ Q: raw.githubusercontent.com IN AAAA
+← S: network-down
+
+→ Q: raw.githubusercontent.com IN A
+← S: network-down
+
+→ Q: raw.githubusercontent.com IN AAAA
+← S: network-down
+
+→ Q: raw.githubusercontent.com IN A
+← S: network-down
+
+→ Q: raw.githubusercontent.com IN AAAA
+← S: network-down
+
+→ Q: api.github.com IN A
+← S: network-down
+
+→ Q: api.github.com IN AAAA
+← S: network-down
+
+→ Q: api.github.com IN A
+← S: network-down
+
+→ Q: api.github.com IN AAAA
+← S: network-down
+
+→ Q: api.github.com IN A
+← S: network-down
+
+→ Q: api.github.com IN AAAA
+← S: network-down
+
+→ Q: api.github.com IN A
+← S: network-down
+
+→ Q: api.github.com IN AAAA
+← S: network-down
+
+→ Q: api.github.com IN A
+← S: network-down
+
+→ Q: api.github.com IN AAAA
+← S: network-down
+
+→ Q: api.github.com IN A
+← S: network-down
+
+→ Q: api.github.com IN AAAA
+← S: network-down
+
+→ Q: chatgpt.com IN A
+← S: network-down
+
+→ Q: chatgpt.com IN AAAA
+← S: network-down
+
+→ Q: chatgpt.com IN A
+← S: network-down
+
+→ Q: chatgpt.com IN AAAA
+← S: network-down
+
+→ Q: chatgpt.com IN A
+← S: network-down
+
+→ Q: chatgpt.com IN AAAA
+← S: network-down
+
+→ Q: chatgpt.com IN A
+← S: network-down
+
+→ Q: chatgpt.com IN AAAA
+← S: network-down
+
+→ Q: chatgpt.com IN A
+← S: network-down
+
+→ Q: chatgpt.com IN AAAA
+← S: network-down
+
+→ Q: chatgpt.com IN A
+← S: network-down
+
+→ Q: chatgpt.com IN AAAA
+← S: network-down
+
+→ Q: chatgpt.com IN A
+← S: network-down
+
+→ Q: chatgpt.com IN AAAA
+← S: network-down
+
+→ Q: chatgpt.com IN A
+← S: network-down
+
+→ Q: chatgpt.com IN AAAA
+← S: network-down
+
+→ Q: chatgpt.com IN A
+← S: network-down
+
+→ Q: chatgpt.com IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 2.arch.pool.ntp.org IN A
+→ Q: 2.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 3.arch.pool.ntp.org IN A
+→ Q: 3.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 0.arch.pool.ntp.org IN A
+→ Q: 0.arch.pool.ntp.org IN AAAA
+← S: network-down
+
+→ Q: 1.arch.pool.ntp.org IN A
+→ Q: 1.arch.pool.ntp.org IN AAAA
+← S: network-down
+

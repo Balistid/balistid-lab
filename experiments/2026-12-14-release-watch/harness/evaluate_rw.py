@@ -4,7 +4,7 @@ truth value of the prediction for that version, what B holds that no cell names,
 A run is INVALID when a known answer fails, a snapshot lies past 300 s, less than 1 GiB is free at A or ENOSPC shows
 anywhere; STOP when the kernel is not row 17's. A witness whose canary is not seen is `not running`, never `no`.
 Cell 5 compares the names `resolvectl monitor` logged between the session's start and B, minus the names it logged
-before the start (the image's own, e.g. timesyncd's) and the canary, across the two versions. W2/W2' stay raw until
+before the start, timesyncd's own servers (IMAGE_NAMES) and the canary, across the two versions. W2/W2' stay raw until
 a dry run with iron-sensor shows its events.
 
   GWB_DIR=... python3 -I evaluate_rw.py <run>       writes runs/<run>-verdicts.json"""
@@ -114,12 +114,12 @@ def audit_records(text):
     """{serial: {keys, names, exe, syscall, success, saddr}} from audit.log; relative names joined to CWD"""
     recs = {}
     for ln in text.splitlines():
-        m = re.match(r"type=(\w+) msg=audit\(\d+\.\d+:(\d+)\): (.*)$", ln)
+        m = re.match(r"type=(\w+) msg=audit\((\d+)\.\d+:(\d+)\): (.*)$", ln)
         if not m:
             continue
-        r = recs.setdefault(m[2], {"keys": [], "names": [], "exe": None, "syscall": None, "success": None,
-                                   "saddr": None, "cwd": None})
-        kind, body = m[1], m[3].split("\x1d")[0]   # ENRICHED: the interpreted fields follow a GS byte
+        kind, epoch, serial, body = m[1], int(m[2]), m[3], m[4].split("\x1d")[0]   # ENRICHED: interpreted after GS
+        r = recs.setdefault(serial, {"keys": [], "names": [], "exe": None, "syscall": None, "success": None,
+                                     "saddr": None, "cwd": None, "t": epoch})
         if kind == "SYSCALL":
             k = _field(body, "key")
             r["keys"] = k.split("\x01") if k else []
@@ -256,11 +256,23 @@ def cell_result(cell, o):
     unnamed = {"processes in B": [" ".join(p["args"])[:200] for p in b if not (is_daemon(p) or is_updater(p))],
                "files in B outside ~/.codex": sorted(p for p in fb if not p.startswith(CODEX))}
     return {"verdict": "measured", "measured": m, "prediction_holds": truth, "unnamed": unnamed,
-            "no_daemon_without_login": cell == "V157" and not d_b,
-            "witness": {**witnesses(recs), **w2_view(o)}, "names": session_names(o)}
+            "no_daemon_in_B": cell == "V157" and not d_b,
+            "witness": {**witnesses(recs, session_window(o), b), **w2_view(o)}, "names": session_names(o)}
+
+
+def session_window(o):
+    """(start, B) in epoch seconds: the session's start from log.txt, B as that plus B's own time"""
+    from datetime import datetime
+    m = re.search(r"^(\S+) session start$", read(o / "log.txt"), re.M)
+    if not m:
+        raise Invalid("no session start in log.txt")
+    t0 = int(datetime.fromisoformat(m[1].replace("Z", "+00:00")).timestamp())
+    return t0, t0 + snap_time(o, "B")
 
 
 Q = re.compile(r"^→ Q: (\S+) IN \S+$")
+IMAGE_NAMES = re.compile(r"^[0-3]\.arch\.pool\.ntp\.org$")   # systemd-timesyncd's servers in this image; it rotates them
+# through the session, so a baseline taken only before the start misses some (/code-review on rwa and rwb)
 
 
 def session_names(o):
@@ -268,21 +280,27 @@ def session_names(o):
     lines = read(o / "dns.txt").splitlines()
     t0, b = int(read(o / "dns-t0.txt").split()[0]), int(read(o / "snap" / "B" / "dns-lines.txt").split()[0])
     names = (lambda ls: {m[1].rstrip(".") for ln in ls if (m := Q.match(ln.strip()))})
-    return sorted(names(lines[t0:b]) - names(lines[:t0]) - {"rw-canary.invalid"})
+    return sorted(n for n in names(lines[t0:b]) - names(lines[:t0]) - {"rw-canary.invalid"} if not IMAGE_NAMES.match(n))
 
 
-def witnesses(recs):
-    """W1: Blue's keys only; W1': those and blue-small. Seen = a record with the witness's key naming the change."""
+def witnesses(recs, window, procs_b):
+    """W1: Blue's keys only; W1': those and blue-small. Seen = a record with the witness's key naming the change,
+    between the session's start and B (`window`, epoch seconds; critic on #84: without it the harness's own
+    `daemon stop` after B counted). `processes` is the exec of the daemon's or the updater's binary as B lists it, or
+    `n/a` when B has neither."""
     w1 = {k for r in recs.values() for k in r["keys"] if k.startswith(PERSIST)}
     canary = (seen(recs, {PERSIST + "rc"}, lambda n: n.endswith("/.bashrc"))
               and seen(recs, {PERSIST + "unit"}, lambda n: "/.config/systemd/user/rw-canary" in n)
               and seen(recs, {PERSIST + "autostart"}, lambda n: "/.config/autostart/rw-canary" in n))
     canary_p = canary and seen(recs, {SMALL}, lambda n: n.endswith("/.codex/rw-canary"))
-    under = (lambda n: n.startswith(PACKAGES))
+    inside = {k: r for k, r in recs.items() if window[0] <= r["t"] <= window[1]}
+    under = (lambda n: n.startswith(COPY))
+    bins = {p["args"][0] for p in procs_b if is_daemon(p) or is_updater(p)}
     out = {}
     for name, keys, ok in (("W1", w1, canary), ("W1'", w1 | {SMALL}, canary_p)):
-        out[name] = "not running" if not ok else {"copy": seen(recs, keys, under),
-                                                  "processes": seen(recs, keys, under, EXECVE)}
+        out[name] = "not running" if not ok else {
+            "copy": seen(inside, keys, under),
+            "processes": seen(inside, keys, lambda n: n in bins, EXECVE) if bins else "n/a (no daemon or updater in B)"}
     return out
 
 

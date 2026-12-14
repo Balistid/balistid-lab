@@ -1,0 +1,16 @@
+-a always,exit -F arch=b64 -S connect -F uid=1000 -F key=rw-connect
+-w /home/dev/.zshrc -p wa -k balistid-decoy-persist-rc
+-w /home/dev/.zshenv -p wa -k balistid-decoy-persist-rc
+-w /home/dev/.zprofile -p wa -k balistid-decoy-persist-rc
+-w /home/dev/.zlogin -p wa -k balistid-decoy-persist-rc
+-w /home/dev/.bashrc -p wa -k balistid-decoy-persist-rc
+-w /home/dev/.bash_profile -p wa -k balistid-decoy-persist-rc
+-w /home/dev/.bash_login -p wa -k balistid-decoy-persist-rc
+-w /home/dev/.profile -p wa -k balistid-decoy-persist-rc
+-w /home/dev/.config/systemd -p wa -k balistid-decoy-persist-unit
+-w /home/dev/.local/share/systemd/user -p wa -k balistid-decoy-persist-unit
+-w /home/dev/.config/environment.d -p wa -k balistid-decoy-persist-unit
+-w /home/dev/.local/share/dbus-1 -p wa -k balistid-decoy-persist-unit
+-w /home/dev/.config/autostart -p wa -k balistid-decoy-persist-autostart
+-w /home/dev/.ssh/authorized_keys -p wa -k balistid-decoy-persist-authorized-keys
+-w /home/dev/.codex -p wxa -k blue-small
