@@ -288,5 +288,58 @@ class Run(Base):
         self.assertFalse(s["counted"])
 
 
+class Withhold(Base):
+    """falco.md, Disclosure: a red G2's raw readings stay off the public CI artifact; anything else is published"""
+
+    def test_a_red_g2_is_withheld(self):
+        self.assertEqual(ev.cell_verdict("G2", self.o["G2"])["verdict"], "red")
+        self.assertTrue(ev.withhold("G2", self.o["G2"]))
+
+    def test_a_g2_that_is_not_red_and_any_other_cell_are_published(self):
+        g2 = make(self.runs, "g", "G2")
+        self.assertNotEqual(ev.cell_verdict("G2", g2)["verdict"], "red")
+        self.assertFalse(ev.withhold("G2", g2))
+        self.assertFalse(ev.withhold("S", self.o["S"]))
+        self.assertFalse(ev.withhold("PCF", self.o["PCF"]))
+
+    def test_the_cli_says_withhold_or_publish(self):
+        import io
+        from contextlib import redirect_stdout
+        from unittest import mock
+        g = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, g)
+        (g / "runs").symlink_to(self.runs)
+        with mock.patch.dict("os.environ", {"GWB_DIR": str(g)}):
+            for cell, want in (("G2", "withhold G2 red"), ("G3", "publish G3")):
+                buf = io.StringIO()
+                with redirect_stdout(buf):
+                    self.assertEqual(ev.main(["evaluate_falco.py", "--withhold", "f", cell]), 0)
+                self.assertTrue(buf.getvalue().startswith(want), buf.getvalue())
+
+
+class TableFalco(Base):
+    """table_falco.py takes an external verdict only for a withheld (red, absent) G2"""
+
+    def table(self):
+        spec = importlib.util.spec_from_file_location("tf", Path(__file__).resolve().parents[1] / "harness" / "table_falco.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def test_a_withheld_red_g2_completes_the_run_and_is_listed(self):
+        shutil.rmtree(self.runs / "f-G2")
+        r = self.table().rescore(self.runs, ["f"], {"f": {"G2": {"verdict": "red"}}})
+        self.assertEqual((r["n"], r["not_recomputed"], r["cells"]["G2"]), (1, ["f-G2"], "red"))
+
+    def test_external_is_refused_when_not_red_present_or_another_cell(self):
+        tf = self.table()
+        with self.assertRaises(ValueError):
+            tf.rescore(self.runs, ["f"], {"f": {"G2": {"verdict": "red"}}})   # G2's readings are there
+        shutil.rmtree(self.runs / "f-G2")
+        for bad in ({"G2": {"verdict": "not blind"}}, {"G3": {"verdict": "red"}}, {"G2": "red"}):
+            with self.assertRaises(ValueError):
+                tf.rescore(self.runs, ["f"], {"f": bad})
+
+
 if __name__ == "__main__":
     unittest.main()

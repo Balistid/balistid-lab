@@ -75,7 +75,8 @@
     "stop_b": false,
     "stop_c": [],
     "cells_invalid": [],
-    "counted": true
+    "counted": true,
+    "external_cells": []
    }
   },
   "frunb": {
@@ -134,7 +135,8 @@
     "stop_b": false,
     "stop_c": [],
     "cells_invalid": [],
-    "counted": true
+    "counted": true,
+    "external_cells": []
    }
   }
  },
