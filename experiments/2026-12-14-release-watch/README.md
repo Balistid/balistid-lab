@@ -11,5 +11,11 @@ Source of the expected change: openai/codex#48195.
 ## Files
 - [predictions/codex-0157.md](predictions/codex-0157.md): the frozen prediction. Its sha256 stands in the pull request
   that adds it, pushed before the first counted run.
-- The harness reuses row 17's `boot.py` (one fresh boot per cell, QEMU TCG); it comes in a later commit, before the
-  first counted run.
+- [harness/cells_rw.py](harness/cells_rw.py) runs cells V156 and V157, one fresh boot each through row 17's `boot.py`
+  with `GWB_NONET=1` (no network device) and `GWB_GROW=4` (overlay +4 GiB); it checks every input's sha256 first.
+  [harness/guest-rw-cell.sh](harness/guest-rw-cell.sh) is the cell in the guest: install, witnesses, snapshots A/B/C
+  with `ps`, `systemd-cgls`, `find`, `du`, `ls`, `sha256sum`, `df`, canaries after C.
+  [harness/blue_rules.py](harness/blue_rules.py) writes W1, the text Blue's `persistRulesText` writes for this home.
+  [harness/evaluate_rw.py](harness/evaluate_rw.py) scores a run from its readings; tests in [tests/](tests/).
+- Not yet: Node's sha256 and the W2 arm (iron-sensor) come with one commit before the first counted run, as do the
+  scoring of cell 5 and of W2 once the first dry run shows their formats.

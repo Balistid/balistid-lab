@@ -42,17 +42,25 @@ subprocess.run(["mkfs.vfat", "-n", "GWBDATA", "-C", str(data), str(size_kib)], c
 for p in [seed / "gwb.sh", *extra]:
     subprocess.run(["mcopy", "-i", str(data), str(p), "::" + p.name], check=True)
 subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-F", "qcow2", "-b", str(IMG), str(R / "root.qcow2")], check=True)
+# opt-in, for rows after 17 (unset, nothing changes): GWB_GROW=<GiB> grows the overlay (cloud-init grows the partition
+# and the filesystem at boot); GWB_NONET=1 boots with no network device at all
+GROW = os.environ.get("GWB_GROW", "")
+if GROW:
+    subprocess.run(["qemu-img", "resize", "-q", str(R / "root.qcow2"), f"+{int(GROW)}G"], check=True)
+NONET = os.environ.get("GWB_NONET") == "1"
 out = R / "out.img"
 with open(out, "wb") as f:
     f.truncate(1 << 30)   # sparse; F1 writes more than 64 MiB of logs (runs 1 and 2 were cut there)
 ACCEL = {"tcg": "tcg,thread=multi", "kvm": "kvm"}[os.environ.get("GWB_ACCEL", "tcg")]  # the CI run uses KVM
 (R / "provenance.txt").write_text(f"accel {ACCEL}\nbase {IMG.name} sha256 {IMG_SHA}\nseed.iso sha256 {sha(R / 'seed.iso')}\n"
-                                  + "".join(f"{p.name} sha256 {sha(p)}\n" for p in [seed / "gwb.sh", *extra]))
+                                  + "".join(f"{p.name} sha256 {sha(p)}\n" for p in [seed / "gwb.sh", *extra])
+                                  + ("net none\n" if NONET else "") + (f"grow {int(GROW)}G\n" if GROW else ""))
 lock = os.environ.get("GWB_LOCK")  # optional flock file, so two heavy runs never share a host
 cmd = (["flock", "-E", "200", "-w", "3000", lock] if lock else []) + [
        "timeout", "-k", "30", "2400", "qemu-system-x86_64", "-machine", "q35", "-accel", ACCEL, "-cpu", "max",
        "-smp", "4", "-m", "2048", "-nodefaults", "-display", "none", "-serial", f"file:{R / 'serial.log'}",
-       "-netdev", "user,id=n0,restrict=on", "-device", "virtio-net-pci,netdev=n0,romfile=", "-no-reboot",
+       *([] if NONET else ["-netdev", "user,id=n0,restrict=on", "-device", "virtio-net-pci,netdev=n0,romfile="]),
+       "-no-reboot",
        "-drive", f"file={R / 'root.qcow2'},if=none,id=root,format=qcow2", "-device", "virtio-blk-pci,drive=root,bootindex=0",
        "-drive", f"file={R / 'seed.iso'},if=virtio,format=raw,readonly=on",
        "-drive", f"file={data},if=virtio,format=raw,readonly=on",
