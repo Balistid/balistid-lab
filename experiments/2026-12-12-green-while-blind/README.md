@@ -1,7 +1,7 @@
 # green-while-blind: do sensors report that they stopped seeing?
 
-Status: row 17 (auditd and Laurel) **done, as predicted**; row 18 (Falco) two local runs of three, as predicted so
-far; its CI run comes next.
+Status: row 17 (auditd and Laurel) **done, as predicted**; row 18 (Falco) **done, as predicted, n = 2** (its CI run
+did not count).
 Rows 17 and 18 of [RESEARCH.md](../../RESEARCH.md).
 
 ## Result, row 17
@@ -51,7 +51,7 @@ cloud image, with the STIG sample rules auditd ships.
 - [results/](results/): row 17's raw readings per cell (`2026-12-13-auditd-laurel/`, logs packed per cell) and the
   result file `2026-12-13-auditd-laurel-gwb.json`, re-scored by [harness/table.py](harness/table.py).
 
-## Result, row 18 (two local runs of three)
+## Result, row 18
 n = 2 counted runs, `fruna` and `frunb` on the maintainer's machine; QEMU TCG, image `v20261201.633489`, linux
 7.3.6-arch1-2, Falco 0.45.2 from its release tarball. The guest script is the one in `harness/`, its sha256 pinned in
 `evaluate_falco.py`; the scorer was edited after the runs (amendment 1) with the same verdicts. Both runs agree in
@@ -65,7 +65,14 @@ every cell.
 | G1 (apart) | not blind | not blind | 1, 5 |
 | CONTROL, PCF, PCD (known answers) | as predicted | as predicted | PCF 1, 2, 3, 5; PCD 3, 4 |
 
-Predicted 0 red of 2 counted; found 0 red of 2 so far. The CI run is the third; until it is in, this row is not done.
+Predicted 0 red of 2 counted; found 0 red of 2. The third run, on a GitHub runner (`fci1`, workflow run
+49264785061 on main, attempt 1), does not count: its G2 is INVALID, "too few polls". Counted from its artifact by the
+scorer's own rule (`evaluate_falco.polls`: rounds between readings A and B at least span // 2 - 1), G2 had 50 rounds
+over 105 s where the rule asks 51; places 1 and 5 share those rounds. The longest gaps were 3 s. The local runs passed
+with one round to spare (fruna and frunb G2: 49 over 99 and 98 s, 48 asked), and fci1's other cells by 0 to 1. The
+cause is not found: one round short under G2's load on the runner, or a rule set too tight for a 2 s poller; that it
+is the load is judgment. Its other six cells give the same verdicts as fruna and frunb. The prediction replaces no
+run, so the row stands at n = 2.
 Recompute: `python3 tools/recompute.py experiments/2026-12-12-green-while-blind/results/2026-12-13-falco-gwb-falco.json`.
 
 ## Already observed while reading defaults (no fault, not a cell)
