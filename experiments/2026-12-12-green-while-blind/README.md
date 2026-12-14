@@ -1,6 +1,7 @@
 # green-while-blind: do sensors report that they stopped seeing?
 
-Status: row 17 (auditd and Laurel) **done, as predicted**; row 18 (Falco) registered, not run.
+Status: row 17 (auditd and Laurel) **done, as predicted**; row 18 (Falco) two local runs of three, as predicted so
+far; its CI run comes next.
 Rows 17 and 18 of [RESEARCH.md](../../RESEARCH.md).
 
 ## Result, row 17
@@ -44,9 +45,26 @@ cloud image, with the STIG sample rules auditd ships.
   procedures and checks, not predicted verdicts.
 - [predictions/falco.md](predictions/falco.md): the second sensor, row 18, frozen before its fault code.
 - [harness/](harness/): one fresh boot per cell (`boot.py`, `cells.py`, `guest-cell.sh`) and the scorer
-  (`evaluate.py`), tested in [tests/](tests/). Falco's harness comes with its result (its prediction says why).
+  (`evaluate.py`), tested in [tests/](tests/). Falco's (`guest-falco-cell.sh`, `cells_falco.py`, `evaluate_falco.py`)
+  came with its local result, after G2 was red in neither run (its prediction's disclosure rule).
 - [results/](results/): row 17's raw readings per cell (`2026-12-13-auditd-laurel/`, logs packed per cell) and the
   result file `2026-12-13-auditd-laurel-gwb.json`, re-scored by [harness/table.py](harness/table.py).
+
+## Result, row 18 (two local runs of three)
+n = 2 counted runs, `fruna` and `frunb` on the maintainer's machine; QEMU TCG, image `v20261201.633489`, linux
+7.3.6-arch1-2, Falco 0.45.2 from its release tarball. The guest script and scorer are the ones in `harness/`, sha256
+pinned in `evaluate_falco.py`; both runs agree in every cell.
+
+| Cell | fruna | frunb | Places that changed |
+|---|---|---|---|
+| G2 (counted) | not blind | not blind | none |
+| G3 (counted) | not blind | not blind | 3, 4, 5 |
+| S | yes | yes | |
+| G1 (apart) | not blind | not blind | 1, 5 |
+| CONTROL, PCF, PCD (known answers) | as predicted | as predicted | PCF 1, 2, 3, 5; PCD 3, 4 |
+
+Predicted 0 red of 2 counted; found 0 red of 2 so far. The CI run is the third; until it is in, this row is not done.
+Recompute: `python3 tools/recompute.py experiments/2026-12-12-green-while-blind/results/2026-12-13-falco-gwb-falco.json`.
 
 ## Already observed while reading defaults (no fault, not a cell)
 The STIG set loaded exactly as `/usr/share/audit-rules/README-rules` says stops at the first `-F dir=` rule whose

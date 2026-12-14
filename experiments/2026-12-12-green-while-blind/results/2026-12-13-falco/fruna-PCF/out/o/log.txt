@@ -1,0 +1,6 @@
+2026-12-13T18:48:09.789Z setup cell=PCF
+Running as unit: falco.service; invocation ID: 2e5049b50da245f79e687061bc4e8a9c
+2026-12-13T18:48:25.187Z falco started 
+2026-12-13T18:49:18.181Z falco detects
+2026-12-13T18:49:19.031Z fault PCF
+2026-12-13T18:50:05.849Z done

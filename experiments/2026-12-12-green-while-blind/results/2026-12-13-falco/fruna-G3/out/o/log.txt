@@ -1,0 +1,7 @@
+2026-12-13T18:38:16.692Z setup cell=G3
+Running as unit: falco.service; invocation ID: 4e71b1b48b9d4d6da214bc5d060cc830
+2026-12-13T18:38:29.270Z falco started 
+2026-12-13T18:39:27.259Z falco detects
+2026-12-13T18:39:28.737Z fault G3
+2026-12-13T18:39:28.800Z rules file replaced
+2026-12-13T18:40:10.688Z done

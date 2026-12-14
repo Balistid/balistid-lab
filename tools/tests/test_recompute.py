@@ -1003,5 +1003,23 @@ class GwbResult(unittest.TestCase):
                 self.assertEqual(recompute.main(["recompute", str(f)]), 2)
 
 
+class GwbFalcoResult(unittest.TestCase):
+    """a *-gwb-falco.json is re-scored by harness/table_falco.py, not table.py"""
+
+    def test_it_loads_table_falco(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exp = Path(tmp) / "exp"
+            (exp / "results").mkdir(parents=True)
+            (exp / "harness").mkdir()
+            (exp / "harness" / "table.py").write_text("def rescore(d, r, e):\n    raise ValueError('wrong table')\n")
+            (exp / "harness" / "table_falco.py").write_text(
+                "def rescore(d, r, e):\n    return {'n': 2, 'cells': {'G2': 'not blind'}, 'red_of_counted': 0, 'not_recomputed': []}\n")
+            f = exp / "results" / "x-gwb-falco.json"
+            f.write_text(json.dumps({"data": "d", "runs": ["a", "b"], "n": 2, "cells": {"G2": "not blind"},
+                                     "red_of_counted": 0, "not_recomputed": []}))
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(recompute.main(["recompute", str(f)]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

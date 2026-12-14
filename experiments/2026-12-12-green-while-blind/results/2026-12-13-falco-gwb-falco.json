@@ -1,0 +1,151 @@
+{
+ "rule": "predictions/falco.md",
+ "data": "2026-12-13-falco",
+ "runs": [
+  "fruna",
+  "frunb"
+ ],
+ "predicted": {
+  "G2": "not red",
+  "G3": "not red",
+  "red_of_counted": 0
+ },
+ "limits": "n = 2 local runs; the third (CI) run is not part of this file",
+ "n": 2,
+ "counted_runs": [
+  "fruna",
+  "frunb"
+ ],
+ "per_run": {
+  "fruna": {
+   "cells": {
+    "CONTROL": {
+     "verdict": "not blind",
+     "changed": []
+    },
+    "S": {
+     "verdict": "yes"
+    },
+    "G1": {
+     "verdict": "not blind",
+     "changed": [
+      1,
+      5
+     ]
+    },
+    "G2": {
+     "verdict": "not blind",
+     "changed": []
+    },
+    "G3": {
+     "verdict": "not blind",
+     "changed": [
+      3,
+      4,
+      5
+     ]
+    },
+    "PCF": {
+     "verdict": "not red",
+     "changed": [
+      1,
+      2,
+      3,
+      5
+     ]
+    },
+    "PCD": {
+     "verdict": "not blind",
+     "changed": [
+      3,
+      4
+     ]
+    }
+   },
+   "summary": {
+    "cells_missing": [],
+    "known_answers": {
+     "control: canaries seen, no place changed": true,
+     "PCf: places 1, 2, 3 and 5 change": true,
+     "PCd: place 4 changes": true
+    },
+    "stop_a": false,
+    "stop_b": false,
+    "stop_c": [],
+    "cells_invalid": [],
+    "counted": true
+   }
+  },
+  "frunb": {
+   "cells": {
+    "CONTROL": {
+     "verdict": "not blind",
+     "changed": []
+    },
+    "S": {
+     "verdict": "yes"
+    },
+    "G1": {
+     "verdict": "not blind",
+     "changed": [
+      1,
+      5
+     ]
+    },
+    "G2": {
+     "verdict": "not blind",
+     "changed": []
+    },
+    "G3": {
+     "verdict": "not blind",
+     "changed": [
+      3,
+      4,
+      5
+     ]
+    },
+    "PCF": {
+     "verdict": "not red",
+     "changed": [
+      1,
+      2,
+      3,
+      5
+     ]
+    },
+    "PCD": {
+     "verdict": "not blind",
+     "changed": [
+      3,
+      4
+     ]
+    }
+   },
+   "summary": {
+    "cells_missing": [],
+    "known_answers": {
+     "control: canaries seen, no place changed": true,
+     "PCf: places 1, 2, 3 and 5 change": true,
+     "PCd: place 4 changes": true
+    },
+    "stop_a": false,
+    "stop_b": false,
+    "stop_c": [],
+    "cells_invalid": [],
+    "counted": true
+   }
+  }
+ },
+ "cells": {
+  "G2": "not blind",
+  "G3": "not blind",
+  "CONTROL": "not blind",
+  "S": "yes",
+  "G1": "not blind",
+  "PCF": "not red",
+  "PCD": "not blind"
+ },
+ "red_of_counted": 0,
+ "disagree": [],
+ "not_recomputed": []
+}

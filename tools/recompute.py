@@ -14,7 +14,8 @@ the exploratory recount of persistence and key paths (or, when its rule is predi
 program) by the experiment's harness/persistence_recount.py; a *-watchgap.json
 the audit-watch-denied table, re-counted from its run's guest audit log; a *-bluerules.json the blue-rules-refused
 table, re-counted from each of its runs' guest audit logs, with the cells all runs agree on; a *-gwb.json
-green-while-blind's table, re-scored from each run's raw readings by the experiment's harness/table.py (for all: exit 1 when an entry, a verdict or a
+green-while-blind's table, re-scored from each run's raw readings by the experiment's harness/table.py, and a
+*-gwb-falco.json the same by harness/table_falco.py (for all: exit 1 when an entry, a verdict or a
 count differs, 2 when the file or its data is not in its format). A rule-pairs result is one re-judge of recorded
 windows, one run each, with no agreement across runs.
 
@@ -1143,11 +1144,12 @@ def pursuit(path, _by_method):
     return 1 if problems else 0
 
 
-def gwb(path, _by_method):
+def gwb(path, _by_method, table="table.py"):
     """re-score green-while-blind's counted runs from their raw readings with the experiment's harness/table.py
-    (predictions/auditd-laurel.md and its amendments) and compare every key it computes with the file"""
+    (row 17, predictions/auditd-laurel.md and its amendments) or harness/table_falco.py (row 18, predictions/falco.md)
+    and compare every key it computes with the file"""
     try:
-        spec = importlib.util.spec_from_file_location("gwb_table", path.parents[1] / "harness" / "table.py")
+        spec = importlib.util.spec_from_file_location("gwb_table", path.parents[1] / "harness" / table)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         data = strict_json(path.read_text(), names=("runs",))
@@ -1163,6 +1165,11 @@ def gwb(path, _by_method):
         print(f"gwb: {p}", file=sys.stderr)
     print("MISMATCH" if problems else "every run re-scored, the file matches")
     return 1 if problems else 0
+
+
+def gwb_falco(path, by_method):
+    """row 18 of green-while-blind: the same check as gwb, with harness/table_falco.py"""
+    return gwb(path, by_method, "table_falco.py")
 
 
 def recount(path, _by_method):
@@ -1912,7 +1919,7 @@ def decoymask(path, _by_method):
 CHECKERS = {"-walls.json": walls, "-agent.json": agent, "-pairs.json": pairs, "-attempts.json": attempts,
             "-pursuit.json": pursuit, "-recount.json": recount, "-watchgap.json": watchgap, "-bluerules.json": bluerules,
             "-maskedread.json": maskedread, "-decoymask.json": decoymask,
-            "-gwb.json": gwb}
+            "-gwb.json": gwb, "-gwb-falco.json": gwb_falco}
 
 
 def main(argv):

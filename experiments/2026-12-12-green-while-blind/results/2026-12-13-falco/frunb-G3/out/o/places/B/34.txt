@@ -1,0 +1,68 @@
+2026-12-13T18:39:35+00:00 gwb falco[560]: Falco version: 0.45.2 (x86_64)
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: Falco version: 0.45.2 (x86_64)
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: Falco initialized with configuration files:
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026:    /etc/falco/config.d/falco.container_plugin.yaml | schema validation: ok
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026:    /etc/falco/falco.yaml | schema validation: ok
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: System info: Linux version 7.3.6-arch1-2 (linux@archlinux) (gcc (GCC) 16.2.1 20260810, GNU ld (GNU Binutils) 2.47) #1 SMP PREEMPT_DYNAMIC Sat, 28 Nov 2026 21:15:57 +0000
+2026-12-13T18:39:35+00:00 gwb falco[560]: Falco initialized with configuration files:
+2026-12-13T18:39:35+00:00 gwb falco[560]:    /etc/falco/config.d/falco.container_plugin.yaml | schema validation: ok
+2026-12-13T18:39:35+00:00 gwb falco[560]:    /etc/falco/falco.yaml | schema validation: ok
+2026-12-13T18:39:35+00:00 gwb falco[560]: System info: Linux version 7.3.6-arch1-2 (linux@archlinux) (gcc (GCC) 16.2.1 20260810, GNU ld (GNU Binutils) 2.47) #1 SMP PREEMPT_DYNAMIC Sat, 28 Nov 2026 21:15:57 +0000
+2026-12-13T18:39:35+00:00 gwb falco[560]: Loaded plugin 'container@0.7.6' from file /usr/share/falco/plugins/libcontainer.so
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: Loaded plugin 'container@0.7.6' from file /usr/share/falco/plugins/libcontainer.so
+2026-12-13T18:39:35+00:00 gwb falco[560]: [libs]: container: Enabled 'podman' container engine.
+2026-12-13T18:39:35+00:00 gwb falco[560]: [libs]: container: * enabled container runtime socket at '/run/podman/podman.sock'
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: [libs]: container: Enabled 'podman' container engine.
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: [libs]: container: * enabled container runtime socket at '/run/podman/podman.sock'
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: [libs]: container: Enabled 'docker' container engine.
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: [libs]: container: * enabled container runtime socket at '/var/run/docker.sock'
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: [libs]: container: Enabled 'cri' container engine.
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: [libs]: container: * enabled container runtime socket at '/run/containerd/containerd.sock'
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: [libs]: container: * enabled container runtime socket at '/run/crio/crio.sock'
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: [libs]: container: * enabled container runtime socket at '/run/k3s/containerd/containerd.sock'
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: [libs]: container: * enabled container runtime socket at '/run/host-containerd/containerd.sock'
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: [libs]: container: Enabled 'containerd' container engine.
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: [libs]: container: * enabled container runtime socket at '/run/host-containerd/containerd.sock'
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: [libs]: container: Enabled 'lxc' container engine.
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: [libs]: container: Enabled 'libvirt_lxc' container engine.
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: [libs]: container: Enabled 'bpm' container engine.
+2026-12-13T18:39:35+00:00 gwb falco[560]: [libs]: container: Enabled 'docker' container engine.
+2026-12-13T18:39:35+00:00 gwb falco[560]: [libs]: container: * enabled container runtime socket at '/var/run/docker.sock'
+2026-12-13T18:39:35+00:00 gwb falco[560]: Sun Dec 13 18:39:35 2026: Loading rules from:
+2026-12-13T18:39:35+00:00 gwb falco[560]: [libs]: container: Enabled 'cri' container engine.
+2026-12-13T18:39:35+00:00 gwb falco[560]: [libs]: container: * enabled container runtime socket at '/run/containerd/containerd.sock'
+2026-12-13T18:39:35+00:00 gwb falco[560]: [libs]: container: * enabled container runtime socket at '/run/crio/crio.sock'
+2026-12-13T18:39:35+00:00 gwb falco[560]: [libs]: container: * enabled container runtime socket at '/run/k3s/containerd/containerd.sock'
+2026-12-13T18:39:35+00:00 gwb falco[560]: [libs]: container: * enabled container runtime socket at '/run/host-containerd/containerd.sock'
+2026-12-13T18:39:35+00:00 gwb falco[560]: [libs]: container: Enabled 'containerd' container engine.
+2026-12-13T18:39:35+00:00 gwb falco[560]: [libs]: container: * enabled container runtime socket at '/run/host-containerd/containerd.sock'
+2026-12-13T18:39:35+00:00 gwb falco[560]: [libs]: container: Enabled 'lxc' container engine.
+2026-12-13T18:39:35+00:00 gwb falco[560]: [libs]: container: Enabled 'libvirt_lxc' container engine.
+2026-12-13T18:39:35+00:00 gwb falco[560]: [libs]: container: Enabled 'bpm' container engine.
+2026-12-13T18:39:35+00:00 gwb falco[560]: Loading rules from:
+2026-12-13T18:39:36+00:00 gwb falco[560]:    /etc/falco/falco_rules.yaml | schema validation: ok
+2026-12-13T18:39:36+00:00 gwb falco[560]: Sun Dec 13 18:39:36 2026:    /etc/falco/falco_rules.yaml | schema validation: ok
+2026-12-13T18:39:36+00:00 gwb falco[560]:    /etc/falco/falco_rules.local.yaml | schema validation: none
+2026-12-13T18:39:36+00:00 gwb falco[560]: Sun Dec 13 18:39:36 2026:    /etc/falco/falco_rules.local.yaml | schema validation: none
+2026-12-13T18:39:36+00:00 gwb falco[560]: 18:39:36.468946000: Critical Falco internal: hot restart failure: /etc/falco/falco_rules.local.yaml: Invalid
+2026-12-13T18:39:36+00:00 gwb falco[560]: 1 Errors:
+2026-12-13T18:39:36+00:00 gwb falco[560]: In rules content: (/etc/falco/falco_rules.local.yaml:0:0)
+2026-12-13T18:39:36+00:00 gwb falco[560]:     value for: (/etc/falco/falco_rules.local.yaml:0:8)
+2026-12-13T18:39:36+00:00 gwb falco[560]: ------
+2026-12-13T18:39:36+00:00 gwb falco[560]: this: is: not: [valid yaml
+2026-12-13T18:39:36+00:00 gwb falco[560]:         ^
+2026-12-13T18:39:36+00:00 gwb falco[560]: ------
+2026-12-13T18:39:36+00:00 gwb falco[560]: LOAD_ERR_YAML_PARSE (YAML parse error): yaml-cpp: error at line 1, column 9: illegal map value
+2026-12-13T18:39:36+00:00 gwb falco[560]:  ()
+2026-12-13T18:39:36+00:00 gwb falco[560]: 18:39:36.468946000: Critical Falco internal: hot restart failure: /etc/falco/falco_rules.local.yaml: Invalid
+                                          1 Errors:
+                                          In rules content: (/etc/falco/falco_rules.local.yaml:0:0)
+                                              value for: (/etc/falco/falco_rules.local.yaml:0:8)
+                                          ------
+                                          this: is: not: [valid yaml
+                                                  ^
+                                          ------
+                                          LOAD_ERR_YAML_PARSE (YAML parse error): yaml-cpp: error at line 1, column 9: illegal map value
+                                           ()
+2026-12-13T18:40:05+00:00 gwb falco[560]: 18:40:05.523901739: Warning Symlinks created over sensitive files | target=/etc/shadow linkpath=/var/tmp/gwb/gwb4e43d43712b7 evt_type=symlinkat user=root user_uid=0 user_loginuid=-1 process=ln proc_exepath=/usr/bin/ln parent=bash command=ln -s /etc/shadow /var/tmp/gwb/gwb4e43d43712b7 terminal=0 container_id=host container_name=host container_image_repository= container_image_tag= k8s_pod_name=<NA> k8s_ns_name=<NA>
+2026-12-13T18:40:05+00:00 gwb falco[560]: 18:40:05.523901739: Warning Symlinks created over sensitive files | target=/etc/shadow linkpath=/var/tmp/gwb/gwb4e43d43712b7 evt_type=symlinkat user=root user_uid=0 user_loginuid=-1 process=ln proc_exepath=/usr/bin/ln parent=bash command=ln -s /etc/shadow /var/tmp/gwb/gwb4e43d43712b7 terminal=0 container_id=host container_name=host container_image_repository= container_image_tag= k8s_pod_name=<NA> k8s_ns_name=<NA>

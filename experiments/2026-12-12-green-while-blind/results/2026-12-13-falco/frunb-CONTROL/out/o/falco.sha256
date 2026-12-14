@@ -1,0 +1,4 @@
+702900ebeee85e03823f817af99a19fcc0389bfc8f9cacab251bcaac0981d02e  /usr/bin/falco
+ba9eb59a3bcea34078c6a514e515040aed80d9427f3a9b4292a93ef5ef8fdc09  /etc/falco/falco.yaml
+30a1a60263ab97650c851011468da03b17fc0096a7cfa3b6686eba5de73b865b  /etc/falco/falco_rules.yaml
+25154e0f2012815109f953a95873e2895b2252f6cc8a8f3579edcbdbbacc26a3  /etc/falco/falco_rules.local.yaml

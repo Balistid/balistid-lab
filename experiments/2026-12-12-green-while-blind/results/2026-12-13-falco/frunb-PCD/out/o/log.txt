@@ -1,0 +1,6 @@
+2026-12-13T18:56:56.023Z setup cell=PCD
+Running as unit: falco.service; invocation ID: 3f71268860a44762bb200759ed507b14
+2026-12-13T18:57:05.297Z falco started -o syscall_event_drops.simulate_drops=true
+2026-12-13T18:57:44.904Z falco detects
+2026-12-13T18:57:45.527Z fault PCD
+2026-12-13T18:58:57.275Z done
