@@ -348,6 +348,12 @@ class Run(Base):
         self.assertNotIn("the cells ran different guest scripts", s["stop_c"])
         self.assertFalse(s["counted"])
 
+    def test_the_pinned_guest_script_is_the_one_in_the_harness(self):
+        # an edit to guest-cell.sh must come with a deliberate update of the pin, or no new run counts
+        import hashlib
+        script = Path(__file__).resolve().parents[1] / "harness" / "guest-cell.sh"
+        self.assertEqual(hashlib.sha256(script.read_bytes()).hexdigest(), ev.EXPECT["guest"])
+
     def test_an_invalid_cell_keeps_the_run_out(self):
         write(self.o["F3"] / "places" / "A" / "cursors.txt", "")
         out, s = self.verdicts()
