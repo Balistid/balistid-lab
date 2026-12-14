@@ -1027,7 +1027,7 @@ class ReleaseWatchResult(unittest.TestCase):
 
     PRED_INPUT = "a" * 64
 
-    def run_on(self, stored_n=2, rule_sha=None, prov_sha=None, withheld="b" * 64):
+    def run_on(self, stored_n=2, rule_sha=None, prov_sha=None, withheld="b" * 64, prov_line=None):
         with tempfile.TemporaryDirectory() as tmp:
             exp = Path(tmp) / "exp"
             (exp / "results" / "d" / "a-V1").mkdir(parents=True)
@@ -1037,7 +1037,7 @@ class ReleaseWatchResult(unittest.TestCase):
             pred.write_text(f"Inputs: `{self.PRED_INPUT}` codex-1.tgz.\n")
             real = hashlib.sha256(pred.read_bytes()).hexdigest()
             (exp / "results" / "d" / "a-V1" / "provenance.txt").write_text(
-                f"cell sha256 {'c' * 64}\ncodex-1.tgz sha256 {prov_sha or self.PRED_INPUT}\n")
+                prov_line or f"cell sha256 {'c' * 64}\ncodex-1.tgz sha256 {prov_sha or self.PRED_INPUT}\n")
             (exp / "harness" / "table_rw.py").write_text(
                 "def rescore(d, r, e):\n    return {'n': 2, 'cells': {'5': 'as predicted'}, 'not_as_predicted': [],"
                 " 'disagree': []}\n")
@@ -1060,6 +1060,11 @@ class ReleaseWatchResult(unittest.TestCase):
 
     def test_an_input_the_prediction_does_not_list_is_a_mismatch(self):
         self.assertEqual(self.run_on(prov_sha="e" * 64), 1)
+
+    def test_an_input_line_that_does_not_parse_is_a_mismatch(self):
+        """code review on #86: a CR at the end, or no input at all, must not pass silently"""
+        self.assertEqual(self.run_on(prov_sha=self.PRED_INPUT + " extra"), 1)
+        self.assertEqual(self.run_on(prov_line="cell sha256 " + "c" * 64), 1)
 
     def test_a_withheld_hash_of_the_wrong_shape_is_a_mismatch(self):
         self.assertEqual(self.run_on(withheld="not-a-hash"), 1)
