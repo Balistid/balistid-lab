@@ -20,11 +20,13 @@ finish() { [[ -n ${MON:-} ]] && kill "$MON" 2>/dev/null
   sync; systemctl poweroff; exit 0; }
 say "setup cell=$CELL version=$V"
 [[ -n $V ]] || { say "unknown cell"; finish; }
-# the image's uid 1000 is `arch`; renamed to `dev` first (predictions/codex-0157.md, Setup), so stored readings name
-# only the generic home the repository's host-data rule accepts
+timeout 300 systemctl is-system-running --wait
+timeout 300 cloud-init status --wait > $O/cloud-init.txt 2>&1   # it makes uid 1000 late in boot (dry1: after this script began)
+# the image's uid 1000 is `arch`; renamed to `dev` before anything else uses it (predictions/codex-0157.md, Setup), so
+# stored readings name only the generic home the repository's host-data rule accepts
 usermod -l dev -d /home/dev -m arch && groupmod -n dev arch; echo "rename rc $?" > $O/user.txt
 getent passwd 1000 >> $O/user.txt; id 1000 >> $O/user.txt
-timeout 300 systemctl is-system-running --wait
+[[ -d /home/dev && $(getent passwd 1000 | cut -d: -f6) == /home/dev ]] || { say "uid 1000 is not dev in /home/dev"; finish; }
 uname -r > $O/kernel.txt; pacman -Q systemd audit python > $O/versions.txt 2>&1
 ip -o link > $O/links.txt
 readlink -f /etc/resolv.conf > $O/resolv.txt; cat /etc/resolv.conf >> $O/resolv.txt
@@ -55,15 +57,25 @@ echo "home rc $?" > $O/home.txt
 # ---------- witnesses W1 (Blue's ADR 0097 rules), W1' (+1 rule), the connect rule; W2/W2' when iron-sensor is given
 systemctl start auditd; sleep 2
 cp /run/gwb/blue-persist.rules /root/w1.rules; cp /root/w1.rules $O/w1.rules
-printf '%s\n' "-a always,exit -F dir=$H/.codex -F perm=wax -k blue-small" \
-  "-a always,exit -F arch=b64 -S connect -F uid=1000 -k rw-connect" > /root/extra.rules
+echo "-a always,exit -F arch=b64 -S connect -F uid=1000 -k rw-connect" > /root/connect.rules   # its own file: dry1
+echo "-a always,exit -F dir=$H/.codex -F perm=wax -k blue-small" > /root/extra.rules         # lost it to a failed rule
+auditctl -R /root/connect.rules > $O/connect-load.txt 2>&1; echo "rc $?" >> $O/connect-load.txt
 auditctl -R /root/w1.rules > $O/w1-load.txt 2>&1; echo "rc $?" >> $O/w1-load.txt
 auditctl -R /root/extra.rules >> $O/w1-load.txt 2>&1; echo "rc $?" >> $O/w1-load.txt
 auditctl -l > $O/auditctl-l.txt
-# W2 and W2' (iron-sensor): an empty arm until its tarball is downloaded; its start and its one custom detection are
-# written then from its README, in the commit that pins Node. Until then both are `not running` in every run.
+# W2 and W2' (iron-sensor v0.1.1, its README): W2 with no --config (file sink /var/log/iron/sensor/events.json, all
+# rules); W2' a second instance whose config adds one binary detection and writes to its own file
 W2=""
-echo "not running: the W2 arm is not written yet" > $O/w2-state.txt
+IRON=/run/gwb/iron-sensor_0.1.1_linux_amd64.tar.gz
+if [[ -f $IRON ]]; then
+  mkdir -p /root/iron && tar -xzf $IRON -C /root/iron --no-same-owner iron-sensor && W2=1
+  printf '%s\n' 'sink_type: file' 'file_sink:' '  output_path: /var/log/iron/sensor-w2p/events.json' 'detections:' \
+    '  binaries:' '    - name: codex' '      binary: codex' > /root/iron/w2p.yaml
+  cp /root/iron/w2p.yaml $O/w2p.yaml
+  systemd-run --unit=w2 /root/iron/iron-sensor
+  systemd-run --unit=w2p /root/iron/iron-sensor --config /root/iron/w2p.yaml
+  sleep 10; systemctl is-active w2 w2p > $O/w2-state.txt 2>&1
+else echo "not running: iron-sensor not given" > $O/w2-state.txt; fi
 
 # ---------- network: resolvectl monitor, and a canary query sent over raw UDP to the resolv.conf nameserver
 stdbuf -oL resolvectl monitor > $O/dns.txt 2>&1 & MON=$!
@@ -88,10 +100,10 @@ snap() { local d=$O/snap/$1; mkdir -p $d; echo "$(( $(date +%s) - ${T0:-$(date +
     $H/.local/share/systemd/user $H/.config/autostart /var/spool/cron /var/lib/systemd/linger > $d/units.txt 2>&1
   echo "units rc $?" >> $d/rc.txt
   (cd $H && sha256sum .zshrc .zshenv .zprofile .zlogin .bashrc .bash_profile .bash_login .profile) > $d/rc-files.txt 2>&1
-  df -B1 / > $d/df.txt; }
+  df -B1 / > $d/df.txt; wc -l < $O/dns.txt > $d/dns-lines.txt; }
 touch /root/M; sleep 1
 snap A
-T0=$(date +%s); say "session start"
+T0=$(date +%s); say "session start"; wc -l < $O/dns.txt > $O/dns-t0.txt   # resolvectl lines before the session
 ( sleep 30; ps -o pid,stat,args -u 1000 > $O/at30.txt ) &
 "${AS[@]}" bash -c 'cd ~/proj && script -qc "stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 60 codex" /dev/null' \
   > $O/session.txt 2>&1
