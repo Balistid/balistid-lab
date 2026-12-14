@@ -1,5 +1,5 @@
 #!/bin/bash
-# Existing tool: osquery (https://osquery.io) inventories processes, files and units, but it is not in the image and the prediction measures with the tools the image has (ps, systemd-cgls, find, du, systemctl); this script only runs them in order.
+# Existing tool: osquery (https://osquery.io): it inventories processes, files and units, but it is not in the image and the prediction measures with the tools the image has (ps, systemd-cgls, find, du, ls); this script only runs them in order.
 # release-watch, row 19: one cell per boot, as root in the guest. The cell names the Codex version (/run/gwb/cell:
 # V156 or V157). Steps and windows are those of predictions/codex-0157.md; readings go to /root/o and out as a tar
 # stream on the disk with serial gwbout; the host scores them.

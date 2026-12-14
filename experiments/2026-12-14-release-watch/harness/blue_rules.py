@@ -1,4 +1,4 @@
-# Existing tool: balistid-blue's own installer writes these rules (internal/install/decoy.go persistRulesText), but it is Go, needs root and installs Blue; this copies only its output format for one home with no private keys.
+# Existing tool: balistid-install (github.com/Balistid/balistid-blue, internal/install/decoy.go persistRulesText): it is Go, needs root and installs all of Blue; this copies only its output format for one home with no private keys.
 """W1: the persistence rules Balistid Blue writes for a home (balistid-blue c77ace2, internal/install/decoy.go:641-658
 persistTargets and :831-846 persistRulesText; key prefix internal/decoy/service.go:30,34), here for /home/dev (the guest's uid 1000), which has
 no ~/.ssh/id_* key, so no open rule.

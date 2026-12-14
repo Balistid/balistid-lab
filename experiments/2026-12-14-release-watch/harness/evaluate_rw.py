@@ -1,4 +1,4 @@
-# Existing tool: ausearch (audit) reads the same log by key, but it is not on every host that re-scores a stored run (row 17's CI needed it installed); the few fields needed here are read directly.
+# Existing tool: ausearch (audit userspace, github.com/linux-audit/audit-userspace): it is not on every host that re-scores a stored run (row 17's CI needed it installed); the few fields needed here are read directly.
 """Score one release-watch run (predictions/codex-0157.md) from its raw readings: per cell the measured facts, the
 truth value of the prediction for that version, what B holds that no cell names, and each witness's view.
 A run is INVALID when a known answer fails, a snapshot lies past 300 s, less than 1 GiB is free at A or ENOSPC shows
