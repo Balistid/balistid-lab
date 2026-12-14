@@ -1144,27 +1144,34 @@ def pursuit(path, _by_method):
     return 1 if problems else 0
 
 
-def gwb(path, _by_method, table="table.py"):
-    """re-score green-while-blind's counted runs from their raw readings with the experiment's harness/table.py
-    (row 17, predictions/auditd-laurel.md and its amendments) or harness/table_falco.py (row 18, predictions/falco.md)
-    and compare every key it computes with the file"""
+def rescored(path, table, label, what, summary, claims=None):
+    """load the experiment's harness/<table>, re-score the result's runs with its rescore() and compare every key it
+    computes with the file; `claims` checks what the file states beyond those keys (hashes) and returns problems"""
     try:
-        spec = importlib.util.spec_from_file_location("gwb_table", path.parents[1] / "harness" / table)
+        spec = importlib.util.spec_from_file_location(f"{label}_table", path.parents[1] / "harness" / table)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         data = strict_json(path.read_text(), names=("runs",))
         computed = module.rescore(path.parent / data["data"], data["runs"], data.get("external", {}))
-        problems = differs(data, computed)
+        problems = differs(data, computed) + (claims(path, data) if claims else [])
     except (OSError, ValueError, KeyError, AttributeError, TypeError, IndexError) as err:
-        print(f"gwb: not a green-while-blind result: {err}", file=sys.stderr)
+        print(f"{label}: not a {what}: {err}", file=sys.stderr)
         return 2
-    print(f"n {computed['n']}: " + ", ".join(f"{c} {v}" for c, v in computed["cells"].items()))
-    print(f"red of the counted cells: {computed['red_of_counted']}; not recomputed: "
-          f"{', '.join(computed['not_recomputed']) or 'none'}")
+    for line in summary(computed):
+        print(line)
     for p in problems:
-        print(f"gwb: {p}", file=sys.stderr)
+        print(f"{label}: {p}", file=sys.stderr)
     print("MISMATCH" if problems else "every run re-scored, the file matches")
     return 1 if problems else 0
+
+
+def gwb(path, _by_method, table="table.py"):
+    """re-score green-while-blind's counted runs from their raw readings with the experiment's harness/table.py
+    (row 17, predictions/auditd-laurel.md and its amendments) or harness/table_falco.py (row 18, predictions/falco.md)
+    and compare every key it computes with the file"""
+    return rescored(path, table, "gwb", "green-while-blind result", lambda c: [
+        f"n {c['n']}: " + ", ".join(f"{k} {v}" for k, v in c["cells"].items()),
+        f"red of the counted cells: {c['red_of_counted']}; not recomputed: {', '.join(c['not_recomputed']) or 'none'}"])
 
 
 def gwb_falco(path, by_method):
@@ -1172,26 +1179,44 @@ def gwb_falco(path, by_method):
     return gwb(path, by_method, "table_falco.py")
 
 
+RW_RULE = re.compile(r"(predictions/[\w.-]+\.md) \(sha256 ([0-9a-f]{64})\)")
+RW_INPUT = re.compile(r"`([0-9a-f]{64})` ([\w.-]+\.(?:tgz|tar\.gz|tar\.xz))")
+RW_PROVENANCE = re.compile(r"^((?:codex|node|iron-sensor)[\w.-]*) sha256 ([0-9a-f]{64})$", re.M)
+
+
+def release_watch_claims(path, data):
+    """what a release-watch result states beyond the re-scored keys (critic on #84, F7): the prediction's sha256 in
+    `rule` is the file's; every stored run's provenance.txt names only inputs the prediction lists, with their sha256;
+    a withheld file's sha256 has the shape of one (the file itself is not stored, so its bytes cannot be checked)"""
+    problems = []
+    m = RW_RULE.search(data.get("rule", ""))
+    if not m:
+        return ["rule: no prediction with its sha256"]
+    pred = path.parents[1] / m[1]
+    if hashlib.sha256(pred.read_bytes()).hexdigest() != m[2]:
+        problems.append(f"rule: {m[1]} is not the file whose sha256 the result states")
+    listed = {name: digest for digest, name in RW_INPUT.findall(pred.read_text())}
+    for run in data["runs"]:
+        provs = sorted((path.parent / data["data"]).glob(f"{run}-*/provenance.txt"))
+        if not provs:
+            problems.append(f"{run}: no provenance.txt")
+        for prov in provs:
+            for name, digest in RW_PROVENANCE.findall(prov.read_text()):
+                if listed.get(name) != digest:
+                    problems.append(f"{prov.parent.name}: input {name} is not the one the prediction lists")
+    problems += [f"withheld {k}: not a sha256" for k, v in data.get("withheld_sha256", {}).items()
+                 if not re.fullmatch(r"[0-9a-f]{64}", str(v))]
+    return problems
+
+
 def release_watch(path, _by_method):
     """row 19, release-watch: re-score the counted runs from their raw readings with the experiment's
-    harness/table_rw.py (predictions/codex-0157.md) and compare every key it computes with the file"""
-    try:
-        spec = importlib.util.spec_from_file_location("rw_table", path.parents[1] / "harness" / "table_rw.py")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        data = strict_json(path.read_text(), names=("runs",))
-        computed = module.rescore(path.parent / data["data"], data["runs"], data.get("external", {}))
-        problems = differs(data, computed)
-    except (OSError, ValueError, KeyError, AttributeError, TypeError, IndexError) as err:
-        print(f"release-watch: not a release-watch result: {err}", file=sys.stderr)
-        return 2
-    print(f"n {computed['n']}: " + ", ".join(f"{c} {v}" for c, v in computed["cells"].items()))
-    print(f"not as predicted: {', '.join(computed['not_as_predicted']) or 'none'}; "
-          f"disagree: {', '.join(computed['disagree']) or 'none'}")
-    for p in problems:
-        print(f"release-watch: {p}", file=sys.stderr)
-    print("MISMATCH" if problems else "every run re-scored, the file matches")
-    return 1 if problems else 0
+    harness/table_rw.py (predictions/codex-0157.md), compare every key it computes with the file, and check the
+    hashes the file states (release_watch_claims)"""
+    return rescored(path, "table_rw.py", "release-watch", "release-watch result", lambda c: [
+        f"n {c['n']}: " + ", ".join(f"{k} {v}" for k, v in c["cells"].items()),
+        f"not as predicted: {', '.join(c['not_as_predicted']) or 'none'}; "
+        f"disagree: {', '.join(c['disagree']) or 'none'}"], release_watch_claims)
 
 
 def recount(path, _by_method):
