@@ -64,8 +64,21 @@ jobs:
           python3 -I experiments/2026-12-12-green-while-blind/harness/cells_falco.py "$RUN" "$CELL" || rc=$?
           [[ -d $GWB_DIR/runs/$RUN-$CELL ]] && printf 'ref %s\nsha %s\nrun_id %s\nrun_attempt %s\n' "$GITHUB_REF" \
             "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$GWB_DIR/runs/$RUN-$CELL/ci-ref.txt"
-          tar -C "$GWB_DIR/runs" --exclude='*.qcow2' --exclude='*.img' --exclude='*.iso' \
-            -czf "$RUNNER_TEMP/cell-$CELL.tar.gz" "$RUN-$CELL"
+          # falco.md, Disclosure: a red G2 reaches the public only as a count. Its raw readings stay off the artifact;
+          # this log and a stub carry its verdict and their sha256 (as row 17's F1 and F4 in gwb.yml).
+          w=$(python3 -I experiments/2026-12-12-green-while-blind/harness/evaluate_falco.py --withhold "$RUN" "$CELL")
+          echo "$w"
+          if [[ $w == withhold* ]]; then
+            sha=$(tar -C "$GWB_DIR/runs" --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+              --exclude='*.qcow2' --exclude='*.img' --exclude='*.iso' -cf - "$RUN-$CELL" | sha256sum | cut -d' ' -f1)
+            echo "$RUN-$CELL raw sha256 $sha"
+            printf '%s\nraw sha256 %s\nref %s\nsha %s\nrun_id %s\nrun_attempt %s\n' "$w" "$sha" "$GITHUB_REF" \
+              "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$GWB_DIR/runs/$RUN-$CELL-withheld.txt"
+            tar -C "$GWB_DIR/runs" -czf "$RUNNER_TEMP/cell-$CELL.tar.gz" "$RUN-$CELL-withheld.txt"
+          else
+            tar -C "$GWB_DIR/runs" --exclude='*.qcow2' --exclude='*.img' --exclude='*.iso' \
+              -czf "$RUNNER_TEMP/cell-$CELL.tar.gz" "$RUN-$CELL"
+          fi
           exit "$rc"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
@@ -104,6 +117,9 @@ jobs:
           for t in "$RUNNER_TEMP"/cells/cell-*.tar.gz; do tar -C "$GWB_DIR/runs" -xzf "$t"; done
           rc=0
           python3 -I experiments/2026-12-12-green-while-blind/harness/evaluate_falco.py "$RUN" || rc=$?
+          # a withheld G2 is missing here, so this run does not count in CI; its verdict and sha256 above enter the
+          # result as an external verdict (table_falco.py)
+          cat "$GWB_DIR/runs/$RUN"-*-withheld.txt 2>/dev/null || true
           tar -C "$GWB_DIR/runs" -czf "$RUNNER_TEMP/gwb-falco-$RUN.tar.gz" .
           exit "$rc"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

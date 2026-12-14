@@ -18,6 +18,11 @@ runs).
    (falco.md). A cell whose reference server failed in more than half of its rounds is INVALID: places 1 and 5 were
    not observed. Place 5 is compared with reading A, as falco.md says.
 
+6. **Disclosure in the CI run.** Each cell runs in its own job and is uploaded to a public artifact, except a G2 whose
+   own verdict is red: its raw readings stay off the artifact, and the log and a stub carry its verdict and their
+   sha256 (as row 17's F1 and F4). Such a run does not count in CI; the result takes that verdict as an external one,
+   listed as not recomputed. The run that counts is the first `fci1` dispatched on main, attempt 1.
+
 Known gaps left as they are (the critic of #81, LOW): the scorer accepts S's first seen Cf up to the end of the guest's
 window, not only within 150 s of the first ok; and PCd's known answer accepts a place-4 alert anywhere between the
 readings, not only within 60 s of ready. Both local runs meet the stricter reading: S's Cf was first seen 42 s

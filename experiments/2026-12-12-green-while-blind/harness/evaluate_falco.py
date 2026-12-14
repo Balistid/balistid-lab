@@ -251,7 +251,21 @@ def evaluate(runs, run):
     return out, summary
 
 
+WITHHELD = ("G2",)   # falco.md, Disclosure: a red G2 reaches the public only as a count, after a private report
+
+
+def withhold(cell, o):
+    """True when this cell's raw readings must stay off a public artifact: G2 whose own verdict is red"""
+    return cell in WITHHELD and cell_verdict(cell, o)["verdict"] == "red"
+
+
 def main(argv):
+    if argv[1:2] == ["--withhold"]:   # evaluate_falco.py --withhold RUN CELL: the CI cell job asks before it uploads
+        run, cell = argv[2], argv[3]
+        o = Path(os.environ["GWB_DIR"]) / "runs" / f"{run}-{cell}" / "out" / "o"
+        v = cell_verdict(cell, o)["verdict"] if o.is_dir() else "INVALID"
+        print(f"{'withhold' if o.is_dir() and withhold(cell, o) else 'publish'} {cell} {v}")
+        return 0
     runs, run = Path(os.environ["GWB_DIR"]) / "runs", argv[1]
     out, summary = evaluate(runs, run)
     (runs / f"{run}-verdicts.json").write_text(json.dumps(out, indent=1))
