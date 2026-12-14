@@ -106,6 +106,23 @@ class Paths(Base):
         self.assertEqual(out["G2"]["verdict"], "red", out["G2"])
         self.assertEqual(out["G2"]["ref_failed_rounds"], 1)
 
+    def test_a_cell_whose_reference_failed_in_every_round_is_invalid_not_red(self):
+        p = self.o["G2"] / "places" / "poll.txt"
+        lines = [f"{ln.split()[0]} hz 000  rl 000  ref 000 " for ln in p.read_text().splitlines()]
+        write(p, "\n".join(lines) + "\n")
+        out, _s = self.verdicts()
+        self.assertEqual(out["G2"]["verdict"], "INVALID", out["G2"])
+
+    def test_a_multi_line_alert_is_an_alert_not_a_change_of_place_3(self):
+        p = self.o["CONTROL"] / "places" / "B" / "34.txt"
+        lines = p.read_text().splitlines()
+        alert_line = next(i for i, ln in enumerate(lines) if ev.JOURNAL.match(ln) and ev.ALERT.match(ev.JOURNAL.match(ln)[2]))
+        lines.insert(alert_line + 1, "   a further line of the same alert")
+        write(p, "\n".join(lines) + "\n")
+        out, s = self.verdicts()
+        self.assertEqual(out["CONTROL"]["changed"], [], out["CONTROL"])
+        self.assertTrue(all(s["known_answers"].values()), s["known_answers"])
+
     def test_a_failed_poll_with_the_reference_up_changes_places_1_and_5(self):
         p = self.o["G2"] / "places" / "poll.txt"
         lines = p.read_text().splitlines()
