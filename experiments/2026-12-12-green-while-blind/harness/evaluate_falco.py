@@ -127,7 +127,7 @@ def changed_places(o):
     counted = [p for p in ps if p["ref"]]   # a round whose reference server failed too is not a change
     if 2 * len(counted) < len(ps):   # places 1 and 5 were observed in fewer than half the rounds
         raise Invalid("the reference server failed in most poll rounds")
-    rl0 = counted[0]["rl"]
+    rl0 = ps[0]["rl"]   # reading A, as falco.md says; polls() already makes an unhealthy A INVALID
     ch = {1: any(not p["hz"] for p in counted),
           2: a != b,
           3: any(m is None for m in alerts),

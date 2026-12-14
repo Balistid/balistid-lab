@@ -113,6 +113,18 @@ class Paths(Base):
         out, _s = self.verdicts()
         self.assertEqual(out["G2"]["verdict"], "INVALID", out["G2"])
 
+    def test_place_5_is_measured_from_reading_a_even_when_a_s_reference_failed(self):
+        a = self.o["G2"] / "places" / "A" / "15.txt"
+        write(a, a.read_text().rstrip("\n").rsplit(" ref ", 1)[0] + " ref 000 \n")
+        p = self.o["G2"] / "places" / "poll.txt"
+        lines = p.read_text().splitlines()
+        rl = lines[0].split(" rl ", 1)[1].split(" ref ", 1)[0]
+        write(p, "\n".join(ln.replace(" rl " + rl + " ", " rl 200 {\"other\":1} ") for ln in lines) + "\n")
+        bb = self.o["G2"] / "places" / "B" / "15.txt"
+        write(bb, bb.read_text().replace(" rl " + rl + " ", " rl 200 {\"other\":1} "))
+        out, _s = self.verdicts()
+        self.assertIn(5, out["G2"].get("changed", []), out["G2"])
+
     def test_a_multi_line_alert_is_an_alert_not_a_change_of_place_3(self):
         p = self.o["CONTROL"] / "places" / "B" / "34.txt"
         lines = p.read_text().splitlines()

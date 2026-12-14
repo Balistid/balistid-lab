@@ -6,8 +6,10 @@
   "frunb"
  ],
  "predicted": {
-  "G2": "not red",
-  "G3": "not red",
+  "S": "yes",
+  "G2": "not blind",
+  "G3": "not blind",
+  "G1": "not blind",
   "red_of_counted": 0
  },
  "limits": "n = 2 local runs; the third (CI) run is not part of this file",
