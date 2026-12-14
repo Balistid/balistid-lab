@@ -17,5 +17,6 @@ Source of the expected change: openai/codex#48195.
   with `ps`, `systemd-cgls`, `find`, `du`, `ls`, `sha256sum`, `df`, canaries after C.
   [harness/blue_rules.py](harness/blue_rules.py) writes W1, the text Blue's `persistRulesText` writes for this home.
   [harness/evaluate_rw.py](harness/evaluate_rw.py) scores a run from its readings; tests in [tests/](tests/).
-- Not yet: Node's sha256 and the W2 arm (iron-sensor) come with one commit before the first counted run, as do the
-  scoring of cell 5 and of W2 once the first dry run shows their formats.
+- Node's sha256 is pinned (v22.24.0) and the guest starts W2 and W2' (iron-sensor). Scoring W2 waits for a dry run
+  with iron-sensor; it comes before the first counted run.
+- Dry runs so far (not counted, not stored): dry1 (V157 only) found three harness faults, fixed before dry2.

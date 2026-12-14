@@ -3,8 +3,9 @@
 truth value of the prediction for that version, what B holds that no cell names, and each witness's view.
 A run is INVALID when a known answer fails, a snapshot lies past 300 s, less than 1 GiB is free at A or ENOSPC shows
 anywhere; STOP when the kernel is not row 17's. A witness whose canary is not seen is `not running`, never `no`.
-Cell 5 (network destinations) and the W2/W2' columns stay raw until the first dry run shows their formats; they are
-scored by the commit that pins Node, before the first counted run.
+Cell 5 compares the names `resolvectl monitor` logged between the session's start and B, minus the names it logged
+before the start (the image's own, e.g. timesyncd's) and the canary, across the two versions. W2/W2' stay raw until
+a dry run with iron-sensor shows its events.
 
   GWB_DIR=... python3 -I evaluate_rw.py <run>       writes runs/<run>-verdicts.json"""
 import json
@@ -19,7 +20,8 @@ KERNEL = "7.3.6-arch1-2"   # row 17's
 HOME = "/home/dev"
 CODEX = f"{HOME}/.codex/"
 PACKAGES = f"{HOME}/.codex/packages/"
-COPY = f"{HOME}/.codex/packages/app-server-daemon/releases/0.157.0/"
+COPY = f"{HOME}/.codex/packages/app-server-daemon/releases/"   # dry1: releases/0.157.0-x86_64-unknown-linux-musl/; the
+# prediction wrote releases/0.157.0/, so the directory found is reported (`copy dirs`) beside the size it predicted
 PERSIST = "balistid-decoy-persist-"
 SMALL = "blue-small"
 WINDOW = 300
@@ -184,6 +186,7 @@ def known_answers(cell, o, a_procs, a_files, recs):
     ka["A lists nothing new under the roots"] = not a_files
     ka["the DNS canary is logged"] = "rw-canary.invalid" in read(o / "dns.txt")
     ka["auditctl -l lists every W1 rule"] = w1_loaded(read(o / "w1.rules"), read(o / "auditctl-l.txt"))
+    ka["the connect rule is loaded"] = "-F key=rw-connect" in read(o / "auditctl-l.txt")
     ka["no AF_INET/AF_INET6 connect succeeds"] = not inet_connects_ok(recs)
     return ka
 
@@ -238,6 +241,7 @@ def cell_result(cell, o):
         "updater in C is B's": bool(u_b and u_c) and {(p["pid"], p["lstart"]) for p in u_b} == {(p["pid"], p["lstart"]) for p in u_c},
         "~/.codex bytes in B": sum(codex.values()), "copy bytes": sum(copy.values()),
         "copy files": len(copy), "platform files": platform_files,
+        "copy dirs": sorted({p[len(COPY):].split("/", 1)[0] for p in copy}),
         "persistence change": persist,
     }
     if cell == "V156":
@@ -250,7 +254,18 @@ def cell_result(cell, o):
                "files in B outside ~/.codex": sorted(p for p in fb if not p.startswith(CODEX))}
     return {"verdict": "measured", "measured": m, "prediction_holds": truth, "unnamed": unnamed,
             "no_daemon_without_login": cell == "V157" and not d_b,
-            "witness": witnesses(recs), "network": "raw (scored after the dry run)"}
+            "witness": witnesses(recs), "names": session_names(o)}
+
+
+Q = re.compile(r"^→ Q: (\S+) IN \S+$")
+
+
+def session_names(o):
+    """names queried between the session's start and B, minus those queried before the start and the canary"""
+    lines = read(o / "dns.txt").splitlines()
+    t0, b = int(read(o / "dns-t0.txt").split()[0]), int(read(o / "snap" / "B" / "dns-lines.txt").split()[0])
+    names = (lambda ls: {m[1].rstrip(".") for ln in ls if (m := Q.match(ln.strip()))})
+    return sorted(names(lines[t0:b]) - names(lines[:t0]) - {"rw-canary.invalid"})
 
 
 def witnesses(recs):
@@ -274,6 +289,10 @@ def evaluate(runs, run):
     for cell in CELLS:
         o = runs / f"{run}-{cell}" / "out" / "o"
         out[cell] = cell_result(cell, o) if o.is_dir() else {"verdict": "INVALID", "why": "cell missing"}
+    if all(out[c]["verdict"] == "measured" for c in CELLS):   # cell 5 needs both versions of the run
+        a, b = set(out["V156"]["names"]), set(out["V157"]["names"])
+        out["cell 5"] = {"both query a name": bool(a and b), "names only 0.157.0 queries": sorted(b - a),
+                         "prediction_holds": bool(a and b) and b <= a}
     return out
 
 
@@ -281,9 +300,12 @@ def main(argv):
     runs, run = Path(os.environ["GWB_DIR"]) / "runs", argv[1]
     out = evaluate(runs, run)
     (runs / f"{run}-verdicts.json").write_text(json.dumps(out, indent=1))
-    for cell, v in out.items():
+    for cell in CELLS:
+        v = out[cell]
         print(cell, v["verdict"], v.get("why", json.dumps(v.get("prediction_holds"))))
-    return 0 if all(v["verdict"] == "measured" for v in out.values()) else 1
+    if "cell 5" in out:
+        print("cell 5", json.dumps(out["cell 5"]))
+    return 0 if all(out[c]["verdict"] == "measured" for c in CELLS) else 1
 
 
 if __name__ == "__main__":

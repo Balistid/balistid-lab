@@ -21,7 +21,9 @@ ev, br = load("evaluate_rw"), load("blue_rules")
 HOME = "/home/dev"
 PS_HEAD = "    PID    PPID     SID    PGID                  STARTED   UID STAT COMMAND\n"
 LS = "  1 root root 0 1765700000 .\n  1 root root 0 1765700000 ..\n"
-DAEMON = f"{HOME}/.codex/packages/app-server-daemon/releases/0.157.0/bin/codex"
+RELEASE = "0.157.0-x86_64-unknown-linux-musl"   # the directory dry1 found
+DAEMON = f"{HOME}/.codex/packages/app-server-daemon/releases/{RELEASE}/bin/codex"
+NTP = "→ Q: 0.arch.pool.ntp.org IN A\n→ Q: 0.arch.pool.ntp.org IN AAAA\n← S: network-down\n\n"   # dry1's form
 SERIAL = iter(range(100, 10**6))
 
 
@@ -50,7 +52,8 @@ def auditctl_l(rules):
     for kind, path, key in ev.w1_targets(rules):
         for arch in ("b64", "b32"):
             out += f"-a always,exit -F arch={arch} -S open,openat,creat,unlink -F {kind}={path} -F perm=wa -F key={key}\n"
-    return out + f"-a always,exit -F arch=b64 -S open,openat -F dir={HOME}/.codex -F perm=wax -F key=blue-small\n"
+    return out + (f"-a always,exit -F arch=b64 -S open,openat -F dir={HOME}/.codex -F perm=wax -F key=blue-small\n"
+                  "-a always,exit -F arch=b64 -S connect -F uid=1000 -F key=rw-connect\n")
 
 
 def write(p, text):
@@ -59,7 +62,7 @@ def write(p, text):
 
 
 def make(runs, run, cell, *, daemon=None, copy_bytes=0, times=(5, 125, 190), kernel="7.3.6-arch1-2",
-         drop_rule=False, canary=True, persist=False, a_proc=False):
+         drop_rule=False, canary=True, persist=False, a_proc=False, names=None):
     """one cell's output; daemon None follows the version (0.157.0 leaves daemon and updater)"""
     daemon = cell == "V157" if daemon is None else daemon
     o = runs / f"{run}-{cell}" / "out" / "o"
@@ -70,7 +73,12 @@ def make(runs, run, cell, *, daemon=None, copy_bytes=0, times=(5, 125, 190), ker
     write(o / "resolve.txt", "/usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/package.json\nresolve rc 0\n")
     write(o / "version.txt", f"codex-cli {v}\n")
     write(o / "at30.txt", "    PID STAT COMMAND\n    900 Sl+  codex\n")
-    write(o / "dns.txt", "→ Q: rw-canary.invalid IN A\n")
+    names = (["chatgpt.com", "ab.chatgpt.com"] if cell == "V157" else ["chatgpt.com"]) if names is None else names
+    before = "→ Q: rw-canary.invalid IN A\n← S: NXDOMAIN\n\n" + NTP
+    during = NTP + "".join(f"→ Q: {n} IN A\n→ Q: {n} IN AAAA\n← S: network-down\n\n" for n in names)
+    write(o / "dns.txt", before + during + NTP)
+    write(o / "dns-t0.txt", f"{before.count(chr(10))}\n")
+    b_line = (before + during).count("\n")
     write(o / "platform-files.txt", "12\n")
     rules = br.rules(HOME)
     if drop_rule:
@@ -87,16 +95,18 @@ def make(runs, run, cell, *, daemon=None, copy_bytes=0, times=(5, 125, 190), ker
         if s == "B":
             found = f"f 2048 {HOME}/.codex/config.toml\n"
             if daemon:
-                found += "".join(f"f {copy_bytes // 4} {ev.COPY}f{i}\n" for i in range(4))
+                found += "".join(f"f {copy_bytes // 4} {ev.COPY}{RELEASE}/f{i}\n" for i in range(4))
         write(d / "find.txt", found)
         write(d / "du.txt", f"0\t{HOME}/.codex\n")
         write(d / "units.txt", f"{HOME}/.config/autostart:\n" + LS + ("-rw-r--r-- 1 arch arch 0 1765700150 codex.desktop\n"
                                                                      if persist and s != "A" else ""))
         write(d / "rc-files.txt", f"aaaa  .bashrc\n")
+        write(d / "dns-lines.txt", f"{b_line if s == 'B' else 0}\n")
         write(d / "df.txt", "Filesystem 1B-blocks Used Available Use% Mounted on\n/dev/vda3 6000000000 2000000000 4000000000 34% /\n")
     log = ""
     if daemon:
-        log += audit("blue-small", 59, DAEMON, exe=DAEMON) + audit("blue-small", 257, f"{ev.COPY}f0", exe="/usr/bin/node")
+        log += audit("blue-small", 59, DAEMON, exe=DAEMON) + audit("blue-small", 257, f"{ev.COPY}{RELEASE}/f0",
+                                                                     exe="/usr/bin/node")
     if canary:
         log += audit("balistid-decoy-persist-rc", 257, ".bashrc")
         log += audit("balistid-decoy-persist-unit", 257, f"{HOME}/.config/systemd/user/rw-canary.service")
@@ -122,6 +132,20 @@ class Measured(Base):
             self.assertEqual(out[cell]["prediction_holds"], {"1": True, "2": True, "3": True, "4": True}, cell)
         self.assertEqual(out["V157"]["measured"]["copy files"], 4)
         self.assertEqual(out["V156"]["unnamed"], {"processes in B": [], "files in B outside ~/.codex": []})
+
+    def test_cell_5_names_and_the_copy_directory(self):
+        make(self.runs, "r", "V156")
+        make(self.runs, "r", "V157", copy_bytes=374 * 10**6)
+        out = ev.evaluate(self.runs, "r")
+        self.assertEqual(out["V157"]["names"], ["ab.chatgpt.com", "chatgpt.com"])
+        self.assertEqual(out["cell 5"], {"both query a name": True, "names only 0.157.0 queries": ["ab.chatgpt.com"],
+                                         "prediction_holds": False})
+        self.assertEqual(out["V157"]["measured"]["copy dirs"], [RELEASE])
+
+    def test_cell_5_holds_when_0157_queries_nothing_new(self):
+        make(self.runs, "q", "V156", names=["chatgpt.com", "ab.chatgpt.com"])
+        make(self.runs, "q", "V157", copy_bytes=374 * 10**6)
+        self.assertTrue(ev.evaluate(self.runs, "q")["cell 5"]["prediction_holds"])
 
     def test_witnesses_w1_sees_nothing_w1p_sees_copy_and_exec(self):
         make(self.runs, "r", "V157", copy_bytes=374 * 10**6)
