@@ -48,12 +48,10 @@ def audit(key, syscall, *names, exe="/usr/bin/bash", success="yes", saddr=None):
 
 
 def auditctl_l(rules):
-    out = ""
-    for kind, path, key in ev.w1_targets(rules):
-        for arch in ("b64", "b32"):
-            out += f"-a always,exit -F arch={arch} -S open,openat,creat,unlink -F {kind}={path} -F perm=wa -F key={key}\n"
-    return out + (f"-a always,exit -F arch=b64 -S open,openat -F dir={HOME}/.codex -F perm=wax -F key=blue-small\n"
-                  "-a always,exit -F arch=b64 -S connect -F uid=1000 -F key=rw-connect\n")
+    """the form dry2's `auditctl -l` printed (watch rules with no syscall list come back as -w)"""
+    out = "-a always,exit -F arch=b64 -S connect -F uid=1000 -F key=rw-connect\n"
+    out += "".join(f"-w {path} -p wa -k {key}\n" for _kind, path, key in ev.w1_targets(rules))
+    return out + f"-w {HOME}/.codex -p wxa -k blue-small\n"
 
 
 def write(p, text):
@@ -227,6 +225,14 @@ class Parsers(unittest.TestCase):
         self.assertIsNone(ev.inet_dest("02000035" + "7F000001" + "0000000000000000"))
         self.assertIsNone(ev.inet_dest("01002F72756E"))   # AF_UNIX
         self.assertIsNone(ev.inet_dest("0A000035" + "00000000" + "0" * 31 + "1" + "00000000"))
+
+    def test_w1_loaded_reads_both_forms(self):
+        rules = br.rules(HOME)
+        expanded = "".join(f"-a always,exit -F arch=b64 -S open,openat -F {k}={p} -F perm=wa -F key={key}\n"
+                           for k, p, key in ev.w1_targets(rules))
+        self.assertTrue(ev.w1_loaded(rules, auditctl_l(rules)))
+        self.assertTrue(ev.w1_loaded(rules, expanded))
+        self.assertFalse(ev.w1_loaded(rules, auditctl_l(rules).replace(f"-w {HOME}/.profile ", "-w /x ")))
 
     def test_blue_rules_match_persist_rules_text(self):
         text = br.rules(HOME)
