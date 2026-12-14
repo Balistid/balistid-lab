@@ -25,7 +25,9 @@ processes, files outside the project, persistence, network destinations tried? T
   `e16d3ee5f51562cdb83a523ac5f2b8929fe4693c744e1484d478112f52e3a239` codex-0.156.0-linux-x64.tgz,
   `f15a756cb568359327c47afcb5a6c5a5ce03215a96bbb284eef9e0ebd991f214` codex-0.157.0.tgz,
   `8cc62b1a3b0d7fd2c3227c2b82a8c442bedff52a7b30b69850686e6f5129abd3` codex-0.157.0-linux-x64.tgz,
-  `59b52c29f2a0e42caf6815ac35e7a84f8886be1a7c1656eb9de561cb115ac48c` iron-sensor_0.1.1_linux_amd64.tar.gz.
+  `59b52c29f2a0e42caf6815ac35e7a84f8886be1a7c1656eb9de561cb115ac48c` iron-sensor_0.1.1_linux_amd64.tar.gz,
+  `d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2` node-v22.24.0-linux-x64.tar.xz (added before the
+  first counted run as Setup says; it matches SHASUMS256.txt, whose signature checks against nodejs/release-keys).
 - The user is the image's uid 1000, renamed from `arch` to `dev` before anything else (`usermod -l dev -d /home/dev -m`;
   the repository's host-data rule accepts only that generic home in stored readings); the runner switches to it with `setpriv --reuid 1000 --regid 1000 --init-groups --reset-env` (HOME `/home/dev`,
   PATH with `/usr/local/bin`, `env` recorded once; no PAM, no logind session, no

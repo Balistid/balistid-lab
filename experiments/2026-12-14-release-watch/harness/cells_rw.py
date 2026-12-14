@@ -2,9 +2,8 @@
 """Run release-watch cells one at a time, each in its own boot of row 17's boot.py, with no network device and the
 overlay grown by 4 GiB (predictions/codex-0157.md, Setup). Every input is checked against the sha256 the prediction
 lists before any boot; Node's sha256 is added to NODE_SHA by a commit before the first counted run, and until then
-only a run whose name starts with "dry" may start. iron-sensor goes on the disk when present and pinned; the guest's
-W2 arm is written with the commit that pins Node, so until then W2 and W2' are `not running`. GWB_LOCK names the
-heavy-run lock file, or "none" where the host runs nothing else.
+only a run whose name starts with "dry" may start. iron-sensor (W2, W2') goes on the disk pinned; a counted run needs
+it, a dry run may go without. GWB_LOCK names the heavy-run lock file, or "none" where the host runs nothing else.
 
   python3 -I cells_rw.py <run name> CELL [CELL ...]      CELL: V156 or V157
 Inputs in RW_INPUTS (default $GWB_DIR/img): the four Codex tarballs, node-v22.*-linux-x64.tar.xz, and optionally
@@ -27,7 +26,7 @@ PINNED = {  # predictions/codex-0157.md, Setup
     "codex-0.157.0-linux-x64.tgz": "8cc62b1a3b0d7fd2c3227c2b82a8c442bedff52a7b30b69850686e6f5129abd3",
     "iron-sensor_0.1.1_linux_amd64.tar.gz": "59b52c29f2a0e42caf6815ac35e7a84f8886be1a7c1656eb9de561cb115ac48c",
 }
-NODE_SHA = ""   # set by a commit before the first counted run
+NODE_SHA = "d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2"   # node-v22.24.0, predictions/codex-0157.md
 VERSION = {"V156": "0.156.0", "V157": "0.157.0"}
 MIN_KIB = 6 * 1024 * 1024
 
@@ -57,6 +56,8 @@ def inputs_for(cell, run):
         if sha(iron) != PINNED[iron.name]:
             sys.exit(f"{iron.name}: sha256 is not the pinned one")
         files.append(iron)
+    elif not run.startswith("dry"):
+        sys.exit("a counted run needs iron-sensor (W2, W2')")
     return files
 
 
