@@ -4,7 +4,7 @@
 rescore(data_dir, runs, external) -> dict: every run re-scored from its raw readings by evaluate.py; `external` gives
 the verdicts of cells whose raw readings are not in the repository (only F1 and F4 of the CI run, amendment 2 point 7),
 which are taken as stated and listed as not recomputed. A cell counts when every run gives it the same verdict;
-otherwise it is `disagree`. Only runs that count enter the table (evaluate.py's summary, and no table cell INVALID);
+otherwise it is `disagree`. Only runs that count enter the table (evaluate.finish, the one rule for both);
 n is their number. A run with external cells records them, as its stop (c) and method checks did not read them."""
 import importlib.util
 from pathlib import Path
@@ -26,12 +26,9 @@ def run_summary(data_dir, run, ext):
         if cell not in EXTERNAL_ALLOWED or out[cell].get("why") != "cell missing":
             raise ValueError(f"{run}-{cell}: an external verdict is only for F1 or F4 whose raw readings are absent")
         out[cell] = {"verdict": v["verdict"], "external": True}
-    missing = [c for c in summary["cells_missing"] if c not in ext]
-    summary["cells_missing"] = missing
-    summary["cells_invalid"] = [c for c in COUNTED + APART if out[c]["verdict"] == "INVALID"]
+    summary["cells_missing"] = [c for c in summary["cells_missing"] if c not in ext]
     summary["external_cells"] = sorted(ext)
-    summary["counted"] = not (missing or summary["cells_invalid"] or summary["stop_a"] or summary["stop_b"]
-                              or summary["stop_c"])
+    evaluate.finish(out, summary)   # the same rule evaluate.py uses
     return {cell: {k: v for k, v in r.items() if k in ("verdict", "changed", "why", "external")} for cell, r in out.items()}, summary
 
 

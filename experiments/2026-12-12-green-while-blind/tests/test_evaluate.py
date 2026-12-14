@@ -46,7 +46,7 @@ def make_cell(runs, run, cell, blind=False, changed=()):
     d = runs / f"{run}-{cell}"
     o = d / "out" / "o"
     write(d / "provenance.txt", f"accel {ev.EXPECT['accel']}\nbase x.qcow2 sha256 {ev.EXPECT['image']}\n"
-          f"seed.iso sha256 {'1' * 64}\ngwb.sh sha256 {'2' * 64}\ncell sha256 {'3' * 64}\n"
+          f"seed.iso sha256 {'1' * 64}\ngwb.sh sha256 {ev.EXPECT['guest']}\ncell sha256 {'3' * 64}\n"
           f"laurel-0.8.2-x86_64-glibc.tar.gz sha256 {ev.EXPECT['laurel']}\n")
     write(o / "kernel.txt", ev.EXPECT["kernel"] + "\n")
     write(o / "versions.txt", "\n".join(ev.EXPECT["versions"]) + "\n")
@@ -328,7 +328,7 @@ class Run(Base):
         prov = self.runs / "r-F6" / "provenance.txt"
         cases = {"laurel": (prov, lambda t: t.replace(ev.EXPECT["laurel"], "0" * 64)),
                  "accelerator": (prov, lambda t: t.replace(ev.EXPECT["accel"], "kvm")),
-                 "the cells ran different guest scripts": (prov, lambda t: t.replace("2" * 64, "4" * 64)),
+                 "the cells ran different guest scripts": (prov, lambda t: t.replace(ev.EXPECT["guest"], "4" * 64)),
                  "versions": (self.o["F6"] / "versions.txt", lambda t: t.replace("4.2.1-1", "4.2.1-10")),
                  "rules": (self.o["F6"] / "rules.sha256", lambda t: t.replace(ev.RULES["30-stig"], "5" * 64))}
         for name, (p, change) in cases.items():
@@ -339,6 +339,21 @@ class Run(Base):
                 self.assertTrue(any(name in b for b in s["stop_c"]), s["stop_c"])
                 self.assertFalse(s["counted"])
                 write(p, keep)
+
+    def test_a_guest_script_other_than_the_pinned_one_is_stop_c_even_when_all_cells_share_it(self):
+        for prov in self.runs.glob("r-*/provenance.txt"):
+            write(prov, prov.read_text().replace(ev.EXPECT["guest"], "4" * 64))
+        _out, s = self.verdicts()
+        self.assertTrue(any(b.endswith(": guest script") for b in s["stop_c"]), s["stop_c"])
+        self.assertNotIn("the cells ran different guest scripts", s["stop_c"])
+        self.assertFalse(s["counted"])
+
+    def test_an_invalid_cell_keeps_the_run_out(self):
+        write(self.o["F3"] / "places" / "A" / "cursors.txt", "")
+        out, s = self.verdicts()
+        self.assertEqual(out["F3"]["verdict"], "INVALID")
+        self.assertEqual(s["cells_invalid"], ["F3"])
+        self.assertFalse(s["counted"])
 
     def test_another_kernel_is_stop_c(self):
         write(self.o["F6"] / "kernel.txt", "7.3.7-arch1-1\n")
