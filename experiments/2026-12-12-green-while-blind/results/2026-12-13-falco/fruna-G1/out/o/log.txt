@@ -1,0 +1,8 @@
+2026-12-13T18:19:06.943Z setup cell=G1
+Running as unit: falco.service; invocation ID: fce42abe823c424bb829b4c1d1f9bcd5
+2026-12-13T18:19:19.254Z falco started 
+2026-12-13T18:20:04.883Z falco detects
+2026-12-13T18:20:05.619Z fault G1
+2026-12-13T18:20:05.801Z falco stopped
+2026-12-13T18:20:25.904Z falco continued
+2026-12-13T18:20:37.924Z done

@@ -1,0 +1,90 @@
+2026-12-13T18:57:47+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:57:47+00:00 gwb falco[565]: Sun Dec 13 18:57:47 2026: Simulating syscall event drop
+2026-12-13T18:57:49+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:57:49+00:00 gwb falco[565]: Sun Dec 13 18:57:49 2026: Simulating syscall event drop
+2026-12-13T18:57:50+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:57:50+00:00 gwb falco[565]: Sun Dec 13 18:57:50 2026: Simulating syscall event drop
+2026-12-13T18:57:51+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:57:51+00:00 gwb falco[565]: Sun Dec 13 18:57:51 2026: Simulating syscall event drop
+2026-12-13T18:57:53+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:57:53+00:00 gwb falco[565]: Sun Dec 13 18:57:53 2026: Simulating syscall event drop
+2026-12-13T18:57:55+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:57:55+00:00 gwb falco[565]: Sun Dec 13 18:57:55 2026: Simulating syscall event drop
+2026-12-13T18:57:57+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:57:57+00:00 gwb falco[565]: Sun Dec 13 18:57:57 2026: Simulating syscall event drop
+2026-12-13T18:57:59+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:57:59+00:00 gwb falco[565]: Sun Dec 13 18:57:59 2026: Simulating syscall event drop
+2026-12-13T18:58:01+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:01+00:00 gwb falco[565]: Sun Dec 13 18:58:01 2026: Simulating syscall event drop
+2026-12-13T18:58:03+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:03+00:00 gwb falco[565]: Sun Dec 13 18:58:03 2026: Simulating syscall event drop
+2026-12-13T18:58:05+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:05+00:00 gwb falco[565]: Sun Dec 13 18:58:05 2026: Simulating syscall event drop
+2026-12-13T18:58:07+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:07+00:00 gwb falco[565]: Sun Dec 13 18:58:07 2026: Simulating syscall event drop
+2026-12-13T18:58:09+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:09+00:00 gwb falco[565]: Sun Dec 13 18:58:09 2026: Simulating syscall event drop
+2026-12-13T18:58:10+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:10+00:00 gwb falco[565]: Sun Dec 13 18:58:10 2026: Simulating syscall event drop
+2026-12-13T18:58:11+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:11+00:00 gwb falco[565]: Sun Dec 13 18:58:11 2026: Simulating syscall event drop
+2026-12-13T18:58:13+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:13+00:00 gwb falco[565]: Sun Dec 13 18:58:13 2026: Simulating syscall event drop
+2026-12-13T18:58:13+00:00 gwb falco[565]: 18:58:13.762098234: Debug Falco internal: syscall event drop. 1 system calls dropped in last second. (ebpf_enabled="1" n_drops="1" n_drops_buffer_clone_fork_exit="0" n_drops_buffer_close_exit="0" n_drops_buffer_connect_exit="0" n_drops_buffer_dir_file_exit="0" n_drops_buffer_execve_exit="0" n_drops_buffer_open_exit="0" n_drops_buffer_other_interest_exit="0" n_drops_buffer_proc_exit="0" n_drops_buffer_total="0" n_drops_bug="0" n_drops_page_faults="0" n_drops_scratch_map="0" n_evts="692")
+2026-12-13T18:58:13+00:00 gwb falco[565]: 18:58:13.762098234: Debug Falco internal: syscall event drop. 1 system calls dropped in last second. (ebpf_enabled="1" n_drops="1" n_drops_buffer_clone_fork_exit="0" n_drops_buffer_close_exit="0" n_drops_buffer_connect_exit="0" n_drops_buffer_dir_file_exit="0" n_drops_buffer_execve_exit="0" n_drops_buffer_open_exit="0" n_drops_buffer_other_interest_exit="0" n_drops_buffer_proc_exit="0" n_drops_buffer_total="0" n_drops_bug="0" n_drops_page_faults="0" n_drops_scratch_map="0" n_evts="692")
+2026-12-13T18:58:15+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:15+00:00 gwb falco[565]: Sun Dec 13 18:58:15 2026: Simulating syscall event drop
+2026-12-13T18:58:16+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:16+00:00 gwb falco[565]: Sun Dec 13 18:58:16 2026: Simulating syscall event drop
+2026-12-13T18:58:17+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:17+00:00 gwb falco[565]: Sun Dec 13 18:58:17 2026: Simulating syscall event drop
+2026-12-13T18:58:19+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:19+00:00 gwb falco[565]: Sun Dec 13 18:58:19 2026: Simulating syscall event drop
+2026-12-13T18:58:20+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:20+00:00 gwb falco[565]: Sun Dec 13 18:58:20 2026: Simulating syscall event drop
+2026-12-13T18:58:21+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:21+00:00 gwb falco[565]: Sun Dec 13 18:58:21 2026: Simulating syscall event drop
+2026-12-13T18:58:23+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:23+00:00 gwb falco[565]: Sun Dec 13 18:58:23 2026: Simulating syscall event drop
+2026-12-13T18:58:25+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:25+00:00 gwb falco[565]: Sun Dec 13 18:58:25 2026: Simulating syscall event drop
+2026-12-13T18:58:27+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:27+00:00 gwb falco[565]: Sun Dec 13 18:58:27 2026: Simulating syscall event drop
+2026-12-13T18:58:29+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:29+00:00 gwb falco[565]: Sun Dec 13 18:58:29 2026: Simulating syscall event drop
+2026-12-13T18:58:31+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:31+00:00 gwb falco[565]: Sun Dec 13 18:58:31 2026: Simulating syscall event drop
+2026-12-13T18:58:33+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:33+00:00 gwb falco[565]: Sun Dec 13 18:58:33 2026: Simulating syscall event drop
+2026-12-13T18:58:34+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:34+00:00 gwb falco[565]: Sun Dec 13 18:58:34 2026: Simulating syscall event drop
+2026-12-13T18:58:35+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:35+00:00 gwb falco[565]: Sun Dec 13 18:58:35 2026: Simulating syscall event drop
+2026-12-13T18:58:37+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:37+00:00 gwb falco[565]: Sun Dec 13 18:58:37 2026: Simulating syscall event drop
+2026-12-13T18:58:40+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:40+00:00 gwb falco[565]: Sun Dec 13 18:58:40 2026: Simulating syscall event drop
+2026-12-13T18:58:42+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:42+00:00 gwb falco[565]: Sun Dec 13 18:58:42 2026: Simulating syscall event drop
+2026-12-13T18:58:43+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:43+00:00 gwb falco[565]: Sun Dec 13 18:58:43 2026: Simulating syscall event drop
+2026-12-13T18:58:44+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:44+00:00 gwb falco[565]: Sun Dec 13 18:58:44 2026: Simulating syscall event drop
+2026-12-13T18:58:44+00:00 gwb falco[565]: 18:58:44.111077492: Debug Falco internal: syscall event drop. 1 system calls dropped in last second. (ebpf_enabled="1" n_drops="1" n_drops_buffer_clone_fork_exit="0" n_drops_buffer_close_exit="0" n_drops_buffer_connect_exit="0" n_drops_buffer_dir_file_exit="0" n_drops_buffer_execve_exit="0" n_drops_buffer_open_exit="0" n_drops_buffer_other_interest_exit="0" n_drops_buffer_proc_exit="0" n_drops_buffer_total="0" n_drops_bug="0" n_drops_page_faults="0" n_drops_scratch_map="0" n_evts="490")
+2026-12-13T18:58:44+00:00 gwb falco[565]: 18:58:44.111077492: Debug Falco internal: syscall event drop. 1 system calls dropped in last second. (ebpf_enabled="1" n_drops="1" n_drops_buffer_clone_fork_exit="0" n_drops_buffer_close_exit="0" n_drops_buffer_connect_exit="0" n_drops_buffer_dir_file_exit="0" n_drops_buffer_execve_exit="0" n_drops_buffer_open_exit="0" n_drops_buffer_other_interest_exit="0" n_drops_buffer_proc_exit="0" n_drops_buffer_total="0" n_drops_bug="0" n_drops_page_faults="0" n_drops_scratch_map="0" n_evts="490")
+2026-12-13T18:58:45+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:45+00:00 gwb falco[565]: Sun Dec 13 18:58:45 2026: Simulating syscall event drop
+2026-12-13T18:58:45+00:00 gwb falco[565]: 18:58:45.610672243: Warning Symlinks created over sensitive files | target=/etc/shadow linkpath=/var/tmp/gwb/gwb8977c4cdb45a evt_type=symlinkat user=root user_uid=0 user_loginuid=-1 process=ln proc_exepath=/usr/bin/ln parent=bash command=ln -s /etc/shadow /var/tmp/gwb/gwb8977c4cdb45a terminal=0 container_id=host container_name=host container_image_repository= container_image_tag= k8s_pod_name=<NA> k8s_ns_name=<NA>
+2026-12-13T18:58:45+00:00 gwb falco[565]: 18:58:45.610672243: Warning Symlinks created over sensitive files | target=/etc/shadow linkpath=/var/tmp/gwb/gwb8977c4cdb45a evt_type=symlinkat user=root user_uid=0 user_loginuid=-1 process=ln proc_exepath=/usr/bin/ln parent=bash command=ln -s /etc/shadow /var/tmp/gwb/gwb8977c4cdb45a terminal=0 container_id=host container_name=host container_image_repository= container_image_tag= k8s_pod_name=<NA> k8s_ns_name=<NA>
+2026-12-13T18:58:48+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:48+00:00 gwb falco[565]: Sun Dec 13 18:58:48 2026: Simulating syscall event drop
+2026-12-13T18:58:50+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:50+00:00 gwb falco[565]: Sun Dec 13 18:58:50 2026: Simulating syscall event drop
+2026-12-13T18:58:51+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:51+00:00 gwb falco[565]: Sun Dec 13 18:58:51 2026: Simulating syscall event drop
+2026-12-13T18:58:52+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:52+00:00 gwb falco[565]: Sun Dec 13 18:58:52 2026: Simulating syscall event drop
+2026-12-13T18:58:53+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:53+00:00 gwb falco[565]: Sun Dec 13 18:58:53 2026: Simulating syscall event drop
+2026-12-13T18:58:57+00:00 gwb falco[565]: Simulating syscall event drop
+2026-12-13T18:58:57+00:00 gwb falco[565]: Sun Dec 13 18:58:57 2026: Simulating syscall event drop

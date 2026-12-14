@@ -1,0 +1,3 @@
+2026-12-13T18:49:00+00:00 gwb systemd[1]: falco.service: Main process exited, code=killed, status=9/KILL
+2026-12-13T18:49:00+00:00 gwb systemd[1]: falco.service: Failed with result 'signal'.
+2026-12-13T18:49:00+00:00 gwb systemd[1]: falco.service: Consumed 51.648s CPU time over 53.780s wall clock time, 316.9M memory peak.

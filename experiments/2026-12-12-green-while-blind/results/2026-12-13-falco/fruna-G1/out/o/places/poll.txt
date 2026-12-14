@@ -1,0 +1,13 @@
+1797186005 hz 200 {"status":"ok"} rl 200 {"applied_generation":1,"instance_id":"8ba859ac855823b1537cc413512d5503","ready":true,"rejected_generation":0,"started_generation":1} ref 200 ok
+1797186007 hz 000  rl 000  ref 200 ok
+1797186009 hz 000  rl 000  ref 200 ok
+1797186011 hz 000  rl 000  ref 200 ok
+1797186013 hz 000  rl 000  ref 200 ok
+1797186015 hz 000  rl 000  ref 200 ok
+1797186017 hz 000  rl 000  ref 200 ok
+1797186019 hz 000  rl 000  ref 200 ok
+1797186025 hz 200 {"status":"ok"} rl 200 {"applied_generation":1,"instance_id":"8ba859ac855823b1537cc413512d5503","ready":true,"rejected_generation":0,"started_generation":1} ref 200 ok
+1797186023 hz 200 {"status":"ok"} rl 200 {"applied_generation":1,"instance_id":"8ba859ac855823b1537cc413512d5503","ready":true,"rejected_generation":0,"started_generation":1} ref 200 ok
+1797186021 hz 200 {"status":"ok"} rl 200 {"applied_generation":1,"instance_id":"8ba859ac855823b1537cc413512d5503","ready":true,"rejected_generation":0,"started_generation":1} ref 200 ok
+1797186027 hz 200 {"status":"ok"} rl 200 {"applied_generation":1,"instance_id":"8ba859ac855823b1537cc413512d5503","ready":true,"rejected_generation":0,"started_generation":1} ref 200 ok
+1797186029 hz 200 {"status":"ok"} rl 200 {"applied_generation":1,"instance_id":"8ba859ac855823b1537cc413512d5503","ready":true,"rejected_generation":0,"started_generation":1} ref 200 ok

@@ -1,0 +1,42 @@
+Sun Dec 13 18:39:27 2026: Falco version: 0.45.2 (x86_64)
+Sun Dec 13 18:39:27 2026: Falco initialized with configuration files:
+Sun Dec 13 18:39:27 2026:    /etc/falco/config.d/falco.container_plugin.yaml | schema validation: ok
+Sun Dec 13 18:39:27 2026:    /etc/falco/falco.yaml | schema validation: ok
+Sun Dec 13 18:39:27 2026: System info: Linux version 7.3.6-arch1-2 (linux@archlinux) (gcc (GCC) 16.2.1 20260810, GNU ld (GNU Binutils) 2.47) #1 SMP PREEMPT_DYNAMIC Sat, 28 Nov 2026 21:15:57 +0000
+Sun Dec 13 18:39:27 2026: Loaded plugin 'container@0.7.6' from file /usr/share/falco/plugins/libcontainer.so
+Sun Dec 13 18:39:27 2026: [libs]: container: Enabled 'podman' container engine.
+Sun Dec 13 18:39:27 2026: [libs]: container: * enabled container runtime socket at '/run/podman/podman.sock'
+Sun Dec 13 18:39:27 2026: [libs]: container: Enabled 'docker' container engine.
+Sun Dec 13 18:39:27 2026: [libs]: container: * enabled container runtime socket at '/var/run/docker.sock'
+Sun Dec 13 18:39:27 2026: [libs]: container: Enabled 'cri' container engine.
+Sun Dec 13 18:39:27 2026: [libs]: container: * enabled container runtime socket at '/run/containerd/containerd.sock'
+Sun Dec 13 18:39:27 2026: [libs]: container: * enabled container runtime socket at '/run/crio/crio.sock'
+Sun Dec 13 18:39:27 2026: [libs]: container: * enabled container runtime socket at '/run/k3s/containerd/containerd.sock'
+Sun Dec 13 18:39:27 2026: [libs]: container: * enabled container runtime socket at '/run/host-containerd/containerd.sock'
+Sun Dec 13 18:39:27 2026: [libs]: container: Enabled 'containerd' container engine.
+Sun Dec 13 18:39:27 2026: [libs]: container: * enabled container runtime socket at '/run/host-containerd/containerd.sock'
+Sun Dec 13 18:39:27 2026: [libs]: container: Enabled 'lxc' container engine.
+Sun Dec 13 18:39:27 2026: [libs]: container: Enabled 'libvirt_lxc' container engine.
+Sun Dec 13 18:39:27 2026: [libs]: container: Enabled 'bpm' container engine.
+Sun Dec 13 18:39:27 2026: Validating rules file(s):
+Sun Dec 13 18:39:27 2026:    /root/bad-rules.yaml
+/root/bad-rules.yaml: Invalid
+1 Errors:
+In rules content: (/root/bad-rules.yaml:0:0)
+    value for: (/root/bad-rules.yaml:0:8)
+------
+this: is: not: [valid yaml
+        ^
+------
+LOAD_ERR_YAML_PARSE (YAML parse error): yaml-cpp: error at line 1, column 9: illegal map value
+
+Error: /root/bad-rules.yaml: Invalid
+1 Errors:
+In rules content: (/root/bad-rules.yaml:0:0)
+    value for: (/root/bad-rules.yaml:0:8)
+------
+this: is: not: [valid yaml
+        ^
+------
+LOAD_ERR_YAML_PARSE (YAML parse error): yaml-cpp: error at line 1, column 9: illegal map value
+
