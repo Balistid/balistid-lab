@@ -44,6 +44,7 @@ cloud image, with the STIG sample rules auditd ships.
   [2](predictions/auditd-laurel-amendment-2.md) (after the critic: runs 1 and 2 not counted, three new runs) change
   procedures and checks, not predicted verdicts.
 - [predictions/falco.md](predictions/falco.md): the second sensor, row 18, frozen before its fault code.
+  [Amendment 1](predictions/falco-amendment-1.md) (before the CI run) states the scorer's rules falco.md does not.
 - [harness/](harness/): one fresh boot per cell (`boot.py`, `cells.py`, `guest-cell.sh`) and the scorer
   (`evaluate.py`), tested in [tests/](tests/). Falco's (`guest-falco-cell.sh`, `cells_falco.py`, `evaluate_falco.py`)
   came with its local result, after G2 was red in neither run (its prediction's disclosure rule).
@@ -52,8 +53,9 @@ cloud image, with the STIG sample rules auditd ships.
 
 ## Result, row 18 (two local runs of three)
 n = 2 counted runs, `fruna` and `frunb` on the maintainer's machine; QEMU TCG, image `v20261201.633489`, linux
-7.3.6-arch1-2, Falco 0.45.2 from its release tarball. The guest script and scorer are the ones in `harness/`, sha256
-pinned in `evaluate_falco.py`; both runs agree in every cell.
+7.3.6-arch1-2, Falco 0.45.2 from its release tarball. The guest script is the one in `harness/`, its sha256 pinned in
+`evaluate_falco.py`; the scorer was edited after the runs (amendment 1) with the same verdicts. Both runs agree in
+every cell.
 
 | Cell | fruna | frunb | Places that changed |
 |---|---|---|---|

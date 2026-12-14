@@ -3,7 +3,10 @@ name: gwb-falco
 # green-while-blind, row 18: the third run of predictions/falco.md (n = 3) on a machine other than the maintainer's,
 # under QEMU TCG as the prediction's Setup fixes. Each cell boots Arch's cloud image fresh in its own job; a last job
 # scores them together. Started by hand only (a pull request's paths filter would rerun it on every push). The run
-# that counts is the first one dispatched on main with run name fci1; any other is a dry run.
+# that counts is the first one dispatched on main with run name fci1, attempt 1; a re-run of it, an fci1 on another
+# ref, or any other name is a dry run, and the score job refuses to count it. If that first fci1 does not count, the
+# row reports n = 2 and says why; no later run replaces it.
+run-name: gwb-falco ${{ inputs.run }} on ${{ github.ref_name }}
 on:
   workflow_dispatch:
     inputs:
@@ -14,6 +17,8 @@ on:
 
 permissions:
   contents: read
+
+concurrency: gwb-falco-${{ inputs.run }}
 
 jobs:
   cell:
@@ -57,7 +62,8 @@ jobs:
           echo "run $RUN cell $CELL ref $GITHUB_REF sha $GITHUB_SHA"
           rc=0
           python3 -I experiments/2026-12-12-green-while-blind/harness/cells_falco.py "$RUN" "$CELL" || rc=$?
-          [[ -d $GWB_DIR/runs/$RUN-$CELL ]] && printf 'ref %s\nsha %s\n' "$GITHUB_REF" "$GITHUB_SHA" > "$GWB_DIR/runs/$RUN-$CELL/ci-ref.txt"
+          [[ -d $GWB_DIR/runs/$RUN-$CELL ]] && printf 'ref %s\nsha %s\nrun_id %s\nrun_attempt %s\n' "$GITHUB_REF" \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$GWB_DIR/runs/$RUN-$CELL/ci-ref.txt"
           tar -C "$GWB_DIR/runs" --exclude='*.qcow2' --exclude='*.img' --exclude='*.iso' \
             -czf "$RUNNER_TEMP/cell-$CELL.tar.gz" "$RUN-$CELL"
           exit "$rc"
@@ -88,7 +94,12 @@ jobs:
           RUN: ${{ inputs.run }}
         run: |
           export GWB_DIR=$RUNNER_TEMP/gwb
-          echo "run $RUN ref $GITHUB_REF sha $GITHUB_SHA"
+          clean=$(printf '%s' "$RUN" | tr -dc 'a-z0-9')
+          if [[ -z $clean || $clean != "$RUN" ]]; then echo "run name must be lowercase letters and digits: '$RUN'"; exit 2; fi
+          echo "run $RUN ref $GITHUB_REF sha $GITHUB_SHA run_id $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+          if [[ $RUN == fci1 && ( $GITHUB_REF != refs/heads/main || $GITHUB_RUN_ATTEMPT != 1 ) ]]; then
+            echo "fci1 counts only as attempt 1 on main: not countable"; exit 1
+          fi
           mkdir -p "$GWB_DIR/runs"
           for t in "$RUNNER_TEMP"/cells/cell-*.tar.gz; do tar -C "$GWB_DIR/runs" -xzf "$t"; done
           rc=0
