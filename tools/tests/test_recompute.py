@@ -1022,27 +1022,47 @@ class GwbFalcoResult(unittest.TestCase):
 
 
 class ReleaseWatchResult(unittest.TestCase):
-    """a *-rw.json is re-scored by the experiment's harness/table_rw.py; a key that differs is a mismatch"""
+    """a *-rw.json is re-scored by the experiment's harness/table_rw.py; a key that differs is a mismatch, and so is a
+    hash the file states that is not the file's (critic on #84, F7)"""
 
-    def run_on(self, stored_n):
+    PRED_INPUT = "a" * 64
+
+    def run_on(self, stored_n=2, rule_sha=None, prov_sha=None, withheld="b" * 64):
         with tempfile.TemporaryDirectory() as tmp:
             exp = Path(tmp) / "exp"
-            (exp / "results").mkdir(parents=True)
+            (exp / "results" / "d" / "a-V1").mkdir(parents=True)
             (exp / "harness").mkdir()
+            (exp / "predictions").mkdir()
+            pred = exp / "predictions" / "p.md"
+            pred.write_text(f"Inputs: `{self.PRED_INPUT}` codex-1.tgz.\n")
+            real = hashlib.sha256(pred.read_bytes()).hexdigest()
+            (exp / "results" / "d" / "a-V1" / "provenance.txt").write_text(
+                f"cell sha256 {'c' * 64}\ncodex-1.tgz sha256 {prov_sha or self.PRED_INPUT}\n")
             (exp / "harness" / "table_rw.py").write_text(
                 "def rescore(d, r, e):\n    return {'n': 2, 'cells': {'5': 'as predicted'}, 'not_as_predicted': [],"
                 " 'disagree': []}\n")
             f = exp / "results" / "x-rw.json"
-            f.write_text(json.dumps({"data": "d", "runs": ["a", "b"], "n": stored_n, "cells": {"5": "as predicted"},
+            f.write_text(json.dumps({"rule": f"predictions/p.md (sha256 {rule_sha or real}), scored by x",
+                                     "data": "d", "runs": ["a"], "withheld_sha256": {"a-V1/j": withheld},
+                                     "n": stored_n, "cells": {"5": "as predicted"},
                                      "not_as_predicted": [], "disagree": []}))
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 return recompute.main(["recompute", str(f)])
 
     def test_it_matches(self):
-        self.assertEqual(self.run_on(2), 0)
+        self.assertEqual(self.run_on(), 0)
 
     def test_a_changed_n_is_a_mismatch(self):
-        self.assertEqual(self.run_on(3), 1)
+        self.assertEqual(self.run_on(stored_n=3), 1)
+
+    def test_a_prediction_that_is_not_the_stated_one_is_a_mismatch(self):
+        self.assertEqual(self.run_on(rule_sha="d" * 64), 1)
+
+    def test_an_input_the_prediction_does_not_list_is_a_mismatch(self):
+        self.assertEqual(self.run_on(prov_sha="e" * 64), 1)
+
+    def test_a_withheld_hash_of_the_wrong_shape_is_a_mismatch(self):
+        self.assertEqual(self.run_on(withheld="not-a-hash"), 1)
 
 
 if __name__ == "__main__":
