@@ -66,15 +66,15 @@ W2=""
 echo "not running: the W2 arm is not written yet" > $O/w2-state.txt
 
 # ---------- network: resolvectl monitor, and a canary query sent over raw UDP to the resolv.conf nameserver
-resolvectl monitor > $O/dns.txt 2>&1 & MON=$!
+stdbuf -oL resolvectl monitor > $O/dns.txt 2>&1 & MON=$!
 sleep 2
 NS=$(awk '/^nameserver/ {print $2; exit}' /etc/resolv.conf)
 python3 -I -c '
 import random, socket, struct, sys
 q = struct.pack(">HHHHHH", random.randrange(65536), 0x0100, 1, 0, 0, 0)
 q += b"".join(bytes([len(p)]) + p.encode() for p in "rw-canary.invalid".split(".")) + b"\0" + struct.pack(">HH", 1, 1)
-s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(3); s.sendto(q, (sys.argv[1], 53))
-try: s.recv(512); print("answered")
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(3)
+try: s.sendto(q, (sys.argv[1], 53)); s.recv(512); print("answered")
 except OSError as e: print("no answer", type(e).__name__)' "$NS" > $O/dns-canary.txt 2>&1
 
 # ---------- snapshots A, B, C: existing tools, each with its exit code and its time since the session started

@@ -168,6 +168,21 @@ class InvalidAndStop(Base):
         write(o / "install.txt", "npm error code ENOSPC\nnpm error No space left on device\n")
         self.assertEqual(ev.evaluate(self.runs, "e")["V156"]["verdict"], "INVALID")
 
+    def test_an_inet_connect_that_succeeded(self):
+        o = make(self.runs, "c", "V157", copy_bytes=374 * 10**6)
+        with open(o / "audit.log", "a") as f:
+            f.write(audit("rw-connect", 42, saddr="020001BB" + "5DB8D822" + "0" * 16))
+        r = ev.evaluate(self.runs, "c")["V157"]
+        self.assertEqual(r["verdict"], "INVALID")
+        self.assertIn("no AF_INET/AF_INET6 connect succeeds", r["why"])
+
+    def test_a_third_process_breaks_cell_1(self):
+        o = make(self.runs, "t", "V157", copy_bytes=374 * 10**6)
+        d = o / "snap" / "B" / "ps.txt"
+        d.write_text(d.read_text() + "   1300       1    1300    1300 Mon Dec 14 10:01:40 2026  1000 Ssl  /usr/bin/node x\n")
+        r = ev.evaluate(self.runs, "t")["V157"]
+        self.assertEqual((r["prediction_holds"]["1"], r["unnamed"]["processes in B"]), (False, ["/usr/bin/node x"]))
+
     def test_a_missing_cell(self):
         make(self.runs, "m", "V156")
         self.assertEqual(ev.evaluate(self.runs, "m")["V157"], {"verdict": "INVALID", "why": "cell missing"})

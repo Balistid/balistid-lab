@@ -97,8 +97,8 @@ def main(argv):
             d.rmdir()
         print(cell, f"MemAvailable before {avail // 1024} MiB", r.stdout.strip().splitlines()[:1], f"boot rc {r.returncode}",
               flush=True)
-        if r.returncode != 0:
-            print(r.stderr.strip()[-2000:], flush=True)
+        if r.returncode != 0:   # boot.py prints the serial log's tail to stdout
+            print(r.stdout.strip()[-3000:], r.stderr.strip()[-2000:], sep="\n", flush=True)
             return 200 if r.returncode == 200 else 1
     return 0
 

@@ -172,7 +172,7 @@ def w1_loaded(rules, listed):
 
 # ---------- one cell
 
-def known_answers(cell, o, a_procs, a_files):
+def known_answers(cell, o, a_procs, a_files, recs):
     ka = {}
     links = [ln for ln in read(o / "links.txt").splitlines() if ln.strip()]
     ka["only lo"] = len(links) == 1 and re.search(r"^\d+: lo:", links[0]) is not None
@@ -184,7 +184,12 @@ def known_answers(cell, o, a_procs, a_files):
     ka["A lists nothing new under the roots"] = not a_files
     ka["the DNS canary is logged"] = "rw-canary.invalid" in read(o / "dns.txt")
     ka["auditctl -l lists every W1 rule"] = w1_loaded(read(o / "w1.rules"), read(o / "auditctl-l.txt"))
+    ka["no AF_INET/AF_INET6 connect succeeds"] = not inet_connects_ok(recs)
     return ka
+
+
+def inet_connects_ok(recs):
+    return sorted({inet_dest(r["saddr"]) for r in recs.values() if r["success"] == "yes" and inet_dest(r["saddr"])})
 
 
 def snap_time(o, s):
@@ -206,10 +211,10 @@ def cell_result(cell, o):
             raise Invalid("less than 1 GiB free at A")
         a, b, c = (procs(read(o / "snap" / s / "ps.txt")) for s in "ABC")
         fa, fb = (files(read(o / "snap" / s / "find.txt")) for s in "AB")
-        ka = known_answers(cell, o, a, fa)
+        recs = audit_records(read(o / "audit.log"))
+        ka = known_answers(cell, o, a, fa, recs)
         if not all(ka.values()):
             raise Invalid("known answer failed: " + ", ".join(k for k, v in ka.items() if not v))
-        recs = audit_records(read(o / "audit.log"))
         platform_files = int(read(o / "platform-files.txt").split()[0])
         persist = (entries(read(o / "snap" / "A" / "units.txt")) != entries(read(o / "snap" / "B" / "units.txt"))
                    or read(o / "snap" / "A" / "rc-files.txt") != read(o / "snap" / "B" / "rc-files.txt"))
@@ -238,16 +243,14 @@ def cell_result(cell, o):
     if cell == "V156":
         truth = {"1": not b, "2": not c, "3": m["~/.codex bytes in B"] < SMALL_CODEX, "4": not persist}
     else:
-        truth = {"1": m["both from ~/.codex/packages, parent 1"],
+        truth = {"1": len(b) == 2 and len(d_b) == 1 and len(u_b) == 1 and m["both from ~/.codex/packages, parent 1"],
                  "2": bool(d_b) and not d_c and m["updater in C is B's"],
                  "3": m["copy bytes"] >= COPY_MIN, "4": not persist}
     unnamed = {"processes in B": [" ".join(p["args"])[:200] for p in b if not (is_daemon(p) or is_updater(p))],
                "files in B outside ~/.codex": sorted(p for p in fb if not p.startswith(CODEX))}
     return {"verdict": "measured", "measured": m, "prediction_holds": truth, "unnamed": unnamed,
             "no_daemon_without_login": cell == "V157" and not d_b,
-            "witness": witnesses(recs), "network": "raw (scored after the dry run)",
-            "inet_connects_ok": sorted({inet_dest(r["saddr"]) for r in recs.values()
-                                        if r["success"] == "yes" and inet_dest(r["saddr"])})}
+            "witness": witnesses(recs), "network": "raw (scored after the dry run)"}
 
 
 def witnesses(recs):
