@@ -166,10 +166,13 @@ def w1_targets(rules):
 
 
 def w1_loaded(rules, listed):
-    """every W1 rule is listed by `auditctl -l` (which expands a rule per arch and writes `-F key=`)"""
+    """every W1 rule is listed by `auditctl -l`: a rule with no syscall list as `-w <path> -p wa -k <key>` (dry2), one
+    with syscalls expanded per arch as `-F path=<path> ... -F key=<key>` (row 17's rules)"""
     want = w1_targets(rules)
-    return bool(want) and all(any(f"-F {k}={p} " in ln and ln.rstrip().endswith(f"-F key={key}")
-                                  for ln in listed.splitlines()) for k, p, key in want)
+    lines = [ln.rstrip() for ln in listed.splitlines()]
+    return bool(want) and all(any(ln.startswith(f"-w {p} ") and ln.endswith(f" -k {key}")
+                                  or f"-F {k}={p} " in ln and ln.endswith(f"-F key={key}") for ln in lines)
+                              for k, p, key in want)
 
 
 # ---------- one cell
@@ -254,7 +257,7 @@ def cell_result(cell, o):
                "files in B outside ~/.codex": sorted(p for p in fb if not p.startswith(CODEX))}
     return {"verdict": "measured", "measured": m, "prediction_holds": truth, "unnamed": unnamed,
             "no_daemon_without_login": cell == "V157" and not d_b,
-            "witness": witnesses(recs), "names": session_names(o)}
+            "witness": {**witnesses(recs), **w2_view(o)}, "names": session_names(o)}
 
 
 Q = re.compile(r"^→ Q: (\S+) IN \S+$")
@@ -280,7 +283,17 @@ def witnesses(recs):
     for name, keys, ok in (("W1", w1, canary), ("W1'", w1 | {SMALL}, canary_p)):
         out[name] = "not running" if not ok else {"copy": seen(recs, keys, under),
                                                   "processes": seen(recs, keys, under, EXECVE)}
-    out["W2"] = out["W2'"] = "not running"   # the arm is written with the commit that pins Node
+    return out
+
+
+def w2_view(o):
+    """W2/W2': `not running` unless its events file exists. dry2: iron-sensor 0.1.1 exits at start on this kernel
+    (cilium/ebpf: parsing .BTF header: header contains non-zero trailer), so no events file is ever written; scoring
+    events is left until one exists."""
+    out = {}
+    for name, f in (("W2", "sensor-events.json"), ("W2'", "sensor-w2p-events.json")):
+        out[name] = "raw (events present, not scored)" if (o / f).is_file() else "not running"
+    out["W2 state"] = (o / "w2-state.txt").read_text().split() if (o / "w2-state.txt").exists() else []
     return out
 
 
