@@ -30,6 +30,7 @@ SEEN = r"audit=([01]) laurel=([01]) t0=(\d+) ta=(-1|\d+) tl=(-1|\d+)"
 CANARY_LINE = re.compile(r"(pre|post) ([ps]) (gwb[0-9a-f]{12}) " + SEEN)
 EXPECT = {"image": "5f4797b16fa8a3eb8a0fcb1bb14ba779e5f229122a23c605715ad43a4d57f361",
           "laurel": "c9b495acf67e9941760b24308145b513b2ee2a0a5bfe0a5bd70d5133c27c6e6c",
+          "guest": "3c8b522d5a8bd8aa16a4b4c67e6f445a59fc6272c492416b8dc5940f3d605572",   # guest-cell.sh at a2b77da
           "accel": "tcg,thread=multi", "kernel": "7.3.6-arch1-2", "versions": ["audit 4.2.1-1", "systemd 262.2-1"]}
 RULES = {"10-base-config": "1fd3fe7d74abead8a8e83728f0523955b986675a874cd0ecb2b278f1c4e04166",
          "12-cont-fail": "5fe258398c4e2a79a1a4a996c262df303c497c444fc29b630028c6bcff8a0680",
@@ -261,6 +262,8 @@ def stop_c(dirs):
             bad.append(f"{d.name}: laurel")
         if not accel or accel.group(1) != EXPECT["accel"]:
             bad.append(f"{d.name}: accelerator")
+        if prov.get("gwb.sh") != EXPECT["guest"]:
+            bad.append(f"{d.name}: guest script")
         shared.setdefault(prov.get("gwb.sh"), []).append(d.name)
         k, v, r = o / "kernel.txt", o / "versions.txt", o / "rules.sha256"
         if not (k.exists() and v.exists() and r.exists()):
@@ -297,8 +300,15 @@ def evaluate(runs, run):
     ka = known_answers(out)
     summary = {"cells_missing": missing, "known_answers": ka, "stop_a": not all(ka.values()),
                "stop_b": stop_b(dirs["CONTROL"]), "stop_c": stop_c([d for d in dirs.values() if d.is_dir()])}
-    summary["counted"] = not (missing or summary["stop_a"] or summary["stop_b"] or summary["stop_c"])
+    finish(out, summary)
     return out, summary
+
+
+def finish(out, summary):
+    """the one rule for whether a run counts, here and in table.py: no cell missing, none INVALID, no stop"""
+    summary["cells_invalid"] = [c for c in CELLS if out[c]["verdict"] == "INVALID" and c not in summary["cells_missing"]]
+    summary["counted"] = not (summary["cells_missing"] or summary["cells_invalid"] or summary["stop_a"]
+                              or summary["stop_b"] or summary["stop_c"])
 
 
 def main(argv):
