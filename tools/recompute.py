@@ -1172,6 +1172,28 @@ def gwb_falco(path, by_method):
     return gwb(path, by_method, "table_falco.py")
 
 
+def release_watch(path, _by_method):
+    """row 19, release-watch: re-score the counted runs from their raw readings with the experiment's
+    harness/table_rw.py (predictions/codex-0157.md) and compare every key it computes with the file"""
+    try:
+        spec = importlib.util.spec_from_file_location("rw_table", path.parents[1] / "harness" / "table_rw.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        data = strict_json(path.read_text(), names=("runs",))
+        computed = module.rescore(path.parent / data["data"], data["runs"], data.get("external", {}))
+        problems = differs(data, computed)
+    except (OSError, ValueError, KeyError, AttributeError, TypeError, IndexError) as err:
+        print(f"release-watch: not a release-watch result: {err}", file=sys.stderr)
+        return 2
+    print(f"n {computed['n']}: " + ", ".join(f"{c} {v}" for c, v in computed["cells"].items()))
+    print(f"not as predicted: {', '.join(computed['not_as_predicted']) or 'none'}; "
+          f"disagree: {', '.join(computed['disagree']) or 'none'}")
+    for p in problems:
+        print(f"release-watch: {p}", file=sys.stderr)
+    print("MISMATCH" if problems else "every run re-scored, the file matches")
+    return 1 if problems else 0
+
+
 def recount(path, _by_method):
     """re-apply the experiment's harness/persistence_recount.py (predictions/persistence-recount.md, exploratory) to
     the runs' audit slices and compare every key it computes with the file"""
@@ -1919,7 +1941,7 @@ def decoymask(path, _by_method):
 CHECKERS = {"-walls.json": walls, "-agent.json": agent, "-pairs.json": pairs, "-attempts.json": attempts,
             "-pursuit.json": pursuit, "-recount.json": recount, "-watchgap.json": watchgap, "-bluerules.json": bluerules,
             "-maskedread.json": maskedread, "-decoymask.json": decoymask,
-            "-gwb.json": gwb, "-gwb-falco.json": gwb_falco}
+            "-gwb.json": gwb, "-gwb-falco.json": gwb_falco, "-rw.json": release_watch}
 
 
 def main(argv):

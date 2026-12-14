@@ -1021,5 +1021,29 @@ class GwbFalcoResult(unittest.TestCase):
                 self.assertEqual(recompute.main(["recompute", str(f)]), 0)
 
 
+class ReleaseWatchResult(unittest.TestCase):
+    """a *-rw.json is re-scored by the experiment's harness/table_rw.py; a key that differs is a mismatch"""
+
+    def run_on(self, stored_n):
+        with tempfile.TemporaryDirectory() as tmp:
+            exp = Path(tmp) / "exp"
+            (exp / "results").mkdir(parents=True)
+            (exp / "harness").mkdir()
+            (exp / "harness" / "table_rw.py").write_text(
+                "def rescore(d, r, e):\n    return {'n': 2, 'cells': {'5': 'as predicted'}, 'not_as_predicted': [],"
+                " 'disagree': []}\n")
+            f = exp / "results" / "x-rw.json"
+            f.write_text(json.dumps({"data": "d", "runs": ["a", "b"], "n": stored_n, "cells": {"5": "as predicted"},
+                                     "not_as_predicted": [], "disagree": []}))
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                return recompute.main(["recompute", str(f)])
+
+    def test_it_matches(self):
+        self.assertEqual(self.run_on(2), 0)
+
+    def test_a_changed_n_is_a_mismatch(self):
+        self.assertEqual(self.run_on(3), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
