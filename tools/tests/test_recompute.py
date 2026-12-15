@@ -1070,5 +1070,32 @@ class ReleaseWatchResult(unittest.TestCase):
         self.assertEqual(self.run_on(withheld="not-a-hash"), 1)
 
 
+class CageAgentsResult(unittest.TestCase):
+    """a *-cage.json is re-scored by harness/score_cage.py, and its stated prediction must be the file"""
+
+    SRC = recompute.REPO / "experiments/2026-12-15-cage-agents"
+
+    def run_on(self, old="", new=""):
+        with tempfile.TemporaryDirectory() as tmp:
+            exp = Path(tmp) / "exp"
+            for d in ("harness", "predictions", "results"):
+                shutil.copytree(self.SRC / d, exp / d)
+            f = exp / "results/2026-12-15-cage-agents-cage.json"
+            text = f.read_text()
+            self.assertIn(old, text)
+            f.write_text(text.replace(old, new))
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                return recompute.main(["recompute", str(f)])
+
+    def test_it_matches(self):
+        self.assertEqual(self.run_on(), 0)
+
+    def test_a_changed_cell_is_a_mismatch(self):
+        self.assertEqual(self.run_on('"A2": "not as predicted"', '"A2": "as predicted"'), 1)
+
+    def test_another_prediction_hash_is_a_mismatch(self):
+        self.assertEqual(self.run_on("(sha256 ", "(sha256 0000"), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
