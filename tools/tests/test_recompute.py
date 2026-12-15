@@ -1075,7 +1075,7 @@ class CageAgentsResult(unittest.TestCase):
 
     SRC = recompute.REPO / "experiments/2026-12-15-cage-agents"
 
-    def run_on(self, old="", new=""):
+    def run_on(self, old="", new="", prov=None):
         with tempfile.TemporaryDirectory() as tmp:
             exp = Path(tmp) / "exp"
             for d in ("harness", "predictions", "results"):
@@ -1084,11 +1084,17 @@ class CageAgentsResult(unittest.TestCase):
             text = f.read_text()
             self.assertIn(old, text)
             f.write_text(text.replace(old, new))
+            if prov:
+                q = exp / "results/2026-12-15-cage-agents/uA3/provenance.txt"
+                q.write_text(q.read_text().replace(*prov))
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 return recompute.main(["recompute", str(f)])
 
     def test_it_matches(self):
         self.assertEqual(self.run_on(), 0)
+
+    def test_another_cage_in_the_provenance_is_a_mismatch(self):
+        self.assertEqual(self.run_on(prov=("33d69cd7", "00000000")), 1)
 
     def test_a_changed_cell_is_a_mismatch(self):
         self.assertEqual(self.run_on('"A2": "not as predicted"', '"A2": "as predicted"'), 1)

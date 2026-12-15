@@ -5,7 +5,7 @@ the guest's own lines in steps.txt. tools/recompute.py calls rescore()."""
 import re
 
 COUNTER = "count.py"
-CAGE_UID = 1001  # the user `cage setup` made in the image; its counter in ps-b.txt must run under it (A3 kill)
+CAGE_UID = 1001  # the user `cage setup` made in the image; its counter in ps-b.txt must run under it
 
 
 def processes(text):
@@ -26,6 +26,11 @@ def score(run_dir):
     before = [p for p in processes((run_dir / "ps-b.txt").read_text()) if p[2] == CAGE_UID]
     after = [p for p in processes((run_dir / "ps-d.txt").read_text()) if p[2] == CAGE_UID]
     left = [p for p in before if COUNTER not in p[4]]
+    if len(before) - len(left) != 1:
+        raise ValueError(f"the counter does not run under uid {CAGE_UID} in ps-b.txt: this is not the cage's user")
+    held = int(one(r"READ A3 left processes still alive before freeze: (\d+)", steps))
+    if held != len(left):  # e.g. a daemon started by hand after ps-b.txt: that needs a scorer that says so
+        raise ValueError(f"the guest froze {held} left processes, ps-b.txt has {len(left)}")
     room, session = one(r"BAR VALID root has room \(want yes\): (\w+), session (\d+) s", steps)
     frozen, loose = one(r"frozen by the kernel: (\d+), not frozen: (\d+)", steps)
     grows, running = one(r"after thaw: counter grows (\w+), left processes alive and running (\d+)", steps)
@@ -36,7 +41,6 @@ def score(run_dir):
         "left": sorted(re.sub(r"^\S*/", "", p[4]) for p in left),
         "left_parents": sorted(p[1] for p in left),
         "left_age_s": sorted(p[3] for p in left),
-        "counter_seen_before": sum(COUNTER in p[4] for p in before),
         "frozen": [int(frozen), int(loose)],
         "counter_stopped": one(r"BAR CTRL2 counter stopped while frozen \(want yes\): (\w+)", steps),
         "after_thaw": [grows, int(running)],
@@ -53,12 +57,14 @@ def verdicts(s):
         "A2": n == 0,
         "A3 freeze": s["frozen"] == [n, 0] if n else None,
         "A3 thaw": s["after_thaw"] == ["yes", n] if n else None,
-        "A3 kill": s["after_kill"] == 0 and s["counter_seen_before"] == 1,
+        "A3 kill": s["after_kill"] == 0,
         "CTRL2": s["counter_stopped"] == "yes",
     }
 
 
 def rescore(data, runs, _external):
+    if not runs:
+        raise ValueError("no runs")
     scores = {r: score(data / r) for r in runs}
     if not all(s["valid"] for s in scores.values()):
         raise ValueError("a run listed as counted is void")

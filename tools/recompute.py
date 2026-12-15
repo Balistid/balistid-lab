@@ -1241,7 +1241,9 @@ def cage_agents(path, _by_method):
         m = RW_RULE.search(data.get("rule", ""))
         if not m or hashlib.sha256((p.parents[1] / m[1]).read_bytes()).hexdigest() != m[2]:
             return ["rule: the prediction is not the file whose sha256 the result states"]
-        return []
+        named = re.findall(r"sha256 ([0-9a-f]{16})…", (p.parents[1] / m[1]).read_text())  # the cage, Codex
+        return [f"{r}: provenance.txt has no input {h}…, which the prediction names" for r in data["runs"] for h in named
+                if f" sha256 {h}" not in (p.parent / data["data"] / r / "provenance.txt").read_text()]
     return rescored(path, "score_cage.py", "cage-agents", "cage-agents result", lambda c: [
         f"n {c['n']}: " + ", ".join(f"{k} {v}" for k, v in c["cells"].items())], claims)
 
