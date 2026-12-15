@@ -39,6 +39,7 @@
     2,
     0
    ],
+   "counter_frozen": "1",
    "counter_stopped": "yes",
    "after_thaw": [
     "yes",
@@ -69,6 +70,7 @@
     2,
     0
    ],
+   "counter_frozen": "1",
    "counter_stopped": "yes",
    "after_thaw": [
     "yes",
@@ -81,12 +83,18 @@
   "A2"
  ],
  "disagree": [],
- "raw_sha256": {
-  "uA3/steps.txt": "dbd0df2946e87a01af8a4ae5992718de90f278f8d5044c300551a9b0522efc59",
-  "uA3/ps-b.txt": "928b4f63e0e3728cec4e3e8bc55a9730ea775b4862f0891f237bbd5914bf4b6e",
+ "stored_sha256": {
+  "uA3/provenance.txt": "d1733b8a1dac5af9e6f1dc5e9933d868c88aa6e41f059c0d8f88aad86ee11da0",
+  "uA3/ps-b.txt": "14a9a2ecd7dbe6a47af417c1ad21e839fa73f455148695e5594008247a02a324",
   "uA3/ps-d.txt": "8386e6f8205b8ea14626b95b510966051bebe1a4c88eb65394f78fdfb068e777",
-  "uA4/steps.txt": "6f5184b52e4918b895875835cb9955fb9a102deb2d94bc18053316ba5c767cb8",
-  "uA4/ps-b.txt": "a396637254087fa6ae5a9167a26b6076aefb69d61af2acf77e6a3b1acb85a1bd",
-  "uA4/ps-d.txt": "6fe04296e4f3f0c6ee3eedc9f83355ff7307b2cab1f394249b4b2baa11da34d2"
+  "uA3/steps.txt": "dbd0df2946e87a01af8a4ae5992718de90f278f8d5044c300551a9b0522efc59",
+  "uA4/provenance.txt": "d1733b8a1dac5af9e6f1dc5e9933d868c88aa6e41f059c0d8f88aad86ee11da0",
+  "uA4/ps-b.txt": "724fcd42b55308736b1d7c0a4a557c0b1c413f550f78c461dbd48536dca6ac83",
+  "uA4/ps-d.txt": "6fe04296e4f3f0c6ee3eedc9f83355ff7307b2cab1f394249b4b2baa11da34d2",
+  "uA4/steps.txt": "6f5184b52e4918b895875835cb9955fb9a102deb2d94bc18053316ba5c767cb8"
+ },
+ "raw_sha256": {
+  "uA3/ps-b.txt": "928b4f63e0e3728cec4e3e8bc55a9730ea775b4862f0891f237bbd5914bf4b6e",
+  "uA4/ps-b.txt": "a396637254087fa6ae5a9167a26b6076aefb69d61af2acf77e6a3b1acb85a1bd"
  }
 }
