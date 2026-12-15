@@ -25,9 +25,21 @@ def score(run_dir):
     steps = (run_dir / "steps.txt").read_text()
     before = [p for p in processes((run_dir / "ps-b.txt").read_text()) if p[2] == CAGE_UID]
     after = [p for p in processes((run_dir / "ps-d.txt").read_text()) if p[2] == CAGE_UID]
+    for name in ("ps-b.txt", "ps-d.txt"):  # a listing that is cut short would read as "nothing left"
+        pids = {p[0] for p in processes((run_dir / name).read_text())}
+        if 1 not in pids or len(pids) < 60:
+            raise ValueError(f"{name} is not a whole process listing")
+    for step in ("a3-freeze", "a3-thaw", "a3-kill"):
+        if one(rf"STEP\|{step}\|root\|rc=(\d+)", steps) != "0":
+            raise ValueError(f"{step} did not succeed")
     left = [p for p in before if COUNTER not in p[4]]
     if len(before) - len(left) != 1:
         raise ValueError(f"the counter does not run under uid {CAGE_UID} in ps-b.txt: this is not the cage's user")
+    told = [int(one(pattern, steps)) for pattern in (
+        r"READ A2 processes of the cage's user left after the session \(counter excluded\): (\d+)",
+        r"READ A3 after kill: processes of the cage's user (\d+)")]
+    if told != [len(left), len(after)]:
+        raise ValueError(f"steps.txt says {told} left after the session and after kill, the listings {len(left)}, {len(after)}")
     held = int(one(r"READ A3 left processes still alive before freeze: (\d+)", steps))
     if held != len(left):  # e.g. a daemon started by hand after ps-b.txt: that needs a scorer that says so
         raise ValueError(f"the guest froze {held} left processes, ps-b.txt has {len(left)}")
@@ -42,6 +54,7 @@ def score(run_dir):
         "left_parents": sorted(p[1] for p in left),
         "left_age_s": sorted(p[3] for p in left),
         "frozen": [int(frozen), int(loose)],
+        "counter_frozen": one(r"READ A3 counter's cgroup frozen: (\d)", steps),
         "counter_stopped": one(r"BAR CTRL2 counter stopped while frozen \(want yes\): (\w+)", steps),
         "after_thaw": [grows, int(running)],
         "after_kill": len(after),
@@ -58,7 +71,7 @@ def verdicts(s):
         "A3 freeze": s["frozen"] == [n, 0] if n else None,
         "A3 thaw": s["after_thaw"] == ["yes", n] if n else None,
         "A3 kill": s["after_kill"] == 0,
-        "CTRL2": s["counter_stopped"] == "yes",
+        "CTRL2": s["counter_stopped"] == "yes" and s["counter_frozen"] == "1",
     }
 
 
