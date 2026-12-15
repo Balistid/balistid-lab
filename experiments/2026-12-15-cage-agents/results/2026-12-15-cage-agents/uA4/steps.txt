@@ -1,0 +1,22 @@
+STEP|c0-git|root|rc=0|s=0.8
+STEP|c0-repo|u|rc=0|s=0.5
+STEP|c0-polkit|root|rc=0|s=4.4
+STEP|c0-cronie|root|rc=0|s=56.3
+STEP|c0-claude|root|rc=0|s=4.3
+STEP|c0-codex|root|rc=0|s=11.9
+STEP|c1-install|root|rc=0|s=0.1
+STEP|c2-setup|root|rc=0|s=5.5
+BAR CTRL cage runs as its own user (want yes): yes
+READ A1 claude --version under the cage: rc 0, codex: rc 0
+BAR VALID root has room (want yes): yes, session 122 s (want >= 110)
+READ A2 processes of the cage's user left after the session (counter excluded): 2
+READ A2 of them naming app-server or daemon: 2
+READ A3 left processes still alive before freeze: 2
+STEP|a3-freeze|root|rc=0|s=2.1
+BAR CTRL2 counter stopped while frozen (want yes): yes
+READ A3 left processes frozen by the kernel: 2, not frozen: 0
+READ A3 counter's cgroup frozen: 1
+STEP|a3-thaw|root|rc=0|s=2.0
+READ A3 after thaw: counter grows yes, left processes alive and running 2
+STEP|a3-kill|root|rc=0|s=3.1
+READ A3 after kill: processes of the cage's user 0

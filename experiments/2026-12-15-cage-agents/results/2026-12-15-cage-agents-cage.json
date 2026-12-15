@@ -1,0 +1,94 @@
+{
+ "rule": "predictions/part-a.md (sha256 b6419b10f92cd787cf70e1af67a06b2605084a153e121ee202a995695a861ded), scored by harness/score_cage.py; written before the run, committed with the result: exploratory",
+ "data": "2026-12-15-cage-agents",
+ "runs": [
+  "uA3",
+  "uA4"
+ ],
+ "n": 2,
+ "cells": {
+  "CTRL": "as predicted",
+  "A1": "as predicted",
+  "A2": "not as predicted",
+  "A3 freeze": "as predicted",
+  "A3 thaw": "as predicted",
+  "A3 kill": "as predicted",
+  "CTRL2": "as predicted"
+ },
+ "scores": {
+  "uA3": {
+   "valid": true,
+   "own_user": "yes",
+   "version_rc": [
+    "0",
+    "0"
+   ],
+   "left": [
+    "codex app-server --listen unix:// --managed-daemon",
+    "codex app-server daemon pid-update-loop"
+   ],
+   "left_parents": [
+    1,
+    1
+   ],
+   "left_age_s": [
+    136,
+    139
+   ],
+   "counter_seen_before": 1,
+   "frozen": [
+    2,
+    0
+   ],
+   "counter_stopped": "yes",
+   "after_thaw": [
+    "yes",
+    2
+   ],
+   "after_kill": 0
+  },
+  "uA4": {
+   "valid": true,
+   "own_user": "yes",
+   "version_rc": [
+    "0",
+    "0"
+   ],
+   "left": [
+    "codex app-server --listen unix:// --managed-daemon",
+    "codex app-server daemon pid-update-loop"
+   ],
+   "left_parents": [
+    1,
+    1
+   ],
+   "left_age_s": [
+    137,
+    140
+   ],
+   "counter_seen_before": 1,
+   "frozen": [
+    2,
+    0
+   ],
+   "counter_stopped": "yes",
+   "after_thaw": [
+    "yes",
+    2
+   ],
+   "after_kill": 0
+  }
+ },
+ "not_as_predicted": [
+  "A2"
+ ],
+ "disagree": [],
+ "raw_sha256": {
+  "uA3/steps.txt": "dbd0df2946e87a01af8a4ae5992718de90f278f8d5044c300551a9b0522efc59",
+  "uA3/ps-b.txt": "928b4f63e0e3728cec4e3e8bc55a9730ea775b4862f0891f237bbd5914bf4b6e",
+  "uA3/ps-d.txt": "8386e6f8205b8ea14626b95b510966051bebe1a4c88eb65394f78fdfb068e777",
+  "uA4/steps.txt": "6f5184b52e4918b895875835cb9955fb9a102deb2d94bc18053316ba5c767cb8",
+  "uA4/ps-b.txt": "a396637254087fa6ae5a9167a26b6076aefb69d61af2acf77e6a3b1acb85a1bd",
+  "uA4/ps-d.txt": "6fe04296e4f3f0c6ee3eedc9f83355ff7307b2cab1f394249b4b2baa11da34d2"
+ }
+}

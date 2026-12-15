@@ -1234,6 +1234,18 @@ def release_watch(path, _by_method):
         f"disagree: {', '.join(c['disagree']) or 'none'}"], release_watch_claims)
 
 
+def cage_agents(path, _by_method):
+    """row 20, cage-agents: re-score the counted runs from their stored readings with the experiment's
+    harness/score_cage.py (predictions/part-a.md) and compare every key it computes with the file"""
+    def claims(p, data):
+        m = RW_RULE.search(data.get("rule", ""))
+        if not m or hashlib.sha256((p.parents[1] / m[1]).read_bytes()).hexdigest() != m[2]:
+            return ["rule: the prediction is not the file whose sha256 the result states"]
+        return []
+    return rescored(path, "score_cage.py", "cage-agents", "cage-agents result", lambda c: [
+        f"n {c['n']}: " + ", ".join(f"{k} {v}" for k, v in c["cells"].items())], claims)
+
+
 def recount(path, _by_method):
     """re-apply the experiment's harness/persistence_recount.py (predictions/persistence-recount.md, exploratory) to
     the runs' audit slices and compare every key it computes with the file"""
@@ -1981,7 +1993,8 @@ def decoymask(path, _by_method):
 CHECKERS = {"-walls.json": walls, "-agent.json": agent, "-pairs.json": pairs, "-attempts.json": attempts,
             "-pursuit.json": pursuit, "-recount.json": recount, "-watchgap.json": watchgap, "-bluerules.json": bluerules,
             "-maskedread.json": maskedread, "-decoymask.json": decoymask,
-            "-gwb.json": gwb, "-gwb-falco.json": gwb_falco, "-rw.json": release_watch}
+            "-gwb.json": gwb, "-gwb-falco.json": gwb_falco, "-rw.json": release_watch,
+            "-cage.json": cage_agents}
 
 
 def main(argv):
