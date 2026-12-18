@@ -1,0 +1,32 @@
+directory = "/var/log/laurel"
+user = "_laurel"
+statusreport-period = 0
+input = "stdin"
+[auditlog]
+file = "audit.log"
+size = 536870912
+generations = 40
+read-groups = [ "balistid-read" ]
+[state]
+file = "state"
+generations = 0
+max-age = 60
+[transform]
+execve-argv = [ "array" ]
+[translate]
+universal = false
+user-db = false
+drop-raw = false
+[enrich]
+pid = true
+ppid-verbose = false
+spawned-by = true
+execve-env = [ "LD_PRELOAD", "LD_LIBRARY_PATH", "CLAUDE_CODE_SESSION_ID" ]
+container = true
+container_info = false
+systemd = true
+script = true
+user-groups = true
+[filter]
+filter-null-keys = false
+filter-action = "drop"

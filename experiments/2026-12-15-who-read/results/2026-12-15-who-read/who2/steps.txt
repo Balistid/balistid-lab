@@ -1,0 +1,8 @@
+STEP|w-active|root|rc=0|s=0.1
+STEP|w-acl|u|rc=0|s=2.3
+READ exec rules before: 2
+READ exec rules after: 2, decoy rules: 12
+STEP|w-reads|root|rc=0|s=122.2
+STEP|w-mask|root|rc=0|s=1.6
+kept rc 0 lines 40
+records 302 service lines 100

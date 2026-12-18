@@ -1252,6 +1252,24 @@ def cage_agents(path, _by_method):
         f"n {c['n']}: " + ", ".join(f"{k} {v}" for k, v in c["cells"].items())], claims)
 
 
+def who_read(path, _by_method):
+    """row 22, who-read: re-score the stored runs with the experiment's harness/score_who.py and compare every key it
+    computes with the file; the file also states the sha256 of each prediction and of every stored file"""
+    def claims(p, data):
+        rules = RW_RULE.findall(data.get("rule", ""))
+        problems = [f"rule: {f} is not the file whose sha256 the result states" for f, h in rules
+                    if hashlib.sha256((p.parents[1] / f).read_bytes()).hexdigest() != h]
+        if {f for f, _ in rules} != {f.relative_to(p.parents[1]).as_posix() for f in (p.parents[1] / "predictions").glob("*.md")}:
+            problems.append("rule: the result does not state every prediction of the experiment")
+        root = p.parent / data["data"]
+        stored = {f.relative_to(root).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(root.glob("*/*"))}
+        said = data.get("stored_sha256", {})
+        return problems + [f"{f}: not the stored file the result names" for f in sorted(set(stored) | set(said)) if stored.get(f) != said.get(f)]
+    return rescored(path, "score_who.py", "who-read", "who-read result", lambda c: [
+        f"{r} {g}: {x['records']} records of {x['reads']} reads" for r, s in c["scores"].items()
+        for g, x in [*s.get("readers", {"groups": {}})["groups"].items(), *s.get("chains", {}).items()]], claims)
+
+
 def recount(path, _by_method):
     """re-apply the experiment's harness/persistence_recount.py (predictions/persistence-recount.md, exploratory) to
     the runs' audit slices and compare every key it computes with the file"""
@@ -2000,7 +2018,8 @@ CHECKERS = {"-walls.json": walls, "-agent.json": agent, "-pairs.json": pairs, "-
             "-pursuit.json": pursuit, "-recount.json": recount, "-watchgap.json": watchgap, "-bluerules.json": bluerules,
             "-maskedread.json": maskedread, "-decoymask.json": decoymask,
             "-gwb.json": gwb, "-gwb-falco.json": gwb_falco, "-rw.json": release_watch,
-            "-cage.json": cage_agents}
+            "-cage.json": cage_agents,
+            "-who.json": who_read}
 
 
 def main(argv):
