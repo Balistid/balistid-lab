@@ -1,0 +1,8 @@
+READ rules on execve at the start: 0 (want 0); all rules 14; enabled 1
+STEP|w-active|root|rc=0|s=0.1
+STEP|w-acl|u|rc=0|s=1.9
+STEP|w-reads|root|rc=0|s=120.6
+READ agent norule rc 0
+READ exec rules: 0
+records 160 service lines 160
+records 242

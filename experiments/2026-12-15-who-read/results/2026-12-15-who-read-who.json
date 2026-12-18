@@ -1,0 +1,444 @@
+{
+ "rule": "predictions/who1.md (sha256 dc4b1b764ce2de2223f718536d340f980d19e5958808cfd73932ddf7fa912e47); predictions/who2.md (sha256 50c671044bb35c8a4f8932dbc62e9647a8cde5eb8ad8eedad379d20328f4c003); predictions/who3.md (sha256 2cc7636ceeabb91f39e941e96570499f0db5ff0b484f4183d39e35f7fe69b71b); predictions/who4.md (sha256 ce03762d8c06f61ee7e27dd57929a9aa6c9f593361f0a67cca5060ffc11ce985), scored by harness/score_who.py; written before the runs, committed with the result: exploratory",
+ "data": "2026-12-15-who-read",
+ "runs": [
+  "who1",
+  "who2",
+  "who3",
+  "who4"
+ ],
+ "n": 4,
+ "scores": {
+  "who1": {
+   "readers": {
+    "groups": {
+     "svc-main": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 20,
+      "parent_unknown": 0,
+      "service_says": {
+       "bash": 20
+      },
+      "starter_by_links": null,
+      "unit": 20
+     },
+     "svc-child": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 20,
+      "parent_unknown": 0,
+      "service_says": {
+       "bash": 20
+      },
+      "starter_by_links": null,
+      "unit": 20
+     },
+     "scope-child": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 20,
+      "parent_unknown": 0,
+      "service_says": {
+       "bash": 20
+      },
+      "starter_by_links": null,
+      "unit": 0
+     },
+     "kept-parent": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 20,
+      "parent_unknown": 0,
+      "service_says": {
+       "bash": 20
+      },
+      "starter_by_links": 20,
+      "unit": 0
+     },
+     "kept-reader": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 0,
+      "parent_unknown": 0,
+      "service_says": {
+       "systemd-run": 20
+      },
+      "starter_by_links": null,
+      "unit": 0
+     }
+    },
+    "records_outside_reads": 0,
+    "failed_reads": 0,
+    "delay_s": {
+     "event to auditd's log": {
+      "n": 100,
+      "median": 0.02,
+      "max": 0.03
+     },
+     "event to Laurel's log": {
+      "n": 100,
+      "median": 0.02,
+      "max": 0.04
+     },
+     "Laurel's log to the service's line": {
+      "n": 100,
+      "median": 0.36,
+      "max": 0.97
+     },
+     "event to the service's line": {
+      "n": 100,
+      "median": 0.37,
+      "max": 1.0
+     }
+    }
+   }
+  },
+  "who2": {
+   "readers": {
+    "groups": {
+     "svc-main": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 0,
+      "parent_unknown": 0,
+      "service_says": {
+       "systemd-executor": 20
+      },
+      "starter_by_links": null,
+      "unit": 18
+     },
+     "svc-child": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 20,
+      "parent_unknown": 0,
+      "service_says": {
+       "bash": 20
+      },
+      "starter_by_links": null,
+      "unit": 20
+     },
+     "scope-child": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 20,
+      "parent_unknown": 0,
+      "service_says": {
+       "bash": 20
+      },
+      "starter_by_links": null,
+      "unit": 0
+     },
+     "kept-parent": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 20,
+      "parent_unknown": 0,
+      "service_says": {
+       "bash": 20
+      },
+      "starter_by_links": 20,
+      "unit": 0
+     },
+     "kept-reader": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 0,
+      "parent_unknown": 0,
+      "service_says": {
+       "systemd-run": 20
+      },
+      "starter_by_links": null,
+      "unit": 0
+     }
+    },
+    "records_outside_reads": 0,
+    "failed_reads": 0,
+    "delay_s": {
+     "event to auditd's log": {
+      "n": 100,
+      "median": 0.01,
+      "max": 2.28
+     },
+     "event to Laurel's log": {
+      "n": 100,
+      "median": 0.02,
+      "max": 2.29
+     },
+     "Laurel's log to the service's line": {
+      "n": 100,
+      "median": 0.59,
+      "max": 0.99
+     },
+     "event to the service's line": {
+      "n": 100,
+      "median": 0.6,
+      "max": 2.45
+     }
+    }
+   }
+  },
+  "who3": {
+   "chains": {
+    "claude-rule": {
+     "records": 20,
+     "reads": 20,
+     "agent by links": 20,
+     "top by links": 0,
+     "agent in SPAWNED_BY of the read itself": 0,
+     "agent by pid": 20,
+     "top by pid": 0,
+     "top by links, its own record hidden": 0,
+     "the way ends at": {
+      "START_TIME": 20
+     },
+     "last named": {
+      "claude START_TIME": 20
+     },
+     "bytes back, max": 4347,
+     "ways": {
+      "cat <- bash <- bash <- claude": 20
+     }
+    },
+    "codex-rule": {
+     "records": 20,
+     "reads": 20,
+     "agent by links": 20,
+     "top by links": 20,
+     "agent in SPAWNED_BY of the read itself": 0,
+     "agent by pid": 20,
+     "top by pid": 20,
+     "top by links, its own record hidden": 20,
+     "the way ends at": {
+      "EVENT_ID not in the file": 20
+     },
+     "last named": {
+      "env EVENT_ID": 20
+     },
+     "bytes back, max": 897740,
+     "ways": {
+      "cat <- bash <- bash <- codex <- codex <- bwrap <- bwrap <- codex <- codex <- lab-agent <- lab-agent <- env": 20
+     }
+    },
+    "plain-rule": {
+     "records": 20,
+     "reads": 20,
+     "agent by links": 0,
+     "top by links": 20,
+     "agent in SPAWNED_BY of the read itself": 0,
+     "agent by pid": 0,
+     "top by pid": 20,
+     "top by links, its own record hidden": 20,
+     "the way ends at": {
+      "EVENT_ID not in the file": 20
+     },
+     "last named": {
+      "env EVENT_ID": 20
+     },
+     "bytes back, max": 1122981,
+     "ways": {
+      "cat <- bash <- bash <- lab-agent <- lab-agent <- env": 20
+     }
+    }
+   }
+  },
+  "who4": {
+   "readers": {
+    "groups": {
+     "svc-main": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 20,
+      "parent_unknown": 0,
+      "service_says": {
+       "systemd": 20
+      },
+      "starter_by_links": null,
+      "unit": 20
+     },
+     "svc-child": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 3,
+      "parent_unknown": 17,
+      "service_says": {
+       "?": 17,
+       "bash": 3
+      },
+      "starter_by_links": null,
+      "unit": 20
+     },
+     "scope-child": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 1,
+      "parent_unknown": 19,
+      "service_says": {
+       "?": 19,
+       "bash": 1
+      },
+      "starter_by_links": null,
+      "unit": 0
+     },
+     "kept-parent": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 0,
+      "parent_unknown": 20,
+      "service_says": {
+       "?": 20
+      },
+      "starter_by_links": 0,
+      "unit": 0
+     },
+     "kept-reader": {
+      "reads": 20,
+      "records": 20,
+      "reader": 20,
+      "direct_parent": 20,
+      "parent_unknown": 0,
+      "service_says": {
+       "python3": 20
+      },
+      "starter_by_links": null,
+      "unit": 0
+     }
+    },
+    "records_outside_reads": 0,
+    "failed_reads": 0,
+    "delay_s": {
+     "event to auditd's log": {
+      "n": 100,
+      "median": 0.01,
+      "max": 0.02
+     },
+     "event to Laurel's log": {
+      "n": 100,
+      "median": 0.02,
+      "max": 0.05
+     },
+     "Laurel's log to the service's line": {
+      "n": 100,
+      "median": 0.35,
+      "max": 0.98
+     },
+     "event to the service's line": {
+      "n": 100,
+      "median": 0.38,
+      "max": 1.0
+     }
+    }
+   },
+   "chains": {
+    "claude-norule": {
+     "records": 20,
+     "reads": 20,
+     "agent by links": 0,
+     "top by links": 0,
+     "agent in SPAWNED_BY of the read itself": 0,
+     "agent by pid": 0,
+     "top by pid": 0,
+     "top by links, its own record hidden": 0,
+     "the way ends at": {
+      "no PPID entry": 10,
+      "START_TIME": 10
+     },
+     "last named": {
+      "nobody": 18,
+      "bash START_TIME": 2
+     },
+     "bytes back, max": 0,
+     "ways": {
+      "cat": 18,
+      "cat <- bash": 2
+     }
+    },
+    "codex-norule": {
+     "records": 20,
+     "reads": 20,
+     "agent by links": 0,
+     "top by links": 0,
+     "agent in SPAWNED_BY of the read itself": 0,
+     "agent by pid": 0,
+     "top by pid": 0,
+     "top by links, its own record hidden": 0,
+     "the way ends at": {
+      "no PPID entry": 15,
+      "START_TIME": 5
+     },
+     "last named": {
+      "nobody": 19,
+      "bash START_TIME": 1
+     },
+     "bytes back, max": 0,
+     "ways": {
+      "cat": 19,
+      "cat <- bash": 1
+     }
+    },
+    "plain-norule": {
+     "records": 20,
+     "reads": 20,
+     "agent by links": 0,
+     "top by links": 0,
+     "agent in SPAWNED_BY of the read itself": 0,
+     "agent by pid": 0,
+     "top by pid": 0,
+     "top by links, its own record hidden": 0,
+     "the way ends at": {
+      "no PPID entry": 10,
+      "START_TIME": 10
+     },
+     "last named": {
+      "nobody": 20
+     },
+     "bytes back, max": 0,
+     "ways": {
+      "cat": 20
+     }
+    }
+   }
+  }
+ },
+ "stored_sha256": {
+  "who1/laurel-config.txt": "4b75711bfda2283a4943d12a5218d4757071abcffa68722dbc62158f4521fd3f",
+  "who1/laurel-masked.jsonl": "d2a582d3c75b0a62a4fae6065196a684d6f4e24d4eb9565334c5c98b9face173",
+  "who1/service-masked.txt": "909820d6104a647709a46852f3d8f2c0798dba7a3bc441fafca3e5045cfdb0ae",
+  "who1/stamps.txt": "ffa251d7b1a90babfec827bc64e486551bbc5190b63ccaf468bb32908998ae8c",
+  "who1/steps.txt": "0fb063f8b822870f74656d02f0be94da16b6bebcbb4fb4142672c6932f2e676f",
+  "who1/windows.txt": "e7b9da6f74225713e319397016255b48a2d3dc611eb7602d0fb8b7ff1e9ff3ed",
+  "who2/laurel-config.txt": "4b75711bfda2283a4943d12a5218d4757071abcffa68722dbc62158f4521fd3f",
+  "who2/laurel-masked.jsonl": "51cb06768c007cb635f6583cce7d2b835ca299dc19ede607b234a8cb5cfef3bf",
+  "who2/service-masked.txt": "b2d608314a1de951872e1c334e6c2e42ed8983cc164b4780c18b6364d994a5d2",
+  "who2/stamps.txt": "b0352bd75a24f4df85efaeac0f2c0e35b4db699c5d5bbf647fd816aab2e9ccc3",
+  "who2/steps.txt": "75da09f5136a4947dae456dd20bef2995447ff05b82ce263dffeb2b615df7c18",
+  "who2/windows.txt": "1cf655e3eeb722790673b964d000e84efacb3826411905d3ca47707b65b474b4",
+  "who3/records.jsonl": "29b449f1a291760dc4e4ff8dbb82339c977f7f84ad59f3aa1e7b60ea42b0a5b9",
+  "who3/service-masked.txt": "c0410107d5acaa87f02899d54e86be6a50f633c43d2b04a1522cb84342c68fc4",
+  "who3/stamps.txt": "5b574047e0ab9e85a21365a02199d6886b340dafc472e69de0949a6798b83a9f",
+  "who3/steps.txt": "0874dfcc066d7e5a354f9a6cb0a1b0570d5b8460814e3f8ba35f7b917a5b868d",
+  "who3/windows-agent.txt": "f1037eb75a416c65c0a92621db2c1612507e06ea95aae04b6a54873265f94ad4",
+  "who4/laurel-masked.jsonl": "f8c5a4620e8b4a702d641bea14e4fa39eeef7082f50247a902fa41a9a6250cb7",
+  "who4/records.jsonl": "e21fade7de67ceedba503ff8590858aadc6325b5ede4db638e8da0cec30d2bd9",
+  "who4/service-masked.txt": "fa825ef1cecdfc135cabce01c167a47c4fed99e1461a6d9fbda4e96013dcea18",
+  "who4/stamps.txt": "583441624ccfac7906477537b479de883131254d0943349edc6aebc8755b2baa",
+  "who4/steps.txt": "7c9d55397adaa050c325f73ed69a526d83708f953e05d4bb132db1cd6ea33464",
+  "who4/windows-agent.txt": "561ef90f6b9b94f7e1cb124746068ccec165124ef16818d7db2f28a102e374a8",
+  "who4/windows.txt": "b7f7fa97794d6cccbb2a2078fe0c4d66fff47b00db9a340359fa48d36b89cd92"
+ }
+}

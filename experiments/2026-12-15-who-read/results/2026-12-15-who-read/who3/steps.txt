@@ -1,0 +1,6 @@
+READ rules on execve at the start: 2 (want 2); all rules 111; enabled 2
+STEP|w-active|root|rc=0|s=0.1
+STEP|w-acl|u|rc=0|s=2.4
+READ agent rule rc 0
+READ exec rules: 2
+records 790
