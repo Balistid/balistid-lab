@@ -1262,6 +1262,14 @@ def who_read(path, _by_method):
         if {f for f, _ in rules} != {f.relative_to(p.parents[1]).as_posix() for f in (p.parents[1] / "predictions").glob("*.md")}:
             problems.append("rule: the result does not state every prediction of the experiment")
         root = p.parent / data["data"]
+        # a run left out of runs and scores would still re-score: every prediction needs its run and its data, and back
+        if set(data) != {"data", "n", "rule", "runs", "scores", "stored_sha256"}:
+            problems.append("keys: the result holds a key the checker does not know, or lacks one")
+        predicted = sorted(f.stem for f in (p.parents[1] / "predictions").glob("*.md"))
+        if sorted(data["runs"]) != predicted:
+            problems.append(f"runs: {sorted(data['runs'])} are not the predictions' runs {predicted}")
+        if sorted(d.name for d in root.iterdir() if d.is_dir()) != predicted:
+            problems.append("runs: the stored data directories are not the predictions' runs")
         stored = {f.relative_to(root).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(root.glob("*/*"))}
         said = data.get("stored_sha256", {})
         return problems + [f"{f}: not the stored file the result names" for f in sorted(set(stored) | set(said)) if stored.get(f) != said.get(f)]
