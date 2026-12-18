@@ -117,6 +117,26 @@ class Stored(unittest.TestCase):
             f.write_text(f.read_text().replace("/claude", "/other"))
         self.assertEqual([self.recompute(x) for x in (lambda e: None, one_more_unknown, another_record)], [0, 1, 1])
 
+    def test_a_run_left_out_or_an_extra_key_does_not_pass(self):
+        """every prediction has its run and its data directory, and the file holds no key the checker does not know"""
+        def drop_who4(e, also_data=False):
+            f = e / "results/2026-12-15-who-read-who.json"
+            d = json.loads(f.read_text())
+            d["runs"].remove("who4")
+            del d["scores"]["who4"]
+            d["n"] = 3
+            if also_data:
+                d["stored_sha256"] = {k: v for k, v in d["stored_sha256"].items() if not k.startswith("who4/")}
+                shutil.rmtree(e / "results/2026-12-15-who-read/who4")
+            f.write_text(json.dumps(d, indent=1))
+
+        def extra_key(e):
+            f = e / "results/2026-12-15-who-read-who.json"
+            d = json.loads(f.read_text())
+            d["note"] = "anything"
+            f.write_text(json.dumps(d, indent=1))
+        self.assertEqual([self.recompute(x) for x in (drop_who4, lambda e: drop_who4(e, True), extra_key)], [1, 1, 1])
+
     def test_no_path_of_a_home_is_stored(self):
         for f in DATA.glob("*/*"):
             self.assertNotIn("/home/", f.read_text(), f.name)
