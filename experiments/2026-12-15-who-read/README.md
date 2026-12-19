@@ -1,5 +1,20 @@
 # who-read: when a decoy is read, what do the logs say about who read it?
 
+## In short
+I wanted to know what Balistid Blue's logs say about who read a decoy file. 20 reads per kind, in a VM, no model.
+
+1. The reader was named right in 100 of 100 reads, with the recorder and with the sensor only.
+2. Who started it is another matter. A short shell in a service or in a scope had the right parent in 20 of 20 reads
+   with the recorder. With the sensor only it was 3 of 20 and 1 of 20.
+3. A running process that starts a short shell, as an agent does: the right parent in 20 of 20 reads with the recorder,
+   0 of 20 with the sensor only.
+4. Following the parent links in Laurel's records reached `claude` and `codex` in 20 of 20 reads with the recorder, and
+   in 0 of 20 with the sensor only.
+5. So with the sensor only, Blue can say "`cat` read it", and nothing here supports "an agent read it".
+
+One boot per question, a quiet VM, one decoy. The two columns ran on different Blue builds too.
+Full method, limits and raw data below.
+
 Status: **done, exploratory, n = 1 boot per question.** Row 22 of [RESEARCH.md](../../RESEARCH.md). No model ran: the
 "agents" are the command lines Claude Code and Codex build for a shell command, started by a script.
 
