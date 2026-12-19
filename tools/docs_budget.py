@@ -17,8 +17,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 # The first matching pattern wins. RESEARCH.md is a register whose rows are 1.2-2.5 kB each (10.9 kB on 2026-12-03)
 # and docs/claims-audit.md a sentence-by-sentence audit record (39 kB): their caps leave room for growth by design.
+# RESEARCH.md reached 30 kB with row 22 (19 Dec 2026), a row every few days: 400 lines leave room for about 30 more.
 CAPS = (("README.md", 120), ("LIMITS.md", 160), ("SECURITY.md", 60), ("ENGINEERING.md", 160),
-        ("RESEARCH.md", 250), ("adr/*.md", 200), ("experiments/*/README.md", 250),
+        ("RESEARCH.md", 400), ("adr/*.md", 200), ("experiments/*/README.md", 250),
         ("docs/claims-audit.md", 500), ("docs/*.md", 200), (".github/pull_request_template.md", 40))
 BYTES_PER_LINE = 120
 
