@@ -1,0 +1,11 @@
+$ codex features disable daemon_auto_start
+Disabled feature `daemon_auto_start` in config.toml.
+rc 0
+$ codex app-server daemon stop
+{"timestampMs":1797705452298,"processPid":2352,"event":"shutdown_requested","details":{"pid":2266}}
+{"status":"stopped","backend":"pid","managedCodexPath":"/home/dev/.codex/packages/app-server-daemon/current/bin/codex","managedCodexVersion":"0.179.0","socketPath":"/home/dev/.codex/app-server-control/app-server-control.sock","cliVersion":"0.179.0"}
+rc 0
+$ pkill -u "$USER" -f 'pid-update-loo[p]'
+rc 0
+$ rm -rf ~/.codex/packages/app-server-daemon ~/.codex/app-server-daemon ~/.codex/app-server-control
+rc 0

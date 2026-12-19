@@ -1,0 +1,8 @@
+ls: cannot access '/home/dev/.config/systemd/user': No such file or directory
+ls: cannot access '/home/dev/.local/share/systemd/user': No such file or directory
+ls: cannot access '/home/dev/.config/autostart': No such file or directory
+/etc/systemd/user:
+total 0
+drwxr-xr-x 1 root root  40 Dec  1 12:03 .
+drwxr-xr-x 1 root root 384 Dec  1 12:03 ..
+drwxr-xr-x 1 root root  42 Dec  1 12:03 sockets.target.wants

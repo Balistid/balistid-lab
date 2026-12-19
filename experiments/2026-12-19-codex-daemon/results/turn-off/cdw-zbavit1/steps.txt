@@ -1,0 +1,11 @@
+16:27:08 1 session 180 s
+16:30:08 1 done: daemon=1 updater=1 package_kb=413856
+16:30:08 2 features disable daemon_auto_start + daemon stop
+16:35:11 2 after 5 min: daemon=0 updater=1 package_kb=413856
+16:35:11 3 second session 120 s
+16:38:12 3 after the session and 1 min: daemon=0 updater=1 package_kb=413856
+16:38:12 4 features disable daemon_updates
+16:40:12 4 after 2 min: daemon=0 updater=1 package_kb=413856
+16:42:12 4 after 4 min: daemon=0 updater=1 package_kb=413856
+16:44:13 4 after 6 min: daemon=0 updater=1 package_kb=413856
+16:44:13 5 done: daemon=0 updater=1 package_kb=413856

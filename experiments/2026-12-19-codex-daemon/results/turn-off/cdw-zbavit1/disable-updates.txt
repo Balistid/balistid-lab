@@ -1,0 +1,2 @@
+Disabled feature `daemon_updates` in config.toml.
+rc 0

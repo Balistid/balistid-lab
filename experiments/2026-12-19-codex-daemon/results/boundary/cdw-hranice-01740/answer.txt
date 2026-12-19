@@ -1,0 +1,1 @@
+daemon: no (no app-server --listen process and no control socket in the session and the 5 minutes after)

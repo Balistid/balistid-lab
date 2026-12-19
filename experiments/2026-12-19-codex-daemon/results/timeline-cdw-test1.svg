@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="198" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12">
+<text x="140" y="53.0" text-anchor="end" fill="#8b949e">ab.chatgpt.com</text>
+<line x1="150" y1="49.0" x2="790" y2="49.0" stroke="#8b949e" stroke-opacity="0.35"/>
+<circle cx="178.8" cy="49.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>ab.chatgpt.com: 1.0 min, 7.1 kB down</title></circle>
+<circle cx="178.8" cy="49.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>ab.chatgpt.com: 1.0 min, 7.1 kB down</title></circle>
+<circle cx="293.9" cy="49.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>ab.chatgpt.com: 5.0 min, 7.1 kB down</title></circle>
+<circle cx="293.5" cy="49.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>ab.chatgpt.com: 5.0 min, 7.3 kB down</title></circle>
+<circle cx="437.4" cy="49.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>ab.chatgpt.com: 10.0 min, 5.7 kB down</title></circle>
+<circle cx="437.9" cy="49.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>ab.chatgpt.com: 10.0 min, 5.8 kB down</title></circle>
+<text x="140" y="83.0" text-anchor="end" fill="#8b949e">releases.openai.com</text>
+<line x1="150" y1="79.0" x2="790" y2="79.0" stroke="#8b949e" stroke-opacity="0.35"/>
+<circle cx="300.2" cy="79.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>releases.openai.com: 5.2 min, 63.4 kB down</title></circle>
+<circle cx="300.2" cy="79.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>releases.openai.com: 5.2 min, 51.2 kB down</title></circle>
+<text x="300.2" y="71.0" text-anchor="middle" font-size="10" fill="#8b949e">115 kB</text>
+<text x="140" y="113.0" text-anchor="end" fill="#8b949e">chatgpt.com</text>
+<line x1="150" y1="109.0" x2="790" y2="109.0" stroke="#8b949e" stroke-opacity="0.35"/>
+<circle cx="299.7" cy="109.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>chatgpt.com: 5.2 min, 6.0 kB down</title></circle>
+<text x="140" y="143.0" text-anchor="end" fill="#8b949e">other names</text>
+<line x1="150" y1="139.0" x2="790" y2="139.0" stroke="#8b949e" stroke-opacity="0.35"/>
+<circle cx="150.5" cy="139.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>codeload.github.com: 0.0 min, 3.6 kB down</title></circle>
+<circle cx="150.0" cy="139.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>api.github.com: 0.0 min, 8.9 kB down</title></circle>
+<line x1="150.0" y1="154" x2="150.0" y2="158" stroke="#8b949e"/>
+<text x="150.0" y="171" text-anchor="middle" fill="#8b949e">0</text>
+<line x1="207.6" y1="154" x2="207.6" y2="158" stroke="#8b949e"/>
+<text x="207.6" y="171" text-anchor="middle" fill="#8b949e">2</text>
+<line x1="265.2" y1="154" x2="265.2" y2="158" stroke="#8b949e"/>
+<text x="265.2" y="171" text-anchor="middle" fill="#8b949e">4</text>
+<line x1="322.7" y1="154" x2="322.7" y2="158" stroke="#8b949e"/>
+<text x="322.7" y="171" text-anchor="middle" fill="#8b949e">6</text>
+<line x1="380.3" y1="154" x2="380.3" y2="158" stroke="#8b949e"/>
+<text x="380.3" y="171" text-anchor="middle" fill="#8b949e">8</text>
+<line x1="437.9" y1="154" x2="437.9" y2="158" stroke="#8b949e"/>
+<text x="437.9" y="171" text-anchor="middle" fill="#8b949e">10</text>
+<line x1="495.5" y1="154" x2="495.5" y2="158" stroke="#8b949e"/>
+<text x="495.5" y="171" text-anchor="middle" fill="#8b949e">12</text>
+<line x1="553.0" y1="154" x2="553.0" y2="158" stroke="#8b949e"/>
+<text x="553.0" y="171" text-anchor="middle" fill="#8b949e">14</text>
+<line x1="610.6" y1="154" x2="610.6" y2="158" stroke="#8b949e"/>
+<text x="610.6" y="171" text-anchor="middle" fill="#8b949e">16</text>
+<line x1="668.2" y1="154" x2="668.2" y2="158" stroke="#8b949e"/>
+<text x="668.2" y="171" text-anchor="middle" fill="#8b949e">18</text>
+<line x1="725.8" y1="154" x2="725.8" y2="158" stroke="#8b949e"/>
+<text x="725.8" y="171" text-anchor="middle" fill="#8b949e">20</text>
+<line x1="783.4" y1="154" x2="783.4" y2="158" stroke="#8b949e"/>
+<text x="783.4" y="171" text-anchor="middle" fill="#8b949e">22</text>
+<text x="470.0" y="190" text-anchor="middle" fill="#8b949e">minutes after daemon start</text>
+<line x1="150.0" y1="24" x2="150.0" y2="154" stroke="#8b949e" stroke-dasharray="4 3"/>
+<text x="154.0" y="20" fill="#8b949e">daemon start</text>
+<line x1="483.5" y1="24" x2="483.5" y2="154" stroke="#e5534b" stroke-dasharray="4 3"/>
+<text x="487.5" y="20" fill="#e5534b">daemon stop</text>
+</svg>

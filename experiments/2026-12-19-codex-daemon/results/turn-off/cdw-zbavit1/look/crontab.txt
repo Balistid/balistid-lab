@@ -1,0 +1,2 @@
+/run/gwb/gwb.sh: line 73: crontab: command not found
+ls: cannot access '/var/spool/cron': No such file or directory

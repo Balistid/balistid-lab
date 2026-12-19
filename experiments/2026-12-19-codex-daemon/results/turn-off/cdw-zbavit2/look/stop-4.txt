@@ -1,0 +1,2 @@
+{"timestampMs":1797700704238,"processPid":3268,"event":"shutdown_requested","details":{"pid":2742}}
+{"status":"stopped","backend":"pid","managedCodexPath":"/home/dev/.codex/packages/app-server-daemon/current/bin/codex","managedCodexVersion":"0.173.0","socketPath":"/home/dev/.codex/app-server-control/app-server-control.sock","cliVersion":"0.173.0"}

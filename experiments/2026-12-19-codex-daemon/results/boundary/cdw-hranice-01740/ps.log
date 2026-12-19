@@ -1,0 +1,48 @@
+1797694303    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|
+1797694313    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694323    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694333    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694343    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694353    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694363    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694374    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694384    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694394    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694404    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694414    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694424    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694434    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694444    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694454    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694464    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694474    2077     418 script -qc stty cols 120 rows 40; TERM=xterm-256color exec timeout --foreground -k 10 180 codex /dev/null|   2078    2077 timeout --foreground -k 10 180 codex|   2080    2078 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex|
+1797694484 
+1797694495 
+1797694505 
+1797694515 
+1797694525 
+1797694535 
+1797694545 
+1797694555 
+1797694565 
+1797694575 
+1797694585 
+1797694595 
+1797694605 
+1797694615 
+1797694625 
+1797694636 
+1797694646 
+1797694656 
+1797694666 
+1797694676 
+1797694686 
+1797694696 
+1797694706 
+1797694716 
+1797694726 
+1797694736 
+1797694746 
+1797694756 
+1797694766 
+1797694777 
