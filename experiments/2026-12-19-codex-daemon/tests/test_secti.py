@@ -84,14 +84,15 @@ class T(unittest.TestCase):
 
 
 class Stored(unittest.TestCase):
-    def test_the_stored_run_gives_the_stored_table(self):
-        """secti.py on the stored short test prints exactly results/cdw-test1-secti.md"""
+    def test_the_stored_runs_give_the_stored_tables(self):
+        """secti.py on each stored run prints exactly results/<run>-secti.md"""
         e = Path(__file__).resolve().parent.parent
-        out = io.StringIO()
-        with redirect_stdout(out):
-            sys.argv = ["secti.py", str(e / "results" / "cdw-test1")]
-            secti.main()
-        self.assertEqual(out.getvalue(), (e / "results" / "cdw-test1-secti.md").read_text())
+        for run in ("cdw-test1", "cdw-run1"):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                sys.argv = ["secti.py", str(e / "results" / run)]
+                secti.main()
+            self.assertEqual(out.getvalue(), (e / "results" / f"{run}-secti.md").read_text(), run)
 
 
 if __name__ == "__main__":

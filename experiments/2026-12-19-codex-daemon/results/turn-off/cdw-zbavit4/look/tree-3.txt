@@ -1,0 +1,26 @@
+d 654 
+f 0 .sqlite-maintenance.lock
+d 34 .tmp
+f 0 .tmp/plugins.sync.lock
+f 80 config.toml
+f 4096 goals_1.sqlite
+f 32768 goals_1.sqlite-shm
+f 32992 goals_1.sqlite-wal
+f 36 installation_id
+f 57344 logs_2.sqlite
+f 32768 logs_2.sqlite-shm
+f 111272 logs_2.sqlite-wal
+f 4096 memories_1.sqlite
+f 32768 memories_1.sqlite-shm
+f 45352 memories_1.sqlite-wal
+d 0 packages
+f 4096 queue_1.sqlite
+f 32768 queue_1.sqlite-shm
+f 41232 queue_1.sqlite-wal
+d 14 skills
+d 258 skills/.system
+f 4096 state_5.sqlite
+f 32768 state_5.sqlite-shm
+f 317272 state_5.sqlite-wal
+d 20 tmp
+d 32 tmp/arg0-linux

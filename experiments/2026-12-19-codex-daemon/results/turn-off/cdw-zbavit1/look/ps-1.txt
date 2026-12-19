@@ -1,0 +1,3 @@
+    PID    PPID     SID COMMAND
+   2193       1    2193 /home/dev/.codex/packages/app-server-daemon/releases/0.173.0-x86_64-unknown-linux-musl/bin/codex app-server --listen unix:// --analytics-default-enabled --managed-daemon
+   2231       1    2231 /home/dev/.codex/packages/app-server-daemon/releases/0.173.0-x86_64-unknown-linux-musl/bin/codex app-server daemon pid-update-loop

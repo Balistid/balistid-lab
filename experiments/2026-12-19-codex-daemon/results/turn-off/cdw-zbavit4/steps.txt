@@ -1,0 +1,9 @@
+18:33:53 1 session 180 s + daemon start
+18:37:30 1 done: daemon=1 updater=1 package_kb=422868 dirs=3 codex_kb=424128
+18:37:31 2 recipe
+18:37:53 2 after the recipe: daemon=0 updater=0 package_kb= dirs=0 codex_kb=1220
+18:37:53 3 new session 120 s
+18:40:53 3 after 1 min: daemon=0 updater=0 package_kb= dirs=0 codex_kb=1248
+18:41:53 3 after 2 min: daemon=0 updater=0 package_kb= dirs=0 codex_kb=1248
+18:42:54 3 after 3 min: daemon=0 updater=0 package_kb= dirs=0 codex_kb=1248
+18:42:54 done: daemon=0 updater=0 package_kb= dirs=0 codex_kb=1248

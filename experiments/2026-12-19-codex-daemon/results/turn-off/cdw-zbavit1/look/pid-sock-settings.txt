@@ -1,0 +1,10 @@
+f 0 tmp/arg0-linux/codex-arg0o4ixS2/.lock
+f 0 app-server-daemon/daemon.lock
+f 0 app-server-daemon/daemon.pid.lock
+f 0 app-server-daemon/daemon-updater.pid.lock
+f 145 app-server-daemon/daemon-updater.pid
+l 87 app-server-daemon/daemon-updater.sock
+f 0 packages/app-server-daemon/install.lock
+f 0 app-server-control/app-server-startup.lock
+f 0 .tmp/plugins.sync.lock
+f 0 .sqlite-maintenance.lock

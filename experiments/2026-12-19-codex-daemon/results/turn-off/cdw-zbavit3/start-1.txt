@@ -1,0 +1,13 @@
+Installing daemon from CLI version 0.179.0 into /home/dev/.codex/packages/app-server-daemon...
+{"timestampMs":1797701759632,"processPid":2223,"stage":"process_spawn","outcome":"succeeded","elapsedMs":11,"failure":null}
+{"timestampMs":1797701759634,"processPid":2223,"event":"process_spawned","details":{"pid":2281}}
+{"timestampMs":1797701759662,"processPid":2223,"stage":"process_identity","outcome":"succeeded","elapsedMs":26,"failure":null}
+{"timestampMs":1797701759666,"processPid":2223,"stage":"pid_write","outcome":"succeeded","elapsedMs":2,"failure":null}
+{"timestampMs":1797701759668,"processPid":2223,"stage":"pid_publish","outcome":"succeeded","elapsedMs":1,"failure":null}
+{"timestampMs":1797701760755,"processPid":2223,"stage":"process_spawn","outcome":"succeeded","elapsedMs":6,"failure":null}
+{"timestampMs":1797701760756,"processPid":2223,"event":"process_spawned","details":{"pid":2320}}
+{"timestampMs":1797701760779,"processPid":2223,"stage":"process_identity","outcome":"succeeded","elapsedMs":23,"failure":null}
+{"timestampMs":1797701760781,"processPid":2223,"stage":"pid_write","outcome":"succeeded","elapsedMs":1,"failure":null}
+{"timestampMs":1797701760782,"processPid":2223,"stage":"pid_publish","outcome":"succeeded","elapsedMs":0,"failure":null}
+{"status":"started","backend":"pid","pid":2281,"managedCodexPath":"/home/dev/.codex/packages/app-server-daemon/current/bin/codex","managedCodexVersion":"0.179.0","socketPath":"/home/dev/.codex/app-server-control/app-server-control.sock","cliVersion":"0.179.0","appServerVersion":"0.179.0"}
+rc 0

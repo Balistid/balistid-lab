@@ -1,0 +1,3 @@
+Disabled feature `daemon_auto_start` in config.toml.
+{"timestampMs":1797699849883,"processPid":2349,"event":"shutdown_requested","details":{"pid":2117}}
+{"status":"stopped","backend":"pid","managedCodexPath":"/home/dev/.codex/packages/app-server-daemon/current/bin/codex","managedCodexVersion":"0.173.0","socketPath":"/home/dev/.codex/app-server-control/app-server-control.sock","cliVersion":"0.173.0"}

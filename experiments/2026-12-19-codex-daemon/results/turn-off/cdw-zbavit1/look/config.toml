@@ -1,0 +1,6 @@
+[tui]
+screen_reader_detection_done = true
+
+[features]
+daemon_auto_start = false
+daemon_updates = false

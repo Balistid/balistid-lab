@@ -1,0 +1,2 @@
+    PID    PPID     SID COMMAND
+   2942       1    2942 /home/dev/.codex/packages/app-server-daemon/releases/0.179.0-x86_64-unknown-linux-musl/bin/codex app-server --listen unix:// --analytics-default-enabled --managed-daemon

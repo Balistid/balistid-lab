@@ -14,9 +14,10 @@ can be recomputed from the data in this repo.
 
 ## Latest
 
-- **19 Dec, [codex-daemon](experiments/2026-12-19-codex-daemon/).** Signed out, Codex CLI 0.179.0 never starts its
-  daemon by itself. Started by hand, it copied 433 MB and called `ab.chatgpt.com` about every 5 minutes. One short
-  run so far.
+- **19 Dec, [codex-daemon](experiments/2026-12-19-codex-daemon/).** Signed out, Codex CLI 0.173.0 started its
+  daemon by itself and 0.174.0 no longer did (offline, n = 1 each). Started by hand, 0.179.0's daemon copied 433 MB,
+  called `ab.chatgpt.com` about every 4 minutes and checked for updates every hour (8.4 hours, n = 1). `daemon stop`
+  leaves its updater running; [four commands](experiments/2026-12-19-codex-daemon/#turning-it-off) removed it all.
 - **18 Dec, [where-the-money-goes](experiments/2026-12-18-where-the-money-goes/).** In over 100 thousand turns of one
   developer's Claude Code sessions, reading cached context was 55.3 % of the bill. Tool results were 12.2 %.
 - **15 Dec, [who-read](experiments/2026-12-15-who-read/).** The logs named the reader of a decoy file in 100 of 100
@@ -36,7 +37,7 @@ Newest first. *Registered*: the prediction was in [RESEARCH.md](RESEARCH.md) bef
 
 | 2026 | Experiment | Question | Status |
 |---|---|---|---|
-| 12-19 | [codex-daemon](experiments/2026-12-19-codex-daemon/) | What does Codex CLI's daemon do? | exploratory, long run to come |
+| 12-19 | [codex-daemon](experiments/2026-12-19-codex-daemon/) | What does Codex CLI's daemon do? | exploratory |
 | 12-18 | [where-the-money-goes](experiments/2026-12-18-where-the-money-goes/) | Where does an agent's bill go? | exploratory |
 | 12-15 | [who-read](experiments/2026-12-15-who-read/) | Who do the logs say read a decoy? | exploratory |
 | 12-15 | [cage-agents](experiments/2026-12-15-cage-agents/) | Does Balistid Blue's cage reach what Codex CLI leaves running? | exploratory, part A |

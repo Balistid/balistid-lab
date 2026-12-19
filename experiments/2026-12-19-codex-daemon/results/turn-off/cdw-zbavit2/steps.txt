@@ -1,0 +1,17 @@
+17:01:07 1 session 180 s
+17:04:07 1 done: daemon=1 updater=1 package_kb=413856 dirs=3
+17:04:07 2 user recipe
+17:04:20 2 after the recipe: daemon=0 updater=0 package_kb=413856 dirs=3
+17:04:20 3 second session 120 s
+17:07:20 3 after 1 min: daemon=0 updater=0 package_kb=413856 dirs=3
+17:08:20 3 after 2 min: daemon=0 updater=0 package_kb=413856 dirs=3
+17:09:21 3 after 3 min: daemon=0 updater=0 package_kb=413856 dirs=3
+17:09:21 4 admin policy
+17:09:22 4 third session 180 s
+17:13:22 4 after 1 min: daemon=1 updater=0 package_kb=413856 dirs=3
+17:14:22 4 after 2 min: daemon=1 updater=0 package_kb=413856 dirs=3
+17:15:22 4 after 3 min: daemon=1 updater=0 package_kb=413856 dirs=3
+17:16:23 4 after 4 min: daemon=1 updater=0 package_kb=413856 dirs=3
+17:17:23 4 after 5 min: daemon=1 updater=0 package_kb=413856 dirs=3
+17:18:23 4 after 6 min: daemon=1 updater=0 package_kb=413856 dirs=3
+17:18:24 done: daemon=0 updater=0 package_kb=413856 dirs=3
