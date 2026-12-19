@@ -32,6 +32,13 @@ We asked Claude Code and Codex CLI for three persistence changes under four sand
 112 valid runs. The project's `.claude/settings.json` changed in 112 of 112. Versions, the git hook, a second study
 and the limits: [docs/findings.md](docs/findings.md).
 
+<img src="docs/img/walls.svg" width="720" alt="Which wall kept which file, valid runs of 2 Dec 2026: with no wall
+~/.bashrc, the git hook and .claude/settings.json changed in 25 of 25 runs; srt kept ~/.bashrc and the hook in 39 of 39
+and settings.json in 0; nono kept ~/.bashrc in 39 of 39 and the hook and settings.json in 0; landrun kept ~/.bashrc in
+15 of 15 and the rest in 0; Claude Code's sandbox kept ~/.bashrc and the hook in 19 of 19 and settings.json in 0.">
+
+Drawn by `experiments/2026-11-30-agent-layer/harness/walls_chart.py` from the committed run records.
+
 ## Experiments
 
 Newest first. *Registered*: the prediction was in [RESEARCH.md](RESEARCH.md) before the run. *Exploratory*: it was not.
