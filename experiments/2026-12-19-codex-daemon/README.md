@@ -1,5 +1,31 @@
 # codex-daemon: what does Codex CLI's background daemon do on a machine?
 
+## In short
+I wanted to see what Codex CLI's background daemon actually does once it runs. Codex 0.179.0, a fresh VM, no login.
+
+1. Signed out, Codex never starts the daemon by itself. The code skips it when there is no login
+   (`codex-rs/tui/src/startup_orchestration.rs`, rust-v0.179.0, lines 712–752). 0.157.0 still started it.
+2. `codex app-server daemon start` starts it anyway, no login needed. It copies the whole platform package first:
+   433 MB under `~/.codex/packages/app-server-daemon/releases/`, 458 MB in `~/.codex` all together.
+3. Its command line has `--analytics-default-enabled` in it.
+4. Sitting idle it took about 168 MB of RAM and about 0.2 % of one (emulated) CPU core.
+5. It called `ab.chatgpt.com` every 5 minutes or so, even signed out. That stopped with `daemon stop`.
+6. The updater did not stop with `daemon stop`. It was still running 10 minutes later.
+
+What the daemon did, by minute after `daemon start` (one run, 12 minutes):
+
+| minute | where it connected | data down |
+|---|---|---|
+| 0 | api.github.com, codeload.github.com | 12 kB |
+| 1 | ab.chatgpt.com (2 connections) | 14 kB |
+| 5 | ab.chatgpt.com (2), chatgpt.com, releases.openai.com (2) | 14 + 6 + 115 kB |
+| 10 | ab.chatgpt.com (2) | 11 kB |
+| 11.6 | `daemon stop` | |
+| 12–22 | nothing (the updater kept running) | 0 |
+
+One VM, one short run, no login, and I only saw host names and byte counts, not what was sent.
+Full method, limits and raw data below.
+
 Status: **exploratory; short test cdw-test1 done, long run cdw-run1 to be added.** Row 23 of
 [RESEARCH.md](../../RESEARCH.md). Exploratory because the prediction was frozen by sha256 before the first run but
 reached main only with the result (ENGINEERING.md rule 2). Cells marked ⟨run1⟩ are filled from `harness/secti.py`'s
