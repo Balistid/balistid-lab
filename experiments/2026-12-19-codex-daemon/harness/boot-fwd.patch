@@ -1,0 +1,46 @@
+--- a/boot.py	2026-12-18 17:29:40.151112178 +0100
++++ b/boot.py	2026-12-18 17:29:52.709137384 +0100
+@@ -48,18 +48,39 @@
+ if GROW:
+     subprocess.run(["qemu-img", "resize", "-q", str(R / "root.qcow2"), f"+{int(GROW)}G"], check=True)
+ NONET = os.environ.get("GWB_NONET") == "1"
++# opt-in, row 22 (unset, nothing changes): GWB_FWD=<proxy.py> and GWB_DENY=<file of networks> add the only way out,
++# guest TCP to 10.0.2.100:443 handed to one proxy process per connection (restrict=on stays). The whole run, the
++# wait for the lock included, then ends by 22:25 local time today (the Lab's rule: no VM after 22:30).
++FWD, DENY = os.environ.get("GWB_FWD", ""), os.environ.get("GWB_DENY", "")
++NET, SECONDS = "user,id=n0,restrict=on", "2400"
++
++
++def stop_seconds(now):
++    """seconds from now (a datetime) to 22:25 the same day"""
++    return int((now.replace(hour=22, minute=25, second=0, microsecond=0) - now).total_seconds())
++
++
++if FWD:
++    import datetime
++    SECONDS = str(stop_seconds(datetime.datetime.now()))
++    assert int(SECONDS) >= 600, "less than 10 minutes to 22:25: no run"
++    assert not NONET and Path(DENY).is_file(), "GWB_DENY must name the deny file"
++    assert not any(c in FWD + DENY + str(R) for c in ", "), "no commas or spaces in the paths"
++    NET += f",guestfwd=tcp:10.0.2.100:443-cmd:/usr/bin/python3 -I {FWD} {R / 'net.jsonl'} {DENY}"
+ out = R / "out.img"
+ with open(out, "wb") as f:
+     f.truncate(1 << 30)   # sparse; F1 writes more than 64 MiB of logs (runs 1 and 2 were cut there)
+ ACCEL = {"tcg": "tcg,thread=multi", "kvm": "kvm"}[os.environ.get("GWB_ACCEL", "tcg")]  # the CI run uses KVM
+ (R / "provenance.txt").write_text(f"accel {ACCEL}\nbase {IMG.name} sha256 {IMG_SHA}\nseed.iso sha256 {sha(R / 'seed.iso')}\n"
+                                   + "".join(f"{p.name} sha256 {sha(p)}\n" for p in [seed / "gwb.sh", *extra])
+-                                  + ("net none\n" if NONET else "") + (f"grow {int(GROW)}G\n" if GROW else ""))
++                                  + ("net none\n" if NONET else "") + (f"grow {int(GROW)}G\n" if GROW else "")
++                                  + (f"fwd {Path(FWD).name} sha256 {sha(FWD)}\ndeny sha256 {sha(DENY)}\n"
++                                     f"seconds {SECONDS}\n" if FWD else ""))
+ lock = os.environ.get("GWB_LOCK")  # optional flock file, so two heavy runs never share a host
+-cmd = (["flock", "-E", "200", "-w", "3000", lock] if lock else []) + [
+-       "timeout", "-k", "30", "2400", "qemu-system-x86_64", "-machine", "q35", "-accel", ACCEL, "-cpu", "max",
++cmd = (["timeout", "-k", "30", SECONDS] if FWD else []) + (["flock", "-E", "200", "-w", "3000", lock] if lock else []) + [
++       "timeout", "-k", "30", SECONDS, "qemu-system-x86_64", "-machine", "q35", "-accel", ACCEL, "-cpu", "max",
+        "-smp", "4", "-m", "2048", "-nodefaults", "-display", "none", "-serial", f"file:{R / 'serial.log'}",
+-       *([] if NONET else ["-netdev", "user,id=n0,restrict=on", "-device", "virtio-net-pci,netdev=n0,romfile="]),
++       *([] if NONET else ["-netdev", NET, "-device", "virtio-net-pci,netdev=n0,romfile="]),
+        "-no-reboot",
+        "-drive", f"file={R / 'root.qcow2'},if=none,id=root,format=qcow2", "-device", "virtio-blk-pci,drive=root,bootindex=0",
+        "-drive", f"file={R / 'seed.iso'},if=virtio,format=raw,readonly=on",
