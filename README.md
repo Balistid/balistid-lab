@@ -10,7 +10,8 @@
 
 AI coding agents run commands and edit files on real machines, and people put sandboxes around them. This lab
 measures both: what a real agent does, and what each sandbox stops. Every run gets a fresh VM, and every number here
-can be recomputed from the data in this repo.
+can be recomputed from the data in this repo, except where an experiment says its raw data is private
+(where-the-money-goes).
 
 ## Latest
 
@@ -19,7 +20,7 @@ can be recomputed from the data in this repo.
   called `ab.chatgpt.com` about every 4 minutes and checked for updates every hour (8.4 hours, n = 1). `daemon stop`
   leaves its updater running; [four commands](experiments/2026-12-19-codex-daemon/#turning-it-off) removed it all.
 - **18 Dec, [where-the-money-goes](experiments/2026-12-18-where-the-money-goes/).** In over 100 thousand turns of one
-  developer's Claude Code sessions, reading cached context was 55.3 % of the bill. Tool results were 12.2 %.
+  developer's private Claude Code transcripts, reading cached context was 55.3 % of the bill. Tool results were 12.2 %.
 - **15 Dec, [who-read](experiments/2026-12-15-who-read/).** The logs named the reader of a decoy file in 100 of 100
   reads. Balistid Blue's sensor alone got the parent wrong when an agent-like program read it through a shell (0 of 20).
 - **14 Dec, [release-watch](experiments/2026-12-14-release-watch/).** After one session without a login, Codex CLI
@@ -77,4 +78,4 @@ mistake? [SECURITY.md](SECURITY.md).
 </details>
 
 The lab is built by the author of Balistid, which competes with the walls measured here, with Claude agents; every
-verdict and count is recomputed from committed runs.
+verdict and count is recomputed from committed runs, except where an experiment says its raw data is private.
