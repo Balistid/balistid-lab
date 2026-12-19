@@ -18,7 +18,7 @@ server. The wizards `gcp_setup_wizard` and `gateway_setup_wizard` are `Stage::St
 (`codex-rs/features/src/lib.rs` lines 2655–2665), so for a signed-out user with the OpenAI provider this always
 applies. In rust-v0.157.0 (same file, lines 494–519) only the Bedrock wizard excluded the daemon, and it was
 `UnderDevelopment, default_enabled: false`. Observed: in pilot cdw-pilot2 (18 Dec) a 180-second session stopped at
-the sign-in screen, no daemon process ran in 4.5 hours, and `codex app-server daemon stop` reported `notRunning`. In
+the sign-in screen, no daemon process ran in the 4.3 hours of 10-second samples, and `codex app-server daemon stop` reported `notRunning`. In
 which release between 0.157.0 and 0.179.0 this changed was not bisected.
 
 So the daemon is started by hand with the documented `codex app-server daemon start` (`codex-rs/cli/src/main.rs`
@@ -35,9 +35,17 @@ name within a minute are one contact).
 
 ## Result of the short test (cdw-test1, 19 Dec, n = 1, 11.6 min of a running daemon)
 Times are after `codex app-server daemon start`.
-- The daemon was up 4 s after the command (process and control socket). It runs a copy of the platform package:
-  `~/.codex` grew from 30 MB to 453 MB; the copy under `~/.codex/packages/app-server-daemon/releases/` is 433 MB.
+- `daemon start` returned `"status":"started"` with the daemon's pid (`results/cdw-test1/out/o/daemon-start.txt`), and
+  the first 10-second sample after the command, 7.5 s later, shows the process. It runs a copy of the platform
+  package: in the last file inventory before the stop, `~/.codex` holds 458 MB and the copy under
+  `~/.codex/packages/app-server-daemon/releases/` 433 MB (10^6 bytes, apparent sizes from the inventory).
+- The daemon process is `…/releases/0.179.0-x86_64-unknown-linux-musl/bin/codex app-server --listen unix://
+  --analytics-default-enabled …` (process samples).
 - Memory: RSS median 168 MB (163 to 170). CPU: 0.18 % of one core on average (emulated, see Limits).
+- Scored against the prediction by `secti.py` (`results/cdw-test1-secti.md`): start and the updater outliving
+  `daemon stop` as predicted, 5 hosts all in the predicted groups as predicted, RSS (168 MB, predicted 60 to 150)
+  **not as predicted**, and the update timing **not as predicted**: in 12 minutes the only name with three contacts is
+  `ab.chatgpt.com`, every 4.5 min; an hourly check cannot show in so short a test. No newer release: not testable.
 - Network (proxy log, connections that started after `daemon start`):
 
   | name | connections | bytes down | bytes up | when |
@@ -102,12 +110,16 @@ the host.
   contact. Files: `harness/guest-cdw.sh` (in the guest), `harness/proxy.py` and `harness/boot-fwd.patch` (on the host;
   the patch is the opt-in for row 17's `boot.py`), `harness/secti.py` (scoring), `harness/stahni_vstupy.py` (fetches
   and checks the pinned inputs).
-- The copies here differ from the files that ran only by the "Existing tool:" comment the repository asks for (one
-  line; in `guest-cdw.sh` a colon in the existing one). The sha256 of what ran on 19 Dec: `guest-cdw.sh`
-  0a40ae90dd0703dc636c5f5ce2c3d8bff462ab9e28f8881f8577281f1d585e7c, `proxy.py`
-  22c2dce4bd3a5be4bfbf858f2fd995fe2d78e8681a80617c64e5720fc50f250d, `secti.py`
-  815e6ffde85ba2ff1048f5aea9e03426634397e4790f9491425153d3bdfc32f9; cdw-test1 ran the guest script before
-  `ss -p` and the 12-argument samples were added, which is why its samples name no process per connection.
+- What ran, by sha256. cdw-test1 (its `provenance.txt`): guest script v2,
+  bdbdd81bad98efe49151a104b7dc231a6169adde8c3083920f4c109ccd0b341c, which differs from `harness/guest-cdw.sh` in two
+  more places than the header: its sampler kept the first 5 arguments of a command line (`[:5]`, now `[:12]`) and ran
+  `ss -tunaH` (now `ss -tunapH`), so cdw-test1's samples name no process per connection. cdw-run1: guest script
+  0a40ae90dd0703dc636c5f5ce2c3d8bff462ab9e28f8881f8577281f1d585e7c. Both: `proxy.py`
+  22c2dce4bd3a5be4bfbf858f2fd995fe2d78e8681a80617c64e5720fc50f250d; scored with `secti.py`
+  815e6ffde85ba2ff1048f5aea9e03426634397e4790f9491425153d3bdfc32f9. The copies here add only the "Existing tool:"
+  comment the repository asks for (one line; in `guest-cdw.sh` a colon in the existing one).
+- `secti.py`'s docstring names `RESEARCH-radek.md` and `ZAMEK.sha256`, the lab's working files outside this
+  repository: the first is `predictions/row-prediction.md` here, byte for byte; the second held its sha256, given above.
 
 ## Security findings (ENGINEERING.md V8)
 Anything that looks like a vulnerability goes first to OpenAI through openai/codex's SECURITY.md, not into this write-up.
