@@ -1,5 +1,20 @@
 # Where the money of a coding agent goes: over 100 thousand turns from over 1 000 real Claude Code transcripts
 
+## In short
+I wanted to know where the money of a long coding agent session goes. I priced over 100 thousand turns from over 1 000
+Claude Code transcripts of one developer at API prices.
+
+1. Reading the cached context is 55.3 % of the bill. Writing it to the cache is 19.1 % for the 1 hour kind and 9.6 % for
+   the 5 minute kind.
+2. The agent's own output is 16.1 %.
+3. Tool results are 12.2 % of the bill. Bash output alone is 8.9 %.
+4. Transcripts over 300 turns make 72.4 % of the bill. In them Bash output is 6.9 % of their bill, so rtk's default
+   would save 0.3 to 0.9 %.
+
+One developer, one style, and 88.7 % of the bill is one model, Opus 5.5. I did not run rtk, its savings are read from
+its README. The raw transcripts are private.
+Full method and limits below.
+
 Status: **done, exploratory.** Row 21 of [RESEARCH.md](../../RESEARCH.md). The prediction was written down before the first computation, but not registered in RESEARCH.md before it, so by ENGINEERING.md rule 2 this result is exploratory. Draft of 18 December 2026, not public yet. Aggregates only: no message text, paths, project names, commands or amounts of money.
 Files: [where_the_money_goes.py](where_the_money_goes.py) (sha256 fbc15a06e3d61aafa956d878452f2056df1e69dce2dc4161baf7815db4eb1db2), its tests [tests/test_money.py](tests/test_money.py), the output of our run [results/output-20261218.md](results/output-20261218.md) (sha256 76413ac34d5878c3a4d3945003cf65758d1512ef1585921d5fe9da27168d7a32, made by running the script on 18 Dec 2026 with Python 3.14.10, not edited by hand), prices [sources/anthropic-pricing-20261218.md](sources/anthropic-pricing-20261218.md).
 

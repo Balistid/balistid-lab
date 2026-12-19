@@ -1,5 +1,19 @@
 # release-watch: what does a new version of an agent leave on the machine?
 
+## In short
+I wanted to know what a fresh install of Codex CLI 0.157.0 leaves on a machine that 0.156.0 does not, after one
+session without a login. 2 runs per version, 14 Dec.
+
+1. 0.157.0 left a copy of 391 163 173 B, 44 files, in `~/.codex`. 0.156.0 left under 5 MB there.
+2. I predicted a daemon and an updater. In both counted runs there were none.
+3. The session is 60 s and ended before a daemon was spawned. In a dry run that went further, a daemon and an updater
+   were left running. Dry runs are not counted.
+4. No persistence was left, in either version.
+5. Blue's persistence rules as written did not see the copy. One rule more on `~/.codex` did.
+
+So the counted runs show the copy and say nothing about the daemon after a longer session. QEMU TCG, one kernel, n = 2.
+Full method, limits and raw data below.
+
 Status: **done, n = 2, partly as predicted.** Row 19 of [RESEARCH.md](../../RESEARCH.md).
 
 ## Question
