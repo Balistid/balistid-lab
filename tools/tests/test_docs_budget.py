@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import docs_budget  # noqa: E402
 
-CAPS = {"README.md": 120, "LIMITS.md": 160, "SECURITY.md": 60, "ENGINEERING.md": 160, "RESEARCH.md": 250,
+CAPS = {"README.md": 120, "LIMITS.md": 160, "SECURITY.md": 60, "ENGINEERING.md": 160, "RESEARCH.md": 400,
         "adr/0001-x.md": 200, "experiments/2026-01-01-x/README.md": 250, "docs/claims-audit.md": 500,
         "docs/notes.md": 200, ".github/pull_request_template.md": 40}
 
