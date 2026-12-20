@@ -113,6 +113,7 @@ proxy log: yes; session 187 s; samples after the session 361
 session: 17 connections, 59875 B up, 27414657 B down
 - models.opencode.ai: 1 connections, 1910 B up, 753510 B down
 - registry.npmjs.org: 16 connections, 57965 B up, 26661147 B down
+- turned away by the proxy, no name read: 2 (no free slot)
 - DNS names asked: 0.arch.pool.ntp.org, 1.arch.pool.ntp.org, 2.arch.pool.ntp.org, 3.arch.pool.ntp.org, models.opencode.ai, registry.npmjs.org
 idle watch: 0 connections, 0 B up, 0 B down
 - DNS names asked: 0.arch.pool.ntp.org, 1.arch.pool.ntp.org, 2.arch.pool.ntp.org, 3.arch.pool.ntp.org

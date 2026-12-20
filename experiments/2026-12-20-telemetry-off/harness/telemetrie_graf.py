@@ -37,9 +37,12 @@ CATEGORIES = {
                                  "gemini": "update check (Gemini CLI): registry.npmjs.org, gated by general.enableAutoUpdateNotification, "
                                            "not by usageStatisticsEnabled (updateCheck.ts)"}),
     "announcement tip": ("§", 0.28, {"codex": "announcement tip: raw.githubusercontent.com (tui/src/tooltips.rs)"}),
-    "dependency install": ("¶", 0.5, {"opencode": "dependency install: all registry.npmjs.org connections; on every config load opencode "
-                                                  "runs npm install of @opencode-ai/plugin in a background fiber, not gated by any flag "
-                                                  "(config/config.ts l.450-472)"}),
+    "npm: plugin install": ("¶", 0.5, {"opencode": "npm: plugin install: registry.npmjs.org; on every config load opencode runs npm install of "
+                                                   "@opencode-ai/plugin in a background fiber, not gated by any flag (config/config.ts l.450-472)"}),
+    "npm: plugin install + update check": ("¶", 0.5, {"opencode": "npm: plugin install + update check: in the default run registry.npmjs.org also "
+                                                                  "carries opencode's update check (GET <registry>/opencode-ai/latest, cli/upgrade.ts "
+                                                                  "l.23-24, installation/index.ts l.222-224), which OPENCODE_DISABLE_AUTOUPDATE stops; "
+                                                                  "the split is inferred from the off run, not seen per connection"}),
 }
 CODEX_HOSTS = {"codeload.github.com": "plugin sync", "files.openai.com": "plugin sync", "chatgpt.com": "plugin sync",
                "registry.npmjs.org": "update check", "raw.githubusercontent.com": "announcement tip"}
@@ -55,11 +58,13 @@ def overlap(a, b):
     return min(a["t"] + a.get("s", 0), b["t"] + b.get("s", 0)) - max(a["t"], b["t"])
 
 
-def category(tool, r, codeload):
+def category(tool, mode, r, codeload):
     """t is rounded to a second, so an api.github.com connection counts as the plugin sync's when it overlaps
     a codeload.github.com connection for at least half of that connection's length; any other one is the update check."""
     if r["name"] == "registry.npmjs.org" and tool in ("opencode", "gemini"):
-        return {"opencode": "dependency install", "gemini": "update check"}[tool]
+        if tool == "gemini":
+            return "update check"
+        return "npm: plugin install + update check" if mode == "default" else "npm: plugin install"
     if tool != "codex":
         return None
     if r["name"] == "api.github.com":
@@ -91,7 +96,7 @@ def load_run(run, tool, mode):
         per = defaultdict(lambda: [0, 0, 0])
         for r in net:   # proxy.py stamps t when the connection opens and writes the line when it closes; s is its length
             if r.get("name") and a <= r["t"] < b:
-                v = per[(r["name"], category(tool, r, codeload))]
+                v = per[(r["name"], category(tool, mode, r, codeload))]
                 v[0] += 1
                 v[1] += r.get("up", 0)
                 v[2] += r.get("down", 0)
@@ -206,8 +211,8 @@ def title_of(data):
     removed = sum(len(a - b) for a, b in zip(by_default, by_off))
     added = sum(len(b - a) for a, b in zip(by_default, by_off))
     new = f"; {added} new {'host' if added == 1 else 'hosts'} appeared" if added else ""
-    return (f"Across {len(both)} tools, turning telemetry off removed {removed} of the {total} hosts "
-            f"contacted by default in the session{new}.")
+    return (f"Across {len(both)} tools, the telemetry switch removed {removed} of the {total} hosts "
+            f"outside the marked start-up categories{new}.")
 
 
 def idle_line(data):
@@ -242,12 +247,13 @@ def render(data):
     el = [f'<text x="{LEFT}" y="{28 + 20 * i}" font-size="16" font-weight="600" fill="{GREY}">{escape(t)}</text>'
           for i, t in enumerate(title)]
     y = 28 + 20 * (len(title) - 1) + 20
-    for text in (idle_line(data), "Fresh VM, no login, one run per cell. Bar = bytes sent up through the proxy, split by host; "
-                                  "numbers are connections and bytes up."):
+    sub = (f"Each tool started and left at its first-run screen for {seconds(data, 'session') or 'the session'}, no login, one run per "
+           "cell. Bar = bytes sent up through the proxy, split by host; numbers are connections and bytes up.")
+    for text in [idle_line(data)] + wrap(sub, W - 2 * LEFT, 11):
         if text:
             el.append(f'<text x="{LEFT}" y="{y}" font-size="11" fill="{GREY}">{escape(text)}</text>')
             y += 16
-    y += 14
+    y += 26
     for k in panels:
         label = ", ".join(x for x in (dict(WINDOWS)[k], seconds(data, k)) if x)
         el.append(f'<text x="{px0[k]}" y="{y - 16}" font-size="12" font-weight="600" fill="{GREY}">{escape(label)}</text>')
@@ -307,9 +313,13 @@ def render(data):
     if notes:
         tools = [SOURCES[t] for t in SOURCES if any(tt == t and c for tt, c in seen)]
         notes.append(f"Rules read from {', '.join(tools[:-1]) + ' and ' + tools[-1] if len(tools) > 1 else tools[0]}; "
-                     "lighter shades run in default and off alike, so they are not counted in the title."
+                     "lighter shades are start-up traffic and are not counted in the title."
                      + (" The api.github.com split is inferred from connection timing: the proxy sees names only."
                         if ("codex", "plugin sync") in seen or ("codex", "update check") in seen else ""))
+    if any(t in ("claude", "opencode") for t, _m in data):
+        notes.append("Switches: Claude Code's CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC is broader than telemetry; opencode has no telemetry "
+                     "switch (its switches are DISABLE_AUTOUPDATE and DISABLE_MODELS_FETCH).")
+    if notes:
         for note in notes:
             for ln in wrap(note, W - 2 * LEFT, 10):
                 foot.append(f'<text x="{LEFT}" y="{y + 12 + 13 * len(foot)}" font-size="10" fill="{GREY}">{escape(ln)}</text>')

@@ -2,8 +2,9 @@
 
 ## In short
 I wanted to know whether the documented telemetry switch of five AI coding CLIs stops their network traffic. Each tool
-ran in a fresh VM without a login: one 180 s session with the defaults, one with the switch, then an idle hour. I saw
-only host names and byte counts, through a proxy ([table](results/telemetry-table.md)).
+ran in a fresh VM without a login, started and left untouched for 180 s at its first-run screen, once with the
+defaults and once with the switch, then watched for an idle hour. I saw only host names and byte counts, through a
+proxy ([table](results/telemetry-table.md)).
 
 1. No tool left a process behind or connected at all during the idle hour, in 10 of 10 runs.
 2. Codex 0.179.0: the switch removed `ab.chatgpt.com`. Both runs still downloaded 18 to 35 MB of OpenAI's plugin
@@ -15,8 +16,8 @@ only host names and byte counts, through a proxy ([table](results/telemetry-tabl
 5. GitHub Copilot CLI 1.0.129: one connection to `api.github.com`, 1 885 B up, with and without its switch.
 6. opencode 1.19.6, the npm latest (v2 comes via `opencode upgrade --major` and was not measured), has no
    telemetry, a maintainer wrote in its issue 5554. Both runs installed its plugin package from npm, 15 to 16
-   connections and about 26 MB, as reported before; its switches only stopped the model list from
-   `models.opencode.ai`.
+   connections and about 26 MB, as reported before; its switches stopped the model list from
+   `models.opencode.ai` and its own update check.
 
 One run per cell, one day, no login: this says what happened, not how often.
 Full method, limits and raw data below.
@@ -49,7 +50,7 @@ Frozen before the first counted run: [part a](predictions/telemetry-a.md) (Codex
 | b3 | Neither leaves a process or sends anything in the idle watch (75 %). | predicted, 4 of 4 |
 
 ## Results
-Session = 180 s of one interactive session; idle = the hour after it. Numbers are `harness/vyhodnot.py`'s output on
+Session = the tool started in a terminal and left untouched for 180 s; idle = the hour after it. Numbers are `harness/vyhodnot.py`'s output on
 the committed runs ([results/telemetry-table.md](results/telemetry-table.md)).
 
 | tool | mode | session connections | B up | B down | idle connections | process left | hosts in the session |
@@ -82,6 +83,10 @@ sizes. Where the source is open, I traced the hosts that both runs of a tool rea
   `@opencode-ai/plugin` from npm in each configuration folder in the background, with no flag around it;
   `~/.config/opencode` grew to 21 003 138 and 19 014 559 B. `OPENCODE_DISABLE_MODELS_FETCH` stopped
   `models.opencode.ai` (753 510 B down) and left `~/.cache/opencode` empty (7 164 117 B with the defaults).
+  `OPENCODE_DISABLE_AUTOUPDATE` also stops its update check, a GET of `<registry>/opencode-ai/latest`
+  (`cli/upgrade.ts` line 23, `installation/index.ts` lines 222-224): the default session showed "/update to upgrade
+  to OpenCode 2.0", the off session did not. Which of the default run's npm connections were that check, the
+  proxy log cannot tell.
 - **Gemini.** `packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts` at v0.74.1 sends to
   `play.googleapis.com/log` (line 244) and creates no logger when usage statistics are off (lines 340-342);
   `packages/cli/src/ui/utils/updateCheck.ts` asks npm for the latest version under
@@ -98,7 +103,6 @@ Others reported this before; this measures the same question under one harness, 
 - opencode: anomalyco/opencode issue 5554 (maintainer: the tool has no telemetry; the issue is about calls to a model list).
 - opencode's plugin install with every `OPENCODE_DISABLE_*` flag set: anomalyco/opencode issue 52144 (1.18.32, closed
   when v2 came out), a proposed switch in 37888 (closed), and for v2 the open 57742 and 57743.
-- Copilot CLI: github/copilot-cli issue 5148 (periodic OpenTelemetry posts while idle, reported fixed in 1.0.117).
 - Earlier host comparisons while the tools worked: Chaser Systems (Nov 2025) and ccleaks.com (Oct 2026).
 - Configuration-only audit: ookangzheng.com (Nov 2026).
 
@@ -108,8 +112,8 @@ Others reported this before; this measures the same question under one harness, 
   npm with a checked sha512 (`harness/a/VSTUPY.sha256`, `harness/b/VSTUPY.sha256`). The guest's only way out is one
   forwarding rule to codex-daemon's [proxy.py](../2026-12-19-codex-daemon/harness/proxy.py), booted by its
   `boot-cdw.py`; the proxy reads the TLS server name and forwards the bytes unread. No TLS decryption.
-- In the guest ([harness/a/guest-tele.sh](harness/a/guest-tele.sh), part b adds two tools): one 180 s interactive
-  session, then a 3600 s idle watch; processes sampled every 10 s, home folders sized 60 s after the session and at the
+- In the guest ([harness/a/guest-tele.sh](harness/a/guest-tele.sh), part b adds two tools): the tool starts in a
+  terminal and gets no input for 180 s, then a 3600 s idle watch; processes sampled every 10 s, home folders sized 60 s after the session and at the
   end, a guest resolver logs the names asked. A run counts only if the tool's own process is in at least 3 samples of
   the session; offline dry runs checked each pattern on a live process first.
 - The switches ("off" runs), with their documentation:
@@ -117,7 +121,7 @@ Others reported this before; this measures the same question under one harness, 
 | tool | switch | documentation |
 |---|---|---|
 | Codex CLI 0.179.0 | `[analytics]` `enabled = false` in `~/.codex/config.toml` | learn.chatgpt.com/docs/config-file/config-reference (read 19 Dec 2026): "Setting this to `false` disables the built-in Statsig metrics exporter" |
-| Claude Code 2.1.353 | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` | code.claude.com/docs/en/data-usage and /env-vars (read 19 Dec 2026) |
+| Claude Code 2.1.353 | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` | code.claude.com/docs/en/data-usage and /env-vars (read 19 Dec 2026); it turns off more than telemetry (updates, release notes, feature flags) |
 | Gemini CLI 0.74.1 | `{"privacy": {"usageStatisticsEnabled": false}}` in `~/.gemini/settings.json` | `docs/reference/configuration.md` lines 505-510 and 3164-3173 at tag v0.74.1 |
 | opencode 1.19.6 | `OPENCODE_DISABLE_AUTOUPDATE=1`, `OPENCODE_DISABLE_MODELS_FETCH=1` | `packages/web/src/content/docs/cli.mdx` lines 695 and 706 at v1.19.6; no telemetry switch is documented |
 | Copilot CLI 1.0.129 | `COPILOT_TELEMETRY_DISABLED=true` | its own `copilot help environment` ([results/copilot-help-environment.txt](results/copilot-help-environment.txt)): "Copilot-owned GitHub and Entra authentication telemetry"; not OpenTelemetry or server-side telemetry. `COPILOT_OFFLINE` turns off all network access and needs a local model, so it was not tested |
@@ -137,7 +141,14 @@ Others reported this before; this measures the same question under one harness, 
 - One run per cell, one day; every number is one run. No login: a signed-in tool, and server-side or account
   telemetry, may differ.
 - Network metadata only: names, bytes, times. What was sent is unknown. TCP 443 over IPv4 only; QUIC cannot leave.
-- A 180 s session and one idle hour: a daily or longer timer is not seen.
+- No input: each tool sat at its first screen (Codex "Sign in with ChatGPT", Claude Code's theme choice, Gemini and
+  Copilot "Do you trust the files in this folder?"). So `ab.chatgpt.com` and `play.googleapis.com` were reached
+  before any sign-in or trust answer. A working session may contact more.
+- 180 s and one idle hour: a daily or longer timer is not seen. The session ends with the tool stopped by a timeout,
+  so anything sent at exit may be cut: Gemini's default run asked DNS for `play.googleapis.com` 0.3 s after the stop
+  and opened no connection. The silent idle hour is about connections.
+- The proxy holds 16 connections at a time. In opencode's default run it turned 2 away ("no free slot", 53 and 54 s
+  into the session); the table counts them on their own line, without a host name.
 - QEMU without KVM; irrelevant to host names and bytes.
 
 ## Conflict of interest
