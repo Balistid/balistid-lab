@@ -247,7 +247,7 @@ def render(data):
     el = [f'<text x="{LEFT}" y="{28 + 20 * i}" font-size="16" font-weight="600" fill="{GREY}">{escape(t)}</text>'
           for i, t in enumerate(title)]
     y = 28 + 20 * (len(title) - 1) + 20
-    sub = (f"Each tool started and left at its first-run screen for {seconds(data, 'session') or 'the session'}, no login, one run per "
+    sub = (f"Each tool started and left at its first screen for {seconds(data, 'session') or 'the session'}, no login, one run per "
            "cell. Bar = bytes sent up through the proxy, split by host; numbers are connections and bytes up.")
     for text in [idle_line(data)] + wrap(sub, W - 2 * LEFT, 11):
         if text:
@@ -313,7 +313,7 @@ def render(data):
     if notes:
         tools = [SOURCES[t] for t in SOURCES if any(tt == t and c for tt, c in seen)]
         notes.append(f"Rules read from {', '.join(tools[:-1]) + ' and ' + tools[-1] if len(tools) > 1 else tools[0]}; "
-                     "lighter shades are start-up traffic and are not counted in the title."
+                     "lighter shades are traffic the switch is not documented to cover and are not counted in the title."
                      + (" The api.github.com split is inferred from connection timing: the proxy sees names only."
                         if ("codex", "plugin sync") in seen or ("codex", "update check") in seen else ""))
     if any(t in ("claude", "opencode") for t, _m in data):

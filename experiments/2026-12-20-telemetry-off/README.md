@@ -2,7 +2,7 @@
 
 ## In short
 I wanted to know whether the documented telemetry switch of five AI coding CLIs stops their network traffic. Each tool
-ran in a fresh VM without a login, started and left untouched for 180 s at its first-run screen, once with the
+ran in a fresh VM without a login, started and left untouched for 180 s at its first screen, once with the
 defaults and once with the switch, then watched for an idle hour. I saw only host names and byte counts, through a
 proxy ([table](results/telemetry-table.md)).
 

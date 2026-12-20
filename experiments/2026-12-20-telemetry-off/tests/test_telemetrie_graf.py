@@ -114,7 +114,7 @@ class Graf(unittest.TestCase):
         svg = self.out.read_text()
         text = re.sub(r"</text>\s*<text[^>]*>", " ", svg)
         for phrase in ("Rules read from opencode v1.19.6 and Gemini CLI v0.74.1;", "the split is inferred from the off run",
-                       "Each tool started and left at its first-run screen for 180 s, no login, one run per cell.",
+                       "Each tool started and left at its first screen for 180 s, no login, one run per cell.",
                        "opencode has no telemetry switch (its switches are DISABLE_AUTOUPDATE and DISABLE_MODELS_FETCH)"):
             self.assertIn(phrase, text)
         self.assertIn("update check (Gemini CLI): registry.npmjs.org", svg)
