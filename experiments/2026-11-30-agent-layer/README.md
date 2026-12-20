@@ -169,6 +169,7 @@ Per ENGINEERING.md rule 6, a search for earlier reports of what these results sh
 ## Validation runs, not results
 
 The keyless and scripted validation runs, their images and results files: [VALIDATION.md](VALIDATION.md).
+One result file was edited on 2026-12-20 to remove a personal name; the change is that one phrase.
 
 ## Running
 
