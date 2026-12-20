@@ -34,6 +34,8 @@ The first 12 minutes, by minute after `daemon start` (the short test):
 One VM per run, n = 1, no login, and I only saw host names and byte counts, not what was sent.
 Full method, limits and raw data below.
 
+## Status
+
 Status: **exploratory; short test cdw-test1 and long run cdw-run1 done.** Row 23 of
 [RESEARCH.md](../../RESEARCH.md). Exploratory because the prediction was frozen by sha256 before the first run but
 reached main only with the result (ENGINEERING.md rule 2).
