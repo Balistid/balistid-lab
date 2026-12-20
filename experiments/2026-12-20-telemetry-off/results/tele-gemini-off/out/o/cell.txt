@@ -1,0 +1,1 @@
+gemini off 3600
