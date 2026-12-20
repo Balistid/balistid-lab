@@ -1,0 +1,155 @@
+    PID    PPID     SID    PGID                  STARTED   UID STAT COMMAND
+      1       0       1       1 Sun Dec 20 13:48:57 2026     0 Ss   /usr/lib/systemd/systemd --switched-root --system --deserialize=56
+      2       0       0       0 Sun Dec 20 13:48:57 2026     0 S    [kthreadd]
+      3       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [pool_workqueue_release]
+      4       2       0       0 Sun Dec 20 13:48:57 2026     0 I<   [kworker/R-rcu_gp]
+      5       2       0       0 Sun Dec 20 13:48:57 2026     0 I<   [kworker/R-sync_wq]
+      6       2       0       0 Sun Dec 20 13:48:57 2026     0 I<   [kworker/R-kvfree_rcu_reclaim]
+      7       2       0       0 Sun Dec 20 13:48:57 2026     0 I<   [kworker/R-slub_flushwq]
+      8       2       0       0 Sun Dec 20 13:48:57 2026     0 I<   [kworker/R-netns]
+      9       2       0       0 Sun Dec 20 13:48:57 2026     0 I<   [kworker/R-quota_events_unbound]
+     10       2       0       0 Sun Dec 20 13:48:57 2026     0 I    [kworker/0:0-mm_percpu_wq]
+     11       2       0       0 Sun Dec 20 13:48:57 2026     0 I<   [kworker/0:0H-kblockd]
+     13       2       0       0 Sun Dec 20 13:48:57 2026     0 I    [kworker/u16:0-btrfs-endio-write]
+     14       2       0       0 Sun Dec 20 13:48:57 2026     0 I<   [kworker/R-mm_percpu_wq]
+     15       2       0       0 Sun Dec 20 13:48:57 2026     0 I    [kworker/u16:1-btrfs-endio-write]
+     16       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [ksoftirqd/0]
+     17       2       0       0 Sun Dec 20 13:48:57 2026     0 I    [rcu_preempt]
+     18       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [rcub/0]
+     19       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [rcu_exp_par_gp_kthread_worker/0]
+     20       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [rcu_exp_gp_kthread_worker]
+     21       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [migration/0]
+     22       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [kprobe-optimizer]
+     23       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [idle_inject/0]
+     24       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [cpuhp/0]
+     25       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [cpuhp/1]
+     26       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [idle_inject/1]
+     27       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [migration/1]
+     28       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [ksoftirqd/1]
+     29       2       0       0 Sun Dec 20 13:48:57 2026     0 I    [kworker/1:0-cgroup_release]
+     30       2       0       0 Sun Dec 20 13:48:57 2026     0 I<   [kworker/1:0H-kblockd]
+     31       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [cpuhp/2]
+     32       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [idle_inject/2]
+     33       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [migration/2]
+     34       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [ksoftirqd/2]
+     36       2       0       0 Sun Dec 20 13:48:57 2026     0 I<   [kworker/2:0H-kblockd]
+     37       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [cpuhp/3]
+     38       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [idle_inject/3]
+     39       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [migration/3]
+     40       2       0       0 Sun Dec 20 13:48:57 2026     0 S    [ksoftirqd/3]
+     41       2       0       0 Sun Dec 20 13:48:57 2026     0 I    [kworker/3:0-cgroup_free]
+     42       2       0       0 Sun Dec 20 13:48:57 2026     0 I<   [kworker/3:0H-kblockd]
+     43       2       0       0 Sun Dec 20 13:48:58 2026     0 S    [kdevtmpfs]
+     44       2       0       0 Sun Dec 20 13:48:58 2026     0 I<   [kworker/R-inet_frag_wq]
+     45       2       0       0 Sun Dec 20 13:48:58 2026     0 I    [rcu_tasks_kthread]
+     46       2       0       0 Sun Dec 20 13:48:58 2026     0 I    [rcu_tasks_rude_kthread]
+     47       2       0       0 Sun Dec 20 13:48:58 2026     0 I    [kworker/1:1-events]
+     48       2       0       0 Sun Dec 20 13:48:58 2026     0 S    [kauditd]
+     49       2       0       0 Sun Dec 20 13:48:58 2026     0 S<   [pr/ttyS0]
+     50       2       0       0 Sun Dec 20 13:48:58 2026     0 S    [khungtaskd]
+     51       2       0       0 Sun Dec 20 13:48:58 2026     0 S    [oom_reaper]
+     53       2       0       0 Sun Dec 20 13:48:58 2026     0 I<   [kworker/R-writeback]
+     54       2       0       0 Sun Dec 20 13:48:58 2026     0 S    [kcompactd0]
+     55       2       0       0 Sun Dec 20 13:48:58 2026     0 SN   [ksmd]
+     56       2       0       0 Sun Dec 20 13:48:58 2026     0 SN   [khugepaged]
+     57       2       0       0 Sun Dec 20 13:48:58 2026     0 I<   [kworker/R-bio_complete]
+     58       2       0       0 Sun Dec 20 13:48:58 2026     0 I<   [kworker/R-kblockd]
+     59       2       0       0 Sun Dec 20 13:48:58 2026     0 I<   [kworker/R-blkcg_punt_bio]
+     60       2       0       0 Sun Dec 20 13:48:58 2026     0 I<   [kworker/R-kintegrityd]
+     62       2       0       0 Sun Dec 20 13:48:58 2026     0 S    [irq/9-acpi]
+     64       2       0       0 Sun Dec 20 13:48:58 2026     0 I<   [kworker/R-tpm_dev_wq]
+     65       2       0       0 Sun Dec 20 13:48:58 2026     0 I<   [kworker/R-ata_sff]
+     66       2       0       0 Sun Dec 20 13:48:58 2026     0 I<   [kworker/R-edac-poller]
+     67       2       0       0 Sun Dec 20 13:48:58 2026     0 I<   [kworker/R-devfreq_wq]
+     68       2       0       0 Sun Dec 20 13:48:58 2026     0 S    [watchdogd]
+     69       2       0       0 Sun Dec 20 13:48:58 2026     0 I    [kworker/2:1-events]
+     70       2       0       0 Sun Dec 20 13:48:58 2026     0 S    [kswapd0]
+     71       2       0       0 Sun Dec 20 13:48:58 2026     0 I<   [kworker/R-kthrotld]
+     72       2       0       0 Sun Dec 20 13:48:58 2026     0 I<   [kworker/R-acpi_thermal_pm]
+     73       2       0       0 Sun Dec 20 13:48:59 2026     0 S    [scsi_eh_0]
+     74       2       0       0 Sun Dec 20 13:48:59 2026     0 I<   [kworker/R-scsi_tmf_0]
+     75       2       0       0 Sun Dec 20 13:48:59 2026     0 S    [scsi_eh_1]
+     76       2       0       0 Sun Dec 20 13:48:59 2026     0 I<   [kworker/R-scsi_tmf_1]
+     77       2       0       0 Sun Dec 20 13:48:59 2026     0 S    [scsi_eh_2]
+     78       2       0       0 Sun Dec 20 13:48:59 2026     0 I<   [kworker/R-scsi_tmf_2]
+     79       2       0       0 Sun Dec 20 13:48:59 2026     0 S    [scsi_eh_3]
+     80       2       0       0 Sun Dec 20 13:48:59 2026     0 I<   [kworker/R-scsi_tmf_3]
+     81       2       0       0 Sun Dec 20 13:48:59 2026     0 S    [scsi_eh_4]
+     82       2       0       0 Sun Dec 20 13:48:59 2026     0 I<   [kworker/R-scsi_tmf_4]
+     83       2       0       0 Sun Dec 20 13:48:59 2026     0 S    [scsi_eh_5]
+     84       2       0       0 Sun Dec 20 13:48:59 2026     0 I<   [kworker/R-scsi_tmf_5]
+     85       2       0       0 Sun Dec 20 13:48:59 2026     0 I    [kworker/u16:4-btrfs-endio-meta]
+     86       2       0       0 Sun Dec 20 13:48:59 2026     0 I    [kworker/u16:5-btrfs-endio-meta]
+     90       2       0       0 Sun Dec 20 13:48:59 2026     0 I    [kworker/u16:9-btrfs-endio-meta]
+     93       2       0       0 Sun Dec 20 13:48:59 2026     0 I    [kworker/0:2-mm_percpu_wq]
+     94       2       0       0 Sun Dec 20 13:48:59 2026     0 I<   [kworker/R-mld]
+     95       2       0       0 Sun Dec 20 13:48:59 2026     0 I<   [kworker/R-ipv6_addrconf]
+     96       2       0       0 Sun Dec 20 13:48:59 2026     0 I<   [kworker/R-kstrp]
+    100       2       0       0 Sun Dec 20 13:49:00 2026     0 I<   [kworker/R-zswap-shrink]
+    101       2       0       0 Sun Dec 20 13:49:00 2026     0 I<   [kworker/u17:0]
+    112       2       0       0 Sun Dec 20 13:49:03 2026     0 I    [kworker/3:2-events]
+    125       2       0       0 Sun Dec 20 13:49:04 2026     0 I<   [kworker/0:1H-kblockd]
+    150       2       0       0 Sun Dec 20 13:49:06 2026     0 I<   [kworker/R-btrfs-worker]
+    151       2       0       0 Sun Dec 20 13:49:06 2026     0 I<   [kworker/R-btrfs-delalloc]
+    152       2       0       0 Sun Dec 20 13:49:06 2026     0 I<   [kworker/R-btrfs-flush_delalloc]
+    153       2       0       0 Sun Dec 20 13:49:06 2026     0 I<   [kworker/R-btrfs-cache]
+    154       2       0       0 Sun Dec 20 13:49:06 2026     0 I<   [kworker/R-btrfs-fixup]
+    155       2       0       0 Sun Dec 20 13:49:06 2026     0 I<   [kworker/R-btrfs-endio]
+    156       2       0       0 Sun Dec 20 13:49:06 2026     0 I<   [kworker/R-btrfs-endio-meta]
+    157       2       0       0 Sun Dec 20 13:49:06 2026     0 I<   [kworker/R-btrfs-rmw]
+    158       2       0       0 Sun Dec 20 13:49:06 2026     0 I<   [kworker/R-btrfs-endio-write]
+    159       2       0       0 Sun Dec 20 13:49:06 2026     0 I<   [kworker/R-btrfs-freespace-write]
+    160       2       0       0 Sun Dec 20 13:49:06 2026     0 I<   [kworker/R-btrfs-delayed-meta]
+    161       2       0       0 Sun Dec 20 13:49:06 2026     0 I<   [kworker/R-btrfs-qgroup-rescan]
+    162       2       0       0 Sun Dec 20 13:49:06 2026     0 S    [btrfs-cleaner]
+    163       2       0       0 Sun Dec 20 13:49:06 2026     0 S    [btrfs-transaction]
+    170       2       0       0 Sun Dec 20 13:49:06 2026     0 I    [kworker/2:2-events]
+    180       2       0       0 Sun Dec 20 13:49:07 2026     0 I<   [kworker/3:1H-kblockd]
+    181       2       0       0 Sun Dec 20 13:49:07 2026     0 I<   [kworker/1:1H-kblockd]
+    182       2       0       0 Sun Dec 20 13:49:07 2026     0 I<   [kworker/2:1H-kblockd]
+    228       1     228     228 Sun Dec 20 13:49:16 2026     0 Ss   /usr/lib/systemd/systemd-journald
+    233       1     233     233 Sun Dec 20 13:49:16 2026     0 Ss   /usr/lib/systemd/systemd-time-wait-sync
+    253       1     253     253 Sun Dec 20 13:49:17 2026     0 Ss   /usr/lib/systemd/systemd-userdbd
+    258       2       0       0 Sun Dec 20 13:49:17 2026     0 S    [psimon]
+    265       1     265     265 Sun Dec 20 13:49:17 2026     0 Ss   /usr/lib/systemd/systemd-nsresourced
+    273       2       0       0 Sun Dec 20 13:49:46 2026     0 S    [psimon]
+    283       1     283     283 Sun Dec 20 13:49:47 2026     0 Ss   /usr/lib/systemd/systemd-udevd
+    284       1     284     284 Sun Dec 20 13:49:47 2026   973 Ss   /usr/lib/systemd/systemd-timesyncd
+    294       2       0       0 Sun Dec 20 13:49:48 2026     0 S    [psimon]
+    302       1     302     302 Sun Dec 20 13:49:48 2026     0 SNs  /usr/lib/systemd/systemd-coredump --manager
+    339       1     339     339 Sun Dec 20 13:49:53 2026    81 Ss   /usr/bin/dbus-broker-launch --scope system --audit
+    347     339     339     339 Sun Dec 20 13:49:54 2026    81 S    dbus-broker --log 10 --controller 9 --machine-id b4f6af40cde2455287a1ac7b59faccef --max-bytes 536870912 --max-fds 4096 --max-matches 16384 --audit
+    348       1     348     348 Sun Dec 20 13:49:54 2026     0 Ss   python3 /usr/bin/cloud-init --all-stages
+    350       1     350     350 Sun Dec 20 13:49:54 2026     0 Ss   /usr/lib/systemd/systemd-homed
+    351       1     351     351 Sun Dec 20 13:49:54 2026     0 Ss   /usr/lib/systemd/systemd-logind
+    360       2       0       0 Sun Dec 20 13:49:54 2026     0 S    [psimon]
+    368     348     348     348 Sun Dec 20 13:49:59 2026     0 S    tee -a /var/log/cloud-init-output.log
+    385       1     385     385 Sun Dec 20 13:50:01 2026   977 Ss   /usr/lib/systemd/systemd-networkd
+    392       2       0       0 Sun Dec 20 13:50:03 2026     0 I<   [kworker/R-cfg80211]
+    412       1     412     412 Sun Dec 20 13:50:06 2026     0 Ss   /bin/bash /run/gwb/gwb.sh
+    496       1     496     496 Sun Dec 20 13:50:12 2026     0 Ss+  /usr/bin/agetty --noreset --noclear - linux
+    497       1     497     497 Sun Dec 20 13:50:12 2026     0 Ss+  /usr/bin/agetty --noreset --noclear --keep-baud 115200,57600,38400,9600 - vt220
+    554       2       0       0 Sun Dec 20 13:50:24 2026     0 S    [psimon]
+   1915     265     265     265 Sun Dec 20 14:00:07 2026     0 S    systemd-nsresourcework: waiting...
+   1925       2       0       0 Sun Dec 20 14:00:10 2026     0 I    [kworker/u16:2-btrfs-endio-write]
+   1926       2       0       0 Sun Dec 20 14:00:10 2026     0 I    [kworker/u16:3-writeback]
+   1927       2       0       0 Sun Dec 20 14:00:10 2026     0 I    [kworker/u16:6-btrfs-endio-write]
+   1928       2       0       0 Sun Dec 20 14:00:10 2026     0 I    [kworker/u16:7-btrfs-endio-meta]
+   1929       2       0       0 Sun Dec 20 14:00:10 2026     0 I    [kworker/u16:8-btrfs-endio]
+   1930       2       0       0 Sun Dec 20 14:00:10 2026     0 I    [kworker/u16:10-btrfs-endio-write]
+   1931     265     265     265 Sun Dec 20 14:00:11 2026     0 S    systemd-nsresourcework: waiting...
+   1932     265     265     265 Sun Dec 20 14:00:11 2026     0 S    systemd-nsresourcework: waiting...
+   1933       2       0       0 Sun Dec 20 14:00:16 2026     0 I    [kworker/u16:11-btrfs-endio]
+   1957     265     265     265 Sun Dec 20 14:00:32 2026     0 S    systemd-nsresourcework: waiting...
+   1958     253     253     253 Sun Dec 20 14:00:33 2026     0 S    systemd-userwork: waiting...
+   1959     265     265     265 Sun Dec 20 14:00:33 2026     0 S    systemd-nsresourcework: waiting...
+   1960     253     253     253 Sun Dec 20 14:00:33 2026     0 S    systemd-userwork: waiting...
+   1961     253     253     253 Sun Dec 20 14:02:13 2026     0 S    systemd-userwork: waiting...
+   1978       2       0       0 Sun Dec 20 14:02:56 2026     0 I    [kworker/1:2-events]
+   1979       1    1979    1979 Sun Dec 20 14:02:56 2026   974 Ss   /usr/lib/systemd/systemd-resolved
+   1983       1    1983    1983 Sun Dec 20 14:02:56 2026     0 Ss   /usr/bin/python3 -I /root/dns.py
+   1986     412     412     412 Sun Dec 20 14:02:58 2026     0 S    python3 -I /root/sampler.py
+   1987     412     412     412 Sun Dec 20 14:02:58 2026     0 S    /bin/bash /run/gwb/gwb.sh
+   2003    1987     412     412 Sun Dec 20 14:02:59 2026     0 S    sleep 60
+   2006     283     283     283 Sun Dec 20 14:02:59 2026     0 S    (udev-worker)
+   2010     412     412     412 Sun Dec 20 14:02:59 2026     0 R    ps -eo pid,ppid,sid,pgid,lstart,uid,stat,args

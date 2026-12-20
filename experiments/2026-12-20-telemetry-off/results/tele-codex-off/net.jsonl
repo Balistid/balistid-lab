@@ -1,0 +1,5 @@
+{"t": 1797770738, "name": "raw.githubusercontent.com", "outcome": "closed", "addr": "185.199.109.133", "up": 1797, "down": 7540, "s": 0.2}
+{"t": 1797770738, "name": "api.github.com", "outcome": "closed", "addr": "140.82.121.5", "up": 1874, "down": 35463, "s": 1.2}
+{"t": 1797770738, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.7.34", "up": 1894, "down": 2122177, "s": 0.9}
+{"t": 1797770738, "name": "codeload.github.com", "outcome": "closed", "addr": "140.82.121.9", "up": 1999, "down": 35356072, "s": 18.1}
+{"t": 1797770738, "name": "api.github.com", "outcome": "closed", "addr": "140.82.121.5", "up": 2562, "down": 8912, "s": 18.3}

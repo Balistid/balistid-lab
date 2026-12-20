@@ -1,0 +1,2 @@
+du: cannot access '.claude': No such file or directory
+du: cannot access '.claude.json': No such file or directory
