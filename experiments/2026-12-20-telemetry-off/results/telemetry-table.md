@@ -71,6 +71,18 @@ processes of uid 1000 alive from 60 s after the session to C: none
 home folders at B: 286 .gemini
 home folders at C: 286 .gemini
 
+## tele-gemini-off: gemini, off, idle 3600 s, version 0.74.1
+proxy log: yes; session 181 s; samples after the session 361
+
+session: 1 connections, 1978 B up, 194562 B down
+- registry.npmjs.org: 1 connections, 1978 B up, 194562 B down
+- DNS names asked: 0.arch.pool.ntp.org, 1.arch.pool.ntp.org, 2.arch.pool.ntp.org, 3.arch.pool.ntp.org, registry.npmjs.org
+idle watch: 0 connections, 0 B up, 0 B down
+- DNS names asked: 0.arch.pool.ntp.org, 1.arch.pool.ntp.org, 2.arch.pool.ntp.org, 3.arch.pool.ntp.org
+processes of uid 1000 alive from 60 s after the session to C: none
+home folders at B: 297 .gemini
+home folders at C: 297 .gemini
+
 ## tele-b-copilot-default: copilot, default, idle 3600 s, version 1.0.129
 proxy log: yes; session 181 s; samples after the session 360
 

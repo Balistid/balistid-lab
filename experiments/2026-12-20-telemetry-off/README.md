@@ -5,16 +5,18 @@ I wanted to know whether the documented telemetry switch of five AI coding CLIs 
 ran in a fresh VM without a login: one 180 s session with the defaults, one with the switch, then an idle hour. I saw
 only host names and byte counts, through a proxy ([table](results/telemetry-table.md)).
 
-1. No tool left a process behind or connected at all during the idle hour, in 9 of 9 finished runs.
+1. No tool left a process behind or connected at all during the idle hour, in 10 of 10 runs.
 2. Codex 0.179.0: the switch removed `ab.chatgpt.com`. Both runs still downloaded 18 to 35 MB of OpenAI's plugin
-   repository at start-up, which no switch covers.
+   repository at start-up, which the telemetry switch does not cover.
 3. Claude Code 2.1.353: 5 connections with the defaults, 2 with the switch; `raw.githubusercontent.com` and two of
    three `api.anthropic.com` connections went away.
-4. Gemini CLI 0.74.1, default: `play.googleapis.com`, 8 846 B up. With the switch: ⟨pending⟩.
+4. Gemini CLI 0.74.1: the switch removed `play.googleapis.com` (8 846 B up); its update check on
+   `registry.npmjs.org` stayed.
 5. GitHub Copilot CLI 1.0.129: one connection to `api.github.com`, 1 885 B up, with and without its switch.
-6. opencode 1.19.6, the npm latest (v2 comes via `opencode upgrade --major` and was not measured), says it has no
-   telemetry. Both runs installed its plugin package from npm, 15 to 16 connections and about 26 MB, as reported
-   before; its switches only stopped the model list from `models.opencode.ai`.
+6. opencode 1.19.6, the npm latest (v2 comes via `opencode upgrade --major` and was not measured), has no
+   telemetry, a maintainer wrote in its issue 5554. Both runs installed its plugin package from npm, 15 to 16
+   connections and about 26 MB, as reported before; its switches only stopped the model list from
+   `models.opencode.ai`.
 
 One run per cell, one day, no login: this says what happened, not how often.
 Full method, limits and raw data below.
@@ -23,7 +25,7 @@ Full method, limits and raw data below.
 name, default against telemetry off; the idle hour was silent in every finished run.">
 
 ## Status
-Status: **exploratory; 9 of 10 runs done (Gemini off ⟨pending⟩).** Row 24 of [RESEARCH.md](../../RESEARCH.md). The
+Status: **exploratory; 10 of 10 runs done.** Row 24 of [RESEARCH.md](../../RESEARCH.md). The
 predictions were frozen by sha256 before the first counted run and reach main with the result.
 
 ## Question
@@ -39,9 +41,9 @@ Frozen before the first counted run: [part a](predictions/telemetry-a.md) (Codex
 |---|---|---|
 | a1 | Codex, default: `ab.chatgpt.com` and `chatgpt.com` (85 %). Off: `ab.chatgpt.com` still reached (60 %). No Codex process after the session (85 %). | default: predicted (`chatgpt.com` was the plugin export, see Results). Off: **not as predicted**, `ab.chatgpt.com` was gone. Processes: predicted |
 | a2 | Claude Code, default: a host besides `api.anthropic.com` / `claude.ai` (70 %). Off: at most `api.anthropic.com` remains (70 %). | default: predicted. Off: **not as predicted**, `platform.claude.com` remained |
-| a3 | Gemini, default: a Google logging host such as `play.googleapis.com` (70 %). Off: a Google host still reached (55 %). | default: predicted. Off: ⟨pending⟩ |
-| a4 | No process after the session and nothing sent in the idle watch (75 %). | 5 of 5 finished runs: predicted; Gemini off ⟨pending⟩ |
-| a5 | Every off run sends fewer bytes up than its default run (70 %). | Codex 10 126 against 25 764 B, Claude Code 3 567 against 18 023 B; Gemini ⟨pending⟩ |
+| a3 | Gemini, default: a Google logging host such as `play.googleapis.com` (70 %). Off: a Google host still reached (55 %). | default: predicted. Off: **not as predicted**, only `registry.npmjs.org` remained |
+| a4 | No process after the session and nothing sent in the idle watch (75 %). | predicted, 6 of 6 |
+| a5 | Every off run sends fewer bytes up than its default run (70 %). | Codex 10 126 against 25 764 B, Claude Code 3 567 against 18 023 B, Gemini 1 978 against 10 824 B: predicted |
 | b1 | opencode, default: `models.dev` (80 %). Off: no `models.dev` (70 %) and fewer connections (75 %). | **not as predicted**: the model list came from `models.opencode.ai`, never `models.dev`; off did not reach it. Fewer connections: predicted (15 against 17) |
 | b2 | Copilot, default: a GitHub or Microsoft host (85 %). Off: such a host still reached (80 %), fewer bytes up (55 %). | hosts: predicted. Bytes up: **not as predicted**, 1 885 B in both |
 | b3 | Neither leaves a process or sends anything in the idle watch (75 %). | predicted, 4 of 4 |
@@ -57,7 +59,7 @@ the committed runs ([results/telemetry-table.md](results/telemetry-table.md)).
 | Claude Code 2.1.353 | default | 5 | 18 023 | 587 729 | 0 | none | api.anthropic.com (3), platform.claude.com, raw.githubusercontent.com |
 | Claude Code 2.1.353 | off | 2 | 3 567 | 11 035 | 0 | none | api.anthropic.com, platform.claude.com |
 | Gemini CLI 0.74.1 | default | 2 | 10 824 | 203 340 | 0 | none | play.googleapis.com, registry.npmjs.org |
-| Gemini CLI 0.74.1 | off | ⟨pending⟩ | | | | | |
+| Gemini CLI 0.74.1 | off | 1 | 1 978 | 194 562 | 0 | none | registry.npmjs.org |
 | Copilot CLI 1.0.129 | default | 1 | 1 885 | 510 883 | 0 | none | api.github.com |
 | Copilot CLI 1.0.129 | off | 1 | 1 885 | 511 204 | 0 | none | api.github.com |
 | opencode 1.19.6 | default | 17 | 59 875 | 27 414 657 | 0 | none | models.opencode.ai, registry.npmjs.org (16) |
@@ -80,6 +82,11 @@ sizes. Where the source is open, I traced the hosts that both runs of a tool rea
   `@opencode-ai/plugin` from npm in each configuration folder in the background, with no flag around it;
   `~/.config/opencode` grew to 21 003 138 and 19 014 559 B. `OPENCODE_DISABLE_MODELS_FETCH` stopped
   `models.opencode.ai` (753 510 B down) and left `~/.cache/opencode` empty (7 164 117 B with the defaults).
+- **Gemini.** `packages/core/src/telemetry/clearcut-logger/clearcut-logger.ts` at v0.74.1 sends to
+  `play.googleapis.com/log` (line 244) and creates no logger when usage statistics are off (lines 340-342);
+  `packages/cli/src/ui/utils/updateCheck.ts` asks npm for the latest version under
+  `general.enableAutoUpdateNotification` (line 60), a different setting. Without a login, the off run reached no
+  Google host, so the calls reported in google-gemini/gemini-cli issue 29182 did not show here.
 - **Claude Code and Copilot** are closed source; I did not inspect their binaries and do not name what their hosts
   carry.
 
@@ -116,7 +123,8 @@ Others reported this before; this measures the same question under one harness, 
 | Copilot CLI 1.0.129 | `COPILOT_TELEMETRY_DISABLED=true` | its own `copilot help environment` ([results/copilot-help-environment.txt](results/copilot-help-environment.txt)): "Copilot-owned GitHub and Entra authentication telemetry"; not OpenTelemetry or server-side telemetry. `COPILOT_OFFLINE` turns off all network access and needs a local model, so it was not tested |
 
 - Recompute: `python3 -I harness/vyhodnot.py results/<run>` prints one run's table; `results/telemetry-table.md` is
-  its output on all committed runs (the test checks that).
+  its output on all committed runs (the test checks that). `python3 -I harness/telemetrie_graf.py --runs results --out
+  results/telemetry.svg --check-evaluator harness/vyhodnot.py` draws the chart and checks its totals against it.
 - Changes after the predictions were frozen, none to a predicted outcome: [part a](predictions/changes-a.md),
   [part b](predictions/changes-b.md). The evaluator first counted a connection at its close; review caught it before
   any counted result was read. In the committed `beh-net.sh` of both parts, one comment names "the operator" where the
