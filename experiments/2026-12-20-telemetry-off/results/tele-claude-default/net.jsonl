@@ -1,0 +1,5 @@
+{"t": 1797761579, "name": "api.anthropic.com", "outcome": "closed", "addr": "160.79.104.10", "up": 10622, "down": 2873, "s": 168.1}
+{"t": 1797761570, "name": "platform.claude.com", "outcome": "closed", "addr": "160.79.104.10", "up": 1788, "down": 6330, "s": 176.7}
+{"t": 1797761570, "name": "api.anthropic.com", "outcome": "closed", "addr": "160.79.104.10", "up": 2018, "down": 2133, "s": 176.8}
+{"t": 1797761569, "name": "api.anthropic.com", "outcome": "closed", "addr": "160.79.104.10", "up": 1755, "down": 4684, "s": 178.3}
+{"t": 1797761570, "name": "raw.githubusercontent.com", "outcome": "closed", "addr": "185.199.109.133", "up": 1840, "down": 571709, "s": 177.0}

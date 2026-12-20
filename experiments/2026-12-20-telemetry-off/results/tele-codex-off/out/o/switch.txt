@@ -1,0 +1,4 @@
+env: 
+== .codex/config.toml
+[analytics]
+enabled = false
