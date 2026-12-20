@@ -10,7 +10,7 @@ samples. Standard library only.
 import json
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 
@@ -45,6 +45,10 @@ def table(run):
         out.append(f"{label}: {sum(v[0] for v in per.values())} connections, "
                    f"{sum(v[1] for v in per.values())} B up, {sum(v[2] for v in per.values())} B down")
         out += [f"- {n}: {c} connections, {u} B up, {d} B down" for n, (c, u, d) in sorted(per.items())]
+        refused = Counter(r.get("outcome") for r in net if not r.get("name") and a <= r["t"] < b)
+        if refused:   # proxy.py turns a connection away before reading a name, e.g. when its 16 slots are taken
+            out.append("- turned away by the proxy, no name read: " +
+                       ", ".join(f"{c} ({o})" for o, c in sorted(refused.items(), key=lambda x: str(x[0]))))
         out.append(f"- DNS names asked: {', '.join(names) or 'none'}")
     alive = sorted({" ".join(p["args"][:3]) for s in samples if t1 + 60 < s["t"] <= t2 for p in s["procs"]})
     out.append("processes of uid 1000 alive from 60 s after the session to C: " + ("; ".join(alive) or "none"))

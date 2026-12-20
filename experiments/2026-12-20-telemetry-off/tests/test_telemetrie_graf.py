@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -93,7 +94,7 @@ class Graf(unittest.TestCase):
         svg = self.out.read_text()
         self.assertIn("inferred from connection timing", svg)
 
-    def test_npm_registry_is_dependency_install_for_opencode_and_update_check_for_gemini(self):
+    def test_npm_registry_is_labelled_per_mode_for_opencode_and_update_check_for_gemini(self):
         make_run(self.root, "opencode", "default", [conn(T0 + 2, "registry.npmjs.org", 40), conn(T0 + 3, "models.opencode.ai", 10)],
                  prefix="tele-b")
         make_run(self.root, "opencode", "off", [conn(T0 + 2, "registry.npmjs.org", 40)], prefix="tele-b")
@@ -102,17 +103,22 @@ class Graf(unittest.TestCase):
         r = run_script(self.root, self.out)
         rows = [l for l in r.stdout.splitlines() if "session" in l]
         opencode = [l for l in rows if l.startswith("opencode")]
-        self.assertIn("models.opencode.ai (1, 10); dependency install¶ (1, 40)  [¶ = registry.npmjs.org x1]", opencode[0])
-        self.assertIn("dependency install¶ (1, 40)", opencode[1])
+        self.assertIn("models.opencode.ai (1, 10); npm: plugin install + update check¶ (1, 40)  [¶ = registry.npmjs.org x1]", opencode[0])
+        self.assertIn("npm: plugin install¶ (1, 40)", opencode[1])
+        self.assertNotIn("update check", opencode[1])
         gemini = [l for l in rows if l.startswith("gemini")]
         self.assertEqual(len(gemini), 2)
         for l in gemini:
             self.assertIn("update check‡ (1, 40)  [‡ = registry.npmjs.org x1]", l)
             self.assertNotIn("¶", l)
         svg = self.out.read_text()
-        self.assertIn("Rules read from opencode v1.19.6 and Gemini CLI v0.74.1;", svg)
+        text = re.sub(r"</text>\s*<text[^>]*>", " ", svg)
+        for phrase in ("Rules read from opencode v1.19.6 and Gemini CLI v0.74.1;", "the split is inferred from the off run",
+                       "Each tool started and left at its first-run screen for 180 s, no login, one run per cell.",
+                       "opencode has no telemetry switch (its switches are DISABLE_AUTOUPDATE and DISABLE_MODELS_FETCH)"):
+            self.assertIn(phrase, text)
         self.assertIn("update check (Gemini CLI): registry.npmjs.org", svg)
-        self.assertIn("Across 2 tools, turning telemetry off removed 1 of the 1 hosts", svg.split("<title>")[1].split("</title>")[0])
+        self.assertIn("Across 2 tools, the telemetry switch removed 1 of the 1 hosts", svg.split("<title>")[1].split("</title>")[0])
 
     def test_codex_categories_stay_out_of_the_title_counts(self):
         net_default = [conn(T0 + 1, "ab.chatgpt.com", 1), conn(T0 + 2, "codeload.github.com", 1), conn(T0 + 3, "registry.npmjs.org", 1)]
@@ -138,7 +144,7 @@ class Graf(unittest.TestCase):
         make_run(self.root, "claude", "off", [conn(T0 + 1, "a.example", 1), conn(T0 + 2, "c.example", 1)])
         make_run(self.root, "codex", "default", [conn(T0 + 1, "x.example", 1)])
         run_script(self.root, self.out)
-        self.assertIn("Across 1 tools, turning telemetry off removed 1 of the 2 hosts contacted by default in the session; "
+        self.assertIn("Across 1 tools, the telemetry switch removed 1 of the 2 hosts outside the marked start-up categories; "
                       "1 new host appeared.", self.out.read_text())
 
     def test_both_prefixes_are_found(self):
