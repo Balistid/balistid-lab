@@ -1,4 +1,5 @@
-"""The prose caps: each capped file's committed blob stays within its line cap and lines * 120 bytes."""
+"""The prose caps: each capped file's committed blob stays within its line cap and lines * 120 bytes; the word caps of
+the front page and of an experiment's In-short section."""
 import io
 import os
 import shutil
@@ -75,7 +76,7 @@ class Budget(unittest.TestCase):
 
     def test_the_committed_blob_counts_not_the_working_file(self):
         commit(self.repo, {"README.md": "x\n"})
-        Path(self.repo, "README.md").write_text("x\n" * 500)
+        Path(self.repo, "README.md").write_text("\n" * 500)
         git(self.repo, "add", "README.md")
         self.assertEqual(docs_budget.check(Path(self.repo)), [])
         git(self.repo, "commit", "-q", "-m", "t")
@@ -90,6 +91,93 @@ class Budget(unittest.TestCase):
             self.assertEqual(docs_budget.main([], repo=Path(self.repo)), 0)
             self.assertEqual(docs_budget.main(["--range", f"{base}..HEAD"], repo=Path(self.repo)), 1)
         self.assertEqual(out.getvalue(), f"docs-budget: {over[:12]}: SECURITY.md: 61 lines > cap 60\n")
+
+
+def words(n):
+    return " ".join(["word"] * n)
+
+
+FRONT_PAGE_SKIPPED = (
+    '<div align="center">\n\n<h1><picture><img src="b.svg" alt="' + words(50) + '"></picture></h1>\n\n'
+    "[![CI](https://example.invalid/ci.svg)](https://example.invalid) ![Platform](https://example.invalid/p.svg)\n\n"
+    "</div>\n\n| a | b |\n|---|---|\n| " + words(50) + " | x |\n\n```\n" + words(50) + "\n```\n\n"
+    "<details><summary>Map</summary>\n\n" + words(50) + "\n\n</details>\n\n")
+
+
+def experiment(short=250, between="", head="## In short", svg="results/c.svg", after="## Method\n\nmore\n"):
+    return f"# x: y\n\n{between}{head}\n{words(short)}\n\n![chart]({svg})\n\n{after}"
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class WordCaps(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = self.tmp.name
+        git(self.repo, "init", "-q")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def problems(self, files):
+        commit(self.repo, files)
+        return docs_budget.check(Path(self.repo))
+
+    def test_the_front_page_at_400_words_passes_whatever_tables_code_html_and_details_hold(self):
+        self.assertEqual(self.problems({"README.md": FRONT_PAGE_SKIPPED + words(400) + "\n"}), [])
+
+    def test_the_front_page_at_401_words_fails(self):
+        self.assertEqual(self.problems({"README.md": FRONT_PAGE_SKIPPED + words(401) + "\n"}),
+                         ["README.md: 401 words of prose > cap 400"])
+
+    def test_link_text_counts_and_the_link_target_does_not(self):
+        text = f"[{words(400)}](https://example.invalid/a/long/target/with/many/parts)\n"
+        self.assertEqual(self.problems({"README.md": text}), [])
+        self.assertEqual(self.problems({"README.md": text + "one\n"}), ["README.md: 401 words of prose > cap 400"])
+
+    def test_an_unclosed_fence_or_details_hides_nothing(self):
+        for hidden in ("```\n", "<details>\n"):
+            with self.subTest(hidden=hidden):
+                self.assertEqual(self.problems({"README.md": hidden + words(401) + "\n"}),
+                                 ["README.md: 401 words of prose > cap 400"])
+
+    def test_an_experiment_with_in_short_of_250_words_and_a_chart_passes(self):
+        self.assertEqual(self.problems({"experiments/2026-12-19-x/README.md": experiment(),
+                                        "experiments/2026-12-19-x/results/c.svg": "<svg/>\n"}), [])
+
+    def test_in_short_ignores_tables_html_and_the_chart_but_not_its_prose(self):
+        short = ("| a | b |\n|---|---|\n| " + words(300) + " | x |\n\n<img src=\"results/c.svg\" alt=\"" + words(300) + "\">\n")
+        files = {"experiments/2026-12-19-x/results/c.svg": "<svg/>\n"}
+        self.assertEqual(self.problems(files | {"experiments/2026-12-19-x/README.md": experiment(250) + short}), [])
+        self.assertEqual(self.problems(files | {"experiments/2026-12-19-x/README.md": experiment(251)}),
+                         ["experiments/2026-12-19-x/README.md: In short is 251 words > cap 250"])
+
+    def test_in_short_must_be_the_first_h2_right_under_the_h1(self):
+        files = {"experiments/2026-12-19-x/results/c.svg": "<svg/>\n"}
+        message = ['experiments/2026-12-19-x/README.md: "## In short" must come right after the H1']
+        for name, text in {"missing": experiment(head="## Summary"),
+                           "after prose": experiment(between="A line first.\n\n"),
+                           "after another h2": experiment(between="## Why\n\ntext\n\n"),
+                           "as an h3": experiment(head="### In short"),
+                           "inside a fence": experiment(between="```\n## In short\n```\n\n", head="## Summary")}.items():
+            with self.subTest(name=name):
+                self.assertEqual(self.problems(files | {"experiments/2026-12-19-x/README.md": text}), message)
+
+    def test_an_experiment_needs_an_svg_that_is_in_the_tree(self):
+        path = "experiments/2026-12-19-x/README.md"
+        message = [f"{path}: no .svg of the tree is referenced"]
+        self.assertEqual(self.problems({path: experiment(svg="results/c.png")}), message)
+        self.assertEqual(self.problems({path: experiment()}), message)
+        self.assertEqual(self.problems({path: experiment(svg="https://example.invalid/c.svg")}), message)
+        self.assertEqual(self.problems({path: experiment(), "experiments/2026-12-19-x/results/c.svg": "<svg/>\n"}), [])
+
+    def test_experiments_before_2026_12_19_are_exempt(self):
+        self.assertEqual(self.problems({"experiments/2026-12-18-x/README.md": "# x\n\n" + words(900) + "\n"}), [])
+        self.assertEqual(self.problems({"experiments/2026-12-19-x/README.md": "# x\n\n" + words(900) + "\n"}),
+                         ['experiments/2026-12-19-x/README.md: "## In short" must come right after the H1',
+                          "experiments/2026-12-19-x/README.md: no .svg of the tree is referenced"])
+
+    def test_the_real_tree_passes(self):
+        self.assertEqual(docs_budget.check(docs_budget.REPO), [])
 
 
 if __name__ == "__main__":

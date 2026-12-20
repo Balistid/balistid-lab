@@ -1,6 +1,6 @@
 # Engineering rules
 
-Binding for humans and agents. Rule IDs (1–10, V1–V10, R9) are stable: results, ADRs and reviews cite them, the V
+Binding for humans and agents. Rule IDs (1–11, V1–V10, R9) are stable: results, ADRs and reviews cite them, the V
 rules always with their V; 9 and 10 were unnumbered until 2026-12-03. Where a rule links its mechanics ("how"), the linked text is part of the rule.
 
 ## 1. Definition of done
@@ -45,6 +45,9 @@ closed, and the pull request template is filled in honestly.
 |---|---|
 | 9 | Prose has caps: README 120 lines, ENGINEERING 160, an experiment's README 250, the others in [docs_budget.py](tools/docs_budget.py). |
 | 10 | Every top-level path in the tree has a row in the README's repository map ([repo_map.py](tools/repo_map.py)). |
+| 11 | Public writing: each experiment README starts with `## In short` directly under the H1, at most 250 words of plain sentences, each number linked to its result. |
+| 11 (continued) | It shows at least one chart, an `.svg` a script drew from committed data; the front page README stays under 400 words of prose, and long detail goes lower in the README or to `docs/`. |
+| 11 (continued) | [docs_budget.py](tools/docs_budget.py) counts the words and finds the `.svg` for READMEs of experiments from 2026-12-19; review checks the links and the chart's script. |
 | V8 | A finding in someone else's tool goes to its maintainers first, under their security policy, with time to fix; what is reported already is only cited. |
 | V9 | The README states the conflict of interest in one sentence: the lab belongs to the author of Balistid, which competes with the tools it measures. |
 
