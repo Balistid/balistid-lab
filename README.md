@@ -63,6 +63,7 @@ python3 tools/recompute.py
 ```
 
 It recomputes every verdict and count from the committed runs and exits 0 only when each stored table matches.
+It does not run anything again; to repeat a run, use the harness in the experiment's folder.
 How the lab measures: [docs/findings.md](docs/findings.md). Rules: [ENGINEERING.md](ENGINEERING.md). Found a
 mistake? [SECURITY.md](SECURITY.md).
 
