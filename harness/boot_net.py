@@ -611,6 +611,8 @@ def supervise_vm(args):
                         raise
 
 def timeout_command(cmd, seconds, lifetime, media, proxy_fds, relay_fds=()):
+    # Reuse the launcher's relay validation and worker code in the supervisor.
+    # The installed script lives in the protected harness directory.
     return ["/usr/bin/timeout", "-k", str(KILL_AFTER), str(seconds),
             "/usr/bin/python3", "-I", os.path.abspath(__file__), "--supervise-vm", str(lifetime),
             *(" ".join(map(str, fds)) for fds in (media, proxy_fds, relay_fds)), *cmd]
@@ -785,7 +787,9 @@ def guestfwd_handoff(stack):
 import socket
 import sys
 with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as conn:
+    conn.settimeout(0.2)
     conn.connect("\\0" + sys.argv[1])
+    conn.setblocking(True)
     socket.send_fds(conn, [b"x"], [0, 1])
     conn.recv(1)
 """
