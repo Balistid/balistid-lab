@@ -5,7 +5,8 @@
 
 GWB_DIR holds img/ and runs/. The guest runs /run/gwb/gwb.sh and writes a
 tar stream to the disk with serial gwbout. GWB_FWD names the installed sibling
-proxy.py and enables forwarding with the networks from GWB_DENY.
+proxy.py and enables forwarding with the networks from GWB_DENY. See RELAY.md
+for the optional pre-installed image, batch media and Unix socket relay.
 """
 
 import sys
@@ -41,6 +42,9 @@ OUT_DISK_BYTES = 1 << 30
 FREE_SPACE_RESERVE = 2 << 30
 MAX_OUTPUT_BYTES = 128 << 20
 MAX_OUTPUT_MEMBERS = 32_000
+MAX_ALLOWLIST_BYTES = 64 << 10
+FAT_FILE_BYTES = 64 << 20
+FAT_OUTPUT_BYTES = 300 << 20
 FICLONE = getattr(fcntl, "FICLONE", 0x40049409)
 DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 READ_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
@@ -86,11 +90,13 @@ def directory(parent, name, *, fresh=False):
             os.close(fd)
 
 
-def walk(stack, path):
+def walk(stack, path, *, excluded=None):
     """Keep ancestors open and check their links again before closing them."""
-    fd = stack.enter_context(directory(None, "/"))
-    for name in Path(os.path.abspath(path)).parts[1:]:
+    fd = None
+    for name in Path(os.path.abspath(path)).parts:
         fd = stack.enter_context(directory(fd, name))
+        if excluded is not None and identity(os.fstat(fd)) == excluded:
+            raise HarnessError("relay socket directory must be outside GWB_DIR")
     return fd
 
 
@@ -206,26 +212,30 @@ class Run:
             if version(checked(self.fd, name, fd, stat.S_ISREG)) != expected:
                 raise HarnessError(f"run file changed: {name!r}")
 
-    def stage(self, source, *, base_image=False):
+    def stage(self, source, *, base_image=False, max_bytes=None):
         dst = self.anonymous()
         with ExitStack() as stack:
             parent = walk(stack, source.parent)
             src = stack.enter_context(regular(parent, source.name))
             st = os.fstat(src)
             before = version(st)
+            if max_bytes is not None and st.st_size > max_bytes:
+                raise HarnessError(f"input exceeds the disk size limit: {source.name!r}")
             if base_image:
                 check_free_space(self.fd, st.st_size)
             copy_disk(src, dst)
             if version(os.fstat(src)) != before:
                 raise HarnessError(f"input changed during staging: {str(source)!r}")
-        check_qcow_header(dst)
+        check_qcow_header(dst, required=base_image)
         return dst
 
 
-def check_qcow_header(fd):
+def check_qcow_header(fd, *, required=False):
     """Refuse external dependencies before letting an image tool open an input."""
     header = os.pread(fd, 104, 0)
     if header[:4] != b"QFI\xfb":
+        if required:
+            raise HarnessError("base image must be qcow2")
         return
     ver = int.from_bytes(header[4:8], "big")
     if ver not in (2, 3) or len(header) < (104 if ver == 3 else 72):
@@ -234,6 +244,26 @@ def check_qcow_header(fd):
         raise HarnessError("qcow2 input has a backing file")
     if ver == 3 and int.from_bytes(header[72:80], "big") & (1 << 2):
         raise HarnessError("qcow2 input has an external data file")
+
+
+def allowed_image(sha256):
+    if not re.fullmatch(r"[a-f0-9]{64}", sha256):
+        raise HarnessError("GWB_IMAGE_SHA256 must be a lowercase SHA-256 digest")
+    allowlist = Path(os.path.abspath(__file__)).with_name("images.sha256")
+    with ExitStack() as stack:
+        parent = walk(stack, allowlist.parent)
+        fd = stack.enter_context(regular(parent, allowlist.name))
+        st = os.fstat(fd)
+        if st.st_uid != 0 or st.st_mode & 0o022:
+            raise HarnessError("images.sha256 must be root-owned and non-writable by group and others")
+        raw = os.pread(fd, MAX_ALLOWLIST_BYTES + 1, 0)
+        if len(raw) > MAX_ALLOWLIST_BYTES or version(os.fstat(fd)) != version(st):
+            raise HarnessError("images.sha256 is too large or changed while reading")
+    hashes = [line.partition("#")[0].strip() for line in raw.decode("ascii").splitlines()]
+    if any(value and not re.fullmatch(r"[a-f0-9]{64}", value) for value in hashes):
+        raise HarnessError("invalid digest in images.sha256")
+    if sha256 not in hashes:
+        raise HarnessError("pre-installed image SHA-256 is absent from images.sha256")
 
 
 def tool(name, *args, fds=(), capture=False):
@@ -281,7 +311,7 @@ class OutputTarInfo(tarfile.TarInfo):
         return super()._proc_member(archive)
 
 
-def extract_output(run, fd):
+def extract_output(run, fd, *, fat=False):
     files = []
     directories = {}
     total = 0
@@ -295,8 +325,11 @@ def extract_output(run, fd):
                 if count > MAX_OUTPUT_MEMBERS:
                     raise HarnessError("tar member limit exceeded")
                 total += member.size
-                if total > MAX_OUTPUT_BYTES:
+                if total > (FAT_OUTPUT_BYTES if fat else MAX_OUTPUT_BYTES):
                     raise HarnessError("tar output byte limit exceeded")
+                if fat and (not member.isreg() or member.size > FAT_FILE_BYTES
+                            or not re.fullmatch(r"[a-z0-9][a-zA-Z0-9._-]*", member.name)):
+                    raise HarnessError(f"unsafe FAT output member: {member.name!r}")
                 parts = PurePosixPath(member.name).parts
                 if member.name.startswith("/") or ".." in parts:
                     raise HarnessError(f"unsafe tar member: {member.name!r}")
@@ -330,6 +363,46 @@ def extract_output(run, fd):
     return sorted(files)
 
 
+def fat_archive(run, fd):
+    """Parse guest FAT in a sandbox, then hand a bounded stream to extract_output."""
+    archive = run.anonymous()
+    # Space for ustar headers and padding as well as payloads.
+    archive_limit = FAT_OUTPUT_BYTES + MAX_OUTPUT_MEMBERS * 1024 + (1 << 20)
+    unpack = """\
+set -e
+shopt -s nullglob
+/usr/bin/prlimit --fsize="$1" -- /usr/bin/mcopy -n -i /input.img '::*' .
+files=()
+for file in [a-z0-9]*; do
+    [[ -f $file && ! -L $file && $file =~ ^[a-z0-9][a-zA-Z0-9._-]*$ ]] || continue
+    files+=("$file")
+done
+if (( ${#files[@]} )); then
+    printf '%s\\0' "${files[@]}" | /usr/bin/tar --format=ustar -c -f - --null -T -
+fi
+"""
+    with os.fdopen(os.open(fd_path(fd), os.O_RDONLY), "rb") as source:
+        command = [
+            "/usr/bin/prlimit", f"--fsize={archive_limit}", "--as=536870912", "--",
+            "/usr/bin/bwrap", "--unshare-all", "--clearenv", "--new-session", "--die-with-parent",
+            "--setenv", "LC_ALL", "C", "--setenv", "MTOOLSRC", "/dev/null",
+            "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
+            "--symlink", "usr/lib", "/lib64", "--dev", "/dev",
+            "--ro-bind-fd", str(source.fileno()), "/input.img",
+            "--size", str(FAT_OUTPUT_BYTES), "--tmpfs", "/box", "--chdir", "/box",
+            "/usr/bin/bash", "--noprofile", "--norc", "-c", unpack, "unpack", str(FAT_FILE_BYTES),
+        ]
+        try:
+            result = subprocess.run(command, cwd="/", env=TOOL_ENV, stdin=subprocess.DEVNULL,
+                                    stdout=archive, stderr=subprocess.DEVNULL, timeout=120,
+                                    pass_fds=(source.fileno(),))
+        except subprocess.TimeoutExpired as exc:
+            raise HarnessError("sandboxed FAT extraction timed out") from exc
+    if result.returncode:
+        raise HarnessError(f"sandboxed FAT extraction exited {result.returncode}")
+    return archive
+
+
 def disk_node(filename, *, format, name, read_only=False, backing=None):
     node = {"driver": format, "node-name": name,
             "file": {"driver": "file", "filename": filename}, "read-only": read_only}
@@ -338,9 +411,9 @@ def disk_node(filename, *, format, name, read_only=False, backing=None):
     return node
 
 
-def vm_command(accel, nonet, forward, media):
+def vm_command(accel, nonet, forward, media, memory_mib=2048):
     cmd = ["/usr/bin/qemu-system-x86_64", "-machine", "q35", "-accel", accel, "-cpu", "max",
-           "-smp", "4", "-m", "2048", "-nodefaults", "-display", "none", "-serial", "stdio", "-no-reboot"]
+           "-smp", "4", "-m", str(memory_mib), "-nodefaults", "-display", "none", "-serial", "stdio", "-no-reboot"]
     if not nonet:
         cmd += ["-netdev", "user,id=n0,restrict=on" + forward,
                 "-device", "virtio-net-pci,netdev=n0,romfile="]
@@ -475,7 +548,7 @@ while True:
             " ".join(map(str, media)), " ".join(map(str, proxy_fds)), *cmd]
 
 
-def run_vm(run, cmd, media, serial, deadline, *, proxy_fds=()):
+def run_vm(run, cmd, media, serial, deadline, *, proxy_fds=(), private=False):
     run.verify()
     seconds = deadline - time.monotonic()
     if seconds <= 0:
@@ -488,6 +561,7 @@ def run_vm(run, cmd, media, serial, deadline, *, proxy_fds=()):
         proc = stack.enter_context(subprocess.Popen(
             timeout_command(cmd, seconds, read_end, media, proxy_fds),
             cwd="/", env=TOOL_ENV, stdin=subprocess.DEVNULL, stdout=serial,
+            stderr=serial if private else None,
             pass_fds=(*media, *proxy_fds, read_end), start_new_session=True))
         try:
             while True:
@@ -525,13 +599,7 @@ def take_lock(stack, path, deadline):
     return False
 
 
-def build(run, name, script, extras, grow):
-    base = run.stage(run.path.parent.parent / "img" / IMG_NAME, base_image=True)
-    base_sha = digest(base)
-    if base_sha != IMG_SHA:
-        raise HarnessError("base image sha256 differs")
-    run.record("base.qcow2", base, base_sha)
-
+def build_seed(run, name, script):
     with ExitStack() as stack:
         seed_dir = stack.enter_context(directory(run.fd, "seed", fresh=True))
         config = {
@@ -557,7 +625,10 @@ bootcmd:
         guest = run.stage(script)
         visible = stack.enter_context(regular(seed_dir, "gwb.sh", create=True))
         copy_disk(guest, visible)
+    return seed, guest
 
+
+def build_data(run, guest, extras):
     data = run.anonymous()
     payloads = [("gwb.sh", guest)]
     filenames = {"gwb.sh"}
@@ -573,8 +644,26 @@ bootcmd:
     tool("mkfs.vfat", "-n", "GWBDATA", fd_path(data), fds=(data,), capture=True)
     for filename, src in payloads:
         tool("mcopy", "-i", fd_path(data), fd_path(src), "::" + filename, fds=(data, src))
+    return data, payloads
+
+
+def build(run, name, script, extras, grow, *, image=None, image_sha=None, seed_iso=None, data_image=None):
+    source = image if image is not None else run.path.parent.parent / "img" / IMG_NAME
+    base = run.stage(source, base_image=True)
+    base_sha = digest(base)
+    if base_sha != (image_sha if image is not None else IMG_SHA):
+        raise HarnessError("base image sha256 differs")
+    run.record("base.qcow2", base, base_sha)
+
+    if seed_iso is None:
+        seed, guest = build_seed(run, name, script)
+    else:
+        seed = run.stage(seed_iso)
+        guest = run.stage(script) if script is not None else None
+    data, payloads = (run.stage(data_image), []) if data_image is not None else build_data(run, guest, extras)
     root = overlay(run, base, grow)
-    provenance = [f"base {IMG_NAME} sha256 {base_sha}"]
+    provenance = [f"base {source.name!r} sha256 {base_sha}" if image is not None
+                  else f"base {IMG_NAME} sha256 {base_sha}"]
     for filename, src in [("root.qcow2", root), ("seed.iso", seed), ("data.img", data)]:
         sha256 = digest(src)
         run.record(filename, src, sha256)
@@ -622,6 +711,27 @@ with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as conn:
     return ",guestfwd=tcp:10.0.2.100:443-cmd:" + command, (listener.fileno(), proxy, log, deny, budget), provenance
 
 
+def relay_forwarding(stack, path, home_fd):
+    if not path.is_absolute() or ".." in path.parts or not path.name:
+        raise HarnessError("relay requires an absolute socket path without parent traversal")
+    parent = walk(stack, path.parent, excluded=identity(os.fstat(home_fd)))
+    st = os.fstat(parent)
+    mode = stat.S_IMODE(st.st_mode)
+    if st.st_uid != os.geteuid() or mode != 0o700:
+        raise HarnessError("relay socket directory must be owned by the caller and mode 0700")
+    before = os.lstat(path.name, dir_fd=parent)
+    if not stat.S_ISSOCK(before.st_mode):
+        raise HarnessError("relay path must be a socket")
+    sock = os.open(path.name, os.O_PATH | os.O_NOFOLLOW, dir_fd=parent)
+    stack.callback(os.close, sock)
+    if identity(checked(parent, path.name, sock, stat.S_ISSOCK)) != identity(before):
+        raise HarnessError("relay socket was replaced")
+    # The procfs link resolves to the checked socket inode for each connection.
+    endpoint = fd_path(sock, os.getpid())
+    forward = ",guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/socat STDIO UNIX-CONNECT:" + endpoint
+    return forward, f"relay directory {str(path.parent)!r} mode {mode:04o} uid {st.st_uid}"
+
+
 def serial_tail(fd):
     data = os.pread(fd, 65536, max(0, os.fstat(fd).st_size - 65536))
     lines = data.decode("utf-8", errors="backslashreplace").removesuffix("\n").split("\n")[-30:]
@@ -634,15 +744,40 @@ def boot(name, script, extras):
     home = Path(os.path.abspath(os.environ["GWB_DIR"]))
     nonet = os.environ.get("GWB_NONET") == "1"
     fwd = os.environ.get("GWB_FWD")
+    relay = os.environ.get("GWB_RELAY")
     deny = os.environ.get("GWB_DENY")
+    if fwd and relay:
+        raise HarnessError("GWB_FWD and GWB_RELAY are mutually exclusive")
     if fwd and (nonet or not deny):
         raise HarnessError("GWB_FWD requires GWB_DENY and a network device")
+    if relay and nonet:
+        raise HarnessError("GWB_RELAY requires a network device")
+    image = os.environ.get("GWB_IMAGE")
+    image_sha = os.environ.get("GWB_IMAGE_SHA256")
+    if bool(image) != bool(image_sha):
+        raise HarnessError("GWB_IMAGE and GWB_IMAGE_SHA256 must be set together")
+    if image:
+        allowed_image(image_sha)
+    seed_iso = os.environ.get("GWB_SEED_ISO")
+    data_image = os.environ.get("GWB_DATA_IMAGE")
+    fat_output = os.environ.get("GWB_FAT_OUTPUT")
+    if data_image and (not seed_iso or script is not None or extras):
+        raise HarnessError("GWB_DATA_IMAGE requires GWB_SEED_ISO and no guest script or extra files")
+    if not data_image and script is None:
+        raise HarnessError("a guest script or GWB_DATA_IMAGE is required")
+    memory_mib = os.environ.get("GWB_MEM_MIB", "2048")
+    if not re.fullmatch(r"[0-9]{3,4}", memory_mib) or not 512 <= int(memory_mib) <= 4096:
+        raise HarnessError("GWB_MEM_MIB must be an integer from 512 to 4096")
+    memory_mib = int(memory_mib)
     grow = int(os.environ.get("GWB_GROW") or "0")
     if grow < 0:
         raise HarnessError("GWB_GROW must be non-negative")
     accel = {"tcg": "tcg,thread=multi", "kvm": "kvm"}[os.environ.get("GWB_ACCEL", "tcg")]
     with ExitStack() as stack:
         home_fd = walk(stack, home)
+        forward = ""
+        if relay:
+            forward, relay_provenance = relay_forwarding(stack, Path(relay), home_fd)
         try:
             os.mkdir("runs", 0o700, dir_fd=home_fd)
         except FileExistsError:
@@ -650,30 +785,39 @@ def boot(name, script, extras):
         runs = stack.enter_context(directory(home_fd, "runs"))
         fd = stack.enter_context(directory(runs, name, fresh=True))
         run = Run(home / "runs" / name, fd, stack)
-        disks, provenance = build(run, name, script, extras, grow)
+        disks, provenance = build(run, name, script, extras, grow, image=Path(image) if image else None,
+                                  image_sha=image_sha, seed_iso=Path(seed_iso) if seed_iso else None,
+                                  data_image=Path(data_image) if data_image else None)
         provenance.insert(0, f"accel {accel}")
+        provenance.append(f"memory {memory_mib} MiB")
         if nonet:
             provenance.append("net none")
         if grow:
             provenance.append(f"grow {grow}G")
-        forward = ""
+        if relay:
+            provenance.extend([relay_provenance, f"seconds {SECONDS}"])
         proxy_fds = ()
         if fwd:
             forward, proxy_fds, net_provenance = forwarding(run, fwd, Path(deny))
             provenance.extend(net_provenance)
-        out, serial, prov = run.anonymous(), run.anonymous(), run.anonymous()
-        os.ftruncate(out, OUT_DISK_BYTES)
+        if fat_output:
+            out = run.stage(Path(fat_output), max_bytes=OUT_DISK_BYTES)
+            provenance.append(f"initial FAT out.img sha256 {digest(out)}")
+        else:
+            out = run.anonymous()
+            os.ftruncate(out, OUT_DISK_BYTES)
+        serial, prov = run.anonymous(), run.anonymous()
         write_bytes(prov, ("\n".join(provenance) + "\n").encode())
         run.record("provenance.txt", prov)
         run.record("out.img")
         run.record("serial.log")
         deadline = time.monotonic() + SECONDS
         lock = os.environ.get("GWB_LOCK")
-        if lock and not take_lock(stack, Path(lock), deadline if fwd else time.monotonic() + 3000):
-            rc = 124 if fwd else 200
+        if lock and not take_lock(stack, Path(lock), deadline if forward else time.monotonic() + 3000):
+            rc = 124 if forward else 200
             print(f"qemu rc {rc} (lock busy)")
             return rc
-        if not fwd:
+        if not forward:
             deadline = time.monotonic() + SECONDS
         base, root, seed, data = disks
         readonly = []
@@ -683,8 +827,8 @@ def boot(name, script, extras):
             readonly.append(fd)
         media = (readonly[0], root, readonly[1], readonly[2], out)
         check_free_space(run.fd, os.fstat(base).st_size)
-        rc = run_vm(run, vm_command(accel, nonet, forward, media), media, serial, deadline,
-                    proxy_fds=proxy_fds)
+        rc = run_vm(run, vm_command(accel, nonet, forward, media, memory_mib), media, serial, deadline,
+                    proxy_fds=proxy_fds, private=bool(relay))
         print("qemu rc", rc)
         run.publish("root.qcow2", disks[1])
         run.publish("serial.log", serial)
@@ -694,10 +838,15 @@ def boot(name, script, extras):
             run.publish("net.jsonl", log)
             run.publish("net.jsonl.budget", budget)
         try:
-            print("extracted:", extract_output(run, out))
+            archive = fat_archive(run, out) if fat_output else out
+            extracted = extract_output(run, archive, fat=bool(fat_output))
+            print("extracted:", f"{len(extracted)} files" if relay else extracted)
         except (OSError, ValueError, tarfile.TarError) as exc:
-            print(f"no output: {exc}", file=sys.stderr)
-            print(serial_tail(serial))
+            if relay:
+                print("no output: extraction failed", file=sys.stderr)
+            else:
+                print(f"no output: {exc}", file=sys.stderr)
+                print(serial_tail(serial))
             return 3
         run.verify()
         return 128 - rc if rc < 0 else rc
@@ -705,11 +854,11 @@ def boot(name, script, extras):
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
-    if len(args) < 2:
-        print("usage: boot_net.py <run name> <guest script> [extra files ...]", file=sys.stderr)
+    if not args or (len(args) == 1 and not os.environ.get("GWB_DATA_IMAGE")):
+        print("usage: boot_net.py <run name> [<guest script> [extra files ...]]", file=sys.stderr)
         return 2
     try:
-        return boot(args[0], Path(args[1]), [Path(arg) for arg in args[2:]])
+        return boot(args[0], Path(args[1]) if len(args) > 1 else None, [Path(arg) for arg in args[2:]])
     except (OSError, ValueError, KeyError) as exc:
         print(f"boot refused: {exc}", file=sys.stderr)
         return 1

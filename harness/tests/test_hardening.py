@@ -234,7 +234,8 @@ class HarnessTests(unittest.TestCase):
         minimum = boot_net.OUT_DISK_BYTES + boot_net.FREE_SPACE_RESERVE
         low = SimpleNamespace(f_bavail=minimum - 1, f_frsize=1)
 
-        def fake_build(run, *_):
+        def fake_build(run, name, script, extras, grow, *, image, image_sha, seed_iso, data_image):
+            self.assertEqual((image, image_sha, seed_iso, data_image), (None, None, None, None))
             return tuple(run.anonymous() for _ in range(4)), []
 
         with (mock.patch.dict(os.environ, {"GWB_DIR": str(self.tmp)}, clear=True),
@@ -504,8 +505,9 @@ time.sleep(30)
         env = {"GWB_DIR": str(self.tmp), "GWB_NONET": "1"}
         path = self.tmp / "runs/test"
 
-        def fake_vm(run, cmd, media, serial, deadline, *, proxy_fds):
+        def fake_vm(run, cmd, media, serial, deadline, *, proxy_fds, private):
             self.assertEqual(proxy_fds, ())
+            self.assertFalse(private)
             self.assertNotIn("-netdev", cmd)
             self.assertEqual(cmd.count("-add-fd"), len(media))
             nodes = [json.loads(cmd[i + 1]) for i, arg in enumerate(cmd) if arg == "-blockdev"]
