@@ -227,6 +227,7 @@ class RelayBootTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertRegex(result.stderr, rb"(?:BlockingIOError|TimeoutError):")
 
+    @unittest.skipUnless(os.path.exists("/usr/bin/socat"), "requires socat")
     def test_relay_socat_uses_connected_fd_from_pinned_procfs_socket(self):
         try:
             socket.socket(socket.AF_UNIX).close()
@@ -297,6 +298,8 @@ class RelayBootTests(unittest.TestCase):
                             boot_net.extract_output(run, archive, fat=True)
             self.assertEqual(list((self.store / "out").iterdir()), [])
 
+    @unittest.skipUnless(all(os.path.exists(f"/usr/bin/{x}") for x in ("mkfs.vfat", "mcopy")),
+                         "requires offline disk-building tools")
     def test_fat_unpack_skips_oversized_file_and_preserves_small_files(self):
         image = self.root / "fat.img"
         with image.open("wb") as disk:
