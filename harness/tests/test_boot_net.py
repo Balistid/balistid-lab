@@ -298,17 +298,53 @@ class RelayBootTests(unittest.TestCase):
                             boot_net.extract_output(run, archive, fat=True)
             self.assertEqual(list((self.store / "out").iterdir()), [])
 
-    @unittest.skipUnless(all(os.path.exists(f"/usr/bin/{x}") for x in ("mkfs.vfat", "mcopy")),
-                         "requires offline disk-building tools")
-    def test_fat_unpack_skips_oversized_file_and_preserves_small_files(self):
+    def fat_image(self, files):
         image = self.root / "fat.img"
         with image.open("wb") as disk:
             disk.truncate(4 << 20)
         subprocess.run(["/usr/bin/mkfs.vfat", str(image)], check=True, capture_output=True)
-        for name, contents in (("a-large", b"x" * 8192), ("b-steps.txt", b"steps")):
+        for name, contents in files.items():
             source = self.root / name
             source.write_bytes(contents)
             subprocess.run(["/usr/bin/mcopy", "-i", str(image), str(source), f"::{name}"], check=True)
+        return image
+
+    def test_fat_archive_extracts_anonymous_image_with_bwrap(self):
+        for tool in ("bwrap", "mkfs.vfat", "mcopy"):
+            if not Path(f"/usr/bin/{tool}").exists():
+                self.skipTest(f"/usr/bin/{tool} is missing")
+
+        files = {"steps.txt": b"one step\n", "trace.bin": bytes(range(256))}
+        image = self.fat_image(files)
+        with boot_net.ExitStack() as stack:
+            fd = boot_net.walk(stack, self.store)
+            run = boot_net.Run(self.store, fd, stack)
+            disk = run.stage(image)
+            self.assertEqual(os.fstat(disk).st_nlink, 0)
+            try:
+                # The image exceeds the archive limit even though its files fit.
+                with patch.multiple(boot_net, FAT_FILE_BYTES=4096, FAT_OUTPUT_BYTES=8192, MAX_OUTPUT_MEMBERS=16):
+                    archive = boot_net.fat_archive(run, disk)
+                    self.assertEqual(boot_net.extract_output(run, archive, fat=True), sorted(files))
+            except boot_net.HarnessError as exc:
+                log = self.store / "fat-extraction.log"
+                if not log.exists():
+                    raise
+                reason = log.read_text(encoding="utf-8").strip()
+                if reason.startswith((
+                    "bwrap: No permissions to create a new namespace, likely because the kernel "
+                    "does not allow non-privileged user namespaces.",
+                    "bwrap: Creating new namespace failed, likely because the kernel does not "
+                    "support user namespaces.",
+                )):
+                    self.skipTest(reason)
+                self.fail(f"{exc}: {reason}")
+        self.assertEqual({path.name: path.read_bytes() for path in (self.store / "out").iterdir()}, files)
+
+    @unittest.skipUnless(all(os.path.exists(f"/usr/bin/{x}") for x in ("mkfs.vfat", "mcopy")),
+                         "requires offline disk-building tools")
+    def test_fat_unpack_skips_oversized_file_and_preserves_small_files(self):
+        image = self.fat_image({"a-large": b"x" * 8192, "b-steps.txt": b"steps"})
         result = subprocess.run(
             ["/usr/bin/bash", "--noprofile", "--norc", "-c", boot_net.FAT_UNPACK,
              "unpack", "4096", "8192", "10", str(image), "8192"],
