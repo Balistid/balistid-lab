@@ -1,0 +1,1 @@
+env: export XDG_CONFIG_HOME=/home/dev/x/config XDG_DATA_HOME=/home/dev/x/data XDG_CACHE_HOME=/home/dev/x/cache XDG_STATE_HOME=/home/dev/x/state;

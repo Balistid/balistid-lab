@@ -1,0 +1,1 @@
+du: cannot access '.copilot': No such file or directory

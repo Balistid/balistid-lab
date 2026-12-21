@@ -1,0 +1,11 @@
+d 118 /home/dev
+d 40 /home/dev/.claude
+d 66 /home/dev/.claude/backups
+f 167 /home/dev/.claude/backups/.claude.json.backup.1797761568535
+d 0 /home/dev/.claude/sessions
+d 24 /home/dev/.claude/cache
+f 1707062 /home/dev/.claude/cache/changelog.md
+f 389 /home/dev/.claude.json
+d 200 /tmp
+d 40 /tmp/cc-socks
+d 40 /tmp/claude-1000

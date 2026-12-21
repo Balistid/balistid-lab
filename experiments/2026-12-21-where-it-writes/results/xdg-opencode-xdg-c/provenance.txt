@@ -1,0 +1,11 @@
+accel kvm
+base Arch-Linux-x86_64-cloudimg.qcow2 sha256 5f4797b16fa8a3eb8a0fcb1bb14ba779e5f229122a23c605715ad43a4d57f361
+seed.iso sha256 36dba18fa6decc5b9addec1cc9e924a4a25ec855d6bac25123cfd91f32b59574
+gwb.sh sha256 b0bb9cc018bf56f609976d963a6de6d7906cf8f88eb5cd2d68576b981127b7bf
+opencode-ai-1.19.6.tgz sha256 ef5c2a900b41cdcddcd0009a535c8a9f34e536f91240d0156be4e2d0b0287d13
+opencode-linux-x64-1.19.6.tgz sha256 378f7ba827c63e61390e35b9b26336c56b202bfe71a531cd10b488da771321ff
+node-v22.24.0-linux-x64.tar.xz sha256 d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2
+cell sha256 edf16cdf6a0ecba1c896d3efd0d4d894bb1f45b75e3c79ba7d205480b8ca815c
+grow 4G
+fwd proxy.py sha256 22c2dce4bd3a5be4bfbf858f2fd995fe2d78e8681a80617c64e5720fc50f250d
+seconds 2400

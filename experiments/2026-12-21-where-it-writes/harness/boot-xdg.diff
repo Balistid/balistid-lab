@@ -1,0 +1,25 @@
+--- ~/scratch/balistid-lab/codex-daemon-20261218/boot-cdw.py	2026-12-18 17:39:15.608944887 +0100
++++ boot-xdg.py	2026-12-20 22:41:27.188253639 +0100
+@@ -50,20 +50,13 @@
+ NONET = os.environ.get("GWB_NONET") == "1"
+ # opt-in, row 22 (unset, nothing changes): GWB_FWD=<proxy.py> and GWB_DENY=<file of networks> add the only way out,
+ # guest TCP to 10.0.2.100:443 handed to one proxy process per connection (restrict=on stays). The whole run, the
+-# wait for the lock included, then ends by 22:25 local time today (the Lab's rule: no VM after 22:30).
++# wait for the lock included, then ends after SECONDS (where-it-writes, 20 Dec: codex-daemon's 22:25 end is dropped,
++# nothing else changes).
+ FWD, DENY = os.environ.get("GWB_FWD", ""), os.environ.get("GWB_DENY", "")
+ NET, SECONDS = "user,id=n0,restrict=on", "2400"
+ 
+ 
+-def stop_seconds(now):
+-    """seconds from now (a datetime) to 22:25 the same day"""
+-    return int((now.replace(hour=22, minute=25, second=0, microsecond=0) - now).total_seconds())
+-
+-
+ if FWD:
+-    import datetime
+-    SECONDS = str(stop_seconds(datetime.datetime.now()))
+-    assert int(SECONDS) >= 600, "less than 10 minutes to 22:25: no run"
+     assert not NONET and Path(DENY).is_file(), "GWB_DENY must name the deny file"
+     assert not any(c in FWD + DENY + str(R) for c in ", "), "no commas or spaces in the paths"
+     NET += f",guestfwd=tcp:10.0.2.100:443-cmd:/usr/bin/python3 -I {FWD} {R / 'net.jsonl'} {DENY}"

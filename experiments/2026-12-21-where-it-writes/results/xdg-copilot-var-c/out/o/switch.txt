@@ -1,0 +1,1 @@
+env: export COPILOT_HOME=/home/dev/y/copilot;

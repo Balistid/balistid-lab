@@ -1,0 +1,14 @@
+d 340 /home/dev/y/gemini/.gemini
+d 8 /home/dev/y/gemini/.gemini/tmp
+d 62 /home/dev/y/gemini/.gemini/tmp/proj
+f 14 /home/dev/y/gemini/.gemini/tmp/proj/.project_root
+d 0 /home/dev/y/gemini/.gemini/tmp/proj/logs
+f 2 /home/dev/y/gemini/.gemini/tmp/proj/logs.json
+d 0 /home/dev/y/gemini/.gemini/tmp/proj/chats
+d 8 /home/dev/y/gemini/.gemini/history
+d 26 /home/dev/y/gemini/.gemini/history/proj
+f 14 /home/dev/y/gemini/.gemini/history/proj/.project_root
+f 52 /home/dev/y/gemini/.gemini/projects.json
+f 36 /home/dev/y/gemini/.gemini/installation_id
+f 55 /home/dev/y/gemini/.gemini/state.json.bak
+f 73 /home/dev/y/gemini/.gemini/state.json
