@@ -1,0 +1,65 @@
+# Verified settings: what a coding CLI's documented switch did when the lab measured it
+
+## In short
+This page collects documented settings of five AI coding CLIs that the lab's experiments tested at one version each,
+and what each setting did there. Every row links to its experiment, which has the method, the raw data and the limits.
+All runs were in a fresh VM without a login, one run per cell, so a row says what happened once, not what always
+happens. Each setting is quoted from the tool's own documentation or help, at the version measured.
+
+- The documented switches cut some hosts for four of five tools; none stopped everything at start-up.
+- Codex's background updater stopped only with the admin file `/etc/codex/requirements.toml`, not with the user
+  command that writes the same key.
+- Claude Code's, Codex's and Gemini's home variables moved every file they wrote under ~ in their run. Copilot's
+  left its 399 MB runtime cache in `~/.cache`. Only Copilot and opencode followed the XDG variables, Copilot for its
+  cache only.
+
+The page is a document, not a tool: nothing here writes anyone's configuration.
+
+## Telemetry
+From [telemetry-off](../experiments/2026-12-20-telemetry-off/): a 180 s session at the first screen, then an idle hour,
+host names and bytes through a proxy.
+
+| tool, version | setting | what it did in the run |
+|---|---|---|
+| Codex CLI 0.179.0 | `[analytics]` `enabled = false` in `~/.codex/config.toml` | removed `ab.chatgpt.com`; the 18 to 35 MB download of OpenAI's plugin repository at start-up stayed (not what the switch covers) |
+| Claude Code 2.1.353 | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` | 5 connections fell to 2: `raw.githubusercontent.com` and two of three `api.anthropic.com` connections went away |
+| Gemini CLI 0.74.1 | `{"privacy": {"usageStatisticsEnabled": false}}` in `~/.gemini/settings.json` | removed `play.googleapis.com` (8 846 B up); the update check on `registry.npmjs.org` stayed |
+| GitHub Copilot CLI 1.0.129 | `COPILOT_TELEMETRY_DISABLED=true` | no change: one connection to `api.github.com`, 1 885 B up, with and without it |
+| opencode 1.19.6 | no telemetry switch documented; `OPENCODE_DISABLE_AUTOUPDATE=1`, `OPENCODE_DISABLE_MODELS_FETCH=1` | stopped its update check and the model list from `models.opencode.ai`; the plugin install from npm (about 26 MB) stayed |
+
+No tool connected or left a process during the idle hour, in 10 of 10 runs. A closed report in google-gemini/gemini-cli
+(issue 29182, on 0.58.0) says the switch did not stop `play.googleapis.com`; its reporter set `usageStatisticsEnabled`
+at the top level of settings.json, where 0.74.1's documentation does not put it, while under `privacy` the call was gone
+in this run.
+
+## Codex's background daemon
+From [codex-daemon](../experiments/2026-12-19-codex-daemon/#turning-it-off), offline VMs, 0.173.0 and 0.179.0.
+
+| setting | what it did |
+|---|---|
+| `codex features disable daemon_updates` (writes `daemon_updates = false` to config.toml) | nothing: the updater kept running and `codex features list` still showed `true` (0.173.0) |
+| `/etc/codex/requirements.toml` with `[features]` `daemon_updates = false` (admin) | the updater did not start at all, on either version; the daemon itself still started |
+| `codex features disable daemon_auto_start`, `codex app-server daemon stop`, `pkill -u "$USER" -f 'pid-update-loo[p]'`, then removing its three folders | as the user on 0.179.0: nothing ran afterwards and `~/.codex` went from 434 MB to 1.2 MB; `codex agents` starts the daemon regardless |
+
+## Where files go
+From [where-it-writes](../experiments/2026-12-21-where-it-writes/): every file written under ~ before and during the
+session and a 600 s idle watch, one run per cell.
+
+| tool, version | setting | what it did in the run |
+|---|---|---|
+| Claude Code 2.1.353 | `CLAUDE_CONFIG_DIR` | every file it wrote under ~ went there, `.claude.json` included, as its docs say |
+| Codex CLI 0.179.0 | `CODEX_HOME` | all 5 934 files (72.8 MB) went there |
+| Gemini CLI 0.74.1 | `GEMINI_CLI_HOME` | every file it wrote under ~ went to `$GEMINI_CLI_HOME/.gemini` |
+| GitHub Copilot CLI 1.0.129 | `COPILOT_HOME` | config and state moved; the 399 MB unpacked runtime stayed in `~/.cache/copilot` and a device id in `~/.cache/Microsoft/DeveloperTools/deviceid`. Its help names `COPILOT_CACHE_HOME` for the cache; not measured |
+| all five | `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`, `XDG_STATE_HOME` | Claude Code, Codex and Gemini ignored them; Copilot moved only its cache; opencode moved its own files (63 MB) |
+| opencode 1.19.6 | npm's own `cache` setting (`npm_config_cache` or an `.npmrc`) | its plugin install keeps npm's cache, 125 MB, in `~/.npm` under XDG; by opencode's source (`packages/core/src/npm.ts` with npm's configuration) that setting decides where it goes. Read in the source, not measured |
+
+## Already known
+alloydwhitlock/do-not-track-cli keeps one `.env` file that opts out of telemetry across more than 100 CLI tools,
+Claude Code and Gemini CLI among them, from documentation and community reports. This page differs in that every row
+was measured, at one stated version.
+
+## Limits
+- One run per cell, no login, the tool left at its first screen. A signed-in, working session may behave differently.
+- One version per tool; a later release can change any row.
+- Rows marked "not measured" rest on documentation or source only.
