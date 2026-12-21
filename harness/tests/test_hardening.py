@@ -7,6 +7,7 @@ import io
 import json
 import os
 from pathlib import Path
+import select
 import shlex
 import shutil
 import signal
@@ -118,6 +119,14 @@ class HarnessTests(unittest.TestCase):
             "GNU.sparse.map": "0,4", "GNU.sparse.size": str(64 << 20),
         })
         for fd in (sparse, pax):
+            with self.assertRaisesRegex(boot_net.HarnessError, "unsafe tar member"):
+                boot_net.extract_output(run, fd)
+        self.assertEqual(list((run.path / "out").iterdir()), [])
+
+    def test_extract_output_checks_member_type_without_private_tar_hook(self):
+        run = self.new_run()
+        fd = self.tar_disk(run, "sub/link", tarfile.SYMTYPE)
+        with mock.patch.object(boot_net, "OutputTarInfo", tarfile.TarInfo):
             with self.assertRaisesRegex(boot_net.HarnessError, "unsafe tar member"):
                 boot_net.extract_output(run, fd)
         self.assertEqual(list((run.path / "out").iterdir()), [])
@@ -270,9 +279,12 @@ class HarnessTests(unittest.TestCase):
         deny = self.tmp / "networks"
         original = b"8.8.8.8/32\n"
         deny.write_bytes(original)
-        forward, log, budget, provenance = boot_net.forwarding(run, HARNESS / "proxy.py", deny)
+        with mock.patch.object(boot_net.socket, "socket"):
+            _, proxy_fds, provenance = boot_net.forwarding(run, HARNESS / "proxy.py", deny)
+        _, _, log, snapshot, budget = proxy_fds
         deny.write_text("8.8.4.4/32\n")
-        command = shlex.split(forward.split("-cmd:", 1)[1])
+        args = [boot_net.fd_path(log), boot_net.fd_path(snapshot), "--runtime-budget",
+                boot_net.fd_path(budget), "supervisor"]
         self.assertIn(f"deny sha256 {hashlib.sha256(original).hexdigest()}", provenance)
         with (mock.patch.object(proxy.os, "open", wraps=os.open) as openn,
               mock.patch.object(proxy, "check_parent", return_value=lambda: True)):
@@ -280,35 +292,111 @@ class HarnessTests(unittest.TestCase):
                 with mock.patch.object(proxy.socket, "getaddrinfo", return_value=[
                     (2, 1, 6, "", ("8.8.8.8", 443)),
                 ]) as resolve:
-                    self.assertEqual(proxy.main(command[3:]), 0)
+                    self.assertEqual(proxy.main(args), 0)
         self.assertEqual(openn.call_count, 3)
-        self.assertEqual(sum(call.args[0] == command[4] for call in openn.call_args_list), 1)
+        self.assertEqual(sum(call.args[0] == args[1] for call in openn.call_args_list), 1)
         self.assertEqual(resolve.call_count, 1)
         self.assertEqual(json.loads(os.pread(log, 4096, 0))["outcome"], "denied address")
         self.assertEqual(os.pread(budget, 10, 0), b"0000000000")
-        direct = "import subprocess, sys; sys.exit(subprocess.call(sys.argv[1:]))"
-        # Mimic libslirp's detached child while keeping the QEMU stand-in
-        # alive until the proxy closes its inherited end of the pipe.
-        detached = """\
+
+    def proxy_forwarding(self, run, deny):
+        deny.write_text("8.8.8.8/32\n")
+        try:
+            return boot_net.forwarding(run, HARNESS / "proxy.py", deny)
+        except PermissionError as exc:
+            self.skipTest(f"Unix socket bind prohibited: {exc}")
+
+    def test_guestfwd_hands_off_direct_and_detached_connections(self):
+        run = self.new_run()
+        forward, proxy_fds, _ = self.proxy_forwarding(run, self.tmp / "networks")
+        _, _, log, _, _ = proxy_fds
+        command = shlex.split(forward.split("-cmd:", 1)[1])
+        # Keep the QEMU stand-in alive until both the helper and proxy
+        # close the connection. Exercise direct and detached helpers.
+        stub = """\
 import os
 import sys
 read_end, write_end = os.pipe()
 if os.fork() == 0:
-    if os.fork() == 0:
-        os.set_inheritable(write_end, True)
-        os.execv(sys.argv[1], sys.argv[1:])
-    os._exit(0)
+    if sys.argv[1] == "detached" and os.fork() != 0:
+        os._exit(0)
+    os.dup2(write_end, 1)
+    os.execv(sys.argv[2], sys.argv[2:])
 os.close(write_end)
-os.read(read_end, 1)
+assert os.read(read_end, 1) == b""
 """
-        for stub in (direct, detached):
-            with self.subTest(detached=stub == detached):
-                launch = boot_net.timeout_command([sys.executable, "-I", "-c", stub, *command], 4)
-                completed = subprocess.run(launch, input=b"", capture_output=True, timeout=6)
-                self.assertEqual((completed.returncode, completed.stdout, completed.stderr), (0, b"", b""))
+        for mode in ("direct", "detached"):
+            with self.subTest(mode=mode):
+                serial = run.anonymous()
+                cmd = [sys.executable, "-I", "-c", stub, mode, *command]
+                self.assertEqual(boot_net.run_vm(run, cmd, (), serial, time.monotonic() + 4,
+                                                 proxy_fds=proxy_fds), 0)
         records = os.pread(log, 4096, 0).splitlines()
         self.assertEqual([json.loads(r)["outcome"] for r in records],
-                         ["denied address", "error ValueError", "error ValueError"])
+                         ["error ValueError", "error ValueError"])
+
+    def test_launcher_death_kills_qemu_and_inherited_proxy(self):
+        run = self.new_run()
+        forward, proxy_fds, _ = self.proxy_forwarding(run, self.tmp / "networks")
+        command = shlex.split(forward.split("-cmd:", 1)[1])
+        _, staged_proxy, *_ = proxy_fds
+        # Use the staged inode to announce that the proxy has exec'd.
+        os.ftruncate(staged_proxy, 0)
+        os.pwrite(staged_proxy, b'import time\nprint("proxy", flush=True)\ntime.sleep(30)\n', 0)
+        stub = """\
+import os
+import subprocess
+import sys
+import time
+print(os.getppid(), flush=True)
+subprocess.run(sys.argv[1:], check=True)
+time.sleep(30)
+"""
+        read_end, write_end = os.pipe()
+        self.addCleanup(os.close, read_end)
+        self.addCleanup(os.close, write_end)
+        cmd = [sys.executable, "-I", "-c", stub, *command]
+        launch = boot_net.timeout_command(cmd, 5, read_end, (), proxy_fds)
+        with subprocess.Popen(launch, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              pass_fds=(read_end, *proxy_fds), start_new_session=True) as proc:
+            try:
+                # Read both readiness lines with a deadline even on regression.
+                data = b""
+                deadline = time.monotonic() + 4
+                while data.count(b"\n") < 2:
+                    self.assertTrue(select.select([proc.stdout], [], [], max(0, deadline - time.monotonic()))[0])
+                    chunk = os.read(proc.stdout.fileno(), 1024)
+                    self.assertTrue(chunk, data)
+                    data += chunk
+                launcher, proxy_ready = data.splitlines()
+                self.assertEqual(proxy_ready, b"proxy")
+                os.kill(int(launcher), signal.SIGKILL)
+                self.assertEqual(proc.communicate(timeout=2)[0], b"")
+            finally:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+
+    def test_launcher_death_kills_qemu_without_forwarding(self):
+        read_end, write_end = os.pipe()
+        self.addCleanup(os.close, read_end)
+        self.addCleanup(os.close, write_end)
+        stub = "import os, time; print(os.getppid(), flush=True); time.sleep(30)"
+        cmd = [sys.executable, "-I", "-c", stub]
+        launch = boot_net.timeout_command(cmd, 5, read_end, (), ())
+        with subprocess.Popen(launch, stdout=subprocess.PIPE, pass_fds=(read_end,),
+                              start_new_session=True) as proc:
+            try:
+                self.assertTrue(select.select([proc.stdout], [], [], 4)[0])
+                launcher = int(proc.stdout.readline())
+                os.kill(launcher, signal.SIGKILL)
+                self.assertEqual(proc.communicate(timeout=2)[0], b"")
+            finally:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
 
     def test_timeout_stops_a_stalled_vm_command_without_qemu(self):
         run = self.new_run()
@@ -416,7 +504,8 @@ os.read(read_end, 1)
         env = {"GWB_DIR": str(self.tmp), "GWB_NONET": "1"}
         path = self.tmp / "runs/test"
 
-        def fake_vm(run, cmd, media, serial, deadline):
+        def fake_vm(run, cmd, media, serial, deadline, *, proxy_fds):
+            self.assertEqual(proxy_fds, ())
             self.assertNotIn("-netdev", cmd)
             self.assertEqual(cmd.count("-add-fd"), len(media))
             nodes = [json.loads(cmd[i + 1]) for i, arg in enumerate(cmd) if arg == "-blockdev"]

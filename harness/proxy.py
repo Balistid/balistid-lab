@@ -1,11 +1,11 @@
 # Existing tool: nginx stream with ssl_preread (https://nginx.org): it logs SNI and bytes, but cannot refuse a name whose address turns out private after resolving, which this proxy must.
-"""The only way out of the VM: QEMU spawns this once per guest TCP
+"""The only way out of the VM: the launcher starts this once per guest TCP
 connection to 10.0.2.100:443 (guestfwd ...-cmd:), with the connection as stdin/stdout. Port 443 only: no plaintext.
 
   python3 -I proxy.py <log file> <deny file>
 
 Boot prepares the log, budget and a deny snapshot. Each proxy opens the three
-once at startup. The launcher passes descriptors to unnamed files via procfs,
+once at startup. The launcher supplies inherited descriptors to unnamed files,
 so no connection opens the original deny file or a mutable path in GWB_DIR.
 
 It reads the TLS SNI from the ClientHello, refuses anything that is not a plain DNS name, resolves it on the host
@@ -85,7 +85,7 @@ def first_bytes(fd):
 def open_file(path, flags, runtime=False):
     """Open a pre-existing regular file and keep its descriptor for the connection."""
     if runtime:
-        if not re.fullmatch(r"/proc/[1-9][0-9]*/fd/[0-9]+", path):
+        if not re.fullmatch(r"/proc/self/fd/[0-9]+", path):
             raise ValueError("invalid runtime descriptor path")
         fd = os.open(path, flags)
         try:
@@ -224,8 +224,7 @@ def check_parent(supervisor=None):
             return False
         try:
             grandparent, _ = process_stat(parent)
-            # A direct worker has QEMU as parent. The launcher adopts a
-            # detached worker as soon as libslirp's intermediate child exits.
+            # The launcher starts the proxy directly after the guestfwd handoff.
             if grandparent != (timeout if parent == reaper else reaper):
                 return False
             return (process_stat(reaper) == (timeout, reaper_start)
