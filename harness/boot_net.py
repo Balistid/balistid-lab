@@ -23,11 +23,13 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import secrets
+import select
 import shlex
 import shutil
 import signal
 import socket
 import stat
+import struct
 import subprocess
 import tarfile
 import time
@@ -43,6 +45,9 @@ FREE_SPACE_RESERVE = 2 << 30
 MAX_OUTPUT_BYTES = 128 << 20
 MAX_OUTPUT_MEMBERS = 32_000
 MAX_ALLOWLIST_BYTES = 64 << 10
+SERIAL_BYTES = 100 << 20
+SERIAL_LIMIT_RC = 125
+RELAY_CONNECTIONS = 8
 FAT_FILE_BYTES = 64 << 20
 FAT_OUTPUT_BYTES = 300 << 20
 FICLONE = getattr(fcntl, "FICLONE", 0x40049409)
@@ -118,8 +123,8 @@ def regular(parent, name, *, create=False):
             os.close(fd)
 
 
-def fd_path(fd, pid="self"):
-    return f"/proc/{pid}/fd/{fd}"
+def fd_path(fd):
+    return f"/proc/self/fd/{fd}"
 
 
 def digest(fd):
@@ -301,11 +306,14 @@ def overlay(run, base, grow):
     return root
 
 
+OUTPUT_TAR_TYPES = (tarfile.REGTYPE, tarfile.AREGTYPE, tarfile.DIRTYPE)
+
+
 class OutputTarInfo(tarfile.TarInfo):
     def _proc_member(self, archive):
         # Reject extension headers before tarfile reads their bodies. PAX
         # headers can carry sparse maps and override sizes and paths.
-        if (self.issparse() or self.type not in (tarfile.REGTYPE, tarfile.AREGTYPE, tarfile.DIRTYPE)
+        if (self.issparse() or self.type not in OUTPUT_TAR_TYPES
                 or not self.name or self.size < 0 or (self.isdir() and self.size != 0)):
             raise HarnessError(f"unsafe tar member: {self.name!r}")
         return super()._proc_member(archive)
@@ -320,7 +328,7 @@ def extract_output(run, fd, *, fat=False):
         stream.seek(0)
         with tarfile.open(fileobj=stream, mode="r:", tarinfo=OutputTarInfo) as archive:
             for count, member in enumerate(archive, 1):
-                if not (member.isreg() or member.isdir()):
+                if member.type not in OUTPUT_TAR_TYPES or member.issparse():
                     raise HarnessError(f"unsafe tar member: {member.name!r}")
                 if count > MAX_OUTPUT_MEMBERS:
                     raise HarnessError("tar member limit exceeded")
@@ -363,24 +371,41 @@ def extract_output(run, fd, *, fat=False):
     return sorted(files)
 
 
+FAT_UNPACK = """\
+set -eo pipefail
+/usr/bin/prlimit --fsize="$5" -- /usr/bin/mdir -b -i "$4" '::/' > .fat-list 2>/dev/null
+oversize=$((128 + $(kill -l XFSZ)))
+total=0
+count=0
+while IFS= read -r entry; do
+    [[ $entry =~ ^::/([a-z0-9][a-zA-Z0-9._-]*)$ ]] || continue
+    file=${BASH_REMATCH[1]}
+    (( ++count <= $3 )) || exit 1
+    if { /usr/bin/prlimit --core=0 --fsize="$1" -- /usr/bin/mcopy -o -i "$4" "$entry" .fat-current; } 2>/dev/null; then
+        size=$(/usr/bin/stat -c %s -- .fat-current)
+        (( (total += size) <= $2 )) || exit 1
+        /usr/bin/mv -T -- .fat-current "$file"
+        printf '%s\\0' "$file" >> .fat-files
+    else
+        status=$?
+        (( status == oversize )) || exit "$status"
+        printf 'skipped oversized FAT file %s\\n' "$file" >&2
+    fi
+done < .fat-list
+if [[ -s .fat-files ]]; then
+    /usr/bin/tar --format=ustar -c -f - --null -T .fat-files 2>/dev/null
+fi
+"""
+
+
 def fat_archive(run, fd):
     """Parse guest FAT in a sandbox, then hand a bounded stream to extract_output."""
     archive = run.anonymous()
-    # Space for ustar headers and padding as well as payloads.
-    archive_limit = FAT_OUTPUT_BYTES + MAX_OUTPUT_MEMBERS * 1024 + (1 << 20)
-    unpack = """\
-set -e
-shopt -s nullglob
-/usr/bin/prlimit --fsize="$1" -- /usr/bin/mcopy -n -i /input.img '::*' .
-files=()
-for file in [a-z0-9]*; do
-    [[ -f $file && ! -L $file && $file =~ ^[a-z0-9][a-zA-Z0-9._-]*$ ]] || continue
-    files+=("$file")
-done
-if (( ${#files[@]} )); then
-    printf '%s\\0' "${files[@]}" | /usr/bin/tar --format=ustar -c -f - --null -T -
-fi
-"""
+    skipped = run.anonymous()
+    metadata_limit = MAX_OUTPUT_MEMBERS * 1024 + (1 << 20)
+    archive_limit = FAT_OUTPUT_BYTES + metadata_limit
+    # Reserve room for one in-progress file and for the directory listing.
+    scratch_limit = archive_limit + metadata_limit + FAT_FILE_BYTES
     with os.fdopen(os.open(fd_path(fd), os.O_RDONLY), "rb") as source:
         command = [
             "/usr/bin/prlimit", f"--fsize={archive_limit}", "--as=536870912", "--",
@@ -389,15 +414,20 @@ fi
             "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
             "--symlink", "usr/lib", "/lib64", "--dev", "/dev",
             "--ro-bind-fd", str(source.fileno()), "/input.img",
-            "--size", str(FAT_OUTPUT_BYTES), "--tmpfs", "/box", "--chdir", "/box",
-            "/usr/bin/bash", "--noprofile", "--norc", "-c", unpack, "unpack", str(FAT_FILE_BYTES),
+            "--size", str(scratch_limit), "--tmpfs", "/box", "--chdir", "/box",
+            "/usr/bin/bash", "--noprofile", "--norc", "-c", FAT_UNPACK, "unpack",
+            str(FAT_FILE_BYTES), str(FAT_OUTPUT_BYTES), str(MAX_OUTPUT_MEMBERS), "/input.img",
+            str(metadata_limit),
         ]
         try:
             result = subprocess.run(command, cwd="/", env=TOOL_ENV, stdin=subprocess.DEVNULL,
-                                    stdout=archive, stderr=subprocess.DEVNULL, timeout=120,
+                                    stdout=archive, stderr=skipped, timeout=120,
                                     pass_fds=(source.fileno(),))
         except subprocess.TimeoutExpired as exc:
             raise HarnessError("sandboxed FAT extraction timed out") from exc
+        finally:
+            if os.fstat(skipped).st_size:
+                run.record("fat-extraction.log", skipped)
     if result.returncode:
         raise HarnessError(f"sandboxed FAT extraction exited {result.returncode}")
     return archive
@@ -434,121 +464,159 @@ def vm_command(accel, nonet, forward, media, memory_mib=2048):
     return cmd
 
 
-def timeout_command(cmd, seconds, lifetime, media, proxy_fds):
-    # libslirp can double-fork guestfwd workers. Adopt and reap those workers
-    # here so even detached proxies stay in the timeout's process tree.
-    launcher = """\
-import ctypes
-import os
-import select
-import signal
-import socket
-import struct
-import sys
-import time
-
-def process_stat(pid):
-    with open(f"/proc/{pid}/stat", "rb") as stat:
-        fields = stat.read().rsplit(b")", 1)[1].split()
-    return int(fields[1]), int(fields[19])
-
-PR_SET_PDEATHSIG = 1
-PR_SET_CHILD_SUBREAPER = 36
-libc = ctypes.CDLL(None, use_errno=True)
-
-def prctl(option, value):
-    if libc.prctl(option, value, 0, 0, 0):
-        raise OSError(ctypes.get_errno(), "prctl failed")
-
-def spawn(cmd, keep, streams=()):
-    pid = os.fork()
-    if pid:
-        return pid
+def connect_nginx(sock_fd, nginx_fd):
+    """Connect to the pinned socket and check the listener before sending data."""
+    upstream = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
-        prctl(PR_SET_PDEATHSIG, signal.SIGKILL)
-        if os.getppid() != launcher:
-            os._exit(1)
-        signal.signal(signal.SIGTERM, signal.SIG_DFL)
-        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
-        if streams:
-            os.dup2(streams[0], 0)
-            os.dup2(streams[1], 1)
-            os.dup2(streams[1], 2)
-        for fd in inherited:
-            if fd not in keep:
-                os.close(fd)
-        os.execv(cmd[0], cmd)
-    finally:
-        os._exit(1)
+        upstream.settimeout(0.2)
+        upstream.connect(fd_path(sock_fd))
+        pid, _, _ = struct.unpack("3i", upstream.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+        exe = f"/proc/{pid}/exe"
+        if (pid <= 0 or os.readlink(exe) != os.readlink(fd_path(nginx_fd))
+                or identity(os.stat(exe)) != identity(os.fstat(nginx_fd))):
+            raise HarnessError("relay listener is not the configured nginx executable")
+        upstream.setblocking(True)
+    except BaseException:
+        upstream.close()
+        raise
+    return upstream
 
-def handoff(conn):
-    # libslirp can start the helper before its intermediate parent exits.
-    # The helper waits for this socket to close, keeping its peer PID live.
-    pid, uid, _ = struct.unpack("3i", conn.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
-    if uid != os.geteuid():
+
+def start_relay(sock_fd, nginx_fd, workers, spawn, streams):
+    if len(workers) >= RELAY_CONNECTIONS:
         return
-    for _ in range(10):
+    with connect_nginx(sock_fd, nginx_fd) as upstream:
+        fd = upstream.fileno()
+        workers.add(spawn(["/usr/bin/socat", "STDIO", f"FD:{fd}"], (fd,), streams))
+
+
+def supervise_vm(args):
+    # Adopt libslirp workers even when they double-fork.
+    import ctypes
+
+    def process_stat(pid):
+        with open(f"/proc/{pid}/stat", "rb") as stat:
+            fields = stat.read().rsplit(b")", 1)[1].split()
+        return int(fields[1]), int(fields[19])
+
+    PR_SET_PDEATHSIG = 1
+    PR_SET_CHILD_SUBREAPER = 36
+    libc = ctypes.CDLL(None, use_errno=True)
+
+    def prctl(option, value):
+        if libc.prctl(option, value, 0, 0, 0):
+            raise OSError(ctypes.get_errno(), "prctl failed")
+
+    def spawn(cmd, keep, streams=()):
+        pid = os.fork()
+        if pid:
+            return pid
         try:
-            if process_stat(pid)[0] in (launcher, qemu):
-                break
-        except (OSError, ValueError, IndexError):
+            prctl(PR_SET_PDEATHSIG, signal.SIGKILL)
+            if os.getppid() != launcher:
+                os._exit(1)
+            signal.signal(signal.SIGTERM, signal.SIG_DFL)
+            signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+            if streams:
+                os.dup2(streams[0], 0)
+                os.dup2(streams[1], 1)
+                os.dup2(streams[1], 2)
+                for fd in streams:
+                    os.close(fd)
+            for fd in inherited:
+                if fd not in keep:
+                    os.close(fd)
+            for fd in keep:
+                os.set_inheritable(fd, True)
+            os.execv(cmd[0], cmd)
+        finally:
+            os._exit(1)
+
+    def handoff(conn):
+        # libslirp can start the helper before its intermediate parent exits.
+        # The helper waits for this socket to close, keeping its peer PID live.
+        pid, uid, _ = struct.unpack("3i", conn.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+        if uid != os.geteuid():
             return
-        time.sleep(0.01)
-    else:
-        return
-    conn.settimeout(0.1)
-    _, streams, flags, _ = socket.recv_fds(conn, 1, 2)
-    try:
-        if len(streams) == 2 and not flags & socket.MSG_CTRUNC:
-            spawn(proxy_cmd, proxy_files, streams)
-    finally:
-        for fd in streams:
-            os.close(fd)
-
-lifetime_arg, media_arg, proxy_arg, *cmd = sys.argv[1:]
-lifetime = int(lifetime_arg)
-media = tuple(map(int, media_arg.split())) if media_arg else ()
-proxy_fds = tuple(map(int, proxy_arg.split())) if proxy_arg else ()
-inherited = (lifetime, *media, *proxy_fds)
-launcher = os.getpid()
-prctl(PR_SET_CHILD_SUBREAPER, 1)
-# Stay alive through timeout's TERM grace period while QEMU handles TERM.
-signal.signal(signal.SIGTERM, lambda *_: None)
-watch = [lifetime]
-if proxy_fds:
-    listen_fd, *proxy_files = proxy_fds
-    listener = socket.socket(fileno=listen_fd)
-    watch.append(listener)
-    proxy, log, deny, budget = (f"/proc/self/fd/{fd}" for fd in proxy_files)
-    timeout, start = process_stat(launcher)
-    supervisor = f"{launcher}:{start}:{timeout}:{process_stat(timeout)[1]}"
-    proxy_cmd = [sys.executable, "-I", proxy, log, deny, "--runtime-budget", budget, supervisor]
-qemu = spawn(cmd, media)
-while True:
-    while True:
-        pid, status = os.waitpid(-1, os.WNOHANG)
-        if pid == qemu:
-            rc = os.waitstatus_to_exitcode(status)
-            sys.exit(128 - rc if rc < 0 else rc)
-        if not pid:
-            break
-    ready, _, _ = select.select(watch, (), (), 0.05)
-    if lifetime in ready:  # EOF when boot_net exits, including SIGKILL.
-        sys.exit(1)
-    if ready:
-        conn, _ = listener.accept()
-        with conn:
+        for _ in range(10):
             try:
-                handoff(conn)
-            except OSError:
-                pass
-"""
+                if process_stat(pid)[0] in (launcher, qemu):
+                    break
+            except (OSError, ValueError, IndexError):
+                return
+            time.sleep(0.01)
+        else:
+            return
+        conn.settimeout(0.1)
+        try:
+            _, streams, flags, _ = socket.recv_fds(conn, 1, 2)
+        except OSError:
+            return
+        try:
+            if len(streams) == 2 and not flags & socket.MSG_CTRUNC:
+                if relay_fds:
+                    start_relay(relay_socket, nginx, workers, spawn, streams)
+                else:
+                    spawn(proxy_cmd, proxy_files, streams)
+        finally:
+            for fd in streams:
+                os.close(fd)
+
+    lifetime_arg, media_arg, proxy_arg, relay_arg, *cmd = args
+    lifetime = int(lifetime_arg)
+    media = tuple(map(int, media_arg.split())) if media_arg else ()
+    proxy_fds = tuple(map(int, proxy_arg.split())) if proxy_arg else ()
+    relay_fds = tuple(map(int, relay_arg.split())) if relay_arg else ()
+    inherited = (lifetime, *media, *proxy_fds, *relay_fds)
+    launcher = os.getpid()
+    prctl(PR_SET_CHILD_SUBREAPER, 1)
+    # Stay alive through timeout's TERM grace period while QEMU handles TERM.
+    signal.signal(signal.SIGTERM, lambda *_: None)
+    watch = [lifetime]
+    workers = set()
+    if proxy_fds:
+        listen_fd, *proxy_files = proxy_fds
+        listener = socket.socket(fileno=listen_fd)
+        watch.append(listener)
+        proxy, log, deny, budget = (f"/proc/self/fd/{fd}" for fd in proxy_files)
+        timeout, start = process_stat(launcher)
+        supervisor = f"{launcher}:{start}:{timeout}:{process_stat(timeout)[1]}"
+        proxy_cmd = [sys.executable, "-I", proxy, log, deny, "--runtime-budget", budget, supervisor]
+    if relay_fds:
+        listen_fd, relay_socket, nginx = relay_fds
+        listener = socket.socket(fileno=listen_fd)
+        watch.append(listener)
+        with connect_nginx(relay_socket, nginx):
+            pass
+    qemu = spawn(cmd, media)
+    while True:
+        while True:
+            pid, status = os.waitpid(-1, os.WNOHANG)
+            if pid == qemu:
+                rc = os.waitstatus_to_exitcode(status)
+                sys.exit(128 - rc if rc < 0 else rc)
+            if not pid:
+                break
+            workers.discard(pid)
+        ready, _, _ = select.select(watch, (), (), 0.05)
+        if lifetime in ready:  # EOF when boot_net exits, including SIGKILL.
+            sys.exit(1)
+        if ready:
+            conn, _ = listener.accept()
+            with conn:
+                try:
+                    handoff(conn)
+                except OSError:
+                    if relay_fds:
+                        raise
+
+def timeout_command(cmd, seconds, lifetime, media, proxy_fds, relay_fds=()):
     return ["/usr/bin/timeout", "-k", str(KILL_AFTER), str(seconds),
-            "/usr/bin/python3", "-I", "-c", launcher, str(lifetime),
-            " ".join(map(str, media)), " ".join(map(str, proxy_fds)), *cmd]
+            "/usr/bin/python3", "-I", os.path.abspath(__file__), "--supervise-vm", str(lifetime),
+            *(" ".join(map(str, fds)) for fds in (media, proxy_fds, relay_fds)), *cmd]
 
 
-def run_vm(run, cmd, media, serial, deadline, *, proxy_fds=(), private=False):
+def run_vm(run, cmd, media, serial, deadline, *, proxy_fds=(), relay_fds=(), private=False):
     run.verify()
     seconds = deadline - time.monotonic()
     if seconds <= 0:
@@ -559,20 +627,31 @@ def run_vm(run, cmd, media, serial, deadline, *, proxy_fds=(), private=False):
         stack.callback(os.close, write_end)
         stack.callback(os.close, read_end)
         proc = stack.enter_context(subprocess.Popen(
-            timeout_command(cmd, seconds, read_end, media, proxy_fds),
-            cwd="/", env=TOOL_ENV, stdin=subprocess.DEVNULL, stdout=serial,
-            stderr=serial if private else None,
-            pass_fds=(*media, *proxy_fds, read_end), start_new_session=True))
+            timeout_command(cmd, seconds, read_end, media, proxy_fds, relay_fds),
+            cwd="/", env=TOOL_ENV, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT if private else None,
+            pass_fds=(*media, *proxy_fds, *relay_fds, read_end), start_new_session=True))
+        watch = [proc.stdout]
         try:
             while True:
                 run.verify()
                 left = watchdog - time.monotonic()
                 if left <= 0:
                     return 124
-                try:
-                    return proc.wait(timeout=min(0.25, left))
-                except subprocess.TimeoutExpired:
-                    pass
+                rc = proc.poll()
+                ready, _, _ = select.select(watch, (), (), 0 if rc is not None else min(0.05, left))
+                if ready:
+                    size = os.fstat(serial).st_size
+                    data = os.read(proc.stdout.fileno(), min(65536, SERIAL_BYTES - size + 1))
+                    if data:
+                        write_bytes(serial, data[:SERIAL_BYTES - size])
+                        if size + len(data) > SERIAL_BYTES:
+                            print("VM stopped: serial log byte limit exceeded", file=sys.stderr)
+                            return SERIAL_LIMIT_RC
+                        continue
+                    watch.clear()
+                if rc is not None:
+                    return rc
         finally:
             # Also stop any guestfwd children before publishing the shared log.
             try:
@@ -690,8 +769,14 @@ def forwarding(run, proxy_path, deny_path):
     write_bytes(budget, b"0000000000")
     run.record("net.jsonl", log)
     run.record("net.jsonl.budget", budget)
+    command, listener = guestfwd_handoff(run.stack)
+    provenance = [f"fwd proxy.py sha256 {digest(proxy)}", f"deny sha256 {deny_sha}", f"seconds {SECONDS}"]
+    return ",guestfwd=tcp:10.0.2.100:443-cmd:" + command, (listener, proxy, log, deny, budget), provenance
+
+
+def guestfwd_handoff(stack):
     address = "gwb-" + secrets.token_hex(16)
-    listener = run.stack.enter_context(socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET))
+    listener = stack.enter_context(socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET))
     listener.bind("\0" + address)
     listener.listen()
     # libslirp may close inherited fds. Only hand off the connection's
@@ -707,8 +792,30 @@ with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as conn:
     # Avoid commas in the guestfwd option and shell metacharacters in argv.
     command = shlex.join(["/usr/bin/python3", "-I", "-c",
                           f'exec(bytes.fromhex("{handoff.encode().hex()}"))', address])
-    provenance = [f"fwd proxy.py sha256 {digest(proxy)}", f"deny sha256 {deny_sha}", f"seconds {SECONDS}"]
-    return ",guestfwd=tcp:10.0.2.100:443-cmd:" + command, (listener.fileno(), proxy, log, deny, budget), provenance
+    return command, listener.fileno()
+
+
+def relay_nginx(stack):
+    config = Path(os.path.abspath(__file__)).with_name("relay-nginx.path")
+    parent = walk(stack, config.parent)
+    fd = stack.enter_context(regular(parent, config.name))
+    st = os.fstat(fd)
+    if st.st_uid != 0 or st.st_mode & 0o022:
+        raise HarnessError("relay-nginx.path must be root-owned and non-writable by group and others")
+    raw = os.pread(fd, 4097, 0)
+    if len(raw) > 4096 or version(os.fstat(fd)) != version(st):
+        raise HarnessError("relay-nginx.path is too large or changed while reading")
+    value = os.fsdecode(raw).removesuffix("\n")
+    path = Path(value)
+    if (not path.is_absolute() or ".." in path.parts or str(path) != value
+            or any(ord(char) < 32 for char in value)):
+        raise HarnessError("relay-nginx.path must contain one canonical absolute executable path")
+    parent = walk(stack, path.parent)
+    nginx = stack.enter_context(regular(parent, path.name))
+    st = os.fstat(nginx)
+    if st.st_uid != 0 or st.st_mode & 0o022 or not st.st_mode & 0o111:
+        raise HarnessError("configured nginx must be root-owned and non-writable by group and others")
+    return nginx
 
 
 def relay_forwarding(stack, path, home_fd):
@@ -726,10 +833,12 @@ def relay_forwarding(stack, path, home_fd):
     stack.callback(os.close, sock)
     if identity(checked(parent, path.name, sock, stat.S_ISSOCK)) != identity(before):
         raise HarnessError("relay socket was replaced")
-    # The procfs link resolves to the checked socket inode for each connection.
-    endpoint = fd_path(sock, os.getpid())
-    forward = ",guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/socat STDIO UNIX-CONNECT:" + endpoint
-    return forward, f"relay directory {str(path.parent)!r} mode {mode:04o} uid {st.st_uid}"
+    nginx = relay_nginx(stack)
+    with connect_nginx(sock, nginx):
+        pass
+    command, listener = guestfwd_handoff(stack)
+    forward = ",guestfwd=tcp:10.0.2.100:80-cmd:" + command
+    return forward, (listener, sock, nginx), f"relay directory {str(path.parent)!r} mode {mode:04o} uid {st.st_uid}"
 
 
 def serial_tail(fd):
@@ -776,8 +885,9 @@ def boot(name, script, extras):
     with ExitStack() as stack:
         home_fd = walk(stack, home)
         forward = ""
+        relay_fds = ()
         if relay:
-            forward, relay_provenance = relay_forwarding(stack, Path(relay), home_fd)
+            forward, relay_fds, relay_provenance = relay_forwarding(stack, Path(relay), home_fd)
         try:
             os.mkdir("runs", 0o700, dir_fd=home_fd)
         except FileExistsError:
@@ -828,7 +938,7 @@ def boot(name, script, extras):
         media = (readonly[0], root, readonly[1], readonly[2], out)
         check_free_space(run.fd, os.fstat(base).st_size)
         rc = run_vm(run, vm_command(accel, nonet, forward, media, memory_mib), media, serial, deadline,
-                    proxy_fds=proxy_fds, private=bool(relay))
+                    proxy_fds=proxy_fds, relay_fds=relay_fds, private=bool(relay))
         print("qemu rc", rc)
         run.publish("root.qcow2", disks[1])
         run.publish("serial.log", serial)
@@ -847,7 +957,7 @@ def boot(name, script, extras):
             else:
                 print(f"no output: {exc}", file=sys.stderr)
                 print(serial_tail(serial))
-            return 3
+            return SERIAL_LIMIT_RC if rc == SERIAL_LIMIT_RC else 3
         run.verify()
         return 128 - rc if rc < 0 else rc
 
@@ -865,4 +975,9 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--supervise-vm"]:
+        try:
+            sys.exit(supervise_vm(sys.argv[2:]))
+        except (OSError, HarnessError) as exc:
+            sys.exit(f"VM supervisor stopped: {exc}")
     sys.exit(main())

@@ -1,14 +1,18 @@
+import errno
 import hashlib
 import importlib.util
 import io
 import os
 from pathlib import Path
+import socket
 import stat
+import struct
+import subprocess
 import tarfile
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 
 spec = importlib.util.spec_from_file_location(
@@ -142,6 +146,95 @@ class RelayBootTests(unittest.TestCase):
         with self.env(GWB_RELAY=str(self.relay_path)), self.assertRaisesRegex(boot_net.HarnessError, "0700"):
             boot_net.boot("trial", self.seed, [])
 
+    def test_refuses_relay_from_wrong_executable(self):
+        self.socket_inode(self.relay_path)
+        with boot_net.ExitStack() as stack:
+            home_fd = boot_net.walk(stack, self.store)
+            nginx_fd = os.open(self.image, os.O_RDONLY)
+            stack.callback(os.close, nginx_fd)
+            fake_client = Mock()
+            fake_client.getsockopt.return_value = struct.pack("3i", os.getpid(), os.geteuid(), os.getegid())
+            with (patch.object(boot_net, "relay_nginx", return_value=nginx_fd, create=True),
+                  patch.object(boot_net.socket, "socket", return_value=fake_client),
+                  self.assertRaisesRegex(boot_net.HarnessError, "not the configured nginx")):
+                boot_net.relay_forwarding(stack, self.relay_path, home_fd)
+            fake_client.connect.assert_called_once()
+            self.assertRegex(fake_client.connect.call_args.args[0], r"^/proc/self/fd/\d+$")
+            fake_client.getsockopt.assert_called_once_with(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+            fake_client.close.assert_called_once()
+
+    def test_refuses_writable_relay_config_even_with_environment_override(self):
+        config = self.root / "relay-nginx.path"
+        config.write_text("/usr/bin/nginx\n")
+        config.chmod(0o666)
+        with (self.env(GWB_NGINX="/usr/bin/nginx"),
+              patch.object(boot_net, "__file__", str(self.root / "boot_net.py")),
+              boot_net.ExitStack() as stack):
+            with self.assertRaisesRegex(boot_net.HarnessError, "relay-nginx.path must be root-owned"):
+                boot_net.relay_nginx(stack)
+
+    def test_relay_limits_active_workers_and_releases_slots(self):
+        workers = set()
+        spawn = Mock(side_effect=(100, 101, 102))
+        with (patch.object(boot_net, "RELAY_CONNECTIONS", 2),
+              patch.object(boot_net, "connect_nginx") as connect):
+            upstream = connect.return_value.__enter__.return_value
+            upstream.fileno.return_value = 30
+            for _ in range(3):
+                boot_net.start_relay(10, 11, workers, spawn, (20, 21))
+            self.assertEqual(workers, {100, 101})
+            self.assertEqual(connect.call_count, 2)
+            spawn.assert_called_with(["/usr/bin/socat", "STDIO", "FD:30"], (30,), (20, 21))
+            workers.remove(100)
+            boot_net.start_relay(10, 11, workers, spawn, (20, 21))
+            self.assertEqual(workers, {101, 102})
+            self.assertEqual(connect.call_count, 3)
+            workers.remove(101)
+            spawn.side_effect = OSError(errno.EAGAIN, "fork unavailable")
+            with self.assertRaisesRegex(OSError, "fork unavailable"):
+                boot_net.start_relay(10, 11, workers, spawn, (20, 21))
+            self.assertEqual(workers, {102})
+
+    def test_relay_socat_uses_connected_fd_from_pinned_procfs_socket(self):
+        try:
+            socket.socket(socket.AF_UNIX).close()
+        except OSError as exc:
+            if exc.errno in (errno.EACCES, errno.EPERM):
+                self.skipTest(f"Unix sockets prohibited: {exc}")
+            raise
+        with socket.socket(socket.AF_UNIX) as listener, boot_net.ExitStack() as stack:
+            try:
+                listener.bind(str(self.relay_path))
+            except OSError as exc:
+                if exc.errno in (errno.EACCES, errno.EPERM):
+                    self.skipTest(f"Unix socket bind prohibited: {exc}")
+                raise
+            listener.listen()
+            listener.settimeout(3)
+            sock_fd = os.open(self.relay_path, os.O_PATH)
+            exe_fd = os.open("/proc/self/exe", os.O_PATH)
+            stack.callback(os.close, sock_fd)
+            stack.callback(os.close, exe_fd)
+            self.relay_path.rename(self.relay_dir / "original.sock")
+            self.relay_path.write_text("replacement")
+            with boot_net.connect_nginx(sock_fd, exe_fd) as upstream, listener.accept()[0] as peer:
+                peer.settimeout(3)
+                fd = upstream.fileno()
+                with subprocess.Popen(["/usr/bin/socat", "STDIO", f"FD:{fd}"],
+                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                      pass_fds=(fd,)) as proc:
+                    try:
+                        proc.stdin.write(b"ping")
+                        proc.stdin.flush()
+                        self.assertEqual(peer.recv(4, socket.MSG_WAITALL), b"ping")
+                        peer.sendall(b"pong")
+                        peer.shutdown(socket.SHUT_WR)
+                        self.assertEqual(proc.communicate(timeout=3)[0], b"pong")
+                        self.assertEqual(proc.returncode, 0)
+                    finally:
+                        if proc.poll() is None:
+                            proc.kill()
+
     def test_refuses_both_forwards(self):
         with self.env(GWB_RELAY=str(self.relay_path), GWB_FWD="/proxy.py"):
             with self.assertRaisesRegex(boot_net.HarnessError, "mutually exclusive"):
@@ -172,6 +265,26 @@ class RelayBootTests(unittest.TestCase):
                             boot_net.extract_output(run, archive, fat=True)
             self.assertEqual(list((self.store / "out").iterdir()), [])
 
+    def test_fat_unpack_skips_oversized_file_and_preserves_small_files(self):
+        image = self.root / "fat.img"
+        with image.open("wb") as disk:
+            disk.truncate(4 << 20)
+        subprocess.run(["/usr/bin/mkfs.vfat", str(image)], check=True, capture_output=True)
+        for name, contents in (("a-large", b"x" * 8192), ("b-steps.txt", b"steps")):
+            source = self.root / name
+            source.write_bytes(contents)
+            subprocess.run(["/usr/bin/mcopy", "-i", str(image), str(source), f"::{name}"], check=True)
+        result = subprocess.run(
+            ["/usr/bin/bash", "--noprofile", "--norc", "-c", boot_net.FAT_UNPACK,
+             "unpack", "4096", "8192", "10", str(image), "8192"],
+            cwd=self.store, env=boot_net.TOOL_ENV, capture_output=True, check=True,
+        )
+        self.assertIn(b"skipped oversized FAT file a-large\n", result.stderr)
+        self.assertFalse((self.store / "a-large").exists())
+        with tarfile.open(fileobj=io.BytesIO(result.stdout), mode="r:") as archive:
+            self.assertEqual(archive.getnames(), ["b-steps.txt"])
+            self.assertEqual(archive.extractfile("b-steps.txt").read(), b"steps")
+
     def test_records_staged_batch_media_and_relay(self):
         image_sha = hashlib.sha256(self.image.read_bytes()).hexdigest()
         self.trusted_allowlist("# approved\n" + image_sha + "\n")
@@ -183,14 +296,15 @@ class RelayBootTests(unittest.TestCase):
             self.assertEqual(os.pread(base, 104, 0), self.image.read_bytes())
             return run.anonymous()
 
-        def run_vm(run, cmd, media, serial, deadline, *, proxy_fds, private):
+        def run_vm(run, cmd, media, serial, deadline, *, proxy_fds, relay_fds, private):
             self.assertTrue(private)
             self.assertEqual(proxy_fds, ())
             self.assertEqual(cmd[cmd.index("-m") + 1], "3072")
             net = cmd[cmd.index("-netdev") + 1]
-            prefix = "user,id=n0,restrict=on,guestfwd=tcp:10.0.2.100:80-cmd:/usr/bin/socat STDIO UNIX-CONNECT:"
-            self.assertTrue(net.startswith(prefix))
-            endpoint = net.removeprefix(prefix)
+            self.assertEqual(net, "user,id=n0,restrict=on,guestfwd=tcp:10.0.2.100:80-cmd:handoff")
+            listener, relay_socket, nginx = relay_fds
+            self.assertEqual((listener, nginx), (20, 21))
+            endpoint = boot_net.fd_path(relay_socket)
             self.assertTrue(stat.S_ISSOCK(os.stat(endpoint).st_mode))
             original = self.relay_path.stat().st_ino
             self.relay_path.rename(self.relay_dir / "original.sock")
@@ -213,6 +327,9 @@ class RelayBootTests(unittest.TestCase):
         with (self.image_env(image_sha, GWB_RELAY=str(self.relay_path), GWB_MEM_MIB="3072",
                              GWB_FAT_OUTPUT=str(output_template)),
               patch.object(boot_net, "overlay", side_effect=overlay),
+              patch.object(boot_net, "relay_nginx", return_value=21),
+              patch.object(boot_net, "connect_nginx"),
+              patch.object(boot_net, "guestfwd_handoff", return_value=("handoff", 20)),
               patch.object(boot_net, "run_vm", side_effect=run_vm),
               patch.object(boot_net, "fat_archive", side_effect=fat_archive)):
             self.assertEqual(boot_net.boot("trial", None, []), 0)

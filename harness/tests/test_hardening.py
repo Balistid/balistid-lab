@@ -125,8 +125,15 @@ class HarnessTests(unittest.TestCase):
 
     def test_extract_output_checks_member_type_without_private_tar_hook(self):
         run = self.new_run()
-        fd = self.tar_disk(run, "sub/link", tarfile.SYMTYPE)
         with mock.patch.object(boot_net, "OutputTarInfo", tarfile.TarInfo):
+            for kind in (tarfile.SYMTYPE, tarfile.CONTTYPE, tarfile.GNUTYPE_SPARSE):
+                with self.subTest(kind=kind):
+                    fd = self.tar_disk(run, "sub/file", kind)
+                    with self.assertRaisesRegex(boot_net.HarnessError, "unsafe tar member"):
+                        boot_net.extract_output(run, fd)
+            fd = self.tar_disk(run, "pax-sparse", pax_headers={
+                "GNU.sparse.map": "0,0", "GNU.sparse.size": "0",
+            })
             with self.assertRaisesRegex(boot_net.HarnessError, "unsafe tar member"):
                 boot_net.extract_output(run, fd)
         self.assertEqual(list((run.path / "out").iterdir()), [])
@@ -406,6 +413,16 @@ time.sleep(30)
         rc = boot_net.run_vm(run, cmd, (), serial, time.monotonic() + 0.3)
         self.assertEqual(rc, 124)
 
+    def test_serial_cap_stops_a_writing_vm_command_without_qemu(self):
+        run = self.new_run()
+        serial = run.anonymous()
+        cmd = [sys.executable, "-I", "-c",
+               "import os, time; os.write(2, b'x' * 8192); time.sleep(20)"]
+        with mock.patch.object(boot_net, "SERIAL_BYTES", 4096):
+            rc = boot_net.run_vm(run, cmd, (), serial, time.monotonic() + 4, private=True)
+        self.assertEqual(rc, boot_net.SERIAL_LIMIT_RC)
+        self.assertEqual(os.pread(serial, 8192, 0), b"x" * 4096)
+
     def test_timeout_escalates_and_preserves_inherited_media_descriptors(self):
         run = self.new_run()
         serial, media = run.anonymous(), run.anonymous()
@@ -505,8 +522,9 @@ time.sleep(30)
         env = {"GWB_DIR": str(self.tmp), "GWB_NONET": "1"}
         path = self.tmp / "runs/test"
 
-        def fake_vm(run, cmd, media, serial, deadline, *, proxy_fds, private):
+        def fake_vm(run, cmd, media, serial, deadline, *, proxy_fds, relay_fds, private):
             self.assertEqual(proxy_fds, ())
+            self.assertEqual(relay_fds, ())
             self.assertFalse(private)
             self.assertNotIn("-netdev", cmd)
             self.assertEqual(cmd.count("-add-fd"), len(media))
