@@ -8,6 +8,12 @@ tar stream to the disk with serial gwbout. GWB_FWD names the installed sibling
 proxy.py and enables forwarding with the networks from GWB_DENY.
 """
 
+import sys
+
+if not sys.flags.isolated:
+    sys.exit("boot refused: launch with python3 -I")
+
+import errno
 import fcntl
 import hashlib
 import ipaddress
@@ -20,7 +26,6 @@ import shutil
 import signal
 import stat
 import subprocess
-import sys
 import tarfile
 import time
 from contextlib import ExitStack, contextmanager
@@ -29,6 +34,13 @@ from contextlib import ExitStack, contextmanager
 IMG_NAME = "Arch-Linux-x86_64-cloudimg.qcow2"
 IMG_SHA = "5f4797b16fa8a3eb8a0fcb1bb14ba779e5f229122a23c605715ad43a4d57f361"
 SECONDS = 2400
+KILL_AFTER = 5
+OUT_DISK_BYTES = 1 << 30
+FREE_SPACE_RESERVE = 2 << 30
+MAX_OUTPUT_BYTES = 128 << 20
+MAX_OUTPUT_MEMBERS = 32_000
+FICLONE = getattr(fcntl, "FICLONE", 0x40049409)
+SUPERVISOR_TOKEN = "@GWB_SUPERVISOR@"
 DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 READ_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
 CREATE_FLAGS = os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
@@ -119,8 +131,14 @@ def write_bytes(fd, data):
 
 def copy_disk(src, dst):
     """Copy by descriptor, leaving holes sparse even for the 1 GiB output disk."""
-    size = os.fstat(src).st_size
     os.ftruncate(dst, 0)
+    try:
+        fcntl.ioctl(dst, FICLONE, src)
+        return
+    except OSError as exc:
+        if exc.errno not in (errno.EXDEV, errno.ENOTTY, errno.EOPNOTSUPP, errno.EINVAL, errno.ENOSYS):
+            raise
+    size = os.fstat(src).st_size
     os.ftruncate(dst, size)
     offset = 0
     with os.fdopen(os.dup(dst), "r+b") as output:
@@ -132,6 +150,14 @@ def copy_disk(src, dst):
                 output.seek(offset)
                 output.write(block)
             offset += len(block)
+
+
+def check_free_space(run_fd, base_size):
+    fs = os.fstatvfs(run_fd)
+    available = fs.f_bavail * fs.f_frsize
+    required = base_size + OUT_DISK_BYTES + FREE_SPACE_RESERVE
+    if available < required:
+        raise HarnessError(f"insufficient space in run filesystem: {available} bytes free, {required} required")
 
 
 class Run:
@@ -179,12 +205,15 @@ class Run:
             if version(checked(self.fd, name, fd, stat.S_ISREG)) != expected:
                 raise HarnessError(f"run file changed: {name!r}")
 
-    def stage(self, source):
+    def stage(self, source, *, base_image=False):
         dst = self.anonymous()
         with ExitStack() as stack:
             parent = walk(stack, source.parent)
             src = stack.enter_context(regular(parent, source.name))
-            before = version(os.fstat(src))
+            st = os.fstat(src)
+            before = version(st)
+            if base_image:
+                check_free_space(self.fd, st.st_size)
             copy_disk(src, dst)
             if version(os.fstat(src)) != before:
                 raise HarnessError(f"input changed during staging: {str(source)!r}")
@@ -241,17 +270,32 @@ def overlay(run, base, grow):
     return root
 
 
+class OutputTarInfo(tarfile.TarInfo):
+    def _proc_member(self, archive):
+        # Reject extension headers before tarfile reads their bodies. PAX
+        # headers can carry sparse maps and override sizes and paths.
+        if (self.issparse() or self.type not in (tarfile.REGTYPE, tarfile.AREGTYPE, tarfile.DIRTYPE)
+                or not self.name or self.size < 0 or (self.isdir() and self.size != 0)):
+            raise HarnessError(f"unsafe tar member: {self.name!r}")
+        return super()._proc_member(archive)
+
+
 def extract_output(run, fd):
     files = []
     directories = {}
+    total = 0
     checked(run.fd, "out", run.out, stat.S_ISDIR)
     with os.fdopen(os.dup(fd), "rb") as stream:
         stream.seek(0)
-        with tarfile.open(fileobj=stream) as archive:
-            for member in archive:
+        with tarfile.open(fileobj=stream, mode="r:", tarinfo=OutputTarInfo) as archive:
+            for count, member in enumerate(archive, 1):
+                if count > MAX_OUTPUT_MEMBERS:
+                    raise HarnessError("tar member limit exceeded")
+                total += member.size
+                if total > MAX_OUTPUT_BYTES:
+                    raise HarnessError("tar output byte limit exceeded")
                 parts = PurePosixPath(member.name).parts
-                if (member.name.startswith("/") or ".." in parts
-                        or not (member.isdir() or member.isreg())):
+                if member.name.startswith("/") or ".." in parts:
                     raise HarnessError(f"unsafe tar member: {member.name!r}")
                 if not parts:
                     if member.isdir():
@@ -262,12 +306,17 @@ def extract_output(run, fd):
                     parent = run.out
                     for end, name in enumerate(parents, 1):
                         key = parents[:end]
-                        child = stack.enter_context(directory(parent, name, fresh=key not in directories))
+                        fresh = key not in directories
+                        if fresh and len(directories) + len(files) >= MAX_OUTPUT_MEMBERS:
+                            raise HarnessError("tar output entry limit exceeded")
+                        child = stack.enter_context(directory(parent, name, fresh=fresh))
                         current = identity(os.fstat(child))
                         if directories.setdefault(key, current) != current:
                             raise HarnessError(f"tar directory was replaced: {member.name!r}")
                         parent = child
                     if member.isreg():
+                        if len(directories) + len(files) >= MAX_OUTPUT_MEMBERS:
+                            raise HarnessError("tar output entry limit exceeded")
                         target = stack.enter_context(regular(parent, parts[-1], create=True))
                         with archive.extractfile(member) as src, os.fdopen(os.dup(target), "wb") as dst:
                             shutil.copyfileobj(src, dst)
@@ -309,14 +358,52 @@ def vm_command(accel, nonet, forward, media):
     return cmd
 
 
+def timeout_command(cmd, seconds):
+    # libslirp can double-fork guestfwd workers. Adopt and reap those workers
+    # here so even detached proxies stay in the timeout's process tree.
+    launcher = """\
+import ctypes
+import os
+import signal
+import sys
+def process_identity(pid):
+    with open(f"/proc/{pid}/stat", "rb") as stat:
+        start = stat.read().rsplit(b")", 1)[1].split()[19].decode("ascii")
+    return f"{pid}:{start}"
+
+PR_SET_CHILD_SUBREAPER = 36
+if ctypes.CDLL(None, use_errno=True).prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) != 0:
+    error = ctypes.get_errno()
+    sys.exit(f"boot refused: cannot set guestfwd child reaper: {os.strerror(error)}")
+
+# Stay alive through timeout's TERM grace period while QEMU handles TERM.
+signal.signal(signal.SIGTERM, lambda *_: None)
+identity = process_identity(os.getpid()) + ":" + process_identity(os.getppid())
+token, *cmd = sys.argv[1:]
+cmd = [arg.replace(token, identity) for arg in cmd]
+qemu = os.posix_spawn(cmd[0], cmd, os.environ, setsigdef=(signal.SIGTERM, signal.SIGPIPE))
+while True:
+    pid, status = os.wait()
+    if pid == qemu:
+        rc = os.waitstatus_to_exitcode(status)
+        sys.exit(128 - rc if rc < 0 else rc)
+"""
+    return ["/usr/bin/timeout", "-k", str(KILL_AFTER), str(seconds),
+            "/usr/bin/python3", "-I", "-c", launcher, SUPERVISOR_TOKEN, *cmd]
+
+
 def run_vm(run, cmd, media, serial, deadline):
     run.verify()
-    with subprocess.Popen(cmd, cwd="/", env=TOOL_ENV, stdin=subprocess.DEVNULL, stdout=serial,
+    seconds = deadline - time.monotonic()
+    if seconds <= 0:
+        return 124
+    watchdog = deadline + KILL_AFTER + 1
+    with subprocess.Popen(timeout_command(cmd, seconds), cwd="/", env=TOOL_ENV, stdin=subprocess.DEVNULL, stdout=serial,
                           pass_fds=media, start_new_session=True) as proc:
         try:
             while True:
                 run.verify()
-                left = deadline - time.monotonic()
+                left = watchdog - time.monotonic()
                 if left <= 0:
                     return 124
                 try:
@@ -350,7 +437,7 @@ def take_lock(stack, path, deadline):
 
 
 def build(run, name, script, extras, grow):
-    base = run.stage(run.path.parent.parent / "img" / IMG_NAME)
+    base = run.stage(run.path.parent.parent / "img" / IMG_NAME, base_image=True)
     base_sha = digest(base)
     if base_sha != IMG_SHA:
         raise HarnessError("base image sha256 differs")
@@ -416,8 +503,9 @@ def forwarding(run, proxy_path, deny_path):
     with os.fdopen(os.dup(deny), encoding="ascii") as stream:
         stream.seek(0)
         nets = [ipaddress.ip_network(line.strip(), strict=False) for line in stream if line.strip()]
-    if not any(net.network_address.is_global for net in nets):
-        raise HarnessError("GWB_DENY must contain a global address or network")
+    if not any(net.version == 4 and net.network_address.is_global and not net.network_address.is_multicast
+               for net in nets):
+        raise HarnessError("GWB_DENY must contain a global IPv4 address or network")
     deny_sha = digest(deny)
     run.record("deny.txt", deny, deny_sha)
     log, budget = run.anonymous(), run.anonymous()
@@ -427,10 +515,16 @@ def forwarding(run, proxy_path, deny_path):
     pid = os.getpid()
     command = shlex.join([
         "/usr/bin/python3", "-I", fd_path(proxy, pid), fd_path(log, pid), fd_path(deny, pid),
-        "--runtime-budget", fd_path(budget, pid),
+        "--runtime-budget", fd_path(budget, pid), SUPERVISOR_TOKEN,
     ])
     provenance = [f"fwd proxy.py sha256 {digest(proxy)}", f"deny sha256 {deny_sha}", f"seconds {SECONDS}"]
     return ",guestfwd=tcp:10.0.2.100:443-cmd:" + command, log, budget, provenance
+
+
+def serial_tail(fd):
+    data = os.pread(fd, 65536, max(0, os.fstat(fd).st_size - 65536))
+    lines = data.decode("utf-8", errors="backslashreplace").removesuffix("\n").split("\n")[-30:]
+    return "\n".join("".join(c if c.isprintable() else ascii(c)[1:-1] for c in line) for line in lines)
 
 
 def boot(name, script, extras):
@@ -466,7 +560,7 @@ def boot(name, script, extras):
             forward, log, budget, net_provenance = forwarding(run, fwd, Path(deny))
             provenance.extend(net_provenance)
         out, serial, prov = run.anonymous(), run.anonymous(), run.anonymous()
-        os.ftruncate(out, 1 << 30)
+        os.ftruncate(out, OUT_DISK_BYTES)
         write_bytes(prov, ("\n".join(provenance) + "\n").encode())
         run.record("provenance.txt", prov)
         run.record("out.img")
@@ -486,6 +580,7 @@ def boot(name, script, extras):
             stack.callback(os.close, fd)
             readonly.append(fd)
         media = (readonly[0], root, readonly[1], readonly[2], out)
+        check_free_space(run.fd, os.fstat(base).st_size)
         rc = run_vm(run, vm_command(accel, nonet, forward, media), media, serial, deadline)
         print("qemu rc", rc)
         run.publish("root.qcow2", disks[1])
@@ -498,8 +593,7 @@ def boot(name, script, extras):
             print("extracted:", extract_output(run, out))
         except (OSError, ValueError, tarfile.TarError) as exc:
             print(f"no output: {exc}", file=sys.stderr)
-            tail = os.pread(serial, 65536, max(0, os.fstat(serial).st_size - 65536))
-            print("\n".join(tail.decode(errors="replace").splitlines()[-30:]))
+            print(serial_tail(serial))
             return 3
         run.verify()
         return 128 - rc if rc < 0 else rc

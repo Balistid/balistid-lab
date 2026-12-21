@@ -10,13 +10,18 @@ so no connection opens the original deny file or a mutable path in GWB_DIR.
 
 It reads the TLS SNI from the ClientHello, refuses anything that is not a plain DNS name, resolves it on the host
 (IPv4 only), refuses unless EVERY address is globally routable and outside every network in the deny file (this
-host's own subnets and its public address, written before the run; no such file, or no global address in it, refuses
+host's own subnets and its public address, written before the run; no such file, or no global IPv4 address in it, refuses
 everything), connects to that checked address (no second lookup), forwards the bytes unchanged in both directions and
 appends one JSON line: time, name, address, bytes each way, seconds, outcome. It never terminates or decrypts TLS.
 It writes nothing to stdout or stderr except the forwarded stream: in a guestfwd child both go to the guest.
 Limits: SLOTS connections at once; CAP_ALL bytes in total, taken CHUNK at a time under a lock before the bytes move
 (a killed process keeps its unused chunk: the budget errs low); STALL seconds for any send that makes no progress;
-IDLE seconds without traffic; LIFE seconds per connection; and it ends when its parent (QEMU) is gone."""
+IDLE seconds without traffic; LIFE seconds per connection; and it ends when QEMU or its timeout supervisor is gone."""
+import sys
+
+if not sys.flags.isolated:
+    sys.exit(1)
+
 import errno
 import fcntl
 import ipaddress
@@ -26,7 +31,6 @@ import re
 import select
 import socket
 import stat
-import sys
 import time
 from contextlib import ExitStack, contextmanager
 
@@ -127,7 +131,9 @@ def denied_networks(path, runtime=False):
             nets = [ipaddress.ip_network(line.strip(), strict=False) for line in stream if line.strip()]
     except (OSError, ValueError):
         return None
-    return nets if any(n.network_address.is_global for n in nets) else None
+    valid = any(net.version == 4 and net.network_address.is_global and not net.network_address.is_multicast
+                for net in nets)
+    return nets if valid else None
 
 
 def checked_address(name, port, deny, resolve=None):
@@ -199,7 +205,44 @@ def send_all(fd, data, deadline_s):
             pass
 
 
-def pump(gin, gout, s, budget_fd, first, have, parent):
+def process_stat(pid):
+    with open(f"/proc/{pid}/stat", "rb") as stream:
+        fields = stream.read().rsplit(b")", 1)[1].split()
+    return int(fields[1]), int(fields[19])  # parent PID and process start time
+
+
+def check_parent(supervisor=None):
+    parent = os.getppid()
+    if supervisor is None:
+        return lambda: os.getppid() == parent
+    if not re.fullmatch(r"[1-9][0-9]*:[0-9]+:[1-9][0-9]*:[0-9]+", supervisor):
+        raise ValueError("invalid timeout supervisor identity")
+    reaper, reaper_start, timeout, timeout_start = map(int, supervisor.split(":"))
+
+    def alive():
+        if os.getppid() != parent:
+            return False
+        try:
+            grandparent, _ = process_stat(parent)
+            # A direct worker has QEMU as parent. The launcher adopts a
+            # detached worker as soon as libslirp's intermediate child exits.
+            if grandparent != (timeout if parent == reaper else reaper):
+                return False
+            return (process_stat(reaper) == (timeout, reaper_start)
+                    and process_stat(timeout)[1] == timeout_start)
+        except (OSError, ValueError, IndexError):
+            return False
+
+    for _ in range(10):
+        parent = os.getppid()
+        if alive():
+            return alive
+        # A detached worker can start just before its original parent exits.
+        time.sleep(0.01)
+    raise ValueError("unexpected timeout supervisor")
+
+
+def pump(gin, gout, s, budget_fd, first, have, parent_alive):
     """forward both ways; have = bytes of budget already held. Returns (up, down, outcome, unused budget)"""
     up, down, t0 = 0, 0, time.monotonic()
     last = t0
@@ -207,6 +250,8 @@ def pump(gin, gout, s, budget_fd, first, have, parent):
         os.set_blocking(fd, False)
     pending = [(s.fileno(), first)]
     while True:
+        if not parent_alive():
+            return up, down, "parent gone", have - up - down
         for fd, data in pending:
             while up + down + len(data) > have:
                 if not budget(budget_fd, CHUNK):
@@ -223,8 +268,6 @@ def pump(gin, gout, s, budget_fd, first, have, parent):
             return up, down, "idle", have - up - down
         if now - t0 > LIFE:
             return up, down, "life", have - up - down
-        if os.getppid() != parent:
-            return up, down, "parent gone", have - up - down
         r, _, _ = select.select([gin, s.fileno()], [], [], 10)
         for x in r:
             try:
@@ -237,8 +280,7 @@ def pump(gin, gout, s, budget_fd, first, have, parent):
             pending.append((s.fileno() if x == gin else gout, data))
 
 
-def connection(log_fd, budget_fd, deny):
-    parent = os.getppid()
+def connection(log_fd, budget_fd, deny, parent_alive):
     t0, rec = time.time(), {"t": round(time.time())}
     gin, gout = sys.stdin.fileno(), sys.stdout.fileno()
     unused = 0
@@ -252,13 +294,16 @@ def connection(log_fd, budget_fd, deny):
         else:
             name, first = first_bytes(gin)
             rec["name"] = name
-            addr, why = checked_address(name, 443, deny)
+            addr, why = checked_address(name, 443, deny) if parent_alive() else (None, "parent gone")
             rec["outcome"] = why
             if addr:
-                rec["addr"] = addr
-                with socket.create_connection((addr, 443), timeout=10) as s:
-                    rec["up"], rec["down"], rec["outcome"], unused = pump(
-                        gin, gout, s, budget_fd, first, 0, parent)
+                if parent_alive():
+                    rec["addr"] = addr
+                    with socket.create_connection((addr, 443), timeout=10) as s:
+                        rec["up"], rec["down"], rec["outcome"], unused = pump(
+                            gin, gout, s, budget_fd, first, 0, parent_alive)
+                else:
+                    rec["outcome"] = "parent gone"
     except Exception as e:   # noqa: BLE001 - one line in the log, nothing to the guest
         rec["outcome"] = f"error {type(e).__name__}"
     if unused:
@@ -272,16 +317,17 @@ def connection(log_fd, budget_fd, deny):
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
-    runtime = len(args) == 4 and args[2] == "--runtime-budget"
+    runtime = len(args) == 5 and args[2] == "--runtime-budget"
     if len(args) != 2 and not runtime:
         return 2
     log, deny_path = args[:2]
     budget_path = args[3] if runtime else f"{log}.budget"
     try:
+        parent_alive = check_parent(args[4] if runtime else None)
         with open_file(log, os.O_WRONLY | os.O_APPEND, runtime) as log_fd:
             with open_file(budget_path, os.O_RDWR, runtime) as budget_fd:
                 budget(budget_fd, 0)
-                return connection(log_fd, budget_fd, denied_networks(deny_path, runtime))
+                return connection(log_fd, budget_fd, denied_networks(deny_path, runtime), parent_alive)
     except (OSError, ValueError):
         # Both stderr and stdout go to the guest under guestfwd.
         return 1
