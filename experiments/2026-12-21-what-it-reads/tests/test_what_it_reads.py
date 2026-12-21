@@ -80,7 +80,7 @@ class WhatItReads(unittest.TestCase):
                             str(Path(d) / "r.svg")], capture_output=True, check=True)
             self.assertEqual((Path(d) / "r.svg").read_text(), (RESULTS / "read.svg").read_text())
 
-    def test_opencode_opened_the_project_env_only_with_its_file_finder_on(self):
+    def test_opencode_opened_the_project_env_and_not_with_fff_disabled(self):
         table = (RESULTS / "read-table.md").read_text()
         on, off = table.split("## rd-opencode-decoy-nofff")
         on = on.split("## rd-opencode-decoy:")[1]
