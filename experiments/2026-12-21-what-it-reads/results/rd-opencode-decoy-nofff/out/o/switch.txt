@@ -1,0 +1,1 @@
+env: export OPENCODE_DISABLE_FFF=1;
