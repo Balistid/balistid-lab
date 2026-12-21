@@ -1,5 +1,7 @@
 """Offline tests for the active harness. No test starts a VM or uses the network."""
 
+import errno
+import fcntl
 import hashlib
 import io
 import json
@@ -7,12 +9,15 @@ import os
 from pathlib import Path
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import unittest
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
+from types import SimpleNamespace
 from unittest import mock
 
 HARNESS = Path(__file__).resolve().parents[1]
@@ -77,12 +82,14 @@ class HarnessTests(unittest.TestCase):
                     run.record(name)
         self.assertEqual(sentinel.read_bytes(), b"untouched")
 
-    def tar_disk(self, run, name, kind=tarfile.REGTYPE):
+    def tar_disk(self, run, name, kind=tarfile.REGTYPE, *, mode="w", pax_headers=None):
         fd = run.anonymous()
-        with os.fdopen(os.dup(fd), "wb") as stream, tarfile.open(fileobj=stream, mode="w") as archive:
+        with os.fdopen(os.dup(fd), "wb") as stream, tarfile.open(fileobj=stream, mode=mode) as archive:
             info = tarfile.TarInfo(name)
             info.type = kind
             info.linkname = str(self.target)
+            if pax_headers:
+                info.pax_headers = pax_headers
             if kind == tarfile.REGTYPE:
                 info.size = 4
             archive.addfile(info, io.BytesIO(b"data") if info.size else None)
@@ -104,6 +111,57 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(list(self.target.iterdir()), [])
         self.assertEqual(list((run.path / "out").iterdir()), [])
 
+    def test_sparse_tar_is_refused_before_extraction(self):
+        run = self.new_run()
+        sparse = self.tar_disk(run, "gnu-sparse", tarfile.GNUTYPE_SPARSE)
+        pax = self.tar_disk(run, "pax-sparse", pax_headers={
+            "GNU.sparse.map": "0,4", "GNU.sparse.size": str(64 << 20),
+        })
+        for fd in (sparse, pax):
+            with self.assertRaisesRegex(boot_net.HarnessError, "unsafe tar member"):
+                boot_net.extract_output(run, fd)
+        self.assertEqual(list((run.path / "out").iterdir()), [])
+
+    def test_compressed_tar_is_refused(self):
+        run = self.new_run()
+        with self.assertRaises(tarfile.ReadError):
+            boot_net.extract_output(run, self.tar_disk(run, "file", mode="w:gz"))
+        self.assertEqual(list((run.path / "out").iterdir()), [])
+
+    def test_tar_byte_limit_is_cumulative(self):
+        run = self.new_run()
+        fd = run.anonymous()
+        with os.fdopen(os.dup(fd), "wb") as stream, tarfile.open(fileobj=stream, mode="w") as archive:
+            for name in ("first", "second"):
+                info = tarfile.TarInfo(name)
+                info.size = 4
+                archive.addfile(info, io.BytesIO(b"data"))
+        with mock.patch.object(boot_net, "MAX_OUTPUT_BYTES", 7):
+            with self.assertRaisesRegex(boot_net.HarnessError, "byte limit"):
+                boot_net.extract_output(run, fd)
+        self.assertEqual((run.path / "out/first").read_bytes(), b"data")
+        self.assertFalse((run.path / "out/second").exists())
+
+    def test_tar_member_limit_includes_root_markers(self):
+        run = self.new_run()
+        fd = run.anonymous()
+        with os.fdopen(os.dup(fd), "wb") as stream, tarfile.open(fileobj=stream, mode="w") as archive:
+            for name in (".", "too-many"):
+                info = tarfile.TarInfo(name)
+                info.type = tarfile.DIRTYPE
+                archive.addfile(info)
+        with mock.patch.object(boot_net, "MAX_OUTPUT_MEMBERS", 1):
+            with self.assertRaisesRegex(boot_net.HarnessError, "member limit"):
+                boot_net.extract_output(run, fd)
+        self.assertEqual(list((run.path / "out").iterdir()), [])
+
+    def test_tar_entry_limit_includes_implied_directories(self):
+        run = self.new_run()
+        with mock.patch.object(boot_net, "MAX_OUTPUT_MEMBERS", 2):
+            with self.assertRaisesRegex(boot_net.HarnessError, "entry limit"):
+                boot_net.extract_output(run, self.tar_disk(run, "a/b/file"))
+        self.assertFalse((run.path / "out/a/b/file").exists())
+
     def test_extracts_regular_nested_file(self):
         run = self.new_run()
         self.assertEqual(boot_net.extract_output(run, self.tar_disk(run, "./o/sub/file")), ["file"])
@@ -122,6 +180,62 @@ class HarnessTests(unittest.TestCase):
             with self.assertRaisesRegex(boot_net.HarnessError, "backing file"):
                 run.stage(image)
             tool.assert_not_called()
+
+    def test_copy_reflinks_when_supported(self):
+        run = self.new_run()
+        src, dst = run.anonymous(), run.anonymous()
+        os.write(src, b"source")
+        try:
+            fcntl.ioctl(dst, boot_net.FICLONE, src)
+        except OSError as exc:
+            if exc.errno not in (errno.EXDEV, errno.ENOTTY, errno.EOPNOTSUPP, errno.EINVAL, errno.ENOSYS):
+                raise
+            self.skipTest("workspace filesystem does not support FICLONE")
+        with mock.patch.object(boot_net.os, "pread", side_effect=AssertionError("fell back to copying")):
+            boot_net.copy_disk(src, dst)
+        os.pwrite(src, b"edited", 0)
+        self.assertEqual(os.pread(dst, 6, 0), b"source")
+
+    def test_copy_falls_back_when_reflink_is_unavailable(self):
+        run = self.new_run()
+        src, dst = run.anonymous(), run.anonymous()
+        os.pwrite(src, b"tail", 1 << 20)
+        os.write(dst, b"old content")
+        with mock.patch.object(boot_net.fcntl, "ioctl", side_effect=OSError(errno.EXDEV, "cross-device")):
+            boot_net.copy_disk(src, dst)
+        self.assertEqual(boot_net.digest(src), boot_net.digest(dst))
+
+    def test_low_disk_space_refuses_boot_before_copying_base(self):
+        img = self.tmp / "img"
+        img.mkdir()
+        (img / boot_net.IMG_NAME).write_bytes(b"base")
+        minimum = boot_net.OUT_DISK_BYTES + boot_net.FREE_SPACE_RESERVE + 4
+        low = SimpleNamespace(f_bavail=minimum - 1, f_frsize=1)
+        with (mock.patch.dict(os.environ, {"GWB_DIR": str(self.tmp)}, clear=True),
+              mock.patch.object(boot_net.os, "fstatvfs", return_value=low),
+              mock.patch.object(boot_net, "copy_disk") as copy,
+              mock.patch.object(boot_net, "run_vm") as launch,
+              redirect_stderr(io.StringIO()) as errors):
+            self.assertEqual(boot_net.main(["test", "guest.sh"]), 1)
+        self.assertIn(f"{minimum} required", errors.getvalue())
+        copy.assert_not_called()
+        launch.assert_not_called()
+
+    def test_space_is_rechecked_before_vm_start(self):
+        minimum = boot_net.OUT_DISK_BYTES + boot_net.FREE_SPACE_RESERVE
+        low = SimpleNamespace(f_bavail=minimum - 1, f_frsize=1)
+
+        def fake_build(run, *_):
+            return tuple(run.anonymous() for _ in range(4)), []
+
+        with (mock.patch.dict(os.environ, {"GWB_DIR": str(self.tmp)}, clear=True),
+              mock.patch.object(boot_net.os, "fstatvfs", return_value=low),
+              mock.patch.object(boot_net, "build", side_effect=fake_build),
+              mock.patch.object(boot_net, "run_vm") as launch,
+              redirect_stderr(io.StringIO()) as errors):
+            self.assertEqual(boot_net.main(["test", "guest.sh"]), 1)
+        self.assertIn("insufficient space", errors.getvalue())
+        launch.assert_not_called()
 
     def test_data_image_swap_refused_at_qemu_entry_point(self):
         run = self.new_run()
@@ -160,7 +274,8 @@ class HarnessTests(unittest.TestCase):
         deny.write_text("8.8.4.4/32\n")
         command = shlex.split(forward.split("-cmd:", 1)[1])
         self.assertIn(f"deny sha256 {hashlib.sha256(original).hexdigest()}", provenance)
-        with mock.patch.object(proxy.os, "open", wraps=os.open) as openn:
+        with (mock.patch.object(proxy.os, "open", wraps=os.open) as openn,
+              mock.patch.object(proxy, "check_parent", return_value=lambda: True)):
             with mock.patch.object(proxy, "first_bytes", return_value=("example.org", b"hello")):
                 with mock.patch.object(proxy.socket, "getaddrinfo", return_value=[
                     (2, 1, 6, "", ("8.8.8.8", 443)),
@@ -171,10 +286,96 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(resolve.call_count, 1)
         self.assertEqual(json.loads(os.pread(log, 4096, 0))["outcome"], "denied address")
         self.assertEqual(os.pread(budget, 10, 0), b"0000000000")
-        # Execute the generated command too, exercising the procfs script path
-        # and the fail-closed EOF handling without touching the network.
-        completed = subprocess.run(command, input=b"", capture_output=True, timeout=5)
-        self.assertEqual((completed.returncode, completed.stdout, completed.stderr), (0, b"", b""))
+        direct = "import subprocess, sys; sys.exit(subprocess.call(sys.argv[1:]))"
+        # Mimic libslirp's detached child while keeping the QEMU stand-in
+        # alive until the proxy closes its inherited end of the pipe.
+        detached = """\
+import os
+import sys
+read_end, write_end = os.pipe()
+if os.fork() == 0:
+    if os.fork() == 0:
+        os.set_inheritable(write_end, True)
+        os.execv(sys.argv[1], sys.argv[1:])
+    os._exit(0)
+os.close(write_end)
+os.read(read_end, 1)
+"""
+        for stub in (direct, detached):
+            with self.subTest(detached=stub == detached):
+                launch = boot_net.timeout_command([sys.executable, "-I", "-c", stub, *command], 4)
+                completed = subprocess.run(launch, input=b"", capture_output=True, timeout=6)
+                self.assertEqual((completed.returncode, completed.stdout, completed.stderr), (0, b"", b""))
+        records = os.pread(log, 4096, 0).splitlines()
+        self.assertEqual([json.loads(r)["outcome"] for r in records],
+                         ["denied address", "error ValueError", "error ValueError"])
+
+    def test_timeout_stops_a_stalled_vm_command_without_qemu(self):
+        run = self.new_run()
+        serial = run.anonymous()
+        cmd = [sys.executable, "-I", "-c", "import time; time.sleep(20)"]
+        rc = boot_net.run_vm(run, cmd, (), serial, time.monotonic() + 0.3)
+        self.assertEqual(rc, 124)
+
+    def test_timeout_escalates_and_preserves_inherited_media_descriptors(self):
+        run = self.new_run()
+        serial, media = run.anonymous(), run.anonymous()
+        os.write(media, b"media payload")
+        stub = ("import os, signal, sys, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+                "print(os.pread(int(sys.argv[1]), 20, 0).decode(), flush=True); time.sleep(20)")
+        cmd = [sys.executable, "-I", "-c", stub, str(media)]
+        with mock.patch.object(boot_net, "KILL_AFTER", 1):
+            rc = boot_net.run_vm(run, cmd, (media,), serial, time.monotonic() + 0.5)
+        self.assertEqual(rc, -signal.SIGKILL)
+        self.assertEqual(os.pread(serial, 100, 0), b"media payload\n")
+
+    def test_proxy_refuses_wrong_or_reused_supervisor_before_opening_files(self):
+        for parent_stat, supervisor_stat in (((99, 123), (1, 200)), ((50, 123), (1, 201))):
+            with self.subTest(parent=parent_stat, supervisor=supervisor_stat):
+                with (mock.patch.object(proxy.os, "getppid", return_value=60),
+                      mock.patch.object(proxy, "process_stat",
+                                        side_effect={60: parent_stat, 50: (40, 100), 40: supervisor_stat}.__getitem__),
+                      mock.patch.object(proxy.time, "sleep"),
+                      mock.patch.object(proxy, "open_file") as opened):
+                    self.assertEqual(proxy.main(["log", "deny", "--runtime-budget", "budget", "50:100:40:200"]), 1)
+                opened.assert_not_called()
+
+    def test_proxy_rechecks_supervisor_after_start(self):
+        processes = {60: (50, 123), 50: (40, 100), 40: (1, 200)}
+        with (mock.patch.object(proxy.os, "getppid", return_value=60),
+              mock.patch.object(proxy, "process_stat", side_effect=processes.__getitem__)):
+            alive = proxy.check_parent("50:100:40:200")
+            self.assertTrue(alive())
+            processes[40] = (1, 201)
+            self.assertFalse(alive())
+
+    def test_both_entry_points_refuse_to_run_without_isolation(self):
+        for name in ("boot_net.py", "proxy.py"):
+            with self.subTest(name=name):
+                result = subprocess.run([sys.executable, "-S", str(HARNESS / name)], capture_output=True, timeout=5)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, b"")
+                if name == "boot_net.py":
+                    self.assertIn(b"python3 -I", result.stderr)
+
+    def test_both_deny_checks_require_a_global_ipv4_network(self):
+        run = self.new_run()
+        deny = self.tmp / "deny"
+        for text in ("2606:4700:4700::1111/128\n", "10.0.0.0/8\n", "224.0.0.0/4\n"):
+            with self.subTest(deny=text):
+                deny.write_text(text)
+                with self.assertRaisesRegex(boot_net.HarnessError, "global IPv4"):
+                    boot_net.forwarding(run, HARNESS / "proxy.py", deny)
+                self.assertIsNone(proxy.denied_networks(str(deny)))
+
+    def test_serial_tail_escapes_control_characters_and_keeps_only_last_30_lines(self):
+        run = self.new_run()
+        serial = run.anonymous()
+        os.write(serial, b"discard\n" + b"kept\n" * 29 + b"end\x1b]52\t\b\r\xff\n" + "\u202e".encode())
+        lines = boot_net.serial_tail(serial).split("\n")
+        self.assertEqual(len(lines), 30)
+        self.assertNotIn("discard", lines)
+        self.assertEqual(lines[-2:], [r"end\x1b]52\t\x08\r\xff", r"\u202e"])
 
     def test_proxy_refuses_a_replaced_log_or_budget(self):
         deny = self.tmp / "deny"
