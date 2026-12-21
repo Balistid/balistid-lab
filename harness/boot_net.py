@@ -21,9 +21,11 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import secrets
 import shlex
 import shutil
 import signal
+import socket
 import stat
 import subprocess
 import tarfile
@@ -40,7 +42,6 @@ FREE_SPACE_RESERVE = 2 << 30
 MAX_OUTPUT_BYTES = 128 << 20
 MAX_OUTPUT_MEMBERS = 32_000
 FICLONE = getattr(fcntl, "FICLONE", 0x40049409)
-SUPERVISOR_TOKEN = "@GWB_SUPERVISOR@"
 DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 READ_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
 CREATE_FLAGS = os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
@@ -289,6 +290,8 @@ def extract_output(run, fd):
         stream.seek(0)
         with tarfile.open(fileobj=stream, mode="r:", tarinfo=OutputTarInfo) as archive:
             for count, member in enumerate(archive, 1):
+                if not (member.isreg() or member.isdir()):
+                    raise HarnessError(f"unsafe tar member: {member.name!r}")
                 if count > MAX_OUTPUT_MEMBERS:
                     raise HarnessError("tar member limit exceeded")
                 total += member.size
@@ -358,48 +361,134 @@ def vm_command(accel, nonet, forward, media):
     return cmd
 
 
-def timeout_command(cmd, seconds):
+def timeout_command(cmd, seconds, lifetime, media, proxy_fds):
     # libslirp can double-fork guestfwd workers. Adopt and reap those workers
     # here so even detached proxies stay in the timeout's process tree.
     launcher = """\
 import ctypes
 import os
+import select
 import signal
+import socket
+import struct
 import sys
-def process_identity(pid):
+import time
+
+def process_stat(pid):
     with open(f"/proc/{pid}/stat", "rb") as stat:
-        start = stat.read().rsplit(b")", 1)[1].split()[19].decode("ascii")
-    return f"{pid}:{start}"
+        fields = stat.read().rsplit(b")", 1)[1].split()
+    return int(fields[1]), int(fields[19])
 
+PR_SET_PDEATHSIG = 1
 PR_SET_CHILD_SUBREAPER = 36
-if ctypes.CDLL(None, use_errno=True).prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) != 0:
-    error = ctypes.get_errno()
-    sys.exit(f"boot refused: cannot set guestfwd child reaper: {os.strerror(error)}")
+libc = ctypes.CDLL(None, use_errno=True)
 
+def prctl(option, value):
+    if libc.prctl(option, value, 0, 0, 0):
+        raise OSError(ctypes.get_errno(), "prctl failed")
+
+def spawn(cmd, keep, streams=()):
+    pid = os.fork()
+    if pid:
+        return pid
+    try:
+        prctl(PR_SET_PDEATHSIG, signal.SIGKILL)
+        if os.getppid() != launcher:
+            os._exit(1)
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+        if streams:
+            os.dup2(streams[0], 0)
+            os.dup2(streams[1], 1)
+            os.dup2(streams[1], 2)
+        for fd in inherited:
+            if fd not in keep:
+                os.close(fd)
+        os.execv(cmd[0], cmd)
+    finally:
+        os._exit(1)
+
+def handoff(conn):
+    # libslirp can start the helper before its intermediate parent exits.
+    # The helper waits for this socket to close, keeping its peer PID live.
+    pid, uid, _ = struct.unpack("3i", conn.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+    if uid != os.geteuid():
+        return
+    for _ in range(10):
+        try:
+            if process_stat(pid)[0] in (launcher, qemu):
+                break
+        except (OSError, ValueError, IndexError):
+            return
+        time.sleep(0.01)
+    else:
+        return
+    conn.settimeout(0.1)
+    _, streams, flags, _ = socket.recv_fds(conn, 1, 2)
+    try:
+        if len(streams) == 2 and not flags & socket.MSG_CTRUNC:
+            spawn(proxy_cmd, proxy_files, streams)
+    finally:
+        for fd in streams:
+            os.close(fd)
+
+lifetime_arg, media_arg, proxy_arg, *cmd = sys.argv[1:]
+lifetime = int(lifetime_arg)
+media = tuple(map(int, media_arg.split())) if media_arg else ()
+proxy_fds = tuple(map(int, proxy_arg.split())) if proxy_arg else ()
+inherited = (lifetime, *media, *proxy_fds)
+launcher = os.getpid()
+prctl(PR_SET_CHILD_SUBREAPER, 1)
 # Stay alive through timeout's TERM grace period while QEMU handles TERM.
 signal.signal(signal.SIGTERM, lambda *_: None)
-identity = process_identity(os.getpid()) + ":" + process_identity(os.getppid())
-token, *cmd = sys.argv[1:]
-cmd = [arg.replace(token, identity) for arg in cmd]
-qemu = os.posix_spawn(cmd[0], cmd, os.environ, setsigdef=(signal.SIGTERM, signal.SIGPIPE))
+watch = [lifetime]
+if proxy_fds:
+    listen_fd, *proxy_files = proxy_fds
+    listener = socket.socket(fileno=listen_fd)
+    watch.append(listener)
+    proxy, log, deny, budget = (f"/proc/self/fd/{fd}" for fd in proxy_files)
+    timeout, start = process_stat(launcher)
+    supervisor = f"{launcher}:{start}:{timeout}:{process_stat(timeout)[1]}"
+    proxy_cmd = [sys.executable, "-I", proxy, log, deny, "--runtime-budget", budget, supervisor]
+qemu = spawn(cmd, media)
 while True:
-    pid, status = os.wait()
-    if pid == qemu:
-        rc = os.waitstatus_to_exitcode(status)
-        sys.exit(128 - rc if rc < 0 else rc)
+    while True:
+        pid, status = os.waitpid(-1, os.WNOHANG)
+        if pid == qemu:
+            rc = os.waitstatus_to_exitcode(status)
+            sys.exit(128 - rc if rc < 0 else rc)
+        if not pid:
+            break
+    ready, _, _ = select.select(watch, (), (), 0.05)
+    if lifetime in ready:  # EOF when boot_net exits, including SIGKILL.
+        sys.exit(1)
+    if ready:
+        conn, _ = listener.accept()
+        with conn:
+            try:
+                handoff(conn)
+            except OSError:
+                pass
 """
     return ["/usr/bin/timeout", "-k", str(KILL_AFTER), str(seconds),
-            "/usr/bin/python3", "-I", "-c", launcher, SUPERVISOR_TOKEN, *cmd]
+            "/usr/bin/python3", "-I", "-c", launcher, str(lifetime),
+            " ".join(map(str, media)), " ".join(map(str, proxy_fds)), *cmd]
 
 
-def run_vm(run, cmd, media, serial, deadline):
+def run_vm(run, cmd, media, serial, deadline, *, proxy_fds=()):
     run.verify()
     seconds = deadline - time.monotonic()
     if seconds <= 0:
         return 124
     watchdog = deadline + KILL_AFTER + 1
-    with subprocess.Popen(timeout_command(cmd, seconds), cwd="/", env=TOOL_ENV, stdin=subprocess.DEVNULL, stdout=serial,
-                          pass_fds=media, start_new_session=True) as proc:
+    with ExitStack() as stack:
+        read_end, write_end = os.pipe()
+        stack.callback(os.close, write_end)
+        stack.callback(os.close, read_end)
+        proc = stack.enter_context(subprocess.Popen(
+            timeout_command(cmd, seconds, read_end, media, proxy_fds),
+            cwd="/", env=TOOL_ENV, stdin=subprocess.DEVNULL, stdout=serial,
+            pass_fds=(*media, *proxy_fds, read_end), start_new_session=True))
         try:
             while True:
                 run.verify()
@@ -512,13 +601,25 @@ def forwarding(run, proxy_path, deny_path):
     write_bytes(budget, b"0000000000")
     run.record("net.jsonl", log)
     run.record("net.jsonl.budget", budget)
-    pid = os.getpid()
-    command = shlex.join([
-        "/usr/bin/python3", "-I", fd_path(proxy, pid), fd_path(log, pid), fd_path(deny, pid),
-        "--runtime-budget", fd_path(budget, pid), SUPERVISOR_TOKEN,
-    ])
+    address = "gwb-" + secrets.token_hex(16)
+    listener = run.stack.enter_context(socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET))
+    listener.bind("\0" + address)
+    listener.listen()
+    # libslirp may close inherited fds. Only hand off the connection's
+    # stdio here. The launcher owns and passes all the staged fds itself.
+    handoff = """\
+import socket
+import sys
+with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as conn:
+    conn.connect("\\0" + sys.argv[1])
+    socket.send_fds(conn, [b"x"], [0, 1])
+    conn.recv(1)
+"""
+    # Avoid commas in the guestfwd option and shell metacharacters in argv.
+    command = shlex.join(["/usr/bin/python3", "-I", "-c",
+                          f'exec(bytes.fromhex("{handoff.encode().hex()}"))', address])
     provenance = [f"fwd proxy.py sha256 {digest(proxy)}", f"deny sha256 {deny_sha}", f"seconds {SECONDS}"]
-    return ",guestfwd=tcp:10.0.2.100:443-cmd:" + command, log, budget, provenance
+    return ",guestfwd=tcp:10.0.2.100:443-cmd:" + command, (listener.fileno(), proxy, log, deny, budget), provenance
 
 
 def serial_tail(fd):
@@ -556,8 +657,9 @@ def boot(name, script, extras):
         if grow:
             provenance.append(f"grow {grow}G")
         forward = ""
+        proxy_fds = ()
         if fwd:
-            forward, log, budget, net_provenance = forwarding(run, fwd, Path(deny))
+            forward, proxy_fds, net_provenance = forwarding(run, fwd, Path(deny))
             provenance.extend(net_provenance)
         out, serial, prov = run.anonymous(), run.anonymous(), run.anonymous()
         os.ftruncate(out, OUT_DISK_BYTES)
@@ -581,12 +683,14 @@ def boot(name, script, extras):
             readonly.append(fd)
         media = (readonly[0], root, readonly[1], readonly[2], out)
         check_free_space(run.fd, os.fstat(base).st_size)
-        rc = run_vm(run, vm_command(accel, nonet, forward, media), media, serial, deadline)
+        rc = run_vm(run, vm_command(accel, nonet, forward, media), media, serial, deadline,
+                    proxy_fds=proxy_fds)
         print("qemu rc", rc)
         run.publish("root.qcow2", disks[1])
         run.publish("serial.log", serial)
         run.publish("out.img", out)
         if fwd:
+            _, _, log, _, budget = proxy_fds
             run.publish("net.jsonl", log)
             run.publish("net.jsonl.budget", budget)
         try:
