@@ -54,6 +54,25 @@ session and a 600 s idle watch, one run per cell.
 | all five | `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`, `XDG_STATE_HOME` | Claude Code, Codex and Gemini ignored them; Copilot moved only its cache; opencode moved its own files (63 MB) |
 | opencode 1.19.6 | npm's own `cache` setting (`npm_config_cache` or an `.npmrc`) | its plugin install keeps npm's cache, 125 MB, in `~/.npm` under XDG; by opencode's source (`packages/core/src/npm.ts` with npm's configuration) that setting decides where it goes. Read in the source, not measured |
 
+## Proxy
+From [proxy-env](../experiments/2026-12-21-proxy-env/): `HTTPS_PROXY` and `HTTP_PROXY` set to a logging proxy in the
+VM, and a firewall log of every other connection the tool's user opened inside the VM's network.
+
+| tool, version | setting | what it did in the run |
+|---|---|---|
+| all five (versions as above) | `HTTPS_PROXY`, `HTTP_PROXY` | every connection seen went through the proxy: 4, 9, 2, 2 and 21 connections, 0 around it |
+
+Not tested: `NO_PROXY`, MCP servers, a signed-in session, and attempts to addresses outside the VM's network, which
+fail before the firewall (see the experiment's Limits).
+
+## Files read at start
+From [what-it-reads](../experiments/2026-12-21-what-it-reads/): eleven decoy files in the home and the project, every
+file the tool's user opened logged by fanotify.
+
+| tool, version | setting | what it did in the run |
+|---|---|---|
+| opencode 1.19.6 | `OPENCODE_DISABLE_FFF=1` | it did not open the project's `.env`, which it read without the setting; same offline. It still read `~/.gitconfig` and `~/.npmrc` |
+
 ## Already known
 alloydwhitlock/do-not-track-cli keeps one `.env` file that opts out of telemetry across more than 100 CLI tools,
 Claude Code and Gemini CLI among them, from documentation and community reports. This page differs in that every row

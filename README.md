@@ -15,16 +15,27 @@ can be recomputed from the data in this repo, except where an experiment says it
 
 ## Latest
 
-- **19 Dec, [codex-daemon](experiments/2026-12-19-codex-daemon/).** Signed out, Codex CLI 0.173.0 started its
-  daemon by itself and 0.174.0 no longer did (offline, n = 1 each). Started by hand, 0.179.0's daemon copied 433 MB,
-  called `ab.chatgpt.com` about every 4 minutes and checked for updates every hour (8.4 hours, n = 1). `daemon stop`
-  leaves its updater running; [four commands](experiments/2026-12-19-codex-daemon/#turning-it-off) removed it all.
-- **18 Dec, [where-the-money-goes](experiments/2026-12-18-where-the-money-goes/).** In over 100 thousand turns of one
-  developer's private Claude Code transcripts, reading cached context was 55.3 % of the bill. Tool results were 12.2 %.
-- **15 Dec, [who-read](experiments/2026-12-15-who-read/).** The logs named the reader of a decoy file in 100 of 100
-  reads. Balistid Blue's sensor alone got the parent wrong when an agent-like program read it through a shell (0 of 20).
-- **14 Dec, [release-watch](experiments/2026-12-14-release-watch/).** After one session without a login, Codex CLI
-  0.157.0 left a 391 MB copy of its package. 0.156.0 left under 5 MB.
+- **21 Dec, [what-it-reads](experiments/2026-12-21-what-it-reads/).** At start, before any task, no tool opened the
+  AWS, SSH, `.netrc`, gcloud, Docker or Kubernetes decoys. Claude Code and Codex CLI opened none of eleven. opencode
+  read the project's `.env` and an npm token in `~/.npmrc`; with `OPENCODE_DISABLE_FFF=1` it left the `.env` alone.
+- **21 Dec, [proxy-env](experiments/2026-12-21-proxy-env/).** All five CLIs sent every connection the VM's firewall
+  could see through `HTTPS_PROXY`: 0 around it in 5 of 5 runs.
+- **21 Dec, [where-it-writes](experiments/2026-12-21-where-it-writes/).** The documented home variable moved every file
+  for Claude Code, Codex CLI and Gemini CLI. Copilot CLI left 399 MB in `~/.cache/copilot`.
+- **20 Dec, [telemetry-off](experiments/2026-12-20-telemetry-off/).** The documented telemetry switch cut some hosts
+  for four of five tools; none stopped everything at start-up. Copilot CLI's changed nothing.
+
+## Five coding CLIs on a fresh machine
+
+Each cell is one run in a fresh VM without a login, the tool left at its first screen: what happened once, not what a
+working session does. Settings and their exact effect: [docs/verified-settings.md](docs/verified-settings.md).
+
+| | Claude Code 2.1.353 | Codex CLI 0.179.0 | Gemini CLI 0.74.1 | Copilot CLI 1.0.129 | opencode 1.19.6 |
+|---|---|---|---|---|---|
+| [telemetry switch](experiments/2026-12-20-telemetry-off/) | 5 connections fell to 2 | removed `ab.chatgpt.com`; plugin download stayed | removed `play.googleapis.com` | no change | none documented; npm plugin install stayed |
+| [home variable](experiments/2026-12-21-where-it-writes/) | moved everything | moved everything | moved everything | 399 MB cache stayed in `~/.cache` | none; follows XDG |
+| [through `HTTPS_PROXY`](experiments/2026-12-21-proxy-env/) | 4 of 4 | 9 of 9 | 2 of 2 | 2 of 2 | 21 of 21 |
+| [decoys opened at start](experiments/2026-12-21-what-it-reads/) | none | none | project `.env`, `~/.npmrc`; its `--version` read `~/.env` | `~/.gitconfig` | project `.env`, `~/.gitconfig`, `~/.npmrc` |
 
 ## What the sandboxes did
 
@@ -45,6 +56,10 @@ Newest first. *Registered*: the prediction was in [RESEARCH.md](RESEARCH.md) bef
 
 | 2026 | Experiment | Question | Status |
 |---|---|---|---|
+| 12-21 | [what-it-reads](experiments/2026-12-21-what-it-reads/) | Which files does a coding CLI open at start? | exploratory |
+| 12-21 | [proxy-env](experiments/2026-12-21-proxy-env/) | Does all of a coding CLI's traffic go through `HTTPS_PROXY`? | exploratory |
+| 12-21 | [where-it-writes](experiments/2026-12-21-where-it-writes/) | Does a coding CLI's home variable move everything it writes? | exploratory |
+| 12-20 | [telemetry-off](experiments/2026-12-20-telemetry-off/) | Does turning telemetry off stop a coding CLI's traffic? | exploratory |
 | 12-19 | [codex-daemon](experiments/2026-12-19-codex-daemon/) | What does Codex CLI's daemon do? | exploratory |
 | 12-18 | [where-the-money-goes](experiments/2026-12-18-where-the-money-goes/) | Where does an agent's bill go? | exploratory |
 | 12-15 | [who-read](experiments/2026-12-15-who-read/) | Who do the logs say read a decoy? | exploratory |
