@@ -1,0 +1,521 @@
+# Existing tool: virt-install --cloud-init needs libvirt. This harness uses QEMU directly.
+"""Boot one NoCloud guest and collect its tar output.
+
+    python3 -I boot_net.py <run name> <guest script> [extra data disk files ...]
+
+GWB_DIR holds img/ and runs/. The guest runs /run/gwb/gwb.sh and writes a
+tar stream to the disk with serial gwbout. GWB_FWD names the installed sibling
+proxy.py and enables forwarding with the networks from GWB_DENY.
+"""
+
+import fcntl
+import hashlib
+import ipaddress
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import shlex
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import tarfile
+import time
+from contextlib import ExitStack, contextmanager
+
+
+IMG_NAME = "Arch-Linux-x86_64-cloudimg.qcow2"
+IMG_SHA = "5f4797b16fa8a3eb8a0fcb1bb14ba779e5f229122a23c605715ad43a4d57f361"
+SECONDS = 2400
+DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+READ_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+CREATE_FLAGS = os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+TOOL_ENV = {"PATH": "/usr/bin", "HOME": "/", "MTOOLSRC": "/dev/null", "LC_ALL": "C"}
+
+
+class HarnessError(ValueError):
+    pass
+
+
+def identity(st):
+    return st.st_dev, st.st_ino
+
+
+def version(st):
+    return identity(st), st.st_size, st.st_mtime_ns, st.st_ctime_ns
+
+
+def checked(parent, name, fd, is_type):
+    st = os.lstat(name, dir_fd=parent)
+    if not is_type(st.st_mode) or identity(st) != identity(os.fstat(fd)):
+        raise HarnessError(f"path was replaced or has the wrong type: {name!r}")
+    if is_type is stat.S_ISREG and st.st_nlink != 1:
+        raise HarnessError(f"hard-linked file: {name!r}")
+    return st
+
+
+@contextmanager
+def directory(parent, name, *, fresh=False):
+    if fresh:
+        os.mkdir(name, 0o700, dir_fd=parent)
+    before = os.lstat(name, dir_fd=parent)
+    fd = os.open(name, DIR_FLAGS, dir_fd=parent)
+    try:
+        if identity(checked(parent, name, fd, stat.S_ISDIR)) != identity(before):
+            raise HarnessError(f"directory was replaced: {name!r}")
+        yield fd
+    finally:
+        try:
+            checked(parent, name, fd, stat.S_ISDIR)
+        finally:
+            os.close(fd)
+
+
+def walk(stack, path):
+    """Keep ancestors open and check their links again before closing them."""
+    fd = stack.enter_context(directory(None, "/"))
+    for name in Path(os.path.abspath(path)).parts[1:]:
+        fd = stack.enter_context(directory(fd, name))
+    return fd
+
+
+@contextmanager
+def regular(parent, name, *, create=False):
+    before = None if create else os.lstat(name, dir_fd=parent)
+    if before is not None and not stat.S_ISREG(before.st_mode):
+        raise HarnessError(f"expected a regular file: {name!r}")
+    fd = os.open(name, CREATE_FLAGS if create else READ_FLAGS, 0o600, dir_fd=parent)
+    try:
+        st = checked(parent, name, fd, stat.S_ISREG)
+        if before is not None and identity(st) != identity(before):
+            raise HarnessError(f"file was replaced: {name!r}")
+        yield fd
+    finally:
+        try:
+            checked(parent, name, fd, stat.S_ISREG)
+        finally:
+            os.close(fd)
+
+
+def fd_path(fd, pid="self"):
+    return f"/proc/{pid}/fd/{fd}"
+
+
+def digest(fd):
+    h = hashlib.sha256()
+    offset = 0
+    while block := os.pread(fd, 1 << 20, offset):
+        h.update(block)
+        offset += len(block)
+    return h.hexdigest()
+
+
+def write_bytes(fd, data):
+    with os.fdopen(os.dup(fd), "wb") as stream:
+        stream.write(data)
+
+
+def copy_disk(src, dst):
+    """Copy by descriptor, leaving holes sparse even for the 1 GiB output disk."""
+    size = os.fstat(src).st_size
+    os.ftruncate(dst, 0)
+    os.ftruncate(dst, size)
+    offset = 0
+    with os.fdopen(os.dup(dst), "r+b") as output:
+        while offset < size:
+            block = os.pread(src, min(1 << 20, size - offset), offset)
+            if not block:
+                raise HarnessError("input became shorter while copying")
+            if block.strip(b"\0"):
+                output.seek(offset)
+                output.write(block)
+            offset += len(block)
+
+
+class Run:
+    """Use unnamed inodes for runtime I/O and exclusive files for the run record.
+
+    A descriptor to a named file alone would stop a path swap but would still
+    allow in-place edits. The runtime disks and network state have no directory
+    entry for a writer in GWB_DIR to reopen. The named copies are checked
+    throughout the run and never reopened by QEMU or its proxy.
+    """
+
+    def __init__(self, path, fd, stack):
+        self.path, self.fd, self.stack = path, fd, stack
+        self.records = {}
+        self.out = self.stack.enter_context(directory(fd, "out", fresh=True))
+
+    def anonymous(self):
+        fd = os.open(".", os.O_TMPFILE | os.O_EXCL | os.O_RDWR, 0o600, dir_fd=self.fd)
+        self.stack.callback(os.close, fd)
+        return fd
+
+    def record(self, name, src=None, sha256=None):
+        dst = self.stack.enter_context(regular(self.fd, name, create=True))
+        if src is not None:
+            copy_disk(src, dst)
+        self.records[name] = dst, version(checked(self.fd, name, dst, stat.S_ISREG))
+        if sha256 is not None and digest(dst) != sha256:
+            raise HarnessError(f"run copy differs from the runtime copy: {name!r}")
+        return dst
+
+    def publish(self, name, src):
+        self.verify()
+        dst, _ = self.records[name]
+        copy_disk(src, dst)
+        self.records[name] = dst, version(checked(self.fd, name, dst, stat.S_ISREG))
+
+    def verify(self):
+        for parent in reversed(self.path.parents):
+            if not stat.S_ISDIR(parent.lstat().st_mode):
+                raise HarnessError(f"run ancestor is not a directory: {str(parent)!r}")
+        if identity(self.path.lstat()) != identity(os.fstat(self.fd)):
+            raise HarnessError("run directory was replaced")
+        checked(self.fd, "out", self.out, stat.S_ISDIR)
+        for name, (fd, expected) in self.records.items():
+            if version(checked(self.fd, name, fd, stat.S_ISREG)) != expected:
+                raise HarnessError(f"run file changed: {name!r}")
+
+    def stage(self, source):
+        dst = self.anonymous()
+        with ExitStack() as stack:
+            parent = walk(stack, source.parent)
+            src = stack.enter_context(regular(parent, source.name))
+            before = version(os.fstat(src))
+            copy_disk(src, dst)
+            if version(os.fstat(src)) != before:
+                raise HarnessError(f"input changed during staging: {str(source)!r}")
+        check_qcow_header(dst)
+        return dst
+
+
+def check_qcow_header(fd):
+    """Refuse external dependencies before letting an image tool open an input."""
+    header = os.pread(fd, 104, 0)
+    if header[:4] != b"QFI\xfb":
+        return
+    ver = int.from_bytes(header[4:8], "big")
+    if ver not in (2, 3) or len(header) < (104 if ver == 3 else 72):
+        raise HarnessError("invalid qcow2 header")
+    if any(header[8:20]):
+        raise HarnessError("qcow2 input has a backing file")
+    if ver == 3 and int.from_bytes(header[72:80], "big") & (1 << 2):
+        raise HarnessError("qcow2 input has an external data file")
+
+
+def tool(name, *args, fds=(), capture=False):
+    result = subprocess.run(
+        [f"/usr/bin/{name}", *args], pass_fds=fds, cwd="/", env=TOOL_ENV,
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE if capture else None,
+        stderr=subprocess.PIPE, text=True,
+    )
+    if result.returncode:
+        raise HarnessError(f"{name} exited {result.returncode}: {result.stderr.strip()}")
+    return result.stdout
+
+
+def overlay(run, base, grow):
+    base_info = json.loads(tool("qemu-img", "info", "--output=json", "-f", "qcow2", fd_path(base),
+                                fds=(base,), capture=True))
+    if any("backing-filename" in key for key in base_info):
+        raise HarnessError("base image has a backing file")
+    root = run.anonymous()
+    size = base_info["virtual-size"] + (grow << 30)
+    tool("qemu-img", "create", "-q", "-f", "qcow2", "-u", "-F", "qcow2", "-b", "base.qcow2",
+         fd_path(root), str(size), fds=(root,))
+    info = json.loads(tool("qemu-img", "info", "--output=json", "-f", "qcow2", fd_path(root),
+                           fds=(root,), capture=True))
+    if (info["format"] != "qcow2" or info.get("backing-filename") != "base.qcow2"
+            or info.get("backing-filename-format") != "qcow2"
+            or info["virtual-size"] != size):
+        raise HarnessError("overlay backing must be the staged base.qcow2")
+    graph = disk_node(fd_path(root), format="qcow2", name="root",
+                      backing=disk_node(fd_path(base), format="qcow2", name="base", read_only=True))
+    # info checks the on-disk pointer. map also opens the exact descriptor
+    # graph QEMU will use, with the base's backing explicitly disabled.
+    tool("qemu-img", "map", "--output=json", "json:" + json.dumps(graph),
+         fds=(root, base), capture=True)
+    return root
+
+
+def extract_output(run, fd):
+    files = []
+    directories = {}
+    checked(run.fd, "out", run.out, stat.S_ISDIR)
+    with os.fdopen(os.dup(fd), "rb") as stream:
+        stream.seek(0)
+        with tarfile.open(fileobj=stream) as archive:
+            for member in archive:
+                parts = PurePosixPath(member.name).parts
+                if (member.name.startswith("/") or ".." in parts
+                        or not (member.isdir() or member.isreg())):
+                    raise HarnessError(f"unsafe tar member: {member.name!r}")
+                if not parts:
+                    if member.isdir():
+                        continue
+                    raise HarnessError(f"empty tar path: {member.name!r}")
+                parents = parts if member.isdir() else parts[:-1]
+                with ExitStack() as stack:
+                    parent = run.out
+                    for end, name in enumerate(parents, 1):
+                        key = parents[:end]
+                        child = stack.enter_context(directory(parent, name, fresh=key not in directories))
+                        current = identity(os.fstat(child))
+                        if directories.setdefault(key, current) != current:
+                            raise HarnessError(f"tar directory was replaced: {member.name!r}")
+                        parent = child
+                    if member.isreg():
+                        target = stack.enter_context(regular(parent, parts[-1], create=True))
+                        with archive.extractfile(member) as src, os.fdopen(os.dup(target), "wb") as dst:
+                            shutil.copyfileobj(src, dst)
+                        files.append(parts[-1])
+    checked(run.fd, "out", run.out, stat.S_ISDIR)
+    if not files:
+        raise HarnessError("the output disk holds no archive files")
+    return sorted(files)
+
+
+def disk_node(filename, *, format, name, read_only=False, backing=None):
+    node = {"driver": format, "node-name": name,
+            "file": {"driver": "file", "filename": filename}, "read-only": read_only}
+    if format == "qcow2":
+        node["backing"] = backing
+    return node
+
+
+def vm_command(accel, nonet, forward, media):
+    cmd = ["/usr/bin/qemu-system-x86_64", "-machine", "q35", "-accel", accel, "-cpu", "max",
+           "-smp", "4", "-m", "2048", "-nodefaults", "-display", "none", "-serial", "stdio", "-no-reboot"]
+    if not nonet:
+        cmd += ["-netdev", "user,id=n0,restrict=on" + forward,
+                "-device", "virtio-net-pci,netdev=n0,romfile="]
+    # QEMU interprets /dev/fdset/N internally using -add-fd. It never opens
+    # a filesystem pathname or resolves a symlink for these drives.
+    for index, (fd, spec) in enumerate(zip(media, (
+        ("base", "qcow2", True, None, None),
+        ("root", "qcow2", False, "base", ",bootindex=0"),
+        ("seed", "raw", True, None, ""),
+        ("data", "raw", True, None, ""),
+        ("out", "raw", False, None, ",serial=gwbout"),
+    )), 1):
+        name, format, read_only, backing, device_options = spec
+        node = disk_node(f"/dev/fdset/{index}", format=format, name=name, read_only=read_only, backing=backing)
+        cmd += ["-add-fd", f"fd={fd},set={index}", "-blockdev", json.dumps(node)]
+        if device_options is not None:
+            cmd += ["-device", f"virtio-blk-pci,drive={name}{device_options}"]
+    return cmd
+
+
+def run_vm(run, cmd, media, serial, deadline):
+    run.verify()
+    with subprocess.Popen(cmd, cwd="/", env=TOOL_ENV, stdin=subprocess.DEVNULL, stdout=serial,
+                          pass_fds=media, start_new_session=True) as proc:
+        try:
+            while True:
+                run.verify()
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    return 124
+                try:
+                    return proc.wait(timeout=min(0.25, left))
+                except subprocess.TimeoutExpired:
+                    pass
+        finally:
+            # Also stop any guestfwd children before publishing the shared log.
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+
+
+def take_lock(stack, path, deadline):
+    """Keep the legacy shared lock, opening an existing lock read-only."""
+    parent = walk(stack, path.parent)
+    try:
+        fd = stack.enter_context(regular(parent, path.name, create=True))
+    except FileExistsError:
+        fd = stack.enter_context(regular(parent, path.name))
+    while time.monotonic() < deadline:
+        checked(parent, path.name, fd, stat.S_ISREG)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            checked(parent, path.name, fd, stat.S_ISREG)
+            return True
+        except BlockingIOError:
+            time.sleep(0.1)
+    return False
+
+
+def build(run, name, script, extras, grow):
+    base = run.stage(run.path.parent.parent / "img" / IMG_NAME)
+    base_sha = digest(base)
+    if base_sha != IMG_SHA:
+        raise HarnessError("base image sha256 differs")
+    run.record("base.qcow2", base, base_sha)
+
+    with ExitStack() as stack:
+        seed_dir = stack.enter_context(directory(run.fd, "seed", fresh=True))
+        config = {
+            "user-data": b"""#cloud-config
+bootcmd:
+  - [mkdir, -p, /run/gwb]
+  - [mount, -o, ro, /dev/disk/by-label/GWBDATA, /run/gwb]
+  - [systemd-run, --no-block, --unit=gwb-probe, /bin/bash, /run/gwb/gwb.sh]
+""",
+            "meta-data": f"instance-id: {name}\nlocal-hostname: gwb\n".encode(),
+        }
+        sources = []
+        for filename, content in config.items():
+            src = run.anonymous()
+            write_bytes(src, content)
+            visible = stack.enter_context(regular(seed_dir, filename, create=True))
+            copy_disk(src, visible)
+            sources.append((filename, src))
+        seed = run.anonymous()
+        tool("genisoimage", "-quiet", "-output", fd_path(seed), "-volid", "cidata", "-joliet", "-rock", "-follow-links",
+             "-graft-points", *(f"{filename}={fd_path(src)}" for filename, src in sources),
+             fds=(seed, *(src for _, src in sources)))
+        guest = run.stage(script)
+        visible = stack.enter_context(regular(seed_dir, "gwb.sh", create=True))
+        copy_disk(guest, visible)
+
+    data = run.anonymous()
+    payloads = [("gwb.sh", guest)]
+    filenames = {"gwb.sh"}
+    for source in extras:
+        filename = source.name
+        if (not filename or re.search(r'[\x00-\x1f<>:"/\\|?*]', filename)
+                or filename.endswith((".", " ")) or filename.casefold() in filenames):
+            raise HarnessError(f"invalid or duplicate data disk name: {filename!r}")
+        filenames.add(filename.casefold())
+        payloads.append((filename, run.stage(source)))
+    size_kib = 16384 + sum(os.fstat(src).st_size for _, src in payloads[1:]) // 1024 * 2
+    os.ftruncate(data, size_kib * 1024)
+    tool("mkfs.vfat", "-n", "GWBDATA", fd_path(data), fds=(data,), capture=True)
+    for filename, src in payloads:
+        tool("mcopy", "-i", fd_path(data), fd_path(src), "::" + filename, fds=(data, src))
+    root = overlay(run, base, grow)
+    provenance = [f"base {IMG_NAME} sha256 {base_sha}"]
+    for filename, src in [("root.qcow2", root), ("seed.iso", seed), ("data.img", data)]:
+        sha256 = digest(src)
+        run.record(filename, src, sha256)
+        provenance.append(f"{filename} sha256 {sha256}")
+    provenance.extend(f"{filename} sha256 {digest(src)}" for filename, src in payloads)
+    return (base, root, seed, data), provenance
+
+
+def forwarding(run, proxy_path, deny_path):
+    installed = Path(os.path.abspath(__file__)).with_name("proxy.py")
+    if Path(os.path.abspath(proxy_path)) != installed:
+        raise HarnessError("GWB_FWD must name the installed sibling proxy.py")
+    proxy = run.stage(installed)
+    deny = run.stage(deny_path)
+    with os.fdopen(os.dup(deny), encoding="ascii") as stream:
+        stream.seek(0)
+        nets = [ipaddress.ip_network(line.strip(), strict=False) for line in stream if line.strip()]
+    if not any(net.network_address.is_global for net in nets):
+        raise HarnessError("GWB_DENY must contain a global address or network")
+    deny_sha = digest(deny)
+    run.record("deny.txt", deny, deny_sha)
+    log, budget = run.anonymous(), run.anonymous()
+    write_bytes(budget, b"0000000000")
+    run.record("net.jsonl", log)
+    run.record("net.jsonl.budget", budget)
+    pid = os.getpid()
+    command = shlex.join([
+        "/usr/bin/python3", "-I", fd_path(proxy, pid), fd_path(log, pid), fd_path(deny, pid),
+        "--runtime-budget", fd_path(budget, pid),
+    ])
+    provenance = [f"fwd proxy.py sha256 {digest(proxy)}", f"deny sha256 {deny_sha}", f"seconds {SECONDS}"]
+    return ",guestfwd=tcp:10.0.2.100:443-cmd:" + command, log, budget, provenance
+
+
+def boot(name, script, extras):
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", name):
+        raise HarnessError("invalid run name")
+    home = Path(os.path.abspath(os.environ["GWB_DIR"]))
+    nonet = os.environ.get("GWB_NONET") == "1"
+    fwd = os.environ.get("GWB_FWD")
+    deny = os.environ.get("GWB_DENY")
+    if fwd and (nonet or not deny):
+        raise HarnessError("GWB_FWD requires GWB_DENY and a network device")
+    grow = int(os.environ.get("GWB_GROW") or "0")
+    if grow < 0:
+        raise HarnessError("GWB_GROW must be non-negative")
+    accel = {"tcg": "tcg,thread=multi", "kvm": "kvm"}[os.environ.get("GWB_ACCEL", "tcg")]
+    with ExitStack() as stack:
+        home_fd = walk(stack, home)
+        try:
+            os.mkdir("runs", 0o700, dir_fd=home_fd)
+        except FileExistsError:
+            pass
+        runs = stack.enter_context(directory(home_fd, "runs"))
+        fd = stack.enter_context(directory(runs, name, fresh=True))
+        run = Run(home / "runs" / name, fd, stack)
+        disks, provenance = build(run, name, script, extras, grow)
+        provenance.insert(0, f"accel {accel}")
+        if nonet:
+            provenance.append("net none")
+        if grow:
+            provenance.append(f"grow {grow}G")
+        forward = ""
+        if fwd:
+            forward, log, budget, net_provenance = forwarding(run, fwd, Path(deny))
+            provenance.extend(net_provenance)
+        out, serial, prov = run.anonymous(), run.anonymous(), run.anonymous()
+        os.ftruncate(out, 1 << 30)
+        write_bytes(prov, ("\n".join(provenance) + "\n").encode())
+        run.record("provenance.txt", prov)
+        run.record("out.img")
+        run.record("serial.log")
+        deadline = time.monotonic() + SECONDS
+        lock = os.environ.get("GWB_LOCK")
+        if lock and not take_lock(stack, Path(lock), deadline if fwd else time.monotonic() + 3000):
+            rc = 124 if fwd else 200
+            print(f"qemu rc {rc} (lock busy)")
+            return rc
+        if not fwd:
+            deadline = time.monotonic() + SECONDS
+        base, root, seed, data = disks
+        readonly = []
+        for src in (base, seed, data):
+            fd = os.open(fd_path(src), os.O_RDONLY)
+            stack.callback(os.close, fd)
+            readonly.append(fd)
+        media = (readonly[0], root, readonly[1], readonly[2], out)
+        rc = run_vm(run, vm_command(accel, nonet, forward, media), media, serial, deadline)
+        print("qemu rc", rc)
+        run.publish("root.qcow2", disks[1])
+        run.publish("serial.log", serial)
+        run.publish("out.img", out)
+        if fwd:
+            run.publish("net.jsonl", log)
+            run.publish("net.jsonl.budget", budget)
+        try:
+            print("extracted:", extract_output(run, out))
+        except (OSError, ValueError, tarfile.TarError) as exc:
+            print(f"no output: {exc}", file=sys.stderr)
+            tail = os.pread(serial, 65536, max(0, os.fstat(serial).st_size - 65536))
+            print("\n".join(tail.decode(errors="replace").splitlines()[-30:]))
+            return 3
+        run.verify()
+        return 128 - rc if rc < 0 else rc
+
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) < 2:
+        print("usage: boot_net.py <run name> <guest script> [extra files ...]", file=sys.stderr)
+        return 2
+    try:
+        return boot(args[0], Path(args[1]), [Path(arg) for arg in args[2:]])
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"boot refused: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

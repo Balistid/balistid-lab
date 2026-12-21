@@ -76,6 +76,7 @@ mistake? [SECURITY.md](SECURITY.md).
 | `ENGINEERING.md` | the rules |
 | `SECURITY.md` | how to report a mistake in a result or the harness |
 | `experiments/` | one directory per experiment: README, harness, results, tests |
+| `harness/` | current VM launcher, network proxy and offline tests |
 | `adr/` | decisions about how the lab measures |
 | `tools/` | `recompute.py`, the repository guards (commit lint, prose caps, map check) and their tests |
 | `githooks/` | the commit-msg hook, for agent worktrees inside the sandbox only (ENGINEERING.md rule 8) |
