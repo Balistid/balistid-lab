@@ -1,0 +1,10 @@
+accel kvm
+base Arch-Linux-x86_64-cloudimg.qcow2 sha256 5f4797b16fa8a3eb8a0fcb1bb14ba779e5f229122a23c605715ad43a4d57f361
+seed.iso sha256 8e041147e63417f20ceb113882018edc5edff2e900a9776eb7de4baf46f7f3ea
+gwb.sh sha256 3f1a1918ced7fbefcf8e67caf0beab97c6a983455a3538896c58f20f76abf9c6
+gemini-cli-0.74.1.tgz sha256 12d15ca4ec5e94022ef7a82ea18328beb3c785d3cdb5fc1c42504f84bf2ae412
+node-v22.24.0-linux-x64.tar.xz sha256 d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2
+cell sha256 66d5f4e36443f9cfebbcd72c48735501afd1e96724d906b15e15cb3acfacca9f
+grow 4G
+fwd proxy.py sha256 22c2dce4bd3a5be4bfbf858f2fd995fe2d78e8681a80617c64e5720fc50f250d
+seconds 2400

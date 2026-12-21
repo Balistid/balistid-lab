@@ -1,0 +1,4 @@
+{"t": 1797849880.9, "method": "CONNECT", "target": "raw.githubusercontent.com:443", "up": 1859, "down": 571128, "outcome": "forwarded", "s": 0.2}
+{"t": 1797849880.9, "method": "CONNECT", "target": "platform.claude.com:443", "up": 1788, "down": 6329, "outcome": "forwarded", "s": 180.3}
+{"t": 1797849890.8, "method": "CONNECT", "target": "api.anthropic.com:443", "up": 62956, "down": 5444, "outcome": "forwarded", "s": 170.4}
+{"t": 1797849880.9, "method": "CONNECT", "target": "api.anthropic.com:443", "up": 1779, "down": 4704, "outcome": "forwarded", "s": 180.3}

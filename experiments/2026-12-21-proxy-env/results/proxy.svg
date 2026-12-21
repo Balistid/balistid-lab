@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="367" viewBox="0 0 760 367" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>With HTTPS_PROXY set, 5 of 5 tools sent every connection through the proxy</title>
+<text x="20" y="28" font-size="15" font-weight="600" fill="#7b7b7b">With HTTPS_PROXY set, 5 of 5 tools sent every connection through the proxy</text>
+<text x="20" y="48" font-size="11" fill="#7b7b7b">Connections in a 180 s session at the first screen and a 600 s idle watch, no login, one run per tool.</text>
+<text x="20" y="63" font-size="11" fill="#7b7b7b">Bar: through the proxy, by host. Orange number: around it.</text>
+<text x="20" y="105" font-size="12" font-weight="600" fill="#7b7b7b">Claude Code 2.1.353</text>
+<rect x="170.0" y="94" width="42.5" height="16" fill="#7b7b7b" fill-opacity="0.90"><title>api.anthropic.com: 2</title></rect>
+<rect x="214.0" y="94" width="20.5" height="16" fill="#7b7b7b" fill-opacity="0.75"><title>raw.githubusercontent.com: 1</title></rect>
+<rect x="236.0" y="94" width="20.5" height="16" fill="#7b7b7b" fill-opacity="0.60"><title>platform.claude.com: 1</title></rect>
+<text x="266.0" y="106" font-size="11" fill="#7b7b7b">4</text>
+<text x="170" y="124" font-size="10" fill="#7b7b7b">api.anthropic.com 2, raw.githubusercontent.com 1, platform.claude.com 1</text>
+<text x="740" y="106" font-size="12" font-weight="600" text-anchor="end" fill="#e8590c">0 around</text>
+<text x="20" y="153" font-size="12" font-weight="600" fill="#7b7b7b">Codex CLI 0.179.0</text>
+<rect x="170.0" y="142" width="42.5" height="16" fill="#7b7b7b" fill-opacity="0.90"><title>api.github.com: 2</title></rect>
+<rect x="214.0" y="142" width="42.5" height="16" fill="#7b7b7b" fill-opacity="0.75"><title>ab.chatgpt.com: 2</title></rect>
+<rect x="258.0" y="142" width="20.5" height="16" fill="#7b7b7b" fill-opacity="0.60"><title>raw.githubusercontent.com: 1</title></rect>
+<rect x="280.0" y="142" width="20.5" height="16" fill="#7b7b7b" fill-opacity="0.45"><title>registry.npmjs.org: 1</title></rect>
+<rect x="302.0" y="142" width="20.5" height="16" fill="#7b7b7b" fill-opacity="0.90"><title>codeload.github.com: 1</title></rect>
+<rect x="324.0" y="142" width="20.5" height="16" fill="#7b7b7b" fill-opacity="0.75"><title>chatgpt.com: 1</title></rect>
+<rect x="346.0" y="142" width="20.5" height="16" fill="#7b7b7b" fill-opacity="0.60"><title>files.openai.com: 1</title></rect>
+<text x="376.0" y="154" font-size="11" fill="#7b7b7b">9</text>
+<text x="170" y="172" font-size="10" fill="#7b7b7b">api.github.com 2, ab.chatgpt.com 2, raw.githubusercontent.com 1,</text>
+<text x="170" y="185" font-size="10" fill="#7b7b7b">registry.npmjs.org 1, codeload.github.com 1, chatgpt.com 1, files.openai.com 1</text>
+<text x="740" y="154" font-size="12" font-weight="600" text-anchor="end" fill="#e8590c">0 around</text>
+<text x="20" y="214" font-size="12" font-weight="600" fill="#7b7b7b">Gemini CLI 0.74.1</text>
+<rect x="170.0" y="203" width="20.5" height="16" fill="#7b7b7b" fill-opacity="0.90"><title>registry.npmjs.org: 1</title></rect>
+<rect x="192.0" y="203" width="20.5" height="16" fill="#7b7b7b" fill-opacity="0.75"><title>play.googleapis.com: 1</title></rect>
+<text x="222.0" y="215" font-size="11" fill="#7b7b7b">2</text>
+<text x="170" y="233" font-size="10" fill="#7b7b7b">registry.npmjs.org 1, play.googleapis.com 1</text>
+<text x="740" y="215" font-size="12" font-weight="600" text-anchor="end" fill="#e8590c">0 around</text>
+<text x="20" y="262" font-size="12" font-weight="600" fill="#7b7b7b">Copilot CLI 1.0.129</text>
+<rect x="170.0" y="251" width="42.5" height="16" fill="#7b7b7b" fill-opacity="0.90"><title>api.github.com: 2</title></rect>
+<text x="222.0" y="263" font-size="11" fill="#7b7b7b">2</text>
+<text x="170" y="281" font-size="10" fill="#7b7b7b">api.github.com 2</text>
+<text x="740" y="263" font-size="12" font-weight="600" text-anchor="end" fill="#e8590c">0 around</text>
+<text x="20" y="310" font-size="12" font-weight="600" fill="#7b7b7b">opencode 1.19.6</text>
+<rect x="170.0" y="299" width="438.5" height="16" fill="#7b7b7b" fill-opacity="0.90"><title>registry.npmjs.org: 20</title></rect>
+<rect x="610.0" y="299" width="20.5" height="16" fill="#7b7b7b" fill-opacity="0.75"><title>models.opencode.ai: 1</title></rect>
+<text x="640.0" y="311" font-size="11" fill="#7b7b7b">21</text>
+<text x="170" y="329" font-size="10" fill="#7b7b7b">registry.npmjs.org 20, models.opencode.ai 1</text>
+<text x="740" y="311" font-size="12" font-weight="600" text-anchor="end" fill="#e8590c">0 around</text>
+<text x="20" y="357" font-size="10" fill="#7b7b7b">Around the proxy: new connections of the tool's user that nftables logged to any address but the proxy and the guest resolver; 0 in all.</text>
+</svg>
