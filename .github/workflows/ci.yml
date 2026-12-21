@@ -51,6 +51,7 @@ jobs:
       - name: Tests
         run: |
           python3 -I -m unittest discover -s tools/tests -v
+          python3 -I -m unittest discover -s harness/tests -v
           for t in experiments/*/tests; do python3 -I -m unittest discover -s "$t" -v || exit 1; done
       - name: No host data or keys (ENGINEERING.md rule 3)
         # /home/dev (the guest's home) passes anywhere, five guest lookups only inside a run's exported observations
