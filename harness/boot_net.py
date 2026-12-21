@@ -393,7 +393,10 @@ while IFS= read -r entry; do
     fi
 done < .fat-list
 if [[ -s .fat-files ]]; then
-    /usr/bin/tar --format=ustar -c -f - --null -T .fat-files 2>/dev/null
+    # Tar stats fd 1, which AppArmor can deny for a file outside the box.
+    # Give tar a local pipe and copy to the inherited fd without stat'ing it.
+    /usr/bin/tar --format=ustar -c -f - --null -T .fat-files 2>/dev/null |
+        /usr/bin/dd bs=64K status=none
 fi
 """
 
@@ -406,33 +409,32 @@ def fat_archive(run, fd):
     archive_limit = FAT_OUTPUT_BYTES + metadata_limit
     # Reserve room for one in-progress file and for the directory listing.
     scratch_limit = archive_limit + metadata_limit + FAT_FILE_BYTES
-    # Bubblewrap 0.13.1 canonicalizes --ro-bind-fd through /proc/self/fd,
+    # Bubblewrap 0.11 to 0.13.1 canonicalizes --ro-bind-fd through /proc/self/fd,
     # which has no resolvable pathname for an O_TMPFILE inode. Copy from the
     # descriptor into a read-only mount and allow the copy to exceed the tar
     # size limit during setup. Restore that limit before running the unpacker.
-    setup_limit = max(os.fstat(fd).st_size, archive_limit)
-    command = [
-        "/usr/bin/prlimit", f"--fsize={setup_limit}", "--as=536870912", "--",
-        "/usr/bin/bwrap", "--unshare-all", "--clearenv", "--new-session", "--die-with-parent",
-        "--setenv", "LC_ALL", "C", "--setenv", "MTOOLSRC", "/dev/null",
-        "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
-        "--symlink", "usr/lib", "/lib64", "--dev", "/dev",
-        "--ro-bind-data", str(fd), "/input.img",
-        "--size", str(scratch_limit), "--tmpfs", "/box", "--chdir", "/box",
-        "/usr/bin/prlimit", f"--fsize={archive_limit}", "--",
-        "/usr/bin/bash", "--noprofile", "--norc", "-c", FAT_UNPACK, "unpack",
-        str(FAT_FILE_BYTES), str(FAT_OUTPUT_BYTES), str(MAX_OUTPUT_MEMBERS), "/input.img",
-        str(metadata_limit),
-    ]
-    offset = os.lseek(fd, 0, os.SEEK_CUR)
-    os.lseek(fd, 0, os.SEEK_SET)
+    setup_limit = min(OUT_DISK_BYTES, max(os.fstat(fd).st_size, archive_limit))
+    source = os.open(fd_path(fd), os.O_RDONLY)
     try:
+        command = [
+            "/usr/bin/prlimit", f"--fsize={setup_limit}", "--as=536870912", "--",
+            "/usr/bin/bwrap", "--unshare-all", "--clearenv", "--new-session", "--die-with-parent",
+            "--setenv", "LC_ALL", "C", "--setenv", "MTOOLSRC", "/dev/null",
+            "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib",
+            "--symlink", "usr/lib", "/lib64", "--dev", "/dev",
+            "--ro-bind-data", str(source), "/input.img",
+            "--size", str(scratch_limit), "--tmpfs", "/box", "--chdir", "/box",
+            "/usr/bin/prlimit", f"--fsize={archive_limit}", "--",
+            "/usr/bin/bash", "--noprofile", "--norc", "-c", FAT_UNPACK, "unpack",
+            str(FAT_FILE_BYTES), str(FAT_OUTPUT_BYTES), str(MAX_OUTPUT_MEMBERS), "/input.img",
+            str(metadata_limit),
+        ]
         result = subprocess.run(command, cwd="/", env=TOOL_ENV, stdin=subprocess.DEVNULL,
-                                stdout=archive, stderr=skipped, timeout=120, pass_fds=(fd,))
+                                stdout=archive, stderr=skipped, timeout=120, pass_fds=(source,))
     except subprocess.TimeoutExpired as exc:
         raise HarnessError("sandboxed FAT extraction timed out") from exc
     finally:
-        os.lseek(fd, offset, os.SEEK_SET)
+        os.close(source)
         if os.fstat(skipped).st_size:
             run.record("fat-extraction.log", skipped)
     if result.returncode:
