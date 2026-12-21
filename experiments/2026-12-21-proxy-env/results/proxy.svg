@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="367" viewBox="0 0 760 367" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
-<title>With HTTPS_PROXY set, 5 of 5 tools sent every connection through the proxy</title>
-<text x="20" y="28" font-size="15" font-weight="600" fill="#7b7b7b">With HTTPS_PROXY set, 5 of 5 tools sent every connection through the proxy</text>
+<title>With HTTPS_PROXY set, 5 of 5 tools sent every connection seen through the proxy</title>
+<text x="20" y="28" font-size="15" font-weight="600" fill="#7b7b7b">With HTTPS_PROXY set, 5 of 5 tools sent every connection seen through the proxy</text>
 <text x="20" y="48" font-size="11" fill="#7b7b7b">Connections in a 180 s session at the first screen and a 600 s idle watch, no login, one run per tool.</text>
 <text x="20" y="63" font-size="11" fill="#7b7b7b">Bar: through the proxy, by host. Orange number: around it.</text>
 <text x="20" y="105" font-size="12" font-weight="600" fill="#7b7b7b">Claude Code 2.1.353</text>
@@ -39,5 +39,5 @@
 <text x="640.0" y="311" font-size="11" fill="#7b7b7b">21</text>
 <text x="170" y="329" font-size="10" fill="#7b7b7b">registry.npmjs.org 20, models.opencode.ai 1</text>
 <text x="740" y="311" font-size="12" font-weight="600" text-anchor="end" fill="#e8590c">0 around</text>
-<text x="20" y="357" font-size="10" fill="#7b7b7b">Around the proxy: new connections of the tool's user that nftables logged to any address but the proxy and the guest resolver; 0 in all.</text>
+<text x="20" y="357" font-size="10" fill="#7b7b7b">Around the proxy: new connections of the tool's user that nftables logged inside 10.0.2.0/24, other than the proxy and the resolver; 0 in all.</text>
 </svg>

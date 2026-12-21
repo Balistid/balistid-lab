@@ -4,12 +4,14 @@
 I wanted to know whether five AI coding CLIs send all their traffic through a proxy set in `HTTPS_PROXY`, or whether
 some connection goes around it. Each tool ran in a fresh VM without a login, at its first screen for 180 s, then idle
 for 600 s. A proxy in the VM logged every request, and the VM's firewall logged every other connection the tool's user
-opened ([table](results/proxy-table.md)).
+opened inside the VM's network ([table](results/proxy-table.md)); attempts outside it fail before the firewall (see
+Limits).
 
-1. All five tools sent every connection through the proxy: 0 around it, in 5 of 5 runs. The firewall log was shown
-   to work in each run by a test connection before the session.
-2. Codex CLI 0.179.0 did too, 9 connections to 7 hosts, although the documentation a research agent read for it
-   names no proxy variable for its own traffic. I had predicted that something would go around (75 %).
+1. All five tools sent every connection seen through the proxy: 0 around it, in 5 of 5 runs. A test connection before
+   each session showed the firewall log working, and no tool asked the VM's resolver for a host name.
+2. Codex CLI 0.179.0 did too, 9 connections to 7 hosts. Its documentation, as a research agent read it, says client
+   requests use "the client's separate HTTP and system-proxy settings". I had predicted that something would go
+   around (75 %).
 3. opencode 1.19.6 sent its 20 npm connections through the proxy as well; I had predicted one would go around
    (55 %).
 4. Claude Code 2.1.353, Gemini CLI 0.74.1 and Copilot CLI 1.0.129: 4, 2 and 2 connections, all through it.
@@ -57,10 +59,10 @@ the idle watch.
 
 - Two counts differ between the guest proxy and the lab's exit proxy. Copilot opened two tunnels to `api.github.com`;
   one closed at once with 0 bytes either way, so the exit proxy got no TLS name from it ("error ValueError" in
-  `net.jsonl`). opencode opened 20 tunnels to `registry.npmjs.org` in the same second; four sent their TLS hello
-  (1 483 B) and got nothing back, because the exit proxy turned them away for its own cap on simultaneous connections
+  `net.jsonl`). opencode opened 20 tunnels to `registry.npmjs.org` within 4.6 s; four sent their TLS hello
+  (1 483 B) and got nothing back, because the exit proxy turned them away at its cap of 16 simultaneous connections
   ("no free slot"). The same cap turned two away in telemetry-off's default opencode run. Neither is traffic around
-  the proxy.
+  the proxy, but the refused tunnels may have changed what opencode did next.
 - The guest resolver was asked only for `*.arch.pool.ntp.org`: the image's time service, which runs as root, not as
   the tool's user.
 
@@ -79,7 +81,10 @@ the idle watch.
   a CONNECT to the lab's exit and refuses anything else with 403, logging each request (`connect.jsonl`).
 - nftables in the guest logs every new connection of the tool's user (uid 1000) that is not to the proxy or the guest
   resolver (`direct.txt`). Before the session, that user opens a connection to `127.0.0.1:9`; a run fails unless the
-  log shows it (`control.txt`), so a silent log cannot pass as "nothing around the proxy".
+  log shows it (`control.txt`), so a silent log cannot pass as "nothing around the proxy". At the end of each run the
+  rule's counter read "packets 1" for the whole boot (`nft-end.txt`): the control alone.
+- A direct connection to the exit at 10.0.2.100:443 would not count as "through the proxy": the guest proxy's log and
+  the exit's log have the same number of lines in every run (4/4, 9/9, 2/2, 2/2, 21/21).
 - Network through the lab's exit proxy, which logs the TLS server name of each connection (`net.jsonl`). The operator
   started the runs with `systemd-run`, on KVM; every file that ran on the host or in the VM was pinned by sha256 in
   [harness/beh-net.sh](harness/beh-net.sh) and checked against each run's provenance after boot.
@@ -95,6 +100,9 @@ the idle watch.
 - `NO_PROXY` was empty. Which hosts a tool exempts, and whether it honours the exemption, is not tested.
 - The firewall log sees new connections of uid 1000 only; a tool that started a root service would not show.
 - A connection to the proxy is counted as going through it; what a tool sends inside a tunnel is not seen.
+- The VM had a route only to 10.0.2.0/24 and no IPv6. Attempts to addresses outside 10.0.2.0/24 or to IPv6 fail
+  before the firewall and are not seen; a bypass by hostname would show in the resolver log, and none did. A tool
+  that connects to a fixed IP address (DNS over HTTPS, for one) is therefore not covered.
 
 ## Conflict of interest
 The lab belongs to the author of Balistid, which competes with the tools it measures.

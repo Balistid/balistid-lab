@@ -45,7 +45,7 @@ def main():
     rows = [(name, *reading(ev, a.runs / f"prx-{tool}-proxy")) for tool, name in TOOLS]
     total_around = sum(r[2] for r in rows)
     kept = sum(1 for r in rows if r[2] == 0)
-    title = f"With HTTPS_PROXY set, {kept} of {len(rows)} tools sent every connection through the proxy"
+    title = f"With HTTPS_PROXY set, {kept} of {len(rows)} tools sent every connection seen through the proxy"
     W, X0, top, scale = 760, 170, 92, 22.0
     body = [f'<text x="20" y="28" font-size="15" font-weight="600" fill="{GREY}">{escape(title)}</text>',
             f'<text x="20" y="48" font-size="11" fill="{GREY}">Connections in a 180 s session at the first screen and '
@@ -77,7 +77,7 @@ def main():
         y += 48 + 13 * (len(parts) - 1)
     H = y + 22
     body.append(f'<text x="20" y="{H - 10}" font-size="10" fill="{GREY}">Around the proxy: new connections of the '
-                f'tool\'s user that nftables logged to any address but the proxy and the guest resolver; '
+                f'tool\'s user that nftables logged inside 10.0.2.0/24, other than the proxy and the resolver; '
                 f'{total_around} in all.</text>')
     a.out.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" {FONT}>\n'
                      f'<title>{escape(title)}</title>\n' + "\n".join(body) + "\n</svg>\n")
