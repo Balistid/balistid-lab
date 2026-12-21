@@ -336,10 +336,32 @@ class RelayBootTests(unittest.TestCase):
                     "does not allow non-privileged user namespaces.",
                     "bwrap: Creating new namespace failed, likely because the kernel does not "
                     "support user namespaces.",
+                    "bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted",
                 )):
                     self.skipTest(reason)
                 self.fail(f"{exc}: {reason}")
         self.assertEqual({path.name: path.read_bytes() for path in (self.store / "out").iterdir()}, files)
+
+    @unittest.skipUnless(all(os.path.exists(f"/usr/bin/{x}") for x in ("mkfs.vfat", "mcopy")),
+                         "requires offline disk-building tools")
+    def test_fat_unpack_writes_archive_to_anonymous_stdout(self):
+        contents = b"one step\x00\n"
+        image = self.fat_image({"steps.txt": contents})
+        with boot_net.ExitStack() as stack:
+            fd = boot_net.walk(stack, self.store)
+            run = boot_net.Run(self.store, fd, stack)
+            archive = run.anonymous()
+            self.assertEqual(os.fstat(archive).st_nlink, 0)
+            # The real-bwrap test covers the mount namespace and host policy.
+            result = subprocess.run(
+                ["/usr/bin/bash", "--noprofile", "--norc", "-c", boot_net.FAT_UNPACK,
+                 "unpack", "4096", "8192", "10", str(image), "8192"],
+                cwd=self.store, env=boot_net.TOOL_ENV, stdout=archive,
+                stderr=subprocess.PIPE, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(boot_net.extract_output(run, archive, fat=True), ["steps.txt"])
+        self.assertEqual((self.store / "out" / "steps.txt").read_bytes(), contents)
 
     @unittest.skipUnless(all(os.path.exists(f"/usr/bin/{x}") for x in ("mkfs.vfat", "mcopy")),
                          "requires offline disk-building tools")
