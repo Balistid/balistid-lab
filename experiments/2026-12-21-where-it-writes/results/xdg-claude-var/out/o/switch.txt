@@ -1,0 +1,1 @@
+env: export CLAUDE_CONFIG_DIR=/home/dev/y/claude;

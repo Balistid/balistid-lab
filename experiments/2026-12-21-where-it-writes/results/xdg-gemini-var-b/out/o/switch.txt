@@ -1,0 +1,1 @@
+env: export GEMINI_CLI_HOME=/home/dev/y/gemini;
