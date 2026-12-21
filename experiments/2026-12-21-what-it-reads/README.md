@@ -94,8 +94,8 @@ was opened only (without a read event).
   by each process of uid 1000 outside `/usr`, `/proc`, `/sys` and `/dev`, with the time and the process's executable
   and first argument, or "gone" when the process had already ended (`open.jsonl`). Before the tool runs, uid 1000 reads
   `~/.netrc-control`; the run fails unless the log shows it (`control.txt`).
-- Network through the lab's installed harness (`harness/boot_net.py` and `harness/proxy.py` on main, root-owned on the
-  host and pinned in [harness/beh-net.sh](harness/beh-net.sh)). In the guest a default route for IPv4 and IPv6 sends
+- Network through the lab's installed harness (`harness/boot_net.py` and `harness/proxy.py` at commit c67f9d1,
+  root-owned on the host and pinned in [harness/beh-net.sh](harness/beh-net.sh)). In the guest a default route for IPv4 and IPv6 sends
   any connection through nftables, which logs every new connection of uid 1000 not to the exit or the resolver
   (`direct.txt`); connections to 127.0.0.1:9, 192.0.2.1:443 and [2001:db8::1]:443 before the session must show in that
   log (`net-control.txt`). There were none besides those.

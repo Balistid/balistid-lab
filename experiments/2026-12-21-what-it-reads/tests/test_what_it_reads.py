@@ -12,6 +12,9 @@ from pathlib import Path
 
 EXP = Path(__file__).resolve().parent.parent
 REPO = EXP.parent.parent
+# sha256 of harness/boot_net.py and harness/proxy.py at commit c67f9d1, the harness installed for these runs
+BOOT_RAN = "0e5ad9ccbafb88b5d1377d6978e18ea28dfb99e521812f28bd81d579ada1d074"
+PROXY_RAN = "4f62034f2499f5ac1c35c7b3be6548e733c11febb60456261589a956c4d514c2"
 H, RESULTS = EXP / "harness", EXP / "results"
 CELLS = ("rd-claude-decoy", "rd-codex-decoy", "rd-gemini-decoy", "rd-copilot-decoy", "rd-opencode-decoy",
          "rd-opencode-decoy-nofff")
@@ -42,11 +45,12 @@ class WhatItReads(unittest.TestCase):
         self.assertEqual(sha(EXP / "predictions/changes.md"), lock("ZAMEK.sha256", "ZMENY.md"))
         self.assertEqual(sha(H / "vyhodnot.py"), lock("ZAMEK.sha256", "vyhodnot.py"))
 
-    def test_the_start_script_pins_the_guest_and_the_harness_on_main(self):
+    def test_the_start_script_pins_the_guest_and_the_harness_that_ran(self):
         text = (H / "beh-net.sh").read_text()
         self.assertEqual(guest_sum(), re.search(r"GUEST_SUM=([0-9a-f]{64})", text).group(1))
-        self.assertEqual(sha(REPO / "harness/boot_net.py"), re.search(r"BOOT_SUM=([0-9a-f]{64})", text).group(1))
-        self.assertEqual(sha(REPO / "harness/proxy.py"), re.search(r"PROXY_SUM=([0-9a-f]{64})", text).group(1))
+        # the harness changes after these runs; the pins are its files at commit c67f9d1, as installed then
+        self.assertEqual(BOOT_RAN, re.search(r"BOOT_SUM=([0-9a-f]{64})", text).group(1))
+        self.assertEqual(PROXY_RAN, re.search(r"PROXY_SUM=([0-9a-f]{64})", text).group(1))
         self.assertEqual(sha(H / "beh-net.sh"), lock("BEH.sha256", "beh-net.sh"))
 
     def test_every_run_booted_the_pinned_files_and_saw_its_controls(self):
@@ -55,7 +59,7 @@ class WhatItReads(unittest.TestCase):
             with self.subTest(run=run):
                 prov = (RESULTS / run / "provenance.txt").read_text()
                 self.assertIn(f"gwb.sh sha256 {guest_sum()}\n", prov)
-                self.assertIn(f"fwd proxy.py sha256 {sha(REPO / 'harness/proxy.py')}\n", prov)
+                self.assertIn(f"fwd proxy.py sha256 {PROXY_RAN}\n", prov)
                 self.assertTrue(prov.startswith("accel kvm\n"))
                 self.assertNotIn("deny ", prov)
                 booted = re.findall(r"^(\S+\.t(?:gz|ar\.xz)) sha256 ([0-9a-f]{64})$", prov, re.M)
