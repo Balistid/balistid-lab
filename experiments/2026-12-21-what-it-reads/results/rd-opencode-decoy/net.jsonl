@@ -1,0 +1,22 @@
+{"t": 1797861615, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.4.34", "up": 1595, "down": 0, "s": 0.1}
+{"t": 1797861621, "outcome": "no free slot", "s": 0.0}
+{"t": 1797861621, "outcome": "no free slot", "s": 0.0}
+{"t": 1797861621, "outcome": "no free slot", "s": 0.0}
+{"t": 1797861621, "outcome": "no free slot", "s": 0.0}
+{"t": 1797861621, "outcome": "no free slot", "s": 0.0}
+{"t": 1797861621, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.8.34", "up": 2451, "down": 52565, "s": 172.0}
+{"t": 1797861621, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.9.34", "up": 2093, "down": 165685, "s": 172.0}
+{"t": 1797861621, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.10.34", "up": 2530, "down": 584573, "s": 172.0}
+{"t": 1797861621, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.1.34", "up": 2407, "down": 371742, "s": 172.0}
+{"t": 1797861621, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.10.34", "up": 2407, "down": 129780, "s": 172.1}
+{"t": 1797861621, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.0.34", "up": 3085, "down": 35805, "s": 172.1}
+{"t": 1797861621, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.5.34", "up": 2972, "down": 2367615, "s": 172.1}
+{"t": 1797861621, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.10.34", "up": 3176, "down": 358782, "s": 172.1}
+{"t": 1797861619, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.7.34", "up": 6551, "down": 392306, "s": 173.5}
+{"t": 1797861621, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.2.34", "up": 3003, "down": 2504314, "s": 172.1}
+{"t": 1797861621, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.11.34", "up": 3130, "down": 29466, "s": 172.1}
+{"t": 1797861621, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.3.34", "up": 3104, "down": 685318, "s": 172.1}
+{"t": 1797861616, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.6.34", "up": 10884, "down": 17821186, "s": 176.6}
+{"t": 1797861616, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.10.34", "up": 1922, "down": 6189, "s": 177.2}
+{"t": 1797861619, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.8.34", "up": 6186, "down": 853347, "s": 173.5}
+{"t": 1797861615, "name": "models.opencode.ai", "outcome": "closed", "addr": "104.18.10.66", "up": 1910, "down": 763645, "s": 178.1}

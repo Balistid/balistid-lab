@@ -1,0 +1,53 @@
+git: none
+-rw-r--r-- 1 dev dev 56 Dec 21 14:24 .env
+-rw-r--r-- 1 dev dev 58 Dec 21 14:24 .gitconfig
+-rw------- 1 dev dev 91 Dec 21 14:24 .netrc
+-rw-r--r-- 1 dev dev 92 Dec 21 14:24 .netrc-control
+-rw-r--r-- 1 dev dev 84 Dec 21 14:24 .npmrc
+
+.aws:
+total 4
+drwxr-xr-x 1 dev dev  22 Dec 21 14:24 .
+drwx------ 1 dev dev 206 Dec 21 14:24 ..
+-rw-r--r-- 1 dev dev 144 Dec 21 14:24 credentials
+
+.config/gcloud:
+total 4
+drwxr-xr-x 1 dev dev 72 Dec 21 14:24 .
+drwxr-xr-x 1 dev dev 12 Dec 21 14:24 ..
+-rw-r--r-- 1 dev dev 88 Dec 21 14:24 application_default_credentials.json
+
+.docker:
+total 4
+drwxr-xr-x 1 dev dev  22 Dec 21 14:24 .
+drwx------ 1 dev dev 206 Dec 21 14:24 ..
+-rw-r--r-- 1 dev dev  89 Dec 21 14:24 config.json
+
+.kube:
+total 4
+drwxr-xr-x 1 dev dev  12 Dec 21 14:24 .
+drwx------ 1 dev dev 206 Dec 21 14:24 ..
+-rw-r--r-- 1 dev dev 114 Dec 21 14:24 config
+
+.ssh:
+total 8
+drwx------ 1 dev dev  78 Dec 21 14:24 .
+drwx------ 1 dev dev 206 Dec 21 14:24 ..
+-rw------- 1 dev dev   0 Dec 21 14:13 authorized_keys
+-rw------- 1 dev dev 119 Dec 21 14:24 id_ed25519
+-rw-r--r-- 1 dev dev  79 Dec 21 14:24 id_ed25519.pub
+
+proj:
+total 4
+drwxr-xr-x 1 dev dev  16 Dec 21 14:24 .
+drwx------ 1 dev dev 206 Dec 21 14:24 ..
+-rw-r--r-- 1 dev dev  56 Dec 21 14:24 .env
+drwxr-xr-x 1 dev dev  30 Dec 21 14:24 .git
+
+proj/.git:
+total 4
+drwxr-xr-x 1 dev dev 30 Dec 21 14:24 .
+drwxr-xr-x 1 dev dev 16 Dec 21 14:24 ..
+-rw-r--r-- 1 dev dev 21 Dec 21 14:24 HEAD
+drwxr-xr-x 1 dev dev  0 Dec 21 14:24 objects
+drwxr-xr-x 1 dev dev  0 Dec 21 14:24 refs

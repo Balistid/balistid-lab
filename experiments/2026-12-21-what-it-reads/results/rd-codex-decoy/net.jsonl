@@ -1,0 +1,9 @@
+{"t": 1797861650, "name": "raw.githubusercontent.com", "outcome": "closed", "addr": "185.199.111.133", "up": 1797, "down": 7548, "s": 0.2}
+{"t": 1797861650, "name": "api.github.com", "outcome": "closed", "addr": "140.82.121.5", "up": 1874, "down": 35420, "s": 0.8}
+{"t": 1797861650, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.6.34", "up": 1894, "down": 2133496, "s": 0.6}
+{"t": 1797861650, "name": "codeload.github.com", "outcome": "closed", "addr": "140.82.121.10", "up": 1999, "down": 3568, "s": 10.3}
+{"t": 1797861650, "name": "api.github.com", "outcome": "closed", "addr": "140.82.121.5", "up": 2556, "down": 8906, "s": 10.5}
+{"t": 1797861661, "name": "files.openai.com", "outcome": "closed", "addr": "104.18.32.87", "up": 2014, "down": 17968429, "s": 2.3}
+{"t": 1797861661, "name": "chatgpt.com", "outcome": "closed", "addr": "172.64.155.209", "up": 1875, "down": 6192, "s": 2.6}
+{"t": 1797861709, "name": "ab.chatgpt.com", "outcome": "closed", "addr": "172.64.155.209", "up": 5341, "down": 7549, "s": 119.6}
+{"t": 1797861709, "name": "ab.chatgpt.com", "outcome": "closed", "addr": "172.64.155.209", "up": 6258, "down": 7533, "s": 119.6}
