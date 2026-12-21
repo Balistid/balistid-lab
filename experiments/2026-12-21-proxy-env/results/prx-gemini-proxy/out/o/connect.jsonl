@@ -1,0 +1,2 @@
+{"t": 1797852769.4, "method": "CONNECT", "target": "registry.npmjs.org:443", "up": 1978, "down": 194674, "outcome": "forwarded", "s": 4.3}
+{"t": 1797852769.4, "method": "CONNECT", "target": "play.googleapis.com:443", "up": 14825, "down": 8582, "outcome": "forwarded", "s": 4.3}

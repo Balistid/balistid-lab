@@ -1,0 +1,2 @@
+{"t": 1797849845.2, "method": "CONNECT", "target": "api.github.com:443", "up": 0, "down": 0, "outcome": "forwarded", "s": 0.0}
+{"t": 1797849845.3, "method": "CONNECT", "target": "api.github.com:443", "up": 1909, "down": 502213, "outcome": "forwarded", "s": 30.3}

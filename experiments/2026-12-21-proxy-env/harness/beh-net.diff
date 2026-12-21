@@ -1,0 +1,47 @@
+3,7c3,6
+< # where-it-writes, the nine counted runs with network, two at a time on heavy locks 0 and 1 (the operator's terminal;
+< # the proxy needs the deny file). Usage: bash beh-net-c.sh <idle seconds> <deny file> <tcg|kvm>.
+< # Third start, 21 Dec: the three cells the second start (beh-net-b.sh) did not reach, as runs named
+< # xdg-<tool>-<mode>-c, with the accelerator given (recorded in each run's provenance and checked there).
+< # It may be started before the dry runs end: it waits until ZAMEK.sha256 (the prediction) exists and checks, and gives
+---
+> # proxy-env, the five counted runs with network, two at a time on heavy locks 0 and 1 (the operator's terminal;
+> # the proxy needs the deny file). Usage: bash beh-net.sh <idle seconds> <deny file> <tcg|kvm>.
+> # Runs are named prx-<tool>-proxy; the accelerator given is recorded in each run's provenance and checked there.
+> # It may be started before the prediction is frozen: it waits until ZAMEK.sha256 exists and checks, and gives
+9c8
+< # boot-xdg.py (codex-daemon's boot-cdw.py without its 22:25 end), proxy.py, guest-xdg.sh and VSTUPY.sha256 (which
+---
+> # boot-xdg.py (codex-daemon's boot-cdw.py without its 22:25 end), proxy.py, guest-proxy.sh and VSTUPY.sha256 (which
+16c15
+< cd ~/scratch/balistid-lab/xdg-20261220 || exit 2
+---
+> cd ~/scratch/balistid-lab/proxy-20261221 || exit 2
+24c23
+< local GUEST_SUM=b0bb9cc018bf56f609976d963a6de6d7906cf8f88eb5cd2d68576b981127b7bf
+---
+> local GUEST_SUM=3f1a1918ced7fbefcf8e67caf0beab97c6a983455a3538896c58f20f76abf9c6
+26c25
+< pinned() { printf '%s  %s\n' "$BOOT_SUM" "$BOOT" "$PROXY_SUM" "$PROXY" "$GUEST_SUM" guest-xdg.sh \
+---
+> pinned() { printf '%s  %s\n' "$BOOT_SUM" "$BOOT" "$PROXY_SUM" "$PROXY" "$GUEST_SUM" guest-proxy.sh \
+51c50
+<     local tool=${c%:*} mode=${c#*:} run=xdg-${c/:/-}-c
+---
+>     local tool=${c%:*} mode=${c#*:} run=prx-${c/:/-}
+65c64
+<       GWB_LOCK=/tmp/claude-1000/heavy.lock.$n python3 -I $BOOT "$run" guest-xdg.sh $list
+---
+>       GWB_LOCK=/tmp/claude-1000/heavy.lock.$n python3 -I $BOOT "$run" guest-proxy.sh $list
+76c75
+<       pkill -f 'qemu-system.*xdg-'; break; fi
+---
+>       pkill -f 'qemu-system.*prx-'; break; fi
+80c79
+< lane 0 copilot:var opencode:xdg &
+---
+> lane 0 claude:proxy codex:proxy gemini:proxy &
+82c81
+< lane 1 copilot:xdg &
+---
+> lane 1 copilot:proxy opencode:proxy &
