@@ -6,14 +6,16 @@ them, and whether any follows the XDG base directory variables. Each tool ran in
 and left at its first screen for 180 s, then idle for 600 s; I listed every file written under ~
 ([table](results/where-table.md)).
 
-1. Claude Code 2.1.353: `CLAUDE_CONFIG_DIR` moved everything, `.claude.json` included. With XDG it kept `~/.claude`
-   and `~/.claude.json`.
+1. Claude Code 2.1.353: `CLAUDE_CONFIG_DIR` moved every file it wrote under ~ in this run, `.claude.json` included, as
+   its docs say. With XDG it kept `~/.claude` and `~/.claude.json`.
 2. Codex CLI 0.179.0: `CODEX_HOME` moved all 5 934 files (72.8 MB, the plugin sync included). XDG: still `~/.codex`.
-3. Gemini CLI 0.74.1: `GEMINI_CLI_HOME` moved everything. XDG: still `~/.gemini`.
-4. GitHub Copilot CLI 1.0.129: `COPILOT_HOME` moved its config and state, but its `--version` alone unpacked 216 files,
-   399 MB, into `~/.cache/copilot`, as its help says. With XDG that cache went to `XDG_CACHE_HOME`; the state stayed in
+3. Gemini CLI 0.74.1: `GEMINI_CLI_HOME` moved every file it wrote under ~ in this run. XDG: still `~/.gemini`.
+4. GitHub Copilot CLI 1.0.129: `COPILOT_HOME` moved its config and state, but 216 files, 399 MB, were in
+   `~/.cache/copilot` before the session began, where its help puts its cache, and a device id went to
+   `~/.cache/Microsoft/DeveloperTools/deviceid`. With XDG that cache went to `XDG_CACHE_HOME`; the state stayed in
    `~/.copilot`.
-5. opencode 1.19.6 documents no such variable but follows XDG for its own files (63 MB). npm's cache, 125 MB from its
+5. opencode 1.19.6 documents no such variable but follows XDG for its own files (63 MB, 55.6 MB of it a plugin's
+   `node_modules` in `~/x/config/opencode`). npm's cache, 125 MB from its
    plugin install, stayed in `~/.npm`.
 
 One run per cell, no login, one day: this says what happened, not how often.
@@ -38,17 +40,17 @@ against both locks).
 
 | # | prediction (confidence) | mark |
 |---|---|---|
-| 1 | Claude Code, var: `~/.claude.json` stays in ~ (55 %); nothing goes to `~/.claude` (85 %). | **not as predicted**: `.claude.json` went into `CLAUDE_CONFIG_DIR`. Nothing in `~/.claude`: predicted |
+| 1 | Claude Code, var: `~/.claude.json` stays in ~ (55 %); nothing goes to `~/.claude` (85 %). | **not as predicted**: `.claude.json` went into `CLAUDE_CONFIG_DIR`, as Claude Code's docs say it does; the prediction went against them. Nothing in `~/.claude`: predicted |
 | 2 | Codex, var: nothing new in ~ outside `~/y/codex` (60 %). | predicted; no `~/.agents` either |
 | 3 | Gemini, var: everything in `~/y/gemini/.gemini`, nothing in `~/.gemini` (75 %). | predicted |
 | 4 | Copilot, var: config and state in `~/y/copilot` (80 %); `~/.cache/copilot` and `~/.cache/Microsoft` still written (65 %). | predicted, both |
 | 5 | xdg: Claude Code, Codex and Gemini write nothing into `~/x` and keep their dot folders (85 %). Copilot puts its cache in `~/x/cache`, its state in `~/.copilot` (65 %). | predicted, both |
-| 6 | opencode, xdg: its own files go to `~/x/*`, none to its default folders (75 %); npm's cache stays in `~/.npm` (70 %). | predicted, both; it wrote no state file in either run |
+| 6 | opencode, xdg: its own files go to `~/x/*`, none to its default folders (75 %); npm's cache stays in `~/.npm` (70 %). | predicted, both; it wrote no state file in its run |
 
 ## Results
 Files and bytes under ~ per place, written during the session and the idle watch, and, in the new cells, before the
-session by the tool's own `--version` ([results/where-table.md](results/where-table.md)). Default: telemetry-off's
-default runs, which kept no listing from before the session.
+session ([results/where-table.md](results/where-table.md)). The defaults, from telemetry-off's runs, are in the
+chart.
 
 | tool | variable | with it | with XDG_* |
 |---|---|---|---|
@@ -60,16 +62,18 @@ default runs, which kept no listing from before the session.
 
 - Copilot's own help names the split: `COPILOT_CACHE_HOME` is "Not affected by COPILOT_HOME", and "XDG_CONFIG_HOME and
   XDG_STATE_HOME do not move Copilot CLI's files" ([telemetry-off's copy](../2026-12-20-telemetry-off/results/copilot-help-environment.txt)).
-  Its 399 MB is the runtime it unpacks before parsing any flag (github/copilot-cli issue 5685 reports the same on
-  macOS). telemetry-off did not see it, because it listed only files written after the session began.
+  Its 399 MB is its unpacked runtime; github/copilot-cli issue 5685 reports that `--version` unpacks it before parsing
+  any flag. telemetry-off did not see it, because it listed only files written after the session began.
 - opencode's 125 MB in `~/.npm` is npm's own cache: its plugin install (the one telemetry-off traced) runs npm's
   installer library with npm's configuration (`packages/core/src/npm.ts` lines 91-104 and `npm-config.ts` at
   v1.19.6), so the cache sits where npm's `cache` setting says, `~/.npm` unless `npm_config_cache` or an `.npmrc`
   moves it; the XDG variables do not. It also left three Bun libraries (27 MB) in `/tmp`.
 - In the offline dry run with XDG, Copilot's session unpacked its runtime a second time into `~/.cache/copilot`;
   the counted run with network did not, so that is not claimed.
-- Claude Code's settings documentation says it "keeps a fifth file, `~/.claude.json`"; with `CLAUDE_CONFIG_DIR` set,
-  that file was written inside the variable's folder instead.
+- Claude Code's docs (claude-directory) say `CLAUDE_CONFIG_DIR` moves "your personal settings, session history,
+  plugins, and `.claude.json` file", and that `child-logs/` from `claude remote-control` "stays in `~/.claude`"; this
+  run did not use remote control. With the variable it also made the empty folders `/tmp/claude-1000` and
+  `/tmp/cc-socks`, which the table does not count (see Limits).
 
 ## Already known
 - anthropics/claude-code issue 1455 asks for XDG support; a maintainer answered in issue 67853 (17 Aug 2026) that
@@ -89,7 +93,7 @@ default runs, which kept no listing from before the session.
 - Network through the lab's exit proxy, as in telemetry-off. The runs were started by the operator with
   `systemd-run`; every file that ran on the host or in the VM was pinned by sha256 in the start script and checked
   against each run's provenance after boot ([harness/beh-net.sh](harness/beh-net.sh)).
-- Three starts: claude and codex on TCG (20 Dec), gemini on KVM (21 Dec, `-b`), copilot and opencode on KVM (`-c`).
+- Three starts: claude and codex on TCG (20 and 21 Dec), gemini on KVM (21 Dec, `-b`), copilot and opencode on KVM (`-c`).
   Each run's `provenance.txt` names its accelerator; this question does not depend on it.
 - Changes after the prediction was frozen: [predictions/changes.md](predictions/changes.md). The evaluator gained
   `pre.txt` (ZAMEK v2; the prediction's sum is the same in v1 and v2). The first start was stopped overnight and two
@@ -100,7 +104,13 @@ default runs, which kept no listing from before the session.
 ## Limits
 - One run per cell; no login; the tool sat at its first screen. A working, signed-in session may write more, and
   elsewhere.
-- Only files under ~ are grouped; `/tmp` is listed in the table but not judged.
+- Only files under ~ are grouped; `/tmp` is listed in the table but not judged. Only /home, /tmp, /var/tmp, /dev/shm
+  and /run/user were searched.
+- The evaluator counts files and links only: empty folders do not show (Claude Code's `/tmp/claude-1000` and
+  `/tmp/cc-socks`, Copilot's `/tmp/copilot-<id>`). A file written and deleted before the last listing does not show
+  either: the guest kept three listings, five minutes apart.
+- `pre.txt` shows only that a file existed before the session marker; that the tool's `--version` wrote it is an
+  inference (nothing else ran as the user before it).
 - Default cells come from another measurement and miss what `--version` wrote before the session.
 
 ## Conflict of interest
