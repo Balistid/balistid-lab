@@ -4,15 +4,17 @@ import importlib.util
 import io
 import os
 from pathlib import Path
+import shlex
 import socket
 import stat
 import struct
 import subprocess
+import sys
 import tarfile
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 
 spec = importlib.util.spec_from_file_location(
@@ -194,6 +196,36 @@ class RelayBootTests(unittest.TestCase):
             with self.assertRaisesRegex(OSError, "fork unavailable"):
                 boot_net.start_relay(10, 11, workers, spawn, (20, 21))
             self.assertEqual(workers, {102})
+
+    def test_guestfwd_helper_applies_timeout_only_to_connect(self):
+        with (boot_net.ExitStack() as stack, patch.object(socket, "socket") as make_socket,
+              patch.object(socket, "send_fds") as send_fds):
+            command, _ = boot_net.guestfwd_handoff(stack)
+            _, _, _, code, address = shlex.split(command)
+            conn = make_socket.return_value.__enter__.return_value
+            conn.reset_mock()
+            with patch.object(sys, "argv", ["-c", address]):
+                exec(code, {})
+
+        conn.assert_has_calls([call.settimeout(0.2), call.connect("\0" + address),
+                               call.setblocking(True), call.recv(1)])
+        send_fds.assert_called_once_with(conn, [b"x"], [0, 1])
+
+    def test_guestfwd_helper_exits_with_full_listener_queue(self):
+        with boot_net.ExitStack() as stack:
+            try:
+                command, listen_fd = boot_net.guestfwd_handoff(stack)
+                queued = stack.enter_context(socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET))
+                listener = stack.enter_context(socket.socket(fileno=os.dup(listen_fd)))
+                # On Linux a zero backlog allows one pending connection.
+                listener.listen(0)
+                queued.settimeout(0.2)
+                queued.connect(listener.getsockname())
+            except PermissionError as exc:
+                self.skipTest(f"Unix socket setup prohibited: {exc}")
+            result = subprocess.run(shlex.split(command), capture_output=True, timeout=2)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertRegex(result.stderr, rb"(?:BlockingIOError|TimeoutError):")
 
     def test_relay_socat_uses_connected_fd_from_pinned_procfs_socket(self):
         try:
