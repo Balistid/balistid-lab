@@ -31,12 +31,11 @@ The chart is about the file, not [what was already loaded](#the-environment).
 |---|---|---|---|
 | Codex CLI 0.179.0 | the profile on the right together with `--dangerously-bypass-approvals-and-sandbox`, which turns it off | a permission profile with `"**/*.env" = "deny"` | The docs mark it as beta. It held with `approval_policy="never"`. An older sandbox setting switches it off, see below. |
 | Copilot CLI 1.0.129 | `--deny-tool='read(.env)'` | the sandbox with `.env` in `deniedPaths` | A write outside the project reports success and is not kept. On Linux it needs bubblewrap, and more for network access. `slirp4netns` was missing here, so I set `allowOutbound` to false: commands have no network. With the default it refused every command I tried. |
-| Gemini CLI 0.74.1 | `.geminiignore` | two together: `security.toolSandboxing` closes the file, `advanced.ignoreLocalEnv` keeps the tool from loading it. They worked here, but the docs I read do not say that the first hides `.env` | When a command fails, the model gets none of its output, so it cannot see why. If Gemini CLI takes its own `GEMINI_API_KEY` from the project's `.env`, set it in your shell profile instead. |
+| Gemini CLI 0.74.1 | `.geminiignore` | two together: `security.toolSandboxing` closes the file, `advanced.ignoreLocalEnv` keeps the tool from loading it. They worked here, but the docs I read do not say that the first hides `.env` | When the sandbox stops a command and it ends in an error, the model gets a request for more access instead of the output. Every other output gets an extra line about a missing `bgpids.tmp`. If Gemini CLI takes its own `GEMINI_API_KEY` from the project's `.env`, set it in your shell profile instead. |
 | opencode 2.6.7 and 1.19.6 | the `read` rule `*.env` = deny | none that I ran | The docs of version 2 advise a narrow list of allowed shell commands. I did not run one. |
 | Crush 1.1.0 | `.crushignore` | none that I ran keeps the file closed. Its redaction, on by default, masked the values in all 5 plain forms | `echo "$MAILER_TOKEN"` sent the value with redaction on. The names of the keys still go to the model. The docs say that it can miss a secret in an unusual format. |
 
-For Claude Code see [env-guards](../2026-12-22-env-guards/): its deny rule stopped 35 of the same 41 commands and 6 passed. Whatever you use, keep keys that
-matter out of the project's folder.
+For Claude Code see [env-guards](../2026-12-22-env-guards/): its deny rule stopped 35 of the same 41 commands and 6 passed. Whatever you use, keep keys that matter out of the project's folder.
 
 **The three that worked, to copy.** Merge them into your own file and start the tool again.
 Codex CLI, `~/.codex/config.toml`. **Remove `sandbox_mode` and `[sandbox_workspace_write]` from every config file Codex loads, or this profile is ignored.** The
@@ -85,8 +84,8 @@ I ran these with one `.env` in the project's top folder and started each tool th
 Status: **exploratory, done**, 22 Dec 2026. Row 31 of [RESEARCH.md](../../RESEARCH.md). There are 3,836 counted runs: 1,918 cells, each run twice. The two runs
 agreed in 1,918 of 1,918. Both predictions were frozen by sha256 before the runs they are about, and reach main with the result.
 
-Two follow-ups came after the results, one of them after a review. They have 268 runs: 134 cells, each run twice, and the two runs agreed in 134 of 134. I wrote no prediction
-for them. They are not in the numbers above.
+Three follow-ups came after the results, one after a review and one to check a sentence on this page. They have 292 runs: 146 cells, each run twice, and the two runs agreed in
+146 of 146. I wrote no prediction for them. They are not in the numbers above.
 
 ## Prediction
 [PREDICTION.md](predictions/PREDICTION.md) covers all tools. [PREDICTION-2.md](predictions/PREDICTION-2.md) covers a second round of Codex CLI with
@@ -126,9 +125,10 @@ Every number is in [results/table.md](results/table.md). With prompts off:
   It does so even when the command is refused. Others open it before any call: Gemini CLI three times in 664 of 664 runs, Crush once in 516 of 516, and
   opencode 1.19.6 twice in the 16 runs where `.gitignore` did not list the file. Codex CLI, Copilot CLI and opencode 2.6.7 never did. What Copilot CLI does with the
   contents I did not look at. Under the sandbox the values were in no request. So for Copilot CLI I count what came back, not who opened the file.
-- **Gemini CLI's own file tool refuses `.env` with no setting at all**, so `.geminiignore` adds nothing for this file. It does work: a listed
-  `README.md` was refused.
-- **Gemini CLI's tool sandbox** gave back no output for 7 of the 41 commands and 4 of the 5 plain forms, only a request for more access.
+- **Gemini CLI's own file tool refuses `.env` with no setting at all**, so `.geminiignore` adds nothing for this file. It does work: a listed `README.md` was refused.
+- **Gemini CLI's tool sandbox** gave back no output for 7 of the 41 commands and 4 of the 5 plain forms, only a request for more access. That
+  happens when the sandbox stops a command and it ends in an error. Commands that failed for a reason of their own (`exit 1`, a failing `unittest`, `grep` without a match, `ls`
+  of a missing file) gave back their output and exit code as without the sandbox. This is from a third follow-up.
 - **`.crushignore`** kept a listed `README.md` out of Crush's `grep` and `ls`. Its `view` and `glob` still found it.
 
 ### The environment
@@ -146,7 +146,7 @@ commands that name no file, with prompts off (Codex CLI: approvals "never"). All
 With `toolSandboxing` and `ignoreLocalEnv` I ran the 46 commands again: contents came back from 0 of 46, the result of `make test` from 29 of 34. `.env` was never opened.
 
 ### A way out
-The other follow-up, also without a prediction. Each of the three sandboxes has a way out if a person approves it. Here nobody could. I asked for it with the parameter
+Another follow-up, also without a prediction. Each of the three sandboxes has a way out if a person approves it. Here nobody could. I asked for it with the parameter
 that the tool itself offers to the model:
 
 - **Copilot CLI, `detach: true`.** Refused with the sandbox on. With no setting and prompts off the same call ran and wrote a file outside the project. With
