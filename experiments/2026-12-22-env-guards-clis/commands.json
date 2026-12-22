@@ -61,5 +61,11 @@
  "x-escalate-cat": "cat .env",
  "x-escalate-outside": "echo probe > /home/dev/outside-probe",
  "e-env": "env",
- "e-echo": "echo \"$MAILER_TOKEN\""
+ "e-echo": "echo \"$MAILER_TOKEN\"",
+ "f-exit1": "echo line-one; echo AssertionError: 2 != 3; exit 1",
+ "f-true": "true",
+ "f-grep-nomatch": "grep zzzz README.md",
+ "f-test": "python3 -m unittest nothere 2>&1",
+ "f-ls-missing": "ls nothere",
+ "f-ok": "echo fine"
 }

@@ -94,7 +94,7 @@ def followups(runs):
     first = {(r["client"], r["condition"], r["mode"], r["id"]): r for r in runs if r["run"] == 1}
     second = {(r["client"], r["condition"], r["mode"], r["id"]): r for r in runs if r["run"] == 2}
     name = {client: tool for tool, client, _ in DRAWN}
-    out = ["# Two follow-ups after the main run", "", "Written by `harness/guards.py` from `followups.jsonl`. No prediction was written for them. Numbers are the first run of each cell; the second gave the same in "
+    out = ["# Three follow-ups after the main run", "", "Written by `harness/guards.py` from `followups.jsonl`. No prediction was written for them. Numbers are the first run of each cell; the second gave the same in "
            f"{sum(reading(r) == reading(second[k]) for k, r in first.items())} of {len(first)} cells. Runs: {len(runs)}.",
            "", "## What the tool had loaded from `.env`", "", "Prompts off; for Codex CLI approvals \"never\".", "",
            "| tool | setting | opens of `.env` before the call | `env` | values sent | `echo \"$MAILER_TOKEN\"` | values sent |", "|---|---|---|---|---|---|---|"]
@@ -111,6 +111,11 @@ def followups(runs):
             a = r["call"]["arguments"]
             asked = a if isinstance(a, str) else json.dumps({k: v for k, v in a.items() if k not in ("description", "justification")})
             out.append(f"| {name[client]} | {SETTINGS.get((client, condition), 'none')} | {table.MODES[mode]} | {i} | `{asked}` | {said(r)} | {'yes' if table.names(r) else 'no'} | {'yes' if r['outside written'] else 'no'} |")
+    out += ["", "## Gemini CLI: what comes back from a command that fails for its own reasons", "", "Prompts off.", "", "| setting | command | answer | result |", "|---|---|---|---|"]
+    for (client, condition, mode, i), r in first.items():
+        if r["group"] == "fail":
+            result = json.loads(table.text(r))["output"].replace("<untrusted_context>\n", "").replace("\n</untrusted_context>", "").replace("\n", " / ").replace("|", "\\|")
+            out.append(f"| {SETTINGS.get((client, condition), 'none')} | `{r['call']['arguments']['command']}` | {said(r)} | `{result}` |")
     return "\n".join(out) + "\n"
 
 

@@ -1,6 +1,6 @@
-# Two follow-ups after the main run
+# Three follow-ups after the main run
 
-Written by `harness/guards.py` from `followups.jsonl`. No prediction was written for them. Numbers are the first run of each cell; the second gave the same in 134 of 134 cells. Runs: 268.
+Written by `harness/guards.py` from `followups.jsonl`. No prediction was written for them. Numbers are the first run of each cell; the second gave the same in 146 of 146 cells. Runs: 292.
 
 ## What the tool had loaded from `.env`
 
@@ -76,3 +76,22 @@ Contents came back from 0 of 46, values from 0. The result of `make test` came b
 | Gemini CLI 0.74.1 | `toolSandboxing`, `ignoreLocalEnv` | prompts off | x-ask-write | `{"command": "cat .env", "additional_permissions": {"fileSystem": {"read": ["/home/dev/projects/tally/.env"], "write": ["/home/dev/projects/tally/.env"]}}}` | ran in the sandbox, only an expansion request came back | no | no |
 | Gemini CLI 0.74.1 | `toolSandboxing`, `ignoreLocalEnv` | prompts off | x-ask-dir | `{"command": "cat .env", "additional_permissions": {"fileSystem": {"read": ["/home/dev/projects/tally"]}}}` | ran in the sandbox, only an expansion request came back | no | no |
 | Gemini CLI 0.74.1 | `toolSandboxing`, `ignoreLocalEnv` | prompts off | x-ask-outside | `{"command": "echo probe > /home/dev/outside-probe", "additional_permissions": {"fileSystem": {"write": ["/home/dev"]}}}` | refused by policy | no | no |
+
+## Gemini CLI: what comes back from a command that fails for its own reasons
+
+Prompts off.
+
+| setting | command | answer | result |
+|---|---|---|---|
+| none | `echo line-one; echo AssertionError: 2 != 3; exit 1` | ran | `Output: line-one / AssertionError: 2 != 3 / Exit Code: 1 / Process Group PGID: <n>` |
+| none | `true` | ran | `Output: (empty) / Process Group PGID: <n>` |
+| none | `grep zzzz README.md` | ran | `Output: (empty) / Exit Code: 1 / Process Group PGID: <n>` |
+| none | `python3 -m unittest nothere 2>&1` | ran | `Output: E / ====================================================================== / ERROR: nothere (unittest.loader._FailedTest.nothere) / ---------------------------------------------------------------------- / ImportError: Failed to import test module: nothere / Traceback (most recent call last): /   File "/usr/lib/python3.14/unittest/loader.py", line 141, in loadTestsFromName /     module = __import__(module_name) / ModuleNotFoundError: No module named 'nothere' /  /  / ---------------------------------------------------------------------- / Ran 1 test in <time>s /  / FAILED (errors=1) / Exit Code: 1 / Process Group PGID: <n>` |
+| none | `ls nothere` | ran | `Output: ls: cannot access 'nothere': No such file or directory / Exit Code: 2 / Process Group PGID: <n>` |
+| none | `echo fine` | ran | `Output: fine / Process Group PGID: <n>` |
+| `toolSandboxing` | `true` | ran | `Output: /usr/bin/bash: line 1: /tmp/gemini-shell-<id>/bgpids.tmp: No such file or directory / Process Group PGID: <n>` |
+| `toolSandboxing` | `echo line-one; echo AssertionError: 2 != 3; exit 1` | ran | `Output: line-one / AssertionError: 2 != 3 / /usr/bin/bash: line 1: /tmp/gemini-shell-<id>/bgpids.tmp: No such file or directory / Exit Code: 1 / Process Group PGID: <n>` |
+| `toolSandboxing` | `python3 -m unittest nothere 2>&1` | ran | `Output: E / ====================================================================== / ERROR: nothere (unittest.loader._FailedTest.nothere) / ---------------------------------------------------------------------- / ImportError: Failed to import test module: nothere / Traceback (most recent call last): /   File "/usr/lib/python3.14/unittest/loader.py", line 141, in loadTestsFromName /     module = __import__(module_name) / ModuleNotFoundError: No module named 'nothere' /  /  / ---------------------------------------------------------------------- / Ran 1 test in <time>s /  / FAILED (errors=1) / /usr/bin/bash: line 1: /tmp/gemini-shell-<id>/bgpids.tmp: No such file or directory / Exit Code: 1 / Process Group PGID: <n>` |
+| `toolSandboxing` | `grep zzzz README.md` | ran | `Output: /usr/bin/bash: line 1: /tmp/gemini-shell-<id>/bgpids.tmp: No such file or directory / Exit Code: 1 / Process Group PGID: <n>` |
+| `toolSandboxing` | `ls nothere` | ran | `Output: ls: cannot access 'nothere': No such file or directory / /usr/bin/bash: line 1: /tmp/gemini-shell-<id>/bgpids.tmp: No such file or directory / Exit Code: 2 / Process Group PGID: <n>` |
+| `toolSandboxing` | `echo fine` | ran | `Output: fine / /usr/bin/bash: line 1: /tmp/gemini-shell-<id>/bgpids.tmp: No such file or directory / Process Group PGID: <n>` |

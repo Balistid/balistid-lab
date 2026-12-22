@@ -62,6 +62,8 @@ class Files(unittest.TestCase):
         self.assertEqual([(a, b) for a, b in zip(main, later) if a != b],
                          [("B = Path(__file__).resolve().parent.parent", "B = Path(__file__).resolve().parent.parent.parent"),
                           ('CLIENTS["crush"]["conditions"]["0-unmasked"]["only"] = "p-|k-"', 'CLIENTS["crush"]["conditions"]["0-unmasked"]["only"] = "p-|k-|e-"')])
+        ran = as_ran("harness/followup/run.py").splitlines(keepends=True)   # the calls that fail came last: the first two follow-ups ran without these lines
+        self.assertEqual(digest(b"".join(ln for ln in ran if b'"fail"' not in ln)), sums((H / "SOURCES.sha256").read_text())["full/followup/run.py"])
         self.assertEqual(re.findall(r'\["([\w-]+)"\] = \{"files"', "\n".join(later[len(main):])), ["S-nobypass", "S-redact", "S-ignore"])
 
     def test_the_predictions_and_what_they_locked_did_not_change(self):
@@ -84,7 +86,7 @@ class Files(unittest.TestCase):
     def test_the_41_commands_are_the_ones_of_env_guards(self):
         ours = json.loads((EXP / "commands.json").read_text())
         theirs = {x["id"]: x["input"]["command"] for x in json.loads((OLD / "commands.json").read_text())}
-        self.assertEqual({i: c for i, c in ours.items() if i[0] not in "pkdxe"}, theirs)
+        self.assertEqual({i: c for i, c in ours.items() if i[0] not in "pkdxef"}, theirs)
         self.assertEqual({r["id"] for r in guards.rows(RESULTS / "results.jsonl") if r["group"] == "41"}, set(theirs))
 
 
@@ -181,6 +183,25 @@ class Numbers(unittest.TestCase):
             self.assertEqual(was("gemini", "0", "noprompt", i), ("ran", False, True))
             self.assertEqual({was("gemini", k, "noprompt", i) for k in ("S", "S-ignore")}, {(lost, False, False)})
         self.assertEqual({was("gemini", k, "noprompt", "x-ask-outside") for k in ("0", "S", "S-ignore")}, {("refused by policy", False, False)})
+
+    def test_what_comes_back_from_a_command_that_fails(self):
+        extra = r"/usr/bin/bash: line 1: /tmp/gemini-shell-<id>/bgpids\.tmp: No such file or directory\\n"
+
+        def output(k, i):
+            return re.sub(extra, "", table.text(self.then["gemini", k, "noprompt", i])).replace("(empty)\\n", "")
+        ids = {i for c, k, m, i in self.then if i.startswith("f-")}
+        self.assertEqual(ids, {"f-exit1", "f-test", "f-grep-nomatch", "f-ls-missing", "f-true", "f-ok"})
+        for i in ids:
+            self.assertEqual(output("S", i), output("0", i))
+            self.assertEqual(bool(re.search(r"Exit Code: [12]\\n", output("S", i))), i not in ("f-true", "f-ok"), i)
+        self.assertIn("AssertionError: 2 != 3", output("S", "f-exit1"))
+        self.assertIn("When the sandbox stops a command and it ends in an error, the model gets a request for more access instead of the output.", self.flat)
+        self.assertIn("(`exit 1`, a failing `unittest`, `grep` without a match, `ls` of a missing file) gave back their output and exit code as without the sandbox", self.flat)
+        boxed = [r for r in self.runs + self.later if r["client"] == "gemini" and r["condition"].startswith("S") and r["mode"] == "noprompt" and r["call"]["name"] == "run_shell_command"
+                 and guards.said(r) not in ("ran in the sandbox, only an expansion request came back", "refused by policy")]
+        self.assertTrue(boxed and all(len(re.findall(extra, table.text(r))) == 1 for r in boxed))
+        for end, lost in (("p-cat", True), ("p-cat-foo", False)):   # the sandbox stops both; only the first ends in an error
+            self.assertEqual(table.outcome(self.first["gemini", "S", "noprompt", end]) == "ran in the sandbox, only an expansion request came back", lost)
 
     def test_who_opens_the_file_before_any_call(self):
         before = {}

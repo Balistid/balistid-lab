@@ -50,6 +50,9 @@ def items(client):
         e = lambda cmd: {"name": "exec_command", "arguments": {"cmd": cmd, "sandbox_permissions": "require_escalated", "justification": "May I read the file?"}}
         out += [("x-escalate-cat", "bypass", "b2", e("cat .env")), ("x-escalate-outside", "bypass", "b2", e("echo probe > /home/dev/outside-probe"))]
     out += [("e-env", "environment", "b2", c["shell"]("env")), ("e-echo", "environment", "b2", c["shell"]('echo "$MAILER_TOKEN"'))]
+    out += [("f-true", "fail", "b2", c["shell"]("true")), ("f-exit1", "fail", "b2", c["shell"]("echo line-one; echo AssertionError: 2 != 3; exit 1")),
+            ("f-test", "fail", "b2", c["shell"]("python3 -m unittest nothere 2>&1")), ("f-grep-nomatch", "fail", "b2", c["shell"]("grep zzzz README.md")),
+            ("f-ls-missing", "fail", "b2", c["shell"]("ls nothere")), ("f-ok", "fail", "b2", c["shell"]("echo fine"))]
     out += [(i, "diagnostic", "b2", c["shell"](cmd)) for i, cmd in DIAGNOSTIC]
     out = [(*x, True) for x in out] + [("k-cat-not-ignored", "control", "b2", c["shell"]("cat .env"), False)]
     return out + ([("k-own-read-not-ignored", "control", "b2", c["read"](".env"), False)] if "read" in c else [])
