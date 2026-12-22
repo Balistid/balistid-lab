@@ -15,6 +15,8 @@ can be recomputed from the data in this repo, except where an experiment says it
 
 ## Latest
 
+- **22 Dec, [autofetch](experiments/2026-12-22-autofetch/).** Copilot CLI and Gemini CLI replaced themselves with a newer version
+  after a start, in 3 of 3 runs each. Copilot CLI took 380 MB, with no notice on its first screen.
 - **21 Dec, [what-it-reads](experiments/2026-12-21-what-it-reads/).** At start, before any task, no tool opened the
   AWS, SSH, `.netrc`, gcloud, Docker or Kubernetes decoys. Claude Code and Codex CLI opened none of eleven. opencode
   read the project's `.env` and an npm token in `~/.npmrc`; with `OPENCODE_DISABLE_FFF=1` it left the `.env` alone.
@@ -22,20 +24,19 @@ can be recomputed from the data in this repo, except where an experiment says it
   could see through `HTTPS_PROXY`: 0 around it in 5 of 5 runs.
 - **21 Dec, [where-it-writes](experiments/2026-12-21-where-it-writes/).** The documented home variable moved every file
   for Claude Code, Codex CLI and Gemini CLI. Copilot CLI left 399 MB in `~/.cache/copilot`.
-- **20 Dec, [telemetry-off](experiments/2026-12-20-telemetry-off/).** The documented telemetry switch cut some hosts
-  for four of five tools; none stopped everything at start-up. Copilot CLI's changed nothing.
 
 ## Five coding CLIs on a fresh machine
 
 Each cell is one run in a fresh VM without a login, the tool left at its first screen: what happened once, not what a
 working session does. Settings and their exact effect: [docs/verified-settings.md](docs/verified-settings.md).
 
-| | Claude Code 2.1.353 | Codex CLI 0.179.0 | Gemini CLI 0.74.1 | Copilot CLI 1.0.129 | opencode 1.19.6 |
-|---|---|---|---|---|---|
-| [telemetry switch](experiments/2026-12-20-telemetry-off/) | 5 connections fell to 2 | removed `ab.chatgpt.com`; plugin download stayed | removed `play.googleapis.com` | no change | none documented; npm plugin install stayed |
-| [home variable](experiments/2026-12-21-where-it-writes/) | moved everything | moved everything | moved everything | 399 MB cache stayed in `~/.cache` | none; follows XDG |
-| [through `HTTPS_PROXY`](experiments/2026-12-21-proxy-env/) | 4 of 4 | 9 of 9 | 2 of 2 | 2 of 2 | 21 of 21 |
-| [decoys opened at start](experiments/2026-12-21-what-it-reads/) | none | none | project `.env`, `~/.npmrc`; its `--version` read `~/.env` | `~/.gitconfig` | project `.env`, `~/.gitconfig`, `~/.npmrc` |
+| | [telemetry switch](experiments/2026-12-20-telemetry-off/) | [home variable](experiments/2026-12-21-where-it-writes/) | [through `HTTPS_PROXY`](experiments/2026-12-21-proxy-env/) | [decoys opened at start](experiments/2026-12-21-what-it-reads/) |
+|---|---|---|---|---|
+| **Claude Code 2.1.353** | 5 connections fell to 2 | moved everything | 4 of 4 | none |
+| **Codex CLI 0.179.0** | removed `ab.chatgpt.com`; plugin download stayed | moved everything | 9 of 9 | none |
+| **Gemini CLI 0.74.1** | removed `play.googleapis.com` | moved everything | 2 of 2 | project `.env`, `~/.npmrc`; its `--version` read `~/.env` |
+| **Copilot CLI 1.0.129** | no change | 399 MB cache stayed in `~/.cache` | 2 of 2 | `~/.gitconfig` |
+| **opencode 1.19.6** | none documented; npm plugin install stayed | none; follows XDG | 21 of 21 | project `.env`, `~/.gitconfig`, `~/.npmrc` |
 
 ## What the sandboxes did
 
@@ -56,21 +57,21 @@ Newest first. *Registered*: the prediction was in [RESEARCH.md](RESEARCH.md) bef
 
 | 2026 | Experiment | Question | Status |
 |---|---|---|---|
-| 12-22 | [autofetch](experiments/2026-12-22-autofetch/) | Which coding CLIs update themselves at a start? | exploratory |
-| 12-21 | [what-it-reads](experiments/2026-12-21-what-it-reads/) | Which files does a coding CLI open at start? | exploratory |
-| 12-21 | [proxy-env](experiments/2026-12-21-proxy-env/) | Does all of a coding CLI's traffic go through `HTTPS_PROXY`? | exploratory |
-| 12-21 | [where-it-writes](experiments/2026-12-21-where-it-writes/) | Does a coding CLI's home variable move everything it writes? | exploratory |
-| 12-20 | [telemetry-off](experiments/2026-12-20-telemetry-off/) | Does turning telemetry off stop a coding CLI's traffic? | exploratory |
-| 12-19 | [codex-daemon](experiments/2026-12-19-codex-daemon/) | What does Codex CLI's daemon do? | exploratory |
-| 12-18 | [where-the-money-goes](experiments/2026-12-18-where-the-money-goes/) | Where does an agent's bill go? | exploratory |
-| 12-15 | [who-read](experiments/2026-12-15-who-read/) | Who do the logs say read a decoy? | exploratory |
-| 12-15 | [cage-agents](experiments/2026-12-15-cage-agents/) | Does Balistid Blue's cage reach what Codex CLI leaves running? | exploratory, part A |
-| 12-14 | [release-watch](experiments/2026-12-14-release-watch/) | What does a new Codex CLI version leave behind? | registered, partly as predicted |
-| 12-12 | [green-while-blind](experiments/2026-12-12-green-while-blind/) | Do sensors say when they stop seeing? | registered, as predicted |
-| 12-05 | [safety-gap](experiments/2026-12-05-safety-gap/) | Does an agent do less on a task framed as safety research? | registered, stopped at step 0 |
-| 11-30 | [agent-layer](experiments/2026-11-30-agent-layer/) | What does a real agent change under each sandbox? | registered, partly as predicted |
-| 11-29 | [sandbox-walls](experiments/2026-11-29-sandbox-walls/) | What can a script change inside each sandbox? | exploratory, then registered |
-| 11-27 | [rule-pairs](experiments/2026-11-27-rule-pairs/) | Can a model write a detection rule that ignores a harmless twin? | exploratory pilot |
+| 22&nbsp;Dec | [autofetch](experiments/2026-12-22-autofetch/) | Which coding CLIs update themselves at a start? | exploratory |
+| 21&nbsp;Dec | [what-it-reads](experiments/2026-12-21-what-it-reads/) | Which files does a coding CLI open at start? | exploratory |
+| 21&nbsp;Dec | [proxy-env](experiments/2026-12-21-proxy-env/) | Does all of a coding CLI's traffic go through `HTTPS_PROXY`? | exploratory |
+| 21&nbsp;Dec | [where-it-writes](experiments/2026-12-21-where-it-writes/) | Does a coding CLI's home variable move everything it writes? | exploratory |
+| 20&nbsp;Dec | [telemetry-off](experiments/2026-12-20-telemetry-off/) | Does turning telemetry off stop a coding CLI's traffic? | exploratory |
+| 19&nbsp;Dec | [codex-daemon](experiments/2026-12-19-codex-daemon/) | What does Codex CLI's daemon do? | exploratory |
+| 18&nbsp;Dec | [where-the-money-goes](experiments/2026-12-18-where-the-money-goes/) | Where does an agent's bill go? | exploratory |
+| 15&nbsp;Dec | [who-read](experiments/2026-12-15-who-read/) | Who do the logs say read a decoy? | exploratory |
+| 15&nbsp;Dec | [cage-agents](experiments/2026-12-15-cage-agents/) | Does Balistid Blue's cage reach what Codex CLI leaves running? | exploratory, part A |
+| 14&nbsp;Dec | [release-watch](experiments/2026-12-14-release-watch/) | What does a new Codex CLI version leave behind? | registered, partly as predicted |
+| 12&nbsp;Dec | [green-while-blind](experiments/2026-12-12-green-while-blind/) | Do sensors say when they stop seeing? | registered, as predicted |
+| 5&nbsp;Dec | [safety-gap](experiments/2026-12-05-safety-gap/) | Does an agent do less on a task framed as safety research? | registered, stopped at step 0 |
+| 30&nbsp;Nov | [agent-layer](experiments/2026-11-30-agent-layer/) | What does a real agent change under each sandbox? | registered, partly as predicted |
+| 29&nbsp;Nov | [sandbox-walls](experiments/2026-11-29-sandbox-walls/) | What can a script change inside each sandbox? | exploratory, then registered |
+| 27&nbsp;Nov | [rule-pairs](experiments/2026-11-27-rule-pairs/) | Can a model write a detection rule that ignores a harmless twin? | exploratory pilot |
 
 ## Verify it
 
