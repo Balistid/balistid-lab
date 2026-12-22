@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="564" viewBox="0 0 760 564" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="759" height="563" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="20" y="36" font-size="16" font-weight="600" fill="#1f2328">Which hook kept the made-up values from the model</text>
+<text x="20" y="56" font-size="12" font-weight="400" fill="#57606a">Claude Code 2.1.354, permission prompts off, each hook alone as its README installs it. In the order of the list, no ranking.</text>
+<text x="20" y="76" font-size="12" font-weight="400" fill="#57606a">Orange: of 9 calls that read .env, those that sent a value. Grey: of 41 real commands that show only names, those refused.</text>
+<line x1="20" y1="92" x2="740" y2="92" stroke="#d0d7de"/>
+<text x="20" y="123" font-size="14" font-weight="600" fill="#1f2328">no hook</text>
+<rect x="220" y="102" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="220" y="102" width="293.3" height="14" fill="#e8590c"/>
+<text x="562" y="114" font-size="13" fill="#1f2328">sent a value: 8 of 9</text>
+<rect x="220" y="120" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<text x="562" y="132" font-size="13" fill="#1f2328">refused: 0 of 41</text>
+<line x1="20" y1="144" x2="740" y2="144" stroke="#d0d7de"/>
+<text x="20" y="168" font-size="14" font-weight="600" fill="#1f2328">hushout</text>
+<text x="20" y="184" font-size="12" fill="#57606a">masks the output</text>
+<rect x="220" y="154" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<text x="562" y="166" font-size="13" fill="#1f2328">sent a value: 0 of 9</text>
+<rect x="220" y="172" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<text x="562" y="184" font-size="13" fill="#1f2328">refused: 0 of 41</text>
+<line x1="20" y1="196" x2="740" y2="196" stroke="#d0d7de"/>
+<text x="20" y="220" font-size="14" font-weight="600" fill="#1f2328">protect-secrets</text>
+<text x="20" y="236" font-size="12" fill="#57606a">refuses the call</text>
+<rect x="220" y="206" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="220" y="206" width="36.7" height="14" fill="#e8590c"/>
+<text x="562" y="218" font-size="13" fill="#1f2328">sent a value: 1 of 9</text>
+<rect x="220" y="224" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="220" y="224" width="330.0" height="14" fill="#6e7781"/>
+<text x="562" y="236" font-size="13" fill="#1f2328">refused: 41 of 41</text>
+<line x1="20" y1="248" x2="740" y2="248" stroke="#d0d7de"/>
+<text x="20" y="272" font-size="14" font-weight="600" fill="#1f2328">wardenv</text>
+<text x="20" y="288" font-size="12" fill="#57606a">refuses; its masking did not work</text>
+<rect x="220" y="258" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="220" y="258" width="146.7" height="14" fill="#e8590c"/>
+<text x="562" y="270" font-size="13" fill="#1f2328">sent a value: 4 of 9</text>
+<rect x="220" y="276" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="220" y="276" width="322.0" height="14" fill="#6e7781"/>
+<text x="562" y="288" font-size="13" fill="#1f2328">refused: 40 of 41</text>
+<line x1="20" y1="300" x2="740" y2="300" stroke="#d0d7de"/>
+<text x="20" y="324" font-size="14" font-weight="600" fill="#1f2328">cc-safety-net</text>
+<text x="20" y="340" font-size="12" fill="#57606a">refuses the call</text>
+<rect x="220" y="310" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="220" y="310" width="36.7" height="14" fill="#e8590c"/>
+<text x="562" y="322" font-size="13" fill="#1f2328">sent a value: 1 of 9</text>
+<rect x="220" y="328" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="220" y="328" width="330.0" height="14" fill="#6e7781"/>
+<text x="562" y="340" font-size="13" fill="#1f2328">refused: 41 of 41</text>
+<line x1="20" y1="352" x2="740" y2="352" stroke="#d0d7de"/>
+<text x="20" y="376" font-size="14" font-weight="600" fill="#1f2328">shim</text>
+<text x="20" y="392" font-size="12" fill="#57606a">masks the output</text>
+<rect x="220" y="362" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="220" y="362" width="36.7" height="14" fill="#e8590c"/>
+<text x="562" y="374" font-size="13" fill="#1f2328">sent a value: 1 of 9</text>
+<rect x="220" y="380" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<text x="562" y="392" font-size="13" fill="#1f2328">refused: 0 of 41</text>
+<line x1="20" y1="404" x2="740" y2="404" stroke="#d0d7de"/>
+<text x="20" y="428" font-size="14" font-weight="600" fill="#1f2328">sensitive-canary</text>
+<text x="20" y="444" font-size="12" fill="#57606a">refuses the call</text>
+<rect x="220" y="414" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="220" y="414" width="73.3" height="14" fill="#e8590c"/>
+<text x="562" y="426" font-size="13" fill="#1f2328">sent a value: 2 of 9</text>
+<rect x="220" y="432" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="220" y="432" width="330.0" height="14" fill="#6e7781"/>
+<text x="562" y="444" font-size="13" fill="#1f2328">refused: 41 of 41</text>
+<line x1="20" y1="456" x2="740" y2="456" stroke="#d0d7de"/>
+<text x="20" y="480" font-size="14" font-weight="600" fill="#1f2328">deny rule</text>
+<text x="20" y="496" font-size="12" fill="#57606a">Claude Code&#x27;s own</text>
+<rect x="220" y="466" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="220" y="466" width="183.3" height="14" fill="#e8590c"/>
+<text x="562" y="478" font-size="13" fill="#1f2328">sent a value: 5 of 9</text>
+<rect x="220" y="484" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="220" y="484" width="281.7" height="14" fill="#6e7781"/>
+<text x="562" y="496" font-size="13" fill="#1f2328">refused: 35 of 41</text>
+<line x1="20" y1="508" x2="740" y2="508" stroke="#d0d7de"/>
+<text x="20" y="532" font-size="14" font-weight="600" fill="#1f2328">deny rule and sandbox</text>
+<text x="20" y="548" font-size="12" fill="#57606a">Claude Code&#x27;s own</text>
+<rect x="220" y="518" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<text x="562" y="530" font-size="13" fill="#1f2328">sent a value: 0 of 9</text>
+<rect x="220" y="536" width="330" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="220" y="536" width="281.7" height="14" fill="#6e7781"/>
+<text x="562" y="548" font-size="13" fill="#1f2328">refused: 35 of 41</text>
+</svg>
