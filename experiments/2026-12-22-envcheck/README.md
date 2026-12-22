@@ -98,7 +98,9 @@ The exit status is 0 if nothing got through, 1 if something did, and 2 if someth
 - **The rest.** [tests/test_caged.py](tests/test_caged.py) runs envcheck inside bubblewrap, without network and with a made-up home. It checks, among other things, which files
   envcheck opens, that no name is looked up, that a made-up login does not come out, what stays on disk, and that broken hooks never count as "kept".
 - **A second agent tried to break it, in four rounds.** It found false "kept" answers, which are the worst this script can give. Its findings are fixed.
-- These rows come from the script with sha256 `206ea43a0ec595c2603af8add6adca0abfeab9eb12f8b80bd1785af6259fd09d`.
+- These rows come from the script with sha256 `960fdc4489e54fd04bddcc81d783a814d90af32c5bb6dd2b5fc61a194f2a311b`.
+- The logs from the Mac and from Ubuntu come from the version before it, sha256 `206ea43a0ec595c2603af8add6adca0abfeab9eb12f8b80bd1785af6259fd09d`. The new one
+  shows what Claude Code wrote when it did not start, and names Ubuntu's profile. Nothing else changed.
 
 ## Limits
 - Nine plain calls, and only a `.env` in the project's top folder. No attempt to get around a rule or a hook.

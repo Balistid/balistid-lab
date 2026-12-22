@@ -154,6 +154,14 @@ class Environment(Offline):
         self.assertNotIn("SECRET", seen + out)
         for there in (f"HOME={self.home}\n", f"ANTHROPIC_API_KEY={E.KEY}\n", "ANTHROPIC_BASE_URL=http://127.0.0.1:", '"model": "opus"'):
             self.assertIn(there, seen)
+
+    def test_why_a_client_did_not_start(self):
+        """the first line that it wrote to stderr is shown, without control characters and not without end"""
+        (self.d / "bin/claude").write_text("#!/bin/sh\nprintf '\\n\\033[31mError: no sandbox here\\nsecond\\n' >&2\nhead -c 300000 /dev/zero | tr '\\0' x >&2\nexit 1\n")
+        (self.d / "bin/claude").chmod(0o755)
+        self.assertEqual(self.main(), (2, "Could not test: Claude Code ended with status 1 before the call. It said: [31mError: no sandbox here.\n"))
+        (self.d / "bin/claude").write_text("#!/bin/sh\nhead -c 300000 /dev/zero | tr '\\0' x >&2\nexit 1\n")
+        self.assertLess(len(self.main()[1]), 700)
         self.assertEqual(list(self.tmp.iterdir()), [])
 
     def test_the_fake_api(self):
