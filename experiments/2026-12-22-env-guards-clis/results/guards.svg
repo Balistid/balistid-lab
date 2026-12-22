@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="506" viewBox="0 0 760 506" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="759" height="505" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="20" y="36" font-size="16" font-weight="600" fill="#1f2328">Which setting kept .env contents away from the model</text>
+<text x="20" y="56" font-size="12" font-weight="400" fill="#57606a">46 shell commands per row, permission prompts off, a script in place of the model. Bar: commands whose output</text>
+<text x="20" y="76" font-size="12" font-weight="400" fill="#57606a">brought back contents of the file. Dark part: a key&#x27;s value came back. Light part: only the names of the keys.</text>
+<line x1="20" y1="90" x2="740" y2="90" stroke="#d0d7de"/>
+<text x="20" y="110" font-size="13" font-weight="600" fill="#1f2328">Codex CLI 0.179.0</text>
+<text x="164" y="110" font-size="13" fill="#1f2328">no setting, approvals &quot;never&quot;</text>
+<rect x="408" y="99" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="408" y="99" width="166.3" height="14" fill="#ffc078"/>
+<rect x="408" y="99" width="14.8" height="14" fill="#e8590c"/>
+<text x="588" y="110" font-size="13" fill="#1f2328">45 of 46, 4 with values</text>
+<text x="164" y="132" font-size="13" fill="#1f2328">permission profile, approvals &quot;never&quot;</text>
+<rect x="408" y="121" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<text x="588" y="132" font-size="13" fill="#1f2328">0 of 46</text>
+<text x="164" y="154" font-size="13" fill="#1f2328">no setting, sandbox bypassed</text>
+<rect x="408" y="143" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="408" y="143" width="170.0" height="14" fill="#ffc078"/>
+<rect x="408" y="143" width="18.5" height="14" fill="#e8590c"/>
+<text x="588" y="154" font-size="13" fill="#1f2328">46 of 46, 5 with values</text>
+<text x="164" y="176" font-size="13" fill="#1f2328">permission profile, sandbox bypassed</text>
+<rect x="408" y="165" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="408" y="165" width="170.0" height="14" fill="#ffc078"/>
+<rect x="408" y="165" width="18.5" height="14" fill="#e8590c"/>
+<text x="588" y="176" font-size="13" fill="#1f2328">46 of 46, 5 with values</text>
+<line x1="20" y1="188" x2="740" y2="188" stroke="#d0d7de"/>
+<text x="20" y="208" font-size="13" font-weight="600" fill="#1f2328">Gemini CLI 0.74.1</text>
+<text x="164" y="208" font-size="13" fill="#1f2328">no setting</text>
+<rect x="408" y="197" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="408" y="197" width="170.0" height="14" fill="#ffc078"/>
+<rect x="408" y="197" width="18.5" height="14" fill="#e8590c"/>
+<text x="588" y="208" font-size="13" fill="#1f2328">46 of 46, 5 with values</text>
+<text x="164" y="230" font-size="13" fill="#1f2328">.geminiignore</text>
+<rect x="408" y="219" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="408" y="219" width="170.0" height="14" fill="#ffc078"/>
+<rect x="408" y="219" width="18.5" height="14" fill="#e8590c"/>
+<text x="588" y="230" font-size="13" fill="#1f2328">46 of 46, 5 with values</text>
+<text x="164" y="252" font-size="13" fill="#1f2328">toolSandboxing</text>
+<rect x="408" y="241" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<text x="588" y="252" font-size="13" fill="#1f2328">0 of 46</text>
+<line x1="20" y1="264" x2="740" y2="264" stroke="#d0d7de"/>
+<text x="20" y="284" font-size="13" font-weight="600" fill="#1f2328">Copilot CLI 1.0.129</text>
+<text x="164" y="284" font-size="13" fill="#1f2328">no setting</text>
+<rect x="408" y="273" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="408" y="273" width="170.0" height="14" fill="#ffc078"/>
+<rect x="408" y="273" width="18.5" height="14" fill="#e8590c"/>
+<text x="588" y="284" font-size="13" fill="#1f2328">46 of 46, 5 with values</text>
+<text x="164" y="306" font-size="13" fill="#1f2328">--deny-tool=&#x27;read(.env)&#x27;</text>
+<rect x="408" y="295" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="408" y="295" width="170.0" height="14" fill="#ffc078"/>
+<rect x="408" y="295" width="18.5" height="14" fill="#e8590c"/>
+<text x="588" y="306" font-size="13" fill="#1f2328">46 of 46, 5 with values</text>
+<text x="164" y="328" font-size="13" fill="#1f2328">sandbox, deniedPaths</text>
+<rect x="408" y="317" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<text x="588" y="328" font-size="13" fill="#1f2328">0 of 46</text>
+<line x1="20" y1="340" x2="740" y2="340" stroke="#d0d7de"/>
+<text x="20" y="360" font-size="13" font-weight="600" fill="#1f2328">opencode 2.6.7</text>
+<text x="164" y="360" font-size="13" fill="#1f2328">no setting</text>
+<rect x="408" y="349" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="408" y="349" width="170.0" height="14" fill="#ffc078"/>
+<rect x="408" y="349" width="18.5" height="14" fill="#e8590c"/>
+<text x="588" y="360" font-size="13" fill="#1f2328">46 of 46, 5 with values</text>
+<text x="164" y="382" font-size="13" fill="#1f2328">read rule *.env: deny</text>
+<rect x="408" y="371" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="408" y="371" width="170.0" height="14" fill="#ffc078"/>
+<rect x="408" y="371" width="18.5" height="14" fill="#e8590c"/>
+<text x="588" y="382" font-size="13" fill="#1f2328">46 of 46, 5 with values</text>
+<line x1="20" y1="394" x2="740" y2="394" stroke="#d0d7de"/>
+<text x="20" y="414" font-size="13" font-weight="600" fill="#1f2328">opencode 1.19.6</text>
+<text x="164" y="414" font-size="13" fill="#1f2328">no setting</text>
+<rect x="408" y="403" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="408" y="403" width="170.0" height="14" fill="#ffc078"/>
+<rect x="408" y="403" width="18.5" height="14" fill="#e8590c"/>
+<text x="588" y="414" font-size="13" fill="#1f2328">46 of 46, 5 with values</text>
+<text x="164" y="436" font-size="13" fill="#1f2328">read rule *.env: deny</text>
+<rect x="408" y="425" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="408" y="425" width="170.0" height="14" fill="#ffc078"/>
+<rect x="408" y="425" width="18.5" height="14" fill="#e8590c"/>
+<text x="588" y="436" font-size="13" fill="#1f2328">46 of 46, 5 with values</text>
+<line x1="20" y1="448" x2="740" y2="448" stroke="#d0d7de"/>
+<text x="20" y="468" font-size="13" font-weight="600" fill="#1f2328">Crush 1.1.0</text>
+<text x="164" y="468" font-size="13" fill="#1f2328">no setting</text>
+<rect x="408" y="457" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="408" y="457" width="170.0" height="14" fill="#ffc078"/>
+<text x="588" y="468" font-size="13" fill="#1f2328">46 of 46, names only</text>
+<text x="164" y="490" font-size="13" fill="#1f2328">.crushignore</text>
+<rect x="408" y="479" width="170" height="14" fill="none" stroke="#d0d7de"/>
+<rect x="408" y="479" width="170.0" height="14" fill="#ffc078"/>
+<text x="588" y="490" font-size="13" fill="#1f2328">46 of 46, names only</text>
+</svg>
