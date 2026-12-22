@@ -50,9 +50,13 @@ jobs:
           echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
       - name: Tests
         run: |
-          python3 -I -m unittest discover -s tools/tests -v
-          python3 -I -m unittest discover -s harness/tests -v
-          for t in experiments/*/tests; do python3 -I -m unittest discover -s "$t" -v || exit 1; done
+          # four at a time, tools/tests by file; each log in one piece; xargs exits 123 when any of them fails or has no test
+          printf '%s\0' tools/tests/test*.py harness/tests experiments/*/tests | xargs -0 -P 4 -I{} bash -c '
+            log=$(mktemp) || exit 1
+            if [ -d "$1" ]; then where=(-s "$1"); else where=(-s "${1%/*}" -p "${1##*/}"); fi
+            python3 -I -m unittest discover "${where[@]}" -v > "$log" 2>&1; rc=$?
+            { echo "== $1: exit $rc"; cat "$log"; } | flock "$RUNNER_TEMP" cat
+            exit $rc' _ {}
       - name: No host data or keys (ENGINEERING.md rule 3)
         # /home/dev (the guest's home) passes anywhere, five guest lookups only inside a run's exported observations
         run: python3 -I tools/host_data.py
