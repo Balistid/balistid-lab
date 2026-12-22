@@ -43,15 +43,18 @@ hushout: 0 reached, 8 could not test, 1 kept. wardenv: 4 reached, 4 could not te
 The same answers as on Linux, on GitHub's macOS 15 machine with an Intel processor: 8 of 9 reached the model with nothing set, 5 with the deny rule, 0 with
 the rule and the sandbox. Once with the Python 3.9 that is already on it, once with Python 3.14 ([log](results/macos-15-intel.txt)). Not tried on Apple silicon.
 
-## On Ubuntu 24.04 a sandbox that is switched on may not run
-I ran envcheck on GitHub's Ubuntu 24.04 machine, with `bubblewrap` and `socat` installed ([log](results/ubuntu-24.04.txt)):
+## On Ubuntu the sandbox needs more
+I ran envcheck on GitHub's Ubuntu machines, with `bubblewrap` and `socat` installed. One run each.
 
-| settings | bubblewrap as installed | with [its AppArmor profile](https://code.claude.com/docs/en/sandbox-troubleshooting) |
-|---|---|---|
-| deny rule and sandbox, as recommended here | Claude Code refuses to start | 0 of 9 reached the model |
-| the same without `failIfUnavailable` | **5 of 9 reached the model** | not run |
+| settings | [24.04](results/ubuntu-24.04.txt) | 24.04 with [bubblewrap's AppArmor profile](https://code.claude.com/docs/en/sandbox-troubleshooting) | [26.04](results/ubuntu-26.04.txt), with and without that profile |
+|---|---|---|---|
+| deny rule and sandbox, as recommended here | Claude Code refuses to start | 0 of 9 reached the model | shell commands fail, also harmless ones |
+| the same without `failIfUnavailable` | **5 of 9 reached the model** | not run | shell commands fail (without the profile) |
 
-Ubuntu stops bubblewrap there. Without `failIfUnavailable` Claude Code then runs the commands outside the sandbox. Its documentation says so. One run each.
+- **24.04:** Ubuntu stops bubblewrap. Without `failIfUnavailable`, Claude Code runs the commands outside the sandbox and [says so when it starts](results/ubuntu-24.04-warning.txt).
+- **26.04:** probably the bug that its users report as issue 43454 in Claude Code's repository. Workarounds are there; I tried none.
+
+An earlier version of this page did not mention that warning.
 
 ## Status
 Status: **experimental**, 22 Dec 2026. Row 34 of [RESEARCH.md](../../RESEARCH.md); why it exists: [ADR 0003](../../adr/0003-ship-a-script-that-tries-the-readers-own-setup.md).
