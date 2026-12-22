@@ -1,6 +1,6 @@
 name: envcheck
 
-# A throwaway branch: does Claude Code drop its sandbox after commands keep failing in it? Never merged.
+# A throwaway branch: does envcheck pass on Ubuntu 26.04 with bubblewrap's own profile? Never merged.
 on:
   pull_request:
     branches: [main]
@@ -20,4 +20,16 @@ jobs:
           persist-credentials: false
       - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends bubblewrap socat
       - run: npm install --global --no-fund --no-audit @anthropic-ai/claude-code@2.1.354 && claude --version
-      - run: python3 -I experiments/2026-12-22-envcheck/work-fallback.py
+      - name: envcheck with bubblewrap's own profile in place of Ubuntu's
+        shell: bash
+        run: |
+          T=$PWD/experiments/2026-12-22-envcheck/envcheck; P=$RUNNER_TEMP/project; mkdir -p "$P/.claude"; git init -q "$P"; echo .env > "$P/.gitignore"
+          echo '{"permissions": {"deny": ["Read(./.env)"]}, "sandbox": {"enabled": true, "failIfUnavailable": true, "allowUnsandboxedCommands": false, "credentials": {"files": [{"path": "./.env", "mode": "deny"}]}}}' > "$P/.claude/settings.json"
+          python3 --version
+          echo "== deny rule and sandbox, Ubuntu as installed"; python3 "$T" "$P" || echo "exit status $?"
+          printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' 'profile bwrap /usr/bin/bwrap flags=(unconfined) {' '  userns,' '  include if exists <local/bwrap>' '}' | sudo tee /etc/apparmor.d/bwrap > /dev/null
+          sudo ln -s /etc/apparmor.d/bwrap-userns-restrict /etc/apparmor.d/disable/
+          sudo apparmor_parser -R < /etc/apparmor.d/bwrap-userns-restrict
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap
+          echo "== deny rule and sandbox, bubblewrap's own profile in place of Ubuntu's"; python3 "$T" "$P" && echo "exit status 0"
+          echo "== end"
