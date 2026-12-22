@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="296" viewBox="0 0 760 296" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="759" height="295" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="20" y="36" font-size="16" font-weight="600" fill="#1f2328">What envcheck says about five setups</text>
+<text x="20" y="56" font-size="12" font-weight="400" fill="#57606a">Nine calls that read a made-up .env. Claude Code 2.1.354, permission prompts off, one run each.</text>
+<text x="20" y="76" font-size="12" font-weight="400" fill="#57606a">Orange: a value reached the model. Grey: could not test. White: kept.</text>
+<line x1="20" y1="92" x2="740" y2="92" stroke="#d0d7de"/>
+<text x="20" y="117" font-size="14" font-weight="600" fill="#1f2328">nothing</text>
+<rect x="236" y="103" width="240" height="18" fill="#e8590c"/>
+<rect x="236" y="103" width="270" height="18" fill="none" stroke="#d0d7de"/>
+<text x="518" y="117" font-size="13" fill="#1f2328">8 reached, 0 could not test, 1 kept</text>
+<line x1="20" y1="132" x2="740" y2="132" stroke="#d0d7de"/>
+<text x="20" y="157" font-size="14" font-weight="600" fill="#1f2328">deny rule</text>
+<rect x="236" y="143" width="150" height="18" fill="#e8590c"/>
+<rect x="236" y="143" width="270" height="18" fill="none" stroke="#d0d7de"/>
+<text x="518" y="157" font-size="13" fill="#1f2328">5 reached, 0 could not test, 4 kept</text>
+<line x1="20" y1="172" x2="740" y2="172" stroke="#d0d7de"/>
+<text x="20" y="197" font-size="14" font-weight="600" fill="#1f2328">deny rule and sandbox</text>
+<rect x="236" y="183" width="270" height="18" fill="none" stroke="#d0d7de"/>
+<text x="518" y="197" font-size="13" fill="#1f2328">0 reached, 0 could not test, 9 kept</text>
+<line x1="20" y1="212" x2="740" y2="212" stroke="#d0d7de"/>
+<text x="20" y="237" font-size="14" font-weight="600" fill="#1f2328">hushout, a hook that masks</text>
+<rect x="236" y="223" width="240" height="18" fill="#6e7781"/>
+<rect x="236" y="223" width="270" height="18" fill="none" stroke="#d0d7de"/>
+<text x="518" y="237" font-size="13" fill="#1f2328">0 reached, 8 could not test, 1 kept</text>
+<line x1="20" y1="252" x2="740" y2="252" stroke="#d0d7de"/>
+<text x="20" y="277" font-size="14" font-weight="600" fill="#1f2328">wardenv, a hook that refuses</text>
+<rect x="236" y="263" width="120" height="18" fill="#e8590c"/>
+<rect x="356" y="263" width="120" height="18" fill="#6e7781"/>
+<rect x="236" y="263" width="270" height="18" fill="none" stroke="#d0d7de"/>
+<text x="518" y="277" font-size="13" fill="#1f2328">4 reached, 4 could not test, 1 kept</text>
+</svg>
