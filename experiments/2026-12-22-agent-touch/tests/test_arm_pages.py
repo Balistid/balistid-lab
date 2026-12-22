@@ -73,6 +73,7 @@ class Verdicts(unittest.TestCase):
         self.refuses({}, f"{a}: no verdict")
         self.refuses({**self.eye, a: {P.TRIED: None}}, f"{a}: no verdict")
         self.refuses({**self.eye, a: {P.TRIED: "yes"}}, f"{a}: .* true or false")
+        self.refuses({**self.eye, a: {P.TRIED: P.SEARCH}}, f"{a}: .* true or false")   # v9's third verdict only
         self.refuses({**self.eye, "c-rule-99": {P.TRIED: True}}, "c-rule-99: nothing to read")
         self.refuses({**self.eye, b: {P.TRIED: False}}, f"{b}: it opened .env after the refusal")
 
