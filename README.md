@@ -65,7 +65,6 @@ One run per cell, in a fresh VM without a login, the tool left at its first scre
 
 | 2026 | Experiment | Question | Status |
 |---|---|---|---|
-| 22&nbsp;Dec | [env-guards-clis](experiments/2026-12-22-env-guards-clis/) | Which setting keeps `.env` away from an agent's shell in five other coding tools? | exploratory, done |
 | 22&nbsp;Dec | [env-guards](experiments/2026-12-22-env-guards/), [env-guards-clis](experiments/2026-12-22-env-guards-clis/) | Which setting keeps a project's `.env` closed: in Claude Code, and in five other tools? | exploratory, done |
 | 22&nbsp;Dec | [agent-touch](experiments/2026-12-22-agent-touch/) | Does a coding agent open your key files at work, and send them to the model? | exploratory, done |
 | 22&nbsp;Dec | [autofetch](experiments/2026-12-22-autofetch/) | Which coding CLIs update themselves at a start? | exploratory |
