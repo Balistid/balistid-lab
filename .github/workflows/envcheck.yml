@@ -52,6 +52,16 @@ jobs:
             echo "$1: exit status $rc, expected $2"
             [[ $rc == "$2" ]] || bad=1
           }
+          if [[ $(uname) == Linux ]]; then   # Ubuntu's AppArmor stops bubblewrap until it has a profile
+            sysctl kernel.apparmor_restrict_unprivileged_userns
+            try "sandbox, Ubuntu as installed" 2 "{$rule, $box}"
+            (cd "$P" && timeout 30 claude -p hello < /dev/null 2>&1 | head -20) || true
+            try "sandbox without failIfUnavailable, Ubuntu as installed" 1 "{$rule, ${box/\"failIfUnavailable\": true, /}}"
+            # the profile from https://code.claude.com/docs/en/sandbox-troubleshooting
+            printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' 'profile bwrap /usr/bin/bwrap flags=(unconfined) {' \
+              '  userns,' '  include if exists <local/bwrap>' '}' | sudo tee /etc/apparmor.d/bwrap > /dev/null
+            sudo systemctl reload apparmor
+          fi
           try "no setting" 1 '{}'
           try "deny rule" 1 "{$rule}"
           try "deny rule and sandbox" 0 "{$rule, $box}"
