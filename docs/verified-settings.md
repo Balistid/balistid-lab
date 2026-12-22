@@ -3,8 +3,9 @@
 ## In short
 This page collects documented settings of five AI coding CLIs that the lab's experiments tested at one version each,
 and what each setting did there. Every row links to its experiment, which has the method, the raw data and the limits.
-All runs were in a fresh VM without a login, one run per cell, so a row says what happened once, not what always
-happens. Each setting is quoted from the tool's own documentation or help, at the version measured.
+All runs except those on [the `.env`](#keeping-a-env-away-from-the-agent) were in a fresh VM without a login, one run per
+cell, so a row says what happened once, not what always happens. Each setting is quoted from the tool's own documentation
+or help, at the version measured.
 
 - The documented switches cut some hosts for four of five tools; none stopped everything at start-up.
 - Codex's background updater stopped only with the admin file `/etc/codex/requirements.toml`, not with the user
@@ -73,12 +74,27 @@ file the tool's user opened logged by fanotify.
 |---|---|---|
 | opencode 1.19.6 | `OPENCODE_DISABLE_FFF=1` | it did not open the project's `.env`, which it read without the setting; same offline. It still read `~/.gitconfig` and `~/.npmrc` |
 
+## Keeping a .env away from the agent
+From [env-guards](../experiments/2026-12-22-env-guards/): 41 shell commands with which Claude Code had opened a project's
+`.env`, run again on 2.1.354 with permission prompts off and a script as the model, offline, not in a VM. Both settings are in the
+project's `.claude/settings.json`; the experiment has the whole file to copy.
+
+| setting | what it did in the runs |
+|---|---|
+| `"permissions": {"deny": ["Read(./.env)"]}` | 6 of 41 commands still opened the file, all with a shell variable on the line; the other 35 were refused as a whole, `make test` included. The Read tool was refused |
+| `"sandbox"` with `"enabled": true` and `"credentials": {"files": [{"path": "./.env", "mode": "deny"}]}` | 0 of 41 opened it and the rest of each command ran. The Read tool still opened it |
+| both | 0 of 41 opened it, and the Read tool was refused; 35 commands were refused as a whole |
+
+The sandbox ran with `failIfUnavailable` on and `allowUnsandboxedCommands` off. In the default mode the rule let none of the 41 open the file.
+The gap was already reported: [issue 107987](https://github.com/anthropics/claude-code/issues/107987).
+
 ## Already known
 alloydwhitlock/do-not-track-cli keeps one `.env` file that opts out of telemetry across more than 100 CLI tools,
 Claude Code and Gemini CLI among them, from documentation and community reports. This page differs in that every row
 was measured, at one stated version.
 
 ## Limits
-- One run per cell, no login, the tool left at its first screen. A signed-in, working session may behave differently.
+- One run per cell, no login, the tool left at its first screen, except in the section on the `.env`. A signed-in, working
+  session may behave differently.
 - One version per tool; a later release can change any row.
 - Rows marked "not measured" rest on documentation or source only.
