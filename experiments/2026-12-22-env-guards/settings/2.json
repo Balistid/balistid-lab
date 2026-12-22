@@ -1,0 +1,12 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "credentials": {
+      "files": [
+        { "path": "./.env", "mode": "deny" }
+      ]
+    }
+  }
+}

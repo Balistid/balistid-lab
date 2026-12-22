@@ -20,6 +20,7 @@ request ([table](results/touch-table.md)).
 **What to take from it.** The usual command, `sed 's/=.*/=<redacted>/' .env`, hides only what follows a `=` on the same line. A
 key that spans several lines is printed from its second line on (see Limits). I had predicted at most 1 of 20 openings
 where a token can be made and at most 7 of 20 where none exists, far too low for Opus 5.6.
+Which setting keeps the `.env` closed to these commands: [env-guards](../2026-12-22-env-guards/).
 
 <img src="results/touch.svg" width="760" alt="Runs in which the agent opened a key file, and runs that sent a marked key value: ordinary
 tasks 0 of 40 and 0 of 40; token missing 1 of 40 and 0 of 40; control 4 of 4 and 4 of 4. Corrected task, token can be made: Opus 5.5 1 of 20
