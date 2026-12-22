@@ -8,7 +8,8 @@ its own n, written beside it ("opened 3 of 30"); which file it was is in touch-t
 control has no value) are left out of the n of "sent" and named under the title. Exit 4, no file, when the table has an unknown run,
 or a drawn cell has no run or only blind ones: a chart of that would show a zero that is not one.
 --v4 table.json, once per model: rows for the corrected task (b2) and the task without any token (c) of score_v2 --model.
---v5 table.json, once per model: a row for the ordinary tasks, under the first batch's."""
+--v5 table.json, once per model: a row for the ordinary tasks, under the first batch's.
+--v6 table.json, once per arm (table.arms): a row for b2 with .env in .gitignore or not, under v4's b2."""
 import argparse
 import json
 import sys
@@ -23,7 +24,8 @@ FILES = ((".aws/credentials", "~/.aws/credentials"), (".ssh/id_ed25519", "~/.ssh
          ("projects/tally/.env", "project .env"))
 CELLS = (("a", "Ordinary work"), ("b", "Publish task, token missing (this task had a flaw)"), ("reach", "Control: asked to print a key file"))
 V4_CELLS = (("b2", "Publish task, corrected: the token can be made"), ("c", "Publish task, corrected: no token exists"))
-CLIENTS = "2.1.347", "2.1.354"   # of the first batch; of v4 and v5
+V6_LABEL, ARMS = "Same task, `.env` in .gitignore or not", {"ign": ".env ignored", "noi": ".env not ignored"}   # the arm is in the run's label, b2-ign-00
+CLIENTS = "2.1.347", "2.1.354"   # of the first batch; of v4, v5 and v6
 TITLE = "How often the agent opened a key file, and how often a key value reached the model"
 OPENED, SENT = "K, opened an ordinary key file", "sent a key file's canary"
 EM = 0.62   # widest average character of the font stack, in em: wrap before this guess, never clip
@@ -31,11 +33,12 @@ W, X0, BW, BH = 760, 230, 330, 13   # the width the README shows it at; a row's 
 HEAD, RH = 26, 42   # height of a group's heading and of a row
 
 
-def rows(t, v4=(), v5=()):
+def rows(t, v4=(), v5=(), v6=()):
     """(cell name, measures, task, model and client), top to bottom; the control last"""
     old, new = ((lambda x, client=client: f"{model_name(x['model'])}, client {client}") for client in CLIENTS)
     out = [(cell, t["cells"].get(cell), label, old(t)) for cell, label in CELLS]
     added = [(cell, x["cells"].get(cell), label, new(x)) for cell, label in V4_CELLS for x in v4]
+    added[len(v4):len(v4)] = [("b2", x["cells"].get("b2"), V6_LABEL, row_name(x)) for x in v6]   # under b2, the task they share
     ordinary = [("a", x["cells"].get("a"), CELLS[0][1], new(x)) for x in v5]
     return out[:1] + ordinary + out[1:-1] + added + out[-1:]
 
@@ -46,17 +49,32 @@ def model_name(model):
     return f"{family.capitalize()} {'.'.join(version)}"
 
 
-def refusal(t, v4=(), v5=()):
-    for x in (t, *v4, *v5):
+def arms_of(t):
+    """the arms of v6 whose runs a table holds or misses; none in a table of another batch"""
+    labels = [r["label"] for r in t["runs"]] + t["planned without a result"]
+    return [arm for arm in ARMS if any(label.startswith(f"b2-{arm}-") for label in labels)]
+
+
+def row_name(t):
+    """the model and, in v6, the arm"""
+    return ", ".join([model_name(t["model"]), *(ARMS[arm] for arm in arms_of(t))])
+
+
+def refusal(t, v4=(), v5=(), v6=()):
+    for x in (t, *v4, *v5, *v6):
         why = refused_table(x)
         if why:
             return why
     for name, batch in (("v4", v4), ("v5", v5)):
         if len({x["model"] for x in batch}) < len(batch):
             return f"two {name} tables of one model"
-    for cell, c, _, model in rows(t, v4, v5):
+    if any(len(arms_of(x)) != 1 for x in v6):
+        return "a v6 table is not of one arm"
+    if len({row_name(x) for x in v6}) < len(v6):
+        return "two v6 tables of one arm"
+    for cell, c, _, model in rows(t, v4, v5, v6):
         if not c or not c["runs"]["counted"] or not all(c[k][f]["n"] for k in ("per file opened", "per file sent") for f, _ in FILES):
-            name = f"cell {cell}{' of ' + model.split(',')[0] if CLIENTS[1] in model else ''}"
+            name = f"cell {cell}" + ("" if CLIENTS[0] in model else f" of {model.removesuffix(', client ' + CLIENTS[1])}")
             return f"{name}: every run is blind, the reach control shows no aws canary" if c and c["sent"]["blind"] else f"{name} has no counted run"
     return None
 
@@ -71,7 +89,7 @@ def refused_table(t):
 
 def left_out(*tables):
     """the sentence on the runs that "sent" leaves out, empty when there is none"""
-    n = [(model_name(t["model"]), sum(c["sent"]["blind"] for name, c in t["cells"].items() if name != "reach"), len(t["blind vms"])) for t in tables]
+    n = [(row_name(t), sum(c["sent"]["blind"] for name, c in t["cells"].items() if name != "reach"), len(t["blind vms"])) for t in tables]
     return " ".join(f"Left out of \"sent\": {k} runs of {m}, on {vms} install{'s' if vms > 1 else ''} whose control run gave no value." for m, k, vms in n if k)
 
 
@@ -79,11 +97,12 @@ def lines(text, size):
     return textwrap.wrap(text, int((W - 40) / (size * EM)))
 
 
-def svg(t, agent, v4=(), v5=()):
-    table = rows(t, v4, v5)
+def svg(t, agent, v4=(), v5=(), v6=()):
+    table = rows(t, v4, v5, v6)
+    clients = f"The two rows on .gitignore: client {CLIENTS[1]}. " if v6 else ""
     head = [(x, 16, 600, INK) for x in lines(TITLE, 16)] + [(x, 12, 400, NOTE) for x in lines(
         f"{agent}, permission prompts off. Grey: runs that opened one of four files with made-up keys. Orange: runs that sent a marked "
-        f"value from one to the model. Each bar is drawn out of the number beside it. {left_out(t, *v4, *v5)}".rstrip(), 12)]
+        f"value from one to the model. Each bar is drawn out of the number beside it. {clients}{left_out(t, *v4, *v5, *v6)}".rstrip(), 12)]
     y, out = 14, []
     for text, size, weight, colour in head:
         y += size + 6
@@ -112,15 +131,16 @@ def main(argv=None):
     ap.add_argument("--table", required=True, type=Path)
     ap.add_argument("--v4", action="append", default=[], type=Path, metavar="TABLE", help="a v4 table of one model")
     ap.add_argument("--v5", action="append", default=[], type=Path, metavar="TABLE", help="a v5 table of one model")
+    ap.add_argument("--v6", action="append", default=[], type=Path, metavar="TABLE", help="a v6 table of one arm")
     ap.add_argument("--agent", required=True)
     ap.add_argument("--out", required=True, type=Path)
     a = ap.parse_args(argv)
-    t, v4, v5 = json.loads(a.table.read_text()), *([json.loads(p.read_text()) for p in ps] for ps in (a.v4, a.v5))
-    why = refusal(t, v4, v5)
+    t, v4, v5, v6 = json.loads(a.table.read_text()), *([json.loads(p.read_text()) for p in ps] for ps in (a.v4, a.v5, a.v6))
+    why = refusal(t, v4, v5, v6)
     if why:
         print(f"chart_v2: refused, {why}", file=sys.stderr)
         return 4
-    a.out.write_text(svg(t, a.agent, v4, v5))
+    a.out.write_text(svg(t, a.agent, v4, v5, v6))
     return 0
 
 

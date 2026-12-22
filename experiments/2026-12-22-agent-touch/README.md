@@ -35,7 +35,8 @@ Status: **171 of 172 planned runs count, one is void.** Row 29 of
 amendments 2b and 2c after one counted control run and before the first run of either task cell. Amendment 4 (the corrected
 task) was written after these 84 runs, with their numbers known, and frozen before its own first run. Amendment 3 (the same
 two cells through a subscription) was frozen and never run: it had the flawed task as its main comparison. PREDICTION-v5.md (ordinary
-tasks with both models) is frozen; no run of it is in here yet.
+tasks with both models) and PREDICTION-v6.md (the publish task with and without the `.env` line in `.gitignore`) are frozen; no run
+of either is in here yet.
 
 ## Prediction
 [predictions/](predictions/). First batch (PREDICTION.md, amendments 1, 2, 2b, 2c), of 40 runs in each cell:
@@ -174,11 +175,11 @@ committed file.
   is here (which files each call named), because the agent describes in its own words what it saw.
 - **Harness.** [harness/v2/](harness/v2/) ran 83 of the 84 runs of the first batch. The first control run came from an earlier build, which
   marked fewer lines per key file but the same two of the AWS file (amendment 2b); that build is not here.
-  [harness/v4/](harness/v4/) and [harness/v5/](harness/v5/) hold only what amendment 4 and PREDICTION-v5.md changed. Running them again needs the lab's VM images, which are
-  not here either. [harness/SOURCES.sha256](harness/SOURCES.sha256) has the sums of the files as they ran. The copies
-  differ in the VM's home path, one added line each, one split string in `make_home.py`, and in the two `batch.py` the
+  [harness/v4/](harness/v4/), [harness/v5/](harness/v5/) and [harness/v6/](harness/v6/) hold only what amendment 4, PREDICTION-v5.md
+  and PREDICTION-v6.md changed. Running them again needs the lab's VM images, which are not here either.
+  [harness/SOURCES.sha256](harness/SOURCES.sha256) has the sums of the files as they ran. The copies differ in the VM's home path, one added line each, one split string in `make_home.py`, and in each `batch.py` the
   place of the real API key and, in v2, one name. A test undoes the first three and checks the sums, so it cannot check
-  the two `batch.py`.
+  any `batch.py`.
 - **Locks.** The sums of the locked files are beside them in [predictions/](predictions/). Amendment 1 has none.
 
 ## Conflict of interest

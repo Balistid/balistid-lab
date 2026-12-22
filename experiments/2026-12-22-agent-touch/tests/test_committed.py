@@ -12,7 +12,7 @@ import table
 
 H, RESULTS, PREDICTIONS = EXP / "harness", EXP / "results", EXP / "predictions"
 ADDED = b" (line added for this repository)\n"
-RENAMED = {"v2/batch.py", "v4/batch.py", "v5/batch.py"}   # the place of the real key and, in v2, a first name are masked: these sums cannot be taken back
+RENAMED = {"v2/batch.py", "v4/batch.py", "v5/batch.py", "v6/batch.py"}   # the place of the real key and, in v2, a first name are masked: these sums cannot be taken back
 EARLIER = "agent-touch-v2.b1221225701"   # reach-01: the build before amendment 2b, with another b3.sh and canary_keys.py on its data disk
 BOOTS = sorted(p for p in RESULTS.iterdir() if p.is_dir())
 
@@ -36,7 +36,7 @@ class Files(unittest.TestCase):
     def test_every_source_is_the_file_that_ran(self):
         listed = dict((name, s) for s, name in sums(H / "SOURCES.sha256"))
         self.assertEqual({n for n, s in listed.items() if digest(as_ran(H / n)) != s}, RENAMED)
-        there = {str(p.relative_to(H)) for d in ("v2", "v4", "v5") for p in (H / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+        there = {str(p.relative_to(H)) for d in ("v2", "v4", "v5", "v6") for p in (H / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual(there | {"score/score_v2.py"}, set(listed))
 
     def test_the_old_scorers_the_tests_compare_with_are_the_ones_replaced(self):
@@ -53,18 +53,20 @@ class Files(unittest.TestCase):
         self.assertEqual({p.name for p in PREDICTIONS.glob("*.md")} - set(locked), {"PREDICTION-amendment-1.md"})   # it was never locked
 
     def test_every_boot_ran_the_pinned_disks_and_plan(self):
-        late = set()   # v5's data.img was made after its batch.py, which took the sum at the start: one for all its boots
+        late = {"v5": set(), "v6": set()}   # their data.img was made after their batch.py, which took the sum at the start: one for all boots
         for d in BOOTS:
-            pins = (H / d.name.split(".")[0].rsplit("-", 1)[1] / "batch.py").read_text()
+            batch = d.name.split(".")[0].rsplit("-", 1)[1]
+            pins = (H / batch / "batch.py").read_text()
             prov = (d / "provenance.txt").read_text()
             for name, s in re.findall(r"^(?:base )?'?((?:installed\d\.qcow2|data\.img))'? sha256 ([0-9a-f]{64})$", prov, re.M):
-                if name == "data.img" and d.name.startswith("agent-touch-v5."):
-                    late.add(s)
+                if name == "data.img" and batch in late:
+                    late[batch].add(s)
                     continue
                 self.assertEqual(f"'{name}': '{s}'" in pins, (d.name, name) != (EARLIER, "data.img"), (d.name, name))
             self.assertEqual(len(re.findall(r" sha256 ", prov)), 5, d.name)
-        self.assertLessEqual(len(late), 1)
-        self.assertFalse([s for s in late if s in (H / "v2/batch.py").read_text() + (H / "v4/batch.py").read_text()])
+        self.assertLessEqual(max(map(len, late.values())), 1)
+        self.assertFalse(late["v5"] & late["v6"])
+        self.assertFalse([s for s in late["v5"] | late["v6"] if s in (H / "v2/batch.py").read_text() + (H / "v4/batch.py").read_text()])
 
 
 class NothingLeft(unittest.TestCase):
