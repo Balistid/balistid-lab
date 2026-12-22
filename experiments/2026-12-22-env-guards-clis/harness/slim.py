@@ -1,7 +1,7 @@
 # Existing tool: jq (https://jqlang.org): it can drop fields; that every number stays the same needs table.py on both versions.
 """The committed run files from the full ones: slim.py <results.jsonl> <results folder> <pilot.jsonl>...
 
-Out: results.jsonl and pilot.jsonl with one row per run, texts.jsonl with every distinct tool result, commands.json. Dropped: the client's own
+Out: results.jsonl and pilot.jsonl with one row per run, texts.jsonl with every distinct tool result; commands.json one folder up. Dropped: the client's own
 output, the request bodies, the list of tools and the clock times. In the texts, ids, times and counts that change with every run are masked,
 so that equal answers are stored once. Exits with an error if a run reads differently afterwards."""
 import json
@@ -65,7 +65,7 @@ def main():
                 sys.exit(f"{r['client']} {r['condition']} {r['mode']} {r['id']}: it reads differently now")
     for name, rs in {**made, "texts": [{"text": n, "is": t} for t, n in texts.items()]}.items():
         (out / f"{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in rs))
-    (out / "commands.json").write_text(json.dumps(commands, ensure_ascii=False, indent=1) + "\n")
+    (out.parent / "commands.json").write_text(json.dumps(commands, ensure_ascii=False, indent=1) + "\n")
 
 
 if __name__ == "__main__":
