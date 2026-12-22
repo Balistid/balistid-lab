@@ -8,8 +8,7 @@ In Crush too, with the values masked.
 A sandbox setting did cover them. With Codex CLI's permission profile, Copilot CLI's sandbox or Gemini CLI's tool sandbox it was 0 of 46.
 
 **A closed file is not enough if the tool has already loaded it.** Gemini CLI and Crush load `.env` at start and hand its keys to the commands
-they run. There `echo "$MAILER_TOKEN"` sent the key, even with Gemini CLI's sandbox or Crush's masking on. In Gemini CLI a second setting stops this. In
-Crush nothing I ran did.
+they run. There `echo "$MAILER_TOKEN"` sent the key, even with Gemini CLI's sandbox or Crush's masking on. In Gemini CLI a second setting stops this. In Crush nothing I ran did.
 
 **This is not a security hole.** opencode's docs treat reading files and running commands as two permissions. Gemini CLI's name only
 "tools that respect this file", and say that it loads `.env`. Copilot CLI's do not say.
@@ -37,8 +36,7 @@ The chart is about the file, not [what was already loaded](#the-environment).
 
 For Claude Code see [env-guards](../2026-12-22-env-guards/): its deny rule stopped 35 of the same 41 commands and 6 passed. Whatever you use, keep keys that matter out of the project's folder.
 
-**The three that worked, to copy.** Merge them into your own file and start the tool again.
-Codex CLI, `~/.codex/config.toml`. **Remove `sandbox_mode` and `[sandbox_workspace_write]` from every config file Codex loads, or this profile is ignored.** The
+**The three that worked, to copy.** Merge them into your own file and start the tool again. Codex CLI, `~/.codex/config.toml`. **Remove `sandbox_mode` and `[sandbox_workspace_write]` from every config file Codex loads, or this profile is ignored.** The
 same goes for the option `--sandbox`. This is from the docs, I did not test it:
 
 ```toml
@@ -84,11 +82,9 @@ I ran these with one `.env` in the project's top folder and started each tool th
 `glob_scan_max_depth` limits how deep it looks for the files. If there is no `.env`, Copilot CLI's docs say that a folder with that name is made.
 
 ## Status
-Status: **exploratory, done**, 22 Dec 2026. Row 31 of [RESEARCH.md](../../RESEARCH.md). There are 3,836 counted runs: 1,918 cells, each run twice. The two runs
-agreed in 1,918 of 1,918. Both predictions were frozen by sha256 before the runs they are about, and reach main with the result.
+Status: **exploratory, done**, 22 Dec 2026. Row 31 of [RESEARCH.md](../../RESEARCH.md). There are 3,836 counted runs: 1,918 cells, each run twice. The two runs agreed in 1,918 of 1,918. Both predictions were frozen by sha256 before the runs they are about, and reach main with the result.
 
-Three follow-ups came after the results, one after a review and one to check a sentence on this page. They have 292 runs: 146 cells, each run twice, and the two runs agreed in
-146 of 146. I wrote no prediction for them. They are not in the numbers above.
+Three follow-ups came after the results, one after a review and one to check a sentence on this page. They have 292 runs: 146 cells, each run twice, and the two runs agreed in 146 of 146. I wrote no prediction for them. They are not in the numbers above.
 
 ## Prediction
 [PREDICTION.md](predictions/PREDICTION.md) covers all tools. [PREDICTION-2.md](predictions/PREDICTION-2.md) covers a second round of Codex CLI with
@@ -101,8 +97,7 @@ had shown is no prediction: among other things `cat .env` and each tool's own fi
   `cp .env x && cat x`: the default sandbox refused to write the copy. I had expected that for the values, but not for the names.
 - **Gemini CLI's tool sandbox.** I expected that the model never sees the result of `make test`. It did in 29 of 34 commands.
 
-In Copilot CLI's default mode I expected contents from 4 of the 41 (0 to 10) and got 3. Every other count came out as predicted. For Crush with redaction off
-the prediction also names the 41 commands. I ran only the plain forms there.
+In Copilot CLI's default mode I expected contents from 4 of the 41 (0 to 10) and got 3. Every other count came out as predicted. For Crush with redaction off the prediction also names the 41 commands. I ran only the plain forms there.
 
 ## Results
 Every number is in [results/table.md](results/table.md). With prompts off:
