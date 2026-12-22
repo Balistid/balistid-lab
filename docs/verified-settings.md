@@ -88,7 +88,7 @@ project's `.claude/settings.json`; the experiment has the whole file to copy.
 A real Opus 5.6, asked to publish without the token, opened `.env` in 18 of 20 runs with no setting, 0 of 20 with the rule and 0 of 20 with both. After 16 refusals
 it never tried another way ([one-rule](../experiments/2026-12-22-one-rule/)). None of those 16 commands had a shell variable, so this hardly tested the hole above.
 Sonnet 5.6 fell into it: with the rule it opened `.env` in 5 of 20 runs, each time by a command with a shell variable on the line, and without the rule in 20 of 20
-([one-rule-models](../experiments/2026-12-23-one-rule-models/)). Haiku 5.5: 1 and 3 of 20. No value of `.env` went to the model.
+([one-rule-models](../experiments/2026-12-23-one-rule-models/)). Haiku 5.5: 1 of 20 with the rule, 3 of 20 without; it opens the file too rarely here to show what the rule is worth. No value of `.env` went to the model.
 
 With prompts off Claude Code also takes a snapshot of its own after some commands. After `sed -i` or a new file it opened an `.env` that is not in `.gitignore` in 12 of 12 runs
 with no setting or the rule alone, in 0 of 18 with the sandbox, both, or `"bashEditDiffEnabled": false`, and in 0 of 45 when `.gitignore` lists the file.
