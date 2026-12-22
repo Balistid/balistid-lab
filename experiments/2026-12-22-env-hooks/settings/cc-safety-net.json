@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "cc-marketplace": {
+      "source": {
+        "source": "directory",
+        "path": "/opt/tool/cc-marketplace"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "cc-safety-net@cc-marketplace": true
+  }
+}

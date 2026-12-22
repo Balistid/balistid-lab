@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "hushout": {
+      "source": {
+        "source": "directory",
+        "path": "/opt/tool/hushout"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "hushout@hushout": true
+  }
+}

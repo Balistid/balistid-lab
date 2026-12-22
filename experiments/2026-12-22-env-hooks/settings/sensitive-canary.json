@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "coo-quack": {
+      "source": {
+        "source": "directory",
+        "path": "/opt/tool/coo-marketplace"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "sensitive-canary@coo-quack": true
+  }
+}

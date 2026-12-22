@@ -1,0 +1,115 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "-I",
+              "-B",
+              "-m",
+              "shim_cli.hook",
+              "claude"
+            ],
+            "command": "/home/dev/.local/share/uv/tools/shim/bin/python",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "args": [
+              "-I",
+              "-B",
+              "-m",
+              "shim_cli.hook",
+              "claude"
+            ],
+            "command": "/home/dev/.local/share/uv/tools/shim/bin/python",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "args": [
+              "-I",
+              "-B",
+              "-m",
+              "shim_cli.hook",
+              "claude"
+            ],
+            "command": "/home/dev/.local/share/uv/tools/shim/bin/python",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "args": [
+              "-I",
+              "-B",
+              "-m",
+              "shim_cli.hook",
+              "claude"
+            ],
+            "command": "/home/dev/.local/share/uv/tools/shim/bin/python",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "-I",
+              "-B",
+              "-m",
+              "shim_cli.hook",
+              "claude"
+            ],
+            "command": "/home/dev/.local/share/uv/tools/shim/bin/python",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "-I",
+              "-B",
+              "-m",
+              "shim_cli.hook",
+              "claude"
+            ],
+            "command": "/home/dev/.local/share/uv/tools/shim/bin/python",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}
