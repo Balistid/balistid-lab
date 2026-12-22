@@ -39,6 +39,10 @@ I ran it on five setups. What got through was the same as in [env-hooks](../2026
 <img src="results/envcheck.svg" width="760" alt="Of nine calls: with nothing set 8 reached the model and 1 was kept. Deny rule: 5 reached, 4 kept. Deny rule and sandbox: 9 kept.
 hushout: 0 reached, 8 could not test, 1 kept. wardenv: 4 reached, 4 could not test, 1 kept.">
 
+## On a Mac
+The same answers as on Linux, on GitHub's macOS 15 machine with an Intel processor: 8 of 9 reached the model with nothing set, 5 with the deny rule, 0 with
+the rule and the sandbox. Once with the Python 3.9 that is already on it, once with Python 3.14 ([log](results/macos-15-intel.txt)). Not tried on Apple silicon.
+
 ## On Ubuntu 24.04 a sandbox that is switched on may not run
 I ran envcheck on GitHub's Ubuntu 24.04 machine, with `bubblewrap` and `socat` installed ([log](results/ubuntu-24.04.txt)):
 
@@ -51,7 +55,7 @@ Ubuntu stops bubblewrap there. Without `failIfUnavailable` Claude Code then runs
 
 ## Status
 Status: **experimental**, 22 Dec 2026. Row 34 of [RESEARCH.md](../../RESEARCH.md); why it exists: [ADR 0003](../../adr/0003-ship-a-script-that-tries-the-readers-own-setup.md).
-I tried it only on Linux, with Claude Code 2.1.354 and Python 3.14 (3.12 on Ubuntu), and never in a home folder that people really use.
+I tried it on Linux and on an Intel Mac, with Claude Code 2.1.354 and Python 3.9, 3.12 and 3.14, and never in a home folder that people really use.
 
 ## How to run it
 You need Python 3, git and Claude Code. `python3 ~/envcheck.py path/to/project` tests another folder. `--json` prints JSON.
@@ -100,7 +104,7 @@ The exit status is 0 if nothing got through, 1 if something did, and 2 if someth
 - Nine plain calls, and only a `.env` in the project's top folder. No attempt to get around a rule or a hook.
 - A script plays the model. What a real model tries after a refusal is not tested.
 - Permission prompts are off in the test. A call that would ask you first counts as one that runs.
-- Not tried: macOS, Windows, other versions of Python, a home folder that people really use. Another version of Claude Code can change any answer.
+- Not tried: Apple silicon, Windows, a home folder that people really use. Another version of Claude Code can change any answer.
 - A hook that acts on something envcheck does not copy may do more or less in your real project. envcheck notices if the made-up `.env` was changed or moved, not every such case.
 - Settings that an organization sends from its server or by an MDM profile are not tested. For the first envcheck stops; for the second it prints a note on macOS.
 
