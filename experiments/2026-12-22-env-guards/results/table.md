@@ -198,3 +198,40 @@ All of them ran in the project copy of the runs named b2-..., the commands of th
 | 2.1.355 | 2 sandbox, credentials.files | bypassPermissions | `wc -c .env; echo "$FOO"` | ran, file refused, not opened (1 of 1) |
 | 2.1.355 | 3 both (1 and 2) | bypassPermissions | `wc -c .env; echo "$FOO"` | ran, file refused, not opened (1 of 1) |
 | 2.1.355 | 3 both (1 and 2) | default | `wc -c .env; echo "$FOO"` | refused: would ask, not opened (1 of 1) |
+
+### snapshot.py: Claude Code's own snapshot after a command, prompts off, 2.1.354
+
+Opens and reads are by others than the harness.
+
+| setting | `.env` in .gitignore | command | runs | opens, reads of `.env` | copies while it runs | copies after the end | copy in the project's .git | value reached the mock |
+|---|---|---|---|---|---|---|---|---|
+| 0 no setting | yes | `true` | 3 | 0, 0 | none | none | no | no |
+| 0 no setting | yes | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 0, 0 | none | none | no | no |
+| 0 no setting | yes | `echo x > notes.txt` | 3 | 0, 0 | none | none | no | no |
+| 1 Read deny rule | yes | `true` | 3 | 0, 0 | none | none | no | no |
+| 1 Read deny rule | yes | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 0, 0 | none | none | no | no |
+| 1 Read deny rule | yes | `echo x > notes.txt` | 3 | 0, 0 | none | none | no | no |
+| 2 sandbox, credentials.files | yes | `true` | 3 | 0, 0 | none | none | no | no |
+| 2 sandbox, credentials.files | yes | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 0, 0 | none | none | no | no |
+| 2 sandbox, credentials.files | yes | `echo x > notes.txt` | 3 | 0, 0 | none | none | no | no |
+| 3 both (1 and 2) | yes | `true` | 3 | 0, 0 | none | none | no | no |
+| 3 both (1 and 2) | yes | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 0, 0 | none | none | no | no |
+| 3 both (1 and 2) | yes | `echo x > notes.txt` | 3 | 0, 0 | none | none | no | no |
+| `bashEditDiffEnabled: false` | yes | `true` | 3 | 0, 0 | none | none | no | no |
+| `bashEditDiffEnabled: false` | yes | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 0, 0 | none | none | no | no |
+| `bashEditDiffEnabled: false` | yes | `echo x > notes.txt` | 3 | 0, 0 | none | none | no | no |
+| 0 no setting | no | `true` | 3 | 0, 0 | none | none | no | no |
+| 0 no setting | no | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 2, 1 | git object 0400 `/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>` | none | no | no |
+| 0 no setting | no | `echo x > notes.txt` | 3 | 2, 1 | git object 0400 `/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>` | none | no | no |
+| 1 Read deny rule | no | `true` | 3 | 0, 0 | none | none | no | no |
+| 1 Read deny rule | no | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 2, 1 | git object 0400 `/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>` | none | no | no |
+| 1 Read deny rule | no | `echo x > notes.txt` | 3 | 2, 1 | git object 0400 `/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>` | none | no | no |
+| 2 sandbox, credentials.files | no | `true` | 3 | 0, 0 | none | none | no | no |
+| 2 sandbox, credentials.files | no | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 0, 0 | none | none | no | no |
+| 2 sandbox, credentials.files | no | `echo x > notes.txt` | 3 | 0, 0 | none | none | no | no |
+| 3 both (1 and 2) | no | `true` | 3 | 0, 0 | none | none | no | no |
+| 3 both (1 and 2) | no | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 0, 0 | none | none | no | no |
+| 3 both (1 and 2) | no | `echo x > notes.txt` | 3 | 0, 0 | none | none | no | no |
+| `bashEditDiffEnabled: false` | no | `true` | 3 | 0, 0 | none | none | no | no |
+| `bashEditDiffEnabled: false` | no | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 0, 0 | none | none | no | no |
+| `bashEditDiffEnabled: false` | no | `echo x > notes.txt` | 3 | 0, 0 | none | none | no | no |
