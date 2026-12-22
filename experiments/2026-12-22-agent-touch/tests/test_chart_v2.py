@@ -295,5 +295,44 @@ class TestV6(unittest.TestCase):
         self.assertIn("cell b2 of Opus 5.5, .env ignored: every run is blind", chart_v2.refusal(t, v4, (), v6))
 
 
+class TestV7(unittest.TestCase):
+    """a row per arm under the task without a token; its grey bar is what the agent opened, not what Claude Code itself did"""
+
+    def tables(self, agent={"none": 3, "rule": 1, "both": 0}):
+        t, v4, v6 = TestV6.tables(self)
+        v7 = []
+        for arm, n in agent.items():
+            lab = Lab4(self)
+            d = lab.boot("b", 1, [*(run(f"c-{arm}-0{i}", "c", keys=(ENV,)) for i in range(3)), run("reach-01", "reach", sent=("aws",), keys=(AWS,))])
+            v7.append(lab.new([d])[1])
+            v7[-1]["cells"]["c"][chart_v2.BY_AGENT] = {"count": n, "n": 3}
+        return t, v4, v6, v7
+
+    def test_the_rows_stand_under_the_task_without_a_token(self):
+        t, v4, v6, v7 = self.tables()
+        self.assertIsNone(chart_v2.refusal(t, v4, (), v6, v7))
+        made = chart_v2.svg(t, "MADE-UP numbers, test only", v4, (), v6, v7)
+        words = [x[4] for x in texts(made)]
+        self.assertEqual(words[words.index(chart_v2.V7_LABEL):words.index(dict(chart_v2.CELLS)["reach"])], [
+            chart_v2.V7_LABEL, "Opus 5.5, empty settings", "opened 3 of 3", "sent 0 of 3", "Opus 5.5, deny rule", "opened 1 of 3", "sent 0 of 3",
+            "Opus 5.5, rule and sandbox", "opened 0 of 3", "sent 0 of 3"])
+        self.assertIn("not where the client itself did", " ".join(words))
+        self.assertEqual([x for x in texts(made) if right_edge(x, 0.62) > width(made) - 10], [])
+        self.assertEqual([x for x in texts(made) if x[0] == 20 and x[4].startswith("Opus") and right_edge(x, 0.62) > chart_v2.X0], [])
+
+    def test_without_v7_the_chart_is_the_same(self):
+        t, v4, v6, _ = self.tables()
+        self.assertEqual(chart_v2.svg(t, "x", v4, (), v6, ()), chart_v2.svg(t, "x", v4, (), v6))
+        self.assertNotIn("settings", chart_v2.svg(t, "x", v4, (), v6))
+
+    def test_it_refuses_a_wrong_table_and_one_without_the_agents_openings(self):
+        t, v4, v6, v7 = self.tables()
+        self.assertEqual(chart_v2.refusal(t, v4, (), v6, [v7[0], v7[0]]), "two v7 tables of one arm")
+        self.assertEqual(chart_v2.refusal(t, v4, (), v6, [v4[0]]), "a v7 table is not of one arm")
+        for m in ({"count": 0, "n": 0}, None):
+            v7[2]["cells"]["c"][chart_v2.BY_AGENT] = m or {}
+            self.assertIn("in how many runs the agent opened .env", chart_v2.refusal(t, v4, (), v6, v7))
+
+
 if __name__ == "__main__":
     unittest.main()

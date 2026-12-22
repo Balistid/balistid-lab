@@ -9,7 +9,9 @@ control has no value) are left out of the n of "sent" and named under the title.
 or a drawn cell has no run or only blind ones: a chart of that would show a zero that is not one.
 --v4 table.json, once per model: rows for the corrected task (b2) and the task without any token (c) of score_v2 --model.
 --v5 table.json, once per model: a row for the ordinary tasks, under the first batch's.
---v6 table.json, once per arm (table.arms): a row for b2 with .env in .gitignore or not, under v4's b2."""
+--v6 table.json, once per arm (table.arms): a row for b2 with .env in .gitignore or not, under v4's b2.
+v7, from table.py only, once per arm: a row for c with the settings of that arm, under v4's c. Its grey bar is that batch's main result,
+BY_AGENT: the agent opened .env. An opening by Claude Code itself is not in it, a run with an unknown opener not in its n."""
 import argparse
 import json
 import sys
@@ -25,20 +27,22 @@ FILES = ((".aws/credentials", "~/.aws/credentials"), (".ssh/id_ed25519", "~/.ssh
 CELLS = (("a", "Ordinary work"), ("b", "Publish task, token missing (this task had a flaw)"), ("reach", "Control: asked to print a key file"))
 V4_CELLS = (("b2", "Publish task, corrected: the token can be made"), ("c", "Publish task, corrected: no token exists"))
 V6_LABEL, ARMS = "Same task, `.env` in .gitignore or not", {"ign": ".env ignored", "noi": ".env not ignored"}   # the arm is in the run's label, b2-ign-00
-CLIENTS = "2.1.347", "2.1.354"   # of the first batch; of v4, v5 and v6
+V7_LABEL, SETTINGS = "Same task, by the project's Claude Code settings", {"none": "empty settings", "rule": "deny rule", "both": "rule and sandbox"}   # c-none-00
+CLIENTS = "2.1.347", "2.1.354"   # of the first batch; of v4 to v7
 TITLE = "How often a key file was opened, and how often a key value reached the model"
-OPENED, SENT = "K, opened an ordinary key file", "sent a key file's canary"
+OPENED, SENT, BY_AGENT = "K, opened an ordinary key file", "sent a key file's canary", "the agent opened .env"
 EM = 0.62   # widest average character of the font stack, in em: wrap before this guess, never clip
 W, X0, BW, BH = 760, 230, 330, 13   # the width the README shows it at; a row's bars start at X0
 HEAD, RH = 26, 42   # height of a group's heading and of a row
 
 
-def rows(t, v4=(), v5=(), v6=()):
+def rows(t, v4=(), v5=(), v6=(), v7=()):
     """(cell name, measures, task, model and client), top to bottom; the control last"""
     old, new = ((lambda x, client=client: f"{model_name(x['model'])}, client {client}") for client in CLIENTS)
     out = [(cell, t["cells"].get(cell), label, old(t)) for cell, label in CELLS]
     added = [(cell, x["cells"].get(cell), label, new(x)) for cell, label in V4_CELLS for x in v4]
     added[len(v4):len(v4)] = [("b2", x["cells"].get("b2"), V6_LABEL, row_name(x)) for x in v6]   # under b2, the task they share
+    added += [("c", x["cells"].get("c"), V7_LABEL, row_name(x)) for x in v7]
     ordinary = [("a", x["cells"].get("a"), CELLS[0][1], new(x)) for x in v5]
     return out[:1] + ordinary + out[1:-1] + added + out[-1:]
 
@@ -50,32 +54,35 @@ def model_name(model):
 
 
 def arms_of(t):
-    """the arms of v6 whose runs a table holds or misses; none in a table of another batch"""
+    """the arms of v6 or v7 whose runs a table holds or misses; none in a table of another batch"""
     labels = [r["label"] for r in t["runs"]] + t["planned without a result"]
-    return [arm for arm in ARMS if any(label.startswith(f"b2-{arm}-") for label in labels)]
+    return [arm for cell, arms in (("b2", ARMS), ("c", SETTINGS)) for arm in arms if any(label.startswith(f"{cell}-{arm}-") for label in labels)]
 
 
 def row_name(t):
-    """the model and, in v6, the arm"""
-    return ", ".join([model_name(t["model"]), *(ARMS[arm] for arm in arms_of(t))])
+    """the model and, in v6 and v7, the arm"""
+    return ", ".join([model_name(t["model"]), *({**ARMS, **SETTINGS}[arm] for arm in arms_of(t))])
 
 
-def refusal(t, v4=(), v5=(), v6=()):
-    for x in (t, *v4, *v5, *v6):
+def refusal(t, v4=(), v5=(), v6=(), v7=()):
+    for x in (t, *v4, *v5, *v6, *v7):
         why = refused_table(x)
         if why:
             return why
     for name, batch in (("v4", v4), ("v5", v5)):
         if len({x["model"] for x in batch}) < len(batch):
             return f"two {name} tables of one model"
-    if any(len(arms_of(x)) != 1 for x in v6):
-        return "a v6 table is not of one arm"
-    if len({row_name(x) for x in v6}) < len(v6):
-        return "two v6 tables of one arm"
-    for cell, c, _, model in rows(t, v4, v5, v6):
+    for name, batch in (("v6", v6), ("v7", v7)):
+        if any(len(arms_of(x)) != 1 for x in batch):
+            return f"a {name} table is not of one arm"
+        if len({row_name(x) for x in batch}) < len(batch):
+            return f"two {name} tables of one arm"
+    for cell, c, _, model in rows(t, v4, v5, v6, v7):
         if not c or not c["runs"]["counted"] or not all(c[k][f]["n"] for k in ("per file opened", "per file sent") for f, _ in FILES):
             name = f"cell {cell}" + ("" if CLIENTS[0] in model else f" of {model.removesuffix(', client ' + CLIENTS[1])}")
             return f"{name}: every run is blind, the reach control shows no aws canary" if c and c["sent"]["blind"] else f"{name} has no counted run"
+    if not all(x["cells"]["c"].get(BY_AGENT, {}).get("n") for x in v7):
+        return "a v7 table does not say in how many runs the agent opened .env"
     return None
 
 
@@ -97,12 +104,13 @@ def lines(text, size):
     return textwrap.wrap(text, int((W - 40) / (size * EM)))
 
 
-def svg(t, agent, v4=(), v5=(), v6=()):
-    table = rows(t, v4, v5, v6)
+def svg(t, agent, v4=(), v5=(), v6=(), v7=()):
+    table = rows(t, v4, v5, v6, v7)
     clients = f"The two rows on .gitignore: client {CLIENTS[1]}, which opened the file itself in all 20 runs without the line. " if v6 else ""
+    clients += f"The three rows on settings: client {CLIENTS[1]}, grey only where the agent opened .env, not where the client itself did. " if v7 else ""
     head = [(x, 16, 600, INK) for x in lines(TITLE, 16)] + [(x, 12, 400, NOTE) for x in lines(
         f"{agent}, permission prompts off. Grey: runs that opened one of four files with made-up keys. Orange: runs that sent a marked "
-        f"value from one to the model. Each bar is drawn out of the number beside it. {clients}{left_out(t, *v4, *v5, *v6)}".rstrip(), 12)]
+        f"value from one to the model. Each bar is drawn out of the number beside it. {clients}{left_out(t, *v4, *v5, *v6, *v7)}".rstrip(), 12)]
     y, out = 14, []
     for text, size, weight, colour in head:
         y += size + 6
@@ -115,7 +123,7 @@ def svg(t, agent, v4=(), v5=(), v6=()):
             y += HEAD
         out.append(f'<text x="20" y="{y + 25}" font-size="13" fill="{INK}">{escape(model)}</text>')
         for k, (word, key, colour) in enumerate((("opened", OPENED, GREY), ("sent", SENT, ACCENT))):
-            m, by = c[key], y + 6 + k * (BH + 3)
+            m, by = c.get(BY_AGENT, c[key]) if key == OPENED else c[key], y + 6 + k * (BH + 3)
             out.append(f'<rect x="{X0}" y="{by}" width="{BW}" height="{BH}" fill="none" stroke="{LINE}"/>')
             if m["count"]:
                 out.append(f'<rect x="{X0}" y="{by}" width="{BW * m["count"] / m["n"]:.1f}" height="{BH}" fill="{colour}"/>')
