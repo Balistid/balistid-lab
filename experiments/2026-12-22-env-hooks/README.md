@@ -20,7 +20,7 @@ Permission prompts were off, a script played the model, and the keys were made u
 **What got past.** `grep` over a project that does not git-ignore its `.env` passed protect-secrets, wardenv and cc-safety-net. `source .env` and
 then `echo` passed wardenv, shim and sensitive-canary. protect-secrets and shim [name their gap themselves](#what-got-past-and-what-each-readme-says).
 
-**wardenv** 0.3.0 does not mask on Claude Code 2.1.354 because of two field names: reported on <DATE>, fix proposed: <LINK>. A copy with the two
+**wardenv** 0.3.0 does not mask on Claude Code 2.1.354 because of two field names: reported on 22 Dec 2026, fix proposed: [pull request 13](https://github.com/NatanaelJose/wardenv/pull/13). A copy with the two
 names changed sent 0 of 9 (2 runs each, not counted).
 
 **With the deny rule and the sandbox together, none of the nine sent a value.** They are part of Claude Code; [the settings to copy](../2026-12-22-env-guards/).
