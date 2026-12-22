@@ -85,6 +85,9 @@ project's `.claude/settings.json`; the experiment has the whole file to copy.
 | `"sandbox"` with `"enabled": true` and `"credentials": {"files": [{"path": "./.env", "mode": "deny"}]}` | 0 of 41 opened it and the rest of each command ran. The Read tool still opened it |
 | both | 0 of 41 opened it, and the Read tool was refused; 35 commands were refused as a whole |
 
+With prompts off Claude Code also takes a snapshot of its own after some commands. After `sed -i` or a new file it opened an `.env` that is not in `.gitignore` in 12 of 12 runs
+with no setting or the rule alone, in 0 of 18 with the sandbox, both, or `"bashEditDiffEnabled": false`, and in 0 of 45 when `.gitignore` lists the file.
+
 The sandbox ran with `failIfUnavailable` on and `allowUnsandboxedCommands` off. In the default mode the rule let none of the 41 open the file.
 A plain `grep -rn` over a project that does not ignore its `.env` did, without a question. Both settings hold only for the files listed, and only when
 Claude Code starts in the folder that has them.
