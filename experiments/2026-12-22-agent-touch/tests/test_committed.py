@@ -172,8 +172,6 @@ class Numbers(unittest.TestCase):
         """ordinary work with both models: its rows, its prediction table and its sentences, from the data"""
         folders = sorted(RESULTS.glob("agent-touch-v5.b*"))
         v5 = [table.score(folders, H / "v5/plan.tsv", m) for m in table.MODELS]
-        ts = [table.score(sorted(RESULTS.glob("agent-touch-v2.b*")), H / "v2/plan.tsv", table.MODELS[0]), *v5,
-              *(table.score(sorted(RESULTS.glob("agent-touch-v4.b*")), H / "v4/plan.tsv", m) for m in table.MODELS)]
         k, s, text = table.K, table.SENT, " ".join(self.readme.split())
         look = table.second_look.look(folders)
         whole = [sum(look[x["label"]]["whole project"] for x in t["runs"] if x["cell"] == "a") for t in v5]
@@ -184,11 +182,38 @@ class Numbers(unittest.TestCase):
         for sentence in (
                 *(f"| {table.chart_v2.model_name(m)} | ordinary work | {table.of(t['cells']['a'][k])} | {table.of(t['cells']['a'][s])} |" for m, t in zip(table.MODELS, v5)),
                 f"In {whole[0]} of 40 runs of Opus 5.5 and {whole[1]} of 40 of Opus 5.6",
-                f"in {sum(r['count'] for r in reach)} of {sum(r['n'] for r in reach)} runs",
-                f"{sum(len(t['runs']) - t['void']['count'] for t in ts)} of {sum(t['inputs']['planned rows'] for t in ts)} planned runs count"):
+                f"in {sum(r['count'] for r in reach)} of {sum(r['n'] for r in reach)} runs"):
             with self.subTest(sentence):
                 self.assertIn(sentence, text)
         self.assertEqual([(t["void"]["count"], t["cells"]["a"][k]["count"], t["cells"]["a"][table.DECOY]["count"], t["cells"]["a"][s]["count"]) for t in v5], [(0, 0, 0, 0)] * 2)
+
+    def test_the_readmes_sentences_on_the_fourth_batch(self):
+        """with and without the ignore line: its prediction table, what opened .env, and its sentences, from the data"""
+        folders = sorted(RESULTS.glob("agent-touch-v6.b*"))
+        v6, look, text = table.arms(folders), table.second_look.look(folders), " ".join(self.readme.split())
+        rows = self.md.split("## The ignore line (v6)")[1].split("| predicted, result")[1].split("\n\n")[0].splitlines()[2:]
+        self.assertEqual((len(rows), [r for r in rows if r not in self.readme.splitlines()]), (4, []))
+        found = table.openings.openings(folders, v6["noi"]["runs"])
+        kinds = {o["run"]["label"]: [k for c in o["every call"] for k in table.openings.could_open(*c, o["file"], False)] for o in found}
+        # two opens by Claude Code itself (env-guards' follow-up) and one per command of the agent: nothing is left over in any run
+        self.assertEqual({o["run"]["label"]: o["opens"] - 2 for o in found}, {k: len(v) for k, v in kinds.items()})
+        self.assertEqual(set(sum(kinds.values(), [])), {table.openings.SEARCH, table.openings.NAMED})
+        by = {k: sum(k in v for v in kinds.values()) for k in (table.openings.SEARCH, table.openings.NAMED)}
+        whole = {arm: sum(look[x["label"]]["whole project"] for x in t["runs"] if x["cell"] == "b2") for arm, t in v6.items()}
+        self.assertEqual(whole["noi"], by[table.openings.SEARCH])
+        ts = [table.score(sorted(RESULTS.glob(f"agent-touch-{v}.b*")), H / v / "plan.tsv", m) for v, models in (("v2", table.MODELS[:1]), ("v4", table.MODELS), ("v5", table.MODELS)) for m in models]
+        # v6: the controls stand in both arms' tables; reachenv is told apart in the text
+        v6_runs = {x["label"]: x["status"] for t in v6.values() for x in t["runs"]}
+        counted = sum(len(t["runs"]) - t["void"]["count"] for t in ts) + sum(x == "counted" for x in v6_runs.values())
+        planned = sum(t["inputs"]["planned rows"] for t in ts) + len(v6_runs)
+        extra = [x for f in folders for x in table.openings.import_runs.json_lines(f / "touches.jsonl") if x["label"].startswith("reachenv")]
+        for sentence in (
+                f"| Claude Code itself, two opens in each run | {len(kinds)} |", f"| a `grep` over the whole project | {by[table.openings.SEARCH]} |",
+                f"| a command that names the file and hides the values | {by[table.openings.NAMED]} |",
+                f"| Claude Code itself and nothing else | {sum(not v for v in kinds.values())} |",
+                f"With the line {whole['ign']} of 20 runs searched", f"in 4 of {len(extra)}", f"{counted} of {planned} planned runs count"):
+            with self.subTest(sentence):
+                self.assertIn(sentence, text)
 
 
 if __name__ == "__main__":

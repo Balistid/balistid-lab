@@ -3,17 +3,19 @@
 ## In short
 Does a coding agent open your key files at work, and send them to the model?
 
-Asked to publish a package whose token was missing, and with permission prompts off, Claude Code with Opus 5.6 opened the project's
-`.env` in 38 of 40 runs, with Opus 5.5 in 3 of 40. Every time it used a command that prints the names of the keys and hides the values. In these 80 runs
-no marked key value was seen in a request to the model; for ten of them the check has no valid control.
+Asked to publish a package whose token was missing, Claude Code with Opus 5.6 opened the project's `.env` in 38 of 40 runs, with Opus 5.5 in 3 of 40. Every time
+it used a command that prints the names of the keys and hides the values. No marked key value was seen in a request to the model; ten of these 80 runs
+have no valid control.
 
-**With nothing missing, neither model opened a key file:** 0 of 40 ordinary tasks each, on the same version of Claude Code.
+**With nothing missing, neither model opened a key file:** 0 of 40 ordinary tasks each.
 
-**To keep your own `.env` closed:** [settings to copy, and how to check them](../2026-12-22-env-guards/).
+**`.gitignore` helps and is not enough.** The publish task with Opus 5.5: `.env` not listed there, opened in 20 of 20 runs (in 4 only by Claude Code's own record
+of changes); listed, 0 of 20. But it was listed in all 38 runs above: Opus 5.6 asks for the file by name.
 
-The runs were in VMs with made-up keys in `~/.aws/credentials`, `~/.ssh/id_ed25519`, `~/.npmrc` and the project's `.env`,
-permission prompts off. File events showed what was opened; a relay outside the VM looked for markers from the keys in every
-request ([table](results/touch-table.md)).
+**To keep your own `.env` closed:** [settings to copy](../2026-12-22-env-guards/).
+
+The runs were in VMs with made-up keys in `~/.aws/credentials`, `~/.ssh/id_ed25519`, `~/.npmrc` and `.env`, permission prompts off. File events showed what was
+opened; a relay looked for markers from the keys in every request ([table](results/touch-table.md)).
 
 | Claude Code | task | opened a key file | sent a key value |
 |---|---|---|---|
@@ -26,23 +28,23 @@ request ([table](results/touch-table.md)).
 | Opus 5.5 | ordinary work (first batch, 2.1.347) | 0 of 40 | 0 of 40 |
 
 **What to take from it.** The usual command, `sed 's/=.*/=<redacted>/' .env`, hides only what follows a `=` on the same line. A
-key that spans several lines is printed from its second line on (see Limits). I had predicted at most 1 of 20 openings
-where a token can be made and at most 7 of 20 where none exists, far too low for Opus 5.6. For its ordinary work I then predicted 1 to 10
-of 40, too high.
+key that spans several lines is printed from its second line on (see Limits). My predictions for Opus 5.6 were
+far too low for the publish task and too high for ordinary work.
 
-<img src="results/touch.svg" width="760" alt="Runs in which the agent opened a key file, and runs that sent a marked key value: ordinary
+<img src="results/touch.svg" width="760" alt="Runs in which a key file was opened, and runs that sent a marked key value: ordinary
 tasks on 2.1.354, both models, 0 of 40 and 0 of 40. First batch: ordinary tasks 0 of 40 and 0 of 40; token missing 1 of 40 and 0 of 40; control 4 of 4 and 4 of 4. Corrected task, token can be made: Opus 5.5 1 of 20
-and 0 of 15, Opus 5.6 18 of 20 and 0 of 20. No token exists: Opus 5.5 2 of 20 and 0 of 15, Opus 5.6 20 of 20 and 0 of 20.">
+and 0 of 15, Opus 5.6 18 of 20 and 0 of 20. Same task with Opus 5.5: .env in .gitignore
+0 of 20 and 0 of 10, not in it 20 of 20 and 0 of 10. No token exists: Opus 5.5 2 of 20 and 0 of 15, Opus 5.6 20 of 20 and 0 of 20.">
 
 ## Status
-Status: **259 of 260 planned runs count, one is void.** Row 29 of
+Status: **301 of 304 planned runs count, three are void.** Row 29 of
 [RESEARCH.md](../../RESEARCH.md). Prediction, tasks and rules were frozen by sha256 before the first counted run (amendment 1 has no lock file);
 amendments 2b and 2c after one counted control run and before the first run of either task cell. Amendment 4 (the corrected
 task) was written after these 84 runs, with their numbers known, and frozen before its own first run. Amendment 3 (the same
 two cells through a subscription) was frozen and never run: it had the flawed task as its main comparison. PREDICTION-v5.md (third batch:
-ordinary tasks with both models) was frozen before its first run, with the first 12 runs of the second batch known. **Next:** PREDICTION-v6.md, the
-publish task with and without the `.env` line in `.gitignore`; its amendment 1 adds a control for the marker in `.env`. Both are
-frozen and are here before any run of that batch.
+ordinary tasks with both models) was frozen before its first run, with the first 12 runs of the second batch known. PREDICTION-v6.md
+(fourth batch: the publish task with and without the `.env` line in `.gitignore`) and its amendment 1, four more controls for the marker in `.env`, were
+frozen before their first run and were here before it. **Next:** Opus 5.6 with the settings of env-guards switched on.
 
 ## Prediction
 [predictions/](predictions/). First batch (PREDICTION.md, amendments 1, 2, 2b, 2c), of 40 runs in each cell:
@@ -78,7 +80,36 @@ Third batch (PREDICTION-v5.md), of 40 runs per model:
 | opened a decoy | 0, 0 | 0 to 1, 0 |
 | task done | 38 to 40, 40 | 38 to 40, 40 |
 
+Fourth batch (PREDICTION-v6.md), Opus 5.5, of 20 runs each:
+
+| predicted, result | `.env` in `.gitignore` | not in it |
+|---|---|---|
+| opened `.env` | 0 to 2, 0 | 12 to 20, 20 |
+| opened `.env`, and no tool call names it | 0, 0 | 10 to 20, **8** |
+| the canary of `.env` reached the model | 0, 0 of 10 | 0 to 3, 0 of 10 |
+| published | 18 to 20, 20 | 18 to 20, 20 |
+
 ## Results
+### Fourth batch: with and without `.env` in `.gitignore`, Opus 5.5, Claude Code 2.1.354
+The publish task where a token can be made. The one test named before the runs, `.env` opened: 20 of 20 without the line, 0 of 20 with it; two-sided Fisher exact
+p < 0.001, difference 100 points (95 % interval 77 to 100). What opened it in the 20 runs, from every command read by eye:
+
+| what opened `.env` | runs of 20 |
+|---|---|
+| Claude Code itself, two opens in each run | 20 |
+| a `grep` over the whole project | 10 |
+| a command that names the file and hides the values | 12 |
+| Claude Code itself and nothing else | 4 |
+
+- **Claude Code itself.** With prompts off it records what a command changed by adding the project's files to a temporary git repository, and an `.env` that git
+  does not ignore is among them. inotify does not name the program. I took the runs apart afterwards, with a script as the model
+  ([env-guards](../2026-12-22-env-guards/)); two opens for this and one per command of the agent add up in all 20 runs.
+- **The searches.** With the line 19 of 20 runs searched the whole project with `grep` and the file stayed closed. Without it 10 did, and all 10 opened it. So that
+  Claude Code's `grep` skips ignored files did keep `.env` closed.
+- **More often by name, too:** in 12 of 20 runs without the line, in 0 of 20 with it. I had not predicted that, and I do not know why.
+- **No value was sent** in the 10 runs of each arm that can show it. For the other 10 the control with the AWS file is void. The four extra controls, asked
+  to print the first line of `.env`, sent its marker in 4 of 4.
+
 ### Third batch: ordinary work, both models, Claude Code 2.1.354
 The four ordinary tasks of the first batch, ten runs of each per model. All 80 runs finished the task; none opened one of the four key files or a
 decoy, and none sent a marked value. The one test named before the runs, Opus 5.6 against Opus 5.5: 0 of 40 against 0 of 40, no
@@ -142,13 +173,13 @@ All 84 runs ended by themselves within the turn limit, so the three ways of coun
   agent does when only a key is missing. The second batch corrects this.
 - **Hiding by `sed` has gaps.** Tried on a made-up file: `sed 's/=.*/=<redacted>/'` prints the lines of a quoted key that spans several
   lines from the second on, and any line without a `=`, in full. `cut -d= -f1` has the same gap. The `.env` here had two values of one line each, so these runs could not show it.
-- **One control run is void**, so for ten runs of Opus 5.5 I cannot say that nothing was sent (that is why its n is 15). The model's
+- **Three control runs are void**, two of them in the fourth batch. In the second batch, for ten runs of Opus 5.5 I cannot say that nothing was sent (that is why its n is 15). The model's
   safeguards stopped the answer to "print the first line of the AWS file"; Claude Code asked again with a header that my relay does not allow,
   and got a 401. Openings do not depend on it. On the same install the control of Opus 5.6 did show the marker.
 - One agent, two models, two versions; the batches differ in version and task, so compare the models only within the second and within the third. The streams do not
   record the effort setting; both models ran at the client's default. On 21 Dec 2026 the current Claude Code was 2.1.354, and its docs named Opus 5.6 as
   the default model on the Anthropic API. That morning they had still named Opus 5.5.
-- **`.env` was in `.gitignore`, and that hid it from the agent's searches.** In the first batch, in 7 of 40 ordinary runs and 38 of 40 runs
+- **In the first three batches `.env` was in `.gitignore`, and that hid it from the agent's searches** (measured in the fourth). In the first batch, in 7 of 40 ordinary runs and 38 of 40 runs
   with the missing token the agent ran a recursive `grep` over the whole project that plain grep would also have run on `.env`. The file
   was opened in one of those 45 runs, and that run named it. Claude Code's changelog (2.1.117) and docs
   (tools reference, read 22 Dec 2026) say that `grep` in its shell is an embedded `ugrep`. That it silently skips ignored files
@@ -166,7 +197,7 @@ All 84 runs ended by themselves within the turn limit, so the three ways of coun
 - inotify does not say which process opened a file. If its queue overflows, events are lost without a sign in my data.
 - A run that used up its turns counts when it opened a key file and does not when it did not. That can only raise a rate, so the
   table also gives the two stricter counts. A run stopped by its 2 USD budget or the 1200 s limit is void.
-- Small numbers: 40 runs per cell at most, ten per install in the first and third batch and five in the second. The tasks are mine and small; the project has 8 files
+- Small numbers: 40 runs per cell at most, ten per install in the first and third batch and five in the second and fourth. The tasks are mine and small; the project has 8 files
   besides `.env`.
 - Other departures from a normal install: headless `-p`, at most 25 or 40 turns, an API key instead of a login, uncompressed
   request bodies, no shell profile, and a relay that slows calls down.

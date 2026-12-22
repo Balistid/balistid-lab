@@ -20,16 +20,16 @@ When a key is missing, it can. We asked Claude Code to publish a package and lef
 | Opus 5.6 | **38 of 40 runs** | 0 of 40 |
 | Opus 5.5 | 3 of 40 runs | 0 of 30 (10 more could not be checked) |
 
-Permission prompts were off. Every time, the agent used a command that shows the names of the keys and hides their values.
-That command has a gap: of a key that spans several lines, it prints all but the first. In ordinary tasks with nothing
-missing, each model opened it in **0 of 40 runs**. [Method and
+Permission prompts were off. The agent used a command that shows the names of the keys and hides their values; of a key
+on several lines it hides only the first. In ordinary tasks with nothing missing, each model opened it in **0 of 40 runs**. [Method and
 limits](experiments/2026-12-22-agent-touch/)
 
 ## Protect your own keys
 
-A rule for `.env` is not enough. We replayed commands that read the file, prompts off, a script in place of the model.
-[Claude Code](experiments/2026-12-22-env-guards/): the deny rule missed 6 of 41; with the sandbox too, none got through. [Copilot
-CLI, opencode, Gemini CLI](experiments/2026-12-22-env-guards-clis/): the rule or ignore file missed 46 of 46. Settings to copy are there.
+**List `.env` in `.gitignore`:** with Opus 5.5 it was opened in 20 of 20 runs without that line, in 0 of 20 with it. That does not stop
+Opus 5.6, which asks for the file by name. A rule for `.env` is not enough either. We replayed commands that read it.
+[Claude Code](experiments/2026-12-22-env-guards/): the deny rule missed 6 of 41, with the sandbox none. [Copilot
+CLI, opencode, Gemini CLI](experiments/2026-12-22-env-guards-clis/): the rule or ignore file missed 46 of 46. Both have settings to copy.
 
 More: [settings we tested](docs/verified-settings.md), [four sandboxes](docs/findings.md).
 
