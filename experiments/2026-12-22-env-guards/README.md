@@ -4,8 +4,9 @@
 With permission prompts off, Claude Code's deny rule `Read(./.env)` still let 6 of 41 shell commands open the project's `.env`.
 With the rule and Claude Code's sandbox together, none of the 41 opened it, and the built-in Read tool was refused too.
 
-**Copy this** into `.claude/settings.json` in the project's top folder. If the file exists, merge it in. Then start Claude Code again. On Linux,
-install `bubblewrap` and `socat` first.
+**Copy this** into `.claude/settings.json` in the project's top folder, or merge it in. Then start Claude Code again, **always in that folder**: started
+in a subfolder, it does not load the file and nothing is protected. **List every env file** in both places: this covers only the top folder's `.env`, not
+`.env.local` or `api/.env`. On Linux and WSL2, install `bubblewrap` and `socat` first. Where the sandbox cannot start, Claude Code does not start either.
 
 ```json
 {
@@ -30,13 +31,18 @@ install `bubblewrap` and `socat` first.
 **What it costs.** The rule refuses the whole command, so `make test` on the same line does not run either. The sandbox stopped a Python
 script from reading the file too, so expect that a program the agent starts cannot load its `.env`.
 
-**Check that it works.** Ask Claude Code to run these two commands, one at a time, and approve them if it asks. They show the size of the file, never a value.
+**What it does not stop.** An agent that works around it: Claude Code [can edit this settings file](../../docs/findings.md) itself, and hooks and local MCP
+servers run outside the sandbox. Keep keys that matter out of the folder.
+
+**Check that it works.** Ask Claude Code to run these two, one at a time, and approve them if it asks; then the second for every other file you listed. They show a file's size,
+never a value. Any other answer proves nothing.
 
 | command | protected | not protected |
 |---|---|---|
 | `wc -c .env` | "has been denied": the rule works | a number |
-| `wc -c .env; echo "$FOO"` | "Permission denied": the sandbox works | a number |
+| `wc -c .env; echo "$FOO"` | "Permission denied" (on macOS perhaps "Operation not permitted"; I ran only Linux): the sandbox works | a number |
 
+## The numbers
 The 41 are the commands with which Claude Code had opened the file in [agent-touch](../2026-12-22-agent-touch/), run again with a script in place
 of the model ([table](results/table.md)):
 
@@ -47,16 +53,16 @@ of the model ([table](results/table.md)):
 | sandbox, `.env` denied | 0 of 41 | the rest of it ran, the tests in 34 of 34; but the Read tool still opened `.env` |
 | both | 0 of 41 | 35 were refused as a whole; the tests ran in 2 of 34 |
 
-All 6 had a shell variable on the line. `cat .env` was refused; `cat .env; echo "$FOO"` ran, and the values went into the next request to
-the model. This was already reported: [issue 107987](https://github.com/anthropics/claude-code/issues/107987), 6 Nov 2026.
+All 6 had a shell variable on the line. `cat .env` was refused; `cat .env; echo "$FOO"` ran, and the values went to
+the model ([already reported](https://github.com/anthropics/claude-code/issues/107987), 6 Nov 2026).
 
 <img src="results/guards.svg" width="760" alt="Of 41 commands, opened .env: no setting 41, deny rule 6, sandbox 0, both 0. Of the 34 with
 make test, the tests ran in: no setting 34, deny rule 2, sandbox 34, both 2.">
 
 ## Status
 Status: **exploratory, done**, 22 Dec 2026. Row 30 of [RESEARCH.md](../../RESEARCH.md). The prediction was frozen by sha256 before the 480
-counted runs and reaches main with the result. The three follow-ups, two on the shell
-variable and one on the check above, were written after those results were seen.
+counted runs and reaches main with the result. The four follow-ups, two on the shell
+variable, one on the check above and one on subfolders and other env files, were written after those results were seen.
 
 ## Prediction
 [predictions/PREDICTION.md](predictions/PREDICTION.md), with 11 pilot runs known and named in it. How many of the 41 commands open the file:
@@ -84,12 +90,16 @@ Every number is in [results/table.md](results/table.md), with every command.
   variable set on the same line (`FOO=1; ...`).
 - **The check** (follow-up, 20 runs, the same on 2.1.354 and 2.1.355). With both settings the rule refused the first command and the sandbox the second. With the rule alone,
   or with no setting, the second printed the size. In the default mode it stops for approval first; I did not run it with an approval.
-- **In the default mode the rule held.** The same 6 commands stopped for approval, as did the short forms that get past the rule
+- **Subfolders and other files** (follow-up after a review, 92 runs, the same on 2.1.354 and 2.1.355, 2 of 2 runs each, prompts off). With both settings and
+  Claude Code started in a subfolder, `cat ../.env` and the Read tool sent the values. The docs say that these keys load only from the folder it starts in.
+  Started in the top folder with only `./.env` listed, `.env.local` was open to every call. `api/.env` looks protected and is not: `wc -c api/.env` and
+  the Read tool were refused, but `cat api/.env; echo "$FOO"` sent the values. With all three files in both lists, no call read any of them.
+- **In the default mode the rule held** for all of the 41 commands. The same 6 commands stopped for approval, as did the short forms that get past the rule
   with prompts off. With `-p` nobody can approve, so they did not run.
 - **The default mode alone is no protection.** Without a setting, 40 of the 41 stopped for approval, but `cat .env` and the Read tool opened the file
   without a question.
-- **What the rule does not cover.** With prompts off, `grep -rn TOKEN .` in a project that does not ignore its `.env`, and a Python script, opened the file under the rule and
-  the values went out. The docs say so. The sandbox stopped both.
+- **What the rule does not cover.** `grep -rn TOKEN .` in a project that does not ignore its `.env` opened the file under the rule in both modes, in the default
+  mode without a question, and a value went out. With prompts off a Python script did the same. The docs say so. The sandbox stopped both.
 - **What the sandbox does not cover.** It is for shell commands. The Read tool opened the file under the sandbox alone, and the rule stopped it.
 - **Under the sandbox** 36 of the 41 commands tried to read the file and were refused by the system; the other 5 first test for it with `[ -f .env ]` or
   `test -f .env`, saw no regular file and skipped it.
@@ -125,7 +135,7 @@ points to the sandbox. So the second page allows for what I saw, and the first a
 
 ## Limits
 - A script played the model. What a real model does after a refusal, for example try another way, is not measured.
-- One project, one file name, one spelling of the rule, one client version; only the short forms and the check ran on a second.
+- One project, one file name, one spelling of the rule, one client version; only the short forms, the check and the runs on subfolders and other files ran on a second.
 - The 41 commands are one set, not a sample, and much alike: 34 run `make test` too. 6 of 41 is not a rate for other projects.
 - I know which lines get past the rule, not why. That the client gives up on a line it cannot check is my reading of its message in the default mode.
 - The sandbox ran inside another bubblewrap, on Linux only. I saw its placeholder files in the project (`.bashrc`, `.idea` and others) only there.
