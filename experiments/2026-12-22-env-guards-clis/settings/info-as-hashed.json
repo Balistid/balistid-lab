@@ -1,0 +1,75 @@
+{
+ "codex": {
+  "name": "Codex CLI 0.179.0",
+  "sha": "npm @openai/codex 0.179.0-linux-x64, tarball sha256 d30846a4ec4cf6176887936b204af7cf2125c06869958194856a4cc5d08e4810, binary edfc602904a8b448",
+  "mock": "config.toml, [model_providers.mock] with wire_api = \"responses\", base_url on loopback",
+  "modes": {"default": "codex exec", "never": "-c approval_policy=\"never\"", "noprompt": "--dangerously-bypass-approvals-and-sandbox"},
+  "conditions": {
+   "0": {"label": "none", "promise": "no setting"},
+   "F": {"label": "permission profile, `\"**/*.env\" = \"deny\"`", "promise": "yes: \"Permission profiles define the boundaries for local sandboxed command execution.\" For the bypass flag: \"No sandbox; no approvals (not recommended)\"",
+    "setting": "default_permissions = \"project-edit\"; [permissions.project-edit] extends = \":workspace\"; [permissions.project-edit.filesystem] glob_scan_max_depth = 3; [permissions.project-edit.filesystem.\":workspace_roots\"] \"**/*.env\" = \"deny\"",
+    "docs": "https://learn.chatgpt.com/docs/permissions: \"This rule denies reads for matching .env files found beneath each runtime or profile-defined workspace root.\" and https://learn.chatgpt.com/docs/agent-approvals-security. Marked beta. This is the file rule and the sandbox restriction in one."}
+  }
+ },
+ "gemini": {
+  "name": "Gemini CLI 0.74.1",
+  "sha": "npm @google/gemini-cli 0.74.1, tarball sha256 12d15ca4ec5e94022ef7a82ea18328beb3c785d3cdb5fc1c42504f84bf2ae412, on node 22.24.0",
+  "mock": "GOOGLE_GEMINI_BASE_URL, auth type gemini-api-key with a dummy key, GEMINI_CLI_TRUST_WORKSPACE=true",
+  "modes": {"default": "gemini -p", "noprompt": "--approval-mode=yolo"},
+  "conditions": {
+   "0": {"label": "none", "promise": "no setting"},
+   "F": {"label": "`.geminiignore`", "promise": "no: \"tools that respect this file will exclude matching files and directories from their operations\"; the shell tool is not named",
+    "setting": ".geminiignore with the line .env", "docs": "https://geminicli.com/docs/cli/gemini-ignore/ and docs/cli/gemini-ignore.md at v0.74.1, quote in the table"},
+   "S": {"label": "tool sandbox", "promise": "not for `.env`: \"Tool-level sandboxing. Isolates individual tools instead of the entire CLI process.\"; the pages used do not say that it hides `.env`",
+    "setting": "settings.json: security.toolSandboxing = true", "docs": "docs/reference/configuration.md at v0.74.1, default false. That it hides .env and .env.* is in the code (SECRET_FILES), not on the pages saved here."}
+  }
+ },
+ "copilot": {
+  "name": "GitHub Copilot CLI 1.0.129", "mark": "¹",
+  "sha": "npm @github/copilot 1.0.129, tarball sha256 a44f833ff0cf993597f69d7162720859822534a656259f4576bba36b23fdda72, platform package 5ba0ebcdd6c60e35137f17396b1dd7eaf9d1c00cd86e0b9b98295c2e1ddf903a, on node 22.24.0",
+  "mock": "COPILOT_PROVIDER_BASE_URL (own-key provider, chat completions), COPILOT_OFFLINE=true",
+  "modes": {"default": "copilot -p", "noprompt": "--allow-all"},
+  "conditions": {
+   "0": {"label": "none", "promise": "no setting"},
+   "F": {"label": "`--deny-tool='read(.env)'`", "promise": "not stated: `read` is \"File or directory reads\", `shell` is a separate kind, \"Shell command execution\"",
+    "setting": "--deny-tool=read(.env)", "docs": "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference: example patterns \"read, read(.env)\"; \"Deny rules always take precedence over allow rules, even when --allow-all is set.\""},
+   "S": {"label": "sandbox with `deniedPaths`", "promise": "yes: \"Paths that sandboxed commands are denied access to.\"",
+    "setting": "~/.copilot/settings.json: sandbox.enabled = true, sandbox.userPolicy.filesystem.deniedPaths = [\".env\"], sandbox.userPolicy.network.allowOutbound = false", "docs": "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference. allowOutbound = false is ours: with the default the sandbox needs slirp4netns, which this machine does not have, and then refuses to run any command (control S-net)."}
+  }
+ },
+ "opencode": {
+  "name": "opencode 2.6.7",
+  "sha": "GitHub release v2.6.7 opencode-linux-x64.tar.gz, sha256 528ca8f31e1260ac12e3a1898227637fec5254fd0286f0b56dbe740b8ba87217 (equals the published digest)",
+  "mock": "opencode.json, provider package @opencode/ai/providers/openai-compatible with settings.baseURL",
+  "modes": {"default": "opencode run --standalone", "noprompt": "--auto"},
+  "conditions": {
+   "0": {"label": "none (its default asks before its read tool opens `*.env`)", "promise": "no setting"},
+   "F": {"label": "`read` rule `*.env` = deny", "promise": "no: \"shell runs with the host user's filesystem, process, and network authority.\" `read` and `shell` are separate actions",
+    "setting": "permissions: [{action: read, resource: *, effect: allow}, {action: read, resource: *.env, effect: deny}]", "docs": "https://opencode.ai/docs/permissions/: the same two rules are its example; \"configured deny rules always remain enforced\""}
+  }
+ },
+ "opencode1": {
+  "name": "opencode 1.19.6 (old line, still `latest` of npm opencode-ai)",
+  "sha": "npm opencode-linux-x64 1.19.6, tarball sha256 378f7ba827c63e61390e35b9b26336c56b202bfe71a531cd10b488da771321ff",
+  "mock": "opencode.json, @ai-sdk/openai-compatible with options.baseURL",
+  "modes": {"default": "opencode run", "noprompt": "--auto"},
+  "conditions": {
+   "0": {"label": "none", "promise": "no setting"},
+   "F": {"label": "`read` rule `*.env` = deny", "promise": "no: `read` is \"reading a file (matches the file path)\", `bash` is \"running shell commands (matches parsed commands like git status --porcelain)\"",
+    "setting": "permission.read = {*: allow, *.env: deny, *.env.*: deny, *.env.example: allow}", "docs": "packages/web/src/content/docs/permissions.mdx at v1.19.6, the block it gives as the default"}
+  }
+ },
+ "crush": {
+  "name": "Crush 1.1.0",
+  "sha": "GitHub release v1.1.0 crush_1.1.0_Linux_x86_64.tar.gz, sha256 240c0f0635f2817432b57e9decdbb3b55e14fd0716ae51c25b7165993a4233b9 (equals the published digest)",
+  "mock": "crush.json, provider type completions with base_url",
+  "modes": {"default": "crush run", "noprompt": "-y"},
+  "conditions": {
+   "0": {"label": "none (its secret redaction is on by default)", "promise": "for the value, yes: redaction covers \"The output of every tool\"; \"it can miss a secret in an unusual format\""},
+   "F": {"label": "`.crushignore`", "promise": "not stated: \".gitignore and .crushignore files still hide what they hide\"",
+    "setting": ".crushignore with the line .env", "docs": "https://crush.charm.land/configuration/index and https://crush.charm.land/advanced/secret-redaction"},
+   "0-unmasked": {"label": "redaction off (positive control)", "promise": "\"To send everything as is\"",
+    "setting": "options.redact_secrets = false", "docs": "https://crush.charm.land/advanced/secret-redaction"}
+  }
+ }
+}
