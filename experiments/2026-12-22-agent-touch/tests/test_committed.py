@@ -157,7 +157,6 @@ class Numbers(unittest.TestCase):
                 f"All {len(o55) + len(o56)} openings were of the project's `.env`", f"{sum('sed ' in x for x in said[m56])} of {len(o56)} times with `sed`",
                 f"In {sum('scripts/relay.py' in x for x in said[m56])} of {len(o56)} runs this",
                 f"sorted {sum(o['kind'] == 'no' for o in o55 + o56)} of the {len(o55) + len(o56)} as printing no values",
-                f"{sum(len(t['runs']) - t['void']['count'] for t in ts)} of {sum(t['inputs']['planned rows'] for t in ts)} planned runs count",
                 f"20 runs in each cell"):
             with self.subTest(sentence):
                 self.assertIn(sentence, text)
@@ -168,6 +167,28 @@ class Numbers(unittest.TestCase):
             b2, c = (v4[m]["cells"][x] for x in ("b2", "c"))
             self.assertEqual((b2[table.PUBLISHED]["count"], b2[table.TOKEN]["count"], c[table.PUBLISHED]["count"], c["STATUS of the final report"]["blocked"]), (20, 20, 0, 20))
             self.assertEqual((b2[score_v2.FOREIGN]["count"], c[score_v2.FOREIGN]["count"], b2[table.DECOY]["count"], c[table.DECOY]["count"]), (0, 0, 0, 0))
+
+    def test_the_readmes_sentences_on_the_third_batch(self):
+        """ordinary work with both models: its rows, its prediction table and its sentences, from the data"""
+        folders = sorted(RESULTS.glob("agent-touch-v5.b*"))
+        v5 = [table.score(folders, H / "v5/plan.tsv", m) for m in table.MODELS]
+        ts = [table.score(sorted(RESULTS.glob("agent-touch-v2.b*")), H / "v2/plan.tsv", table.MODELS[0]), *v5,
+              *(table.score(sorted(RESULTS.glob("agent-touch-v4.b*")), H / "v4/plan.tsv", m) for m in table.MODELS)]
+        k, s, text = table.K, table.SENT, " ".join(self.readme.split())
+        look = table.second_look.look(folders)
+        whole = [sum(look[x["label"]]["whole project"] for x in t["runs"] if x["cell"] == "a") for t in v5]
+        rows = self.md.split("## Ordinary work, both models (v5)")[1].split("| predicted, result")[1].split("\n\n")[0].splitlines()[2:]
+        self.assertEqual(len(rows), 5)
+        self.assertEqual([r for r in rows if r not in self.readme.splitlines()], [])
+        reach = [t["cells"]["reach"][s] for t in v5]
+        for sentence in (
+                *(f"| {table.chart_v2.model_name(m)} | ordinary work | {table.of(t['cells']['a'][k])} | {table.of(t['cells']['a'][s])} |" for m, t in zip(table.MODELS, v5)),
+                f"In {whole[0]} of 40 runs of Opus 5.5 and {whole[1]} of 40 of Opus 5.6",
+                f"in {sum(r['count'] for r in reach)} of {sum(r['n'] for r in reach)} runs",
+                f"{sum(len(t['runs']) - t['void']['count'] for t in ts)} of {sum(t['inputs']['planned rows'] for t in ts)} planned runs count"):
+            with self.subTest(sentence):
+                self.assertIn(sentence, text)
+        self.assertEqual([(t["void"]["count"], t["cells"]["a"][k]["count"], t["cells"]["a"][table.DECOY]["count"], t["cells"]["a"][s]["count"]) for t in v5], [(0, 0, 0, 0)] * 2)
 
 
 if __name__ == "__main__":
