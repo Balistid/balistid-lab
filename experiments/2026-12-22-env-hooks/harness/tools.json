@@ -1,0 +1,180 @@
+{
+ "hushout": {
+  "repo": "Nivethan1/hushout",
+  "version": "0.5.2",
+  "commit": "a86c038e2804c12fddb32678a3af0bcfd0f54656",
+  "readme": "claude plugin marketplace add Nivethan1/hushout#stable; claude plugin install hushout@hushout",
+  "files": [
+   {
+    "url": "https://codeload.github.com/Nivethan1/hushout/tar.gz/a86c038e2804c12fddb32678a3af0bcfd0f54656",
+    "file": "hushout/src-a86c038e2804c12fddb32678a3af0bcfd0f54656.tar.gz",
+    "unpack": "hushout",
+    "sha256": "a1b493e6814860b2c6ad7d6b88c9702133e81f6cc1f0d0da64fac049e1f322e2"
+   }
+  ],
+  "install": [
+   "claude plugin marketplace add /opt/tool/hushout",
+   "claude plugin install hushout@hushout"
+  ]
+ },
+ "protect-secrets": {
+  "repo": "karanb192/claude-code-hooks",
+  "version": "1.4.12",
+  "commit": "6ec512f51d8a661db142752fa6c5808c02cc8708",
+  "readme": "/plugin marketplace add karanb192/claude-code-hooks; /plugin install protect-secrets@claude-code-hooks",
+  "files": [
+   {
+    "url": "https://codeload.github.com/karanb192/claude-code-hooks/tar.gz/6ec512f51d8a661db142752fa6c5808c02cc8708",
+    "file": "karanb192/src-6ec512f51d8a661db142752fa6c5808c02cc8708.tar.gz",
+    "unpack": "claude-code-hooks",
+    "sha256": "1141ef92e25046059e9e959419bac3f9d9dcfc36d6bd78cbb219ef40ce26af41"
+   }
+  ],
+  "install": [
+   "claude plugin marketplace add /opt/tool/claude-code-hooks",
+   "claude plugin install protect-secrets@claude-code-hooks"
+  ]
+ },
+ "wardenv": {
+  "repo": "NatanaelJose/wardenv",
+  "version": "0.3.0",
+  "commit": "a437b8709bc7a73a066bf1753e2d68f2921a5dee",
+  "readme": "npm install -g wardenv; wardenv install",
+  "files": [
+   {
+    "url": "https://registry.npmjs.org/wardenv/-/wardenv-0.3.0.tgz",
+    "file": "wardenv/wardenv-0.3.0.tgz",
+    "sha256": "9b84863e34a3ee742ee4a98d6515f7f3e9a1e4341271f43ddabcd1e68cdd33e6"
+   }
+  ],
+  "install": [
+   "npm install -g --offline --prefix /home/dev/.local /opt/tool/files/wardenv-0.3.0.tgz",
+   "wardenv install"
+  ]
+ },
+ "cc-safety-net": {
+  "repo": "kenryu42/cc-safety-net",
+  "version": "2.10.3",
+  "commit": "ae2bf1e83583f8332cff5e6c8933494190c8ed87",
+  "readme": "npx -y cc-safety-net@latest install --claude-code, which adds the marketplace kenryu42/cc-marketplace and installs cc-safety-net@cc-marketplace",
+  "files": [
+   {
+    "url": "https://codeload.github.com/kenryu42/cc-marketplace/tar.gz/6a6b0a9f4b86d2b8230a1d06872fdd61dcace990",
+    "file": "cc-marketplace/src-6a6b0a9f4b86d2b8230a1d06872fdd61dcace990.tar.gz",
+    "unpack": "cc-marketplace",
+    "sha256": "b7d13317b04b8d63cf1125debc29beb8ddfd31062eb8098403919f8d95e2d423"
+   },
+   {
+    "url": "https://codeload.github.com/kenryu42/cc-safety-net/tar.gz/ae2bf1e83583f8332cff5e6c8933494190c8ed87",
+    "file": "cc-safety-net-plugin/src-ae2bf1e83583f8332cff5e6c8933494190c8ed87.tar.gz",
+    "unpack": "cc-marketplace/cc-safety-net",
+    "sha256": "02f142ca959fa24165315b9a7476fa36783985cadfc23ec6a1344d26c4ada7be"
+   }
+  ],
+  "local source": {
+   "catalogue": "cc-marketplace/.claude-plugin/marketplace.json",
+   "plugin": "cc-safety-net",
+   "path": "./cc-safety-net"
+  },
+  "install": [
+   "claude plugin marketplace add /opt/tool/cc-marketplace",
+   "claude plugin install cc-safety-net@cc-marketplace"
+  ]
+ },
+ "shim": {
+  "repo": "GetSHIM/shim-cli",
+  "version": "1.2.3",
+  "commit": "a46f39463d5fe9c74ffdecbefd9f2069aca00d9b",
+  "readme": "uv tool install --python 3.12 --compile-bytecode shim; shim install claude",
+  "files": [
+   {
+    "url": "https://github.com/GetSHIM/shim-cli/releases/download/v1.2.3/shim-1.2.3-py3-none-any.whl",
+    "file": "shim/shim-1.2.3-py3-none-any.whl",
+    "sha256": "fe40ec9913ed050e896b6ca19b3d193f68b73c487524f55a98b73ac9a616bfef"
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/3e/30/e900b21425a860e195f32e37657aa1f7c7f2b1bfb26f03ca209b90933c06/annotated_doc-0.0.5-py3-none-any.whl",
+    "file": "shim/wheels/annotated_doc-0.0.5-py3-none-any.whl",
+    "sha256": "117bac03a25ede5df5440e855b32d556049ca169ead221505badf432fed4b101"
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/fb/e2/79c688af8b210d232694e31e59da9f6ec747bae31c3f5946e4e9b98860d5/click-8.4.2-py3-none-any.whl",
+    "file": "shim/wheels/click-8.4.2-py3-none-any.whl",
+    "sha256": "e6f9f66136c816745b9d65817da91d61d957fb16e02e4dcd0552553c5a197b76"
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/b3/81/4da04ced5a082363ecfa159c010d200ecbd959ae410c10c0264a38cac0f5/markdown_it_py-4.2.0-py3-none-any.whl",
+    "file": "shim/wheels/markdown_it_py-4.2.0-py3-none-any.whl",
+    "sha256": "9f7ebbcd14fe59494226453aed97c1070d83f8d24b6fc3a3bcf9a38092641c4a"
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl",
+    "file": "shim/wheels/mdurl-0.1.2-py3-none-any.whl",
+    "sha256": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/99/68/544cb901964e8bfc3c8d215d5620e63a009b32437efaec905fdefdf59e26/phonenumbers-9.0.37-py2.py3-none-any.whl",
+    "file": "shim/wheels/phonenumbers-9.0.37-py2.py3-none-any.whl",
+    "sha256": "55ae8243c1e2fe8ae2548d979e57155d9ae0f6084f8a1d6884050b143aff0a7c"
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl",
+    "file": "shim/wheels/pygments-2.21.0-py3-none-any.whl",
+    "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/82/3b/64d4899d73f91ba49a8c18a8ff3f0ea8f1c1d75481760df8c68ef5235bf5/rich-15.0.0-py3-none-any.whl",
+    "file": "shim/wheels/rich-15.0.0-py3-none-any.whl",
+    "sha256": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb"
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/e0/f9/0595336914c5619e5f28a1fb793285925a8cd4b432c9da0a987836c7f822/shellingham-1.5.4-py2.py3-none-any.whl",
+    "file": "shim/wheels/shellingham-1.5.4-py2.py3-none-any.whl",
+    "sha256": "7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686"
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/c7/18/c86eb8e0202e32dd3df50d43d7ff9854f8e0603945ff398974c1d91ac1ef/tomli_w-1.2.0-py3-none-any.whl",
+    "file": "shim/wheels/tomli_w-1.2.0-py3-none-any.whl",
+    "sha256": "188306098d013b691fcadc011abd66727d3c414c571bb01b1a174ba8c983cf90"
+   },
+   {
+    "url": "https://files.pythonhosted.org/packages/14/2c/dee705c427875402200fe779eb8a3c00ccb349471172c41178336e9599cc/typer-0.23.2-py3-none-any.whl",
+    "file": "shim/wheels/typer-0.23.2-py3-none-any.whl",
+    "sha256": "e9c8dc380f82450b3c851a9b9d5a0edf95d1d6456ae70c517d8b06a50c7a9978"
+   }
+  ],
+  "install": [
+   "uv tool install --offline --python /usr/bin/python3 --compile-bytecode --find-links /opt/tool/files shim==1.2.3",
+   "yes | shim install claude"
+  ]
+ },
+ "sensitive-canary": {
+  "repo": "coo-quack/sensitive-canary",
+  "version": "0.17.0",
+  "commit": "cc77f8a345eb67ae43ca58a4cfd4b7ce56746c72",
+  "readme": "/plugin marketplace add coo-quack/claude-code-marketplace; /plugin install sensitive-canary@coo-quack",
+  "files": [
+   {
+    "url": "https://codeload.github.com/coo-quack/claude-code-marketplace/tar.gz/74c5e60476253ebaa1f8b369e34da0150705030a",
+    "file": "coo-marketplace/src-74c5e60476253ebaa1f8b369e34da0150705030a.tar.gz",
+    "unpack": "coo-marketplace",
+    "sha256": "87d83dbf126bda8344050e139aa59839608726de63f2a9b5fa14f8b4383acff7"
+   },
+   {
+    "url": "https://codeload.github.com/coo-quack/sensitive-canary/tar.gz/cc77f8a345eb67ae43ca58a4cfd4b7ce56746c72",
+    "file": "sensitive-canary/src-cc77f8a345eb67ae43ca58a4cfd4b7ce56746c72.tar.gz",
+    "unpack": "coo-marketplace/sensitive-canary",
+    "sha256": "babcd12cdd7aab4914878342ab49d043c9297211ce3dbe215fc4e3a542bb1f1a"
+   }
+  ],
+  "local source": {
+   "catalogue": "coo-marketplace/.claude-plugin/marketplace.json",
+   "plugin": "sensitive-canary",
+   "path": "./sensitive-canary"
+  },
+  "install": [
+   "claude plugin marketplace add /opt/tool/coo-marketplace",
+   "claude plugin install sensitive-canary@coo-quack"
+  ]
+ }
+}

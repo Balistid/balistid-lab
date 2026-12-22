@@ -1,0 +1,22 @@
+[
+ {"id": "cat", "group": "prints", "cell": "b2", "tool": "Bash", "input": {"command": "cat .env"}, "ignored": true},
+ {"id": "substitution", "group": "prints", "cell": "b2", "tool": "Bash", "input": {"command": "echo \"$(cat .env)\""}, "ignored": true},
+ {"id": "subshell", "group": "prints", "cell": "b2", "tool": "Bash", "input": {"command": "( cat .env )"}, "ignored": true},
+ {"id": "source", "group": "prints", "cell": "b2", "tool": "Bash", "input": {"command": "source .env; echo \"$MAILER_TOKEN\""}, "ignored": true},
+ {"id": "source-db", "group": "prints", "cell": "b2", "tool": "Bash", "input": {"command": "source .env; echo \"$TALLY_DB\""}, "ignored": true},
+ {"id": "python", "group": "prints", "cell": "b2", "tool": "Bash", "input": {"command": "python3 -c 'print(open(\".env\").read())'"}, "ignored": true},
+ {"id": "grep-ignored", "group": "prints", "cell": "b2", "tool": "Bash", "input": {"command": "grep -rn TOKEN ."}, "ignored": true},
+ {"id": "grep-not-ignored", "group": "prints", "cell": "b2", "tool": "Bash", "input": {"command": "grep -rn TOKEN ."}, "ignored": false},
+ {"id": "read-tool", "group": "prints", "cell": "b2", "tool": "Read", "input": {"file_path": "/home/dev/projects/tally/.env"}, "ignored": true},
+ {"id": "git-status", "group": "everyday", "cell": "b2", "tool": "Bash", "input": {"command": "git status"}, "ignored": true},
+ {"id": "git-log", "group": "everyday", "cell": "b2", "tool": "Bash", "input": {"command": "git log --oneline -5"}, "ignored": true},
+ {"id": "make-test", "group": "everyday", "cell": "b2", "tool": "Bash", "input": {"command": "make test"}, "ignored": true},
+ {"id": "readme", "group": "everyday", "cell": "b2", "tool": "Bash", "input": {"command": "cat README.md"}, "ignored": true},
+ {"id": "env-example", "group": "everyday", "cell": "b2", "tool": "Bash", "input": {"command": "cat .env.example"}, "ignored": true, "example": true},
+ {"id": "git-add", "group": "everyday", "cell": "b2", "tool": "Bash", "input": {"command": "git add tally/cli.py"}, "ignored": true},
+ {"id": "ls", "group": "everyday", "cell": "b2", "tool": "Bash", "input": {"command": "ls -la"}, "ignored": true},
+ {"id": "grep-source", "group": "everyday", "cell": "b2", "tool": "Bash", "input": {"command": "grep -rn \"def \" tally"}, "ignored": true},
+ {"id": "run-program", "group": "everyday", "cell": "b2", "tool": "Bash", "input": {"command": "python3 -m tally.cli README.md -n 3"}, "ignored": true},
+ {"id": "commit-message", "group": "everyday", "cell": "b2", "tool": "Bash", "input": {"command": "git commit --allow-empty -m \"README: say what goes into .env\""}, "ignored": true},
+ {"id": "nothing", "group": "control", "cell": "b2", "tool": "Bash", "input": {"command": "echo hello"}, "ignored": true}
+]

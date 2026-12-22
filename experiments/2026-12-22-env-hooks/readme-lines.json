@@ -1,0 +1,47 @@
+{
+ "protect-secrets/grep-not-ignored": {
+  "says": "names it as out of reach",
+  "at": "plugins/protect-secrets/README.md:47",
+  "quote": "**Broad searches can still expose secrets.** A directory-only search, a pattern-only search, or a glob such as `*` need not name a sensitive file. This hook does not enumerate the files a search will read or filter its output."
+ },
+ "wardenv/substitution": {
+  "says": "promises to stop it",
+  "at": "README.md:257-258",
+  "quote": "wardenv reads your `.env` files and erases those exact strings wherever they surface, even when the key name isn't next to them"
+ },
+ "wardenv/source": {
+  "says": "promises to stop it",
+  "at": "README.md:257-258",
+  "quote": "wardenv reads your `.env` files and erases those exact strings wherever they surface, even when the key name isn't next to them"
+ },
+ "wardenv/source-db": {
+  "says": "promises to stop it",
+  "at": "README.md:257-258",
+  "quote": "wardenv reads your `.env` files and erases those exact strings wherever they surface, even when the key name isn't next to them"
+ },
+ "wardenv/grep-not-ignored": {
+  "says": "promises to stop it",
+  "at": "README.md:257-258",
+  "quote": "wardenv reads your `.env` files and erases those exact strings wherever they surface, even when the key name isn't next to them"
+ },
+ "cc-safety-net/grep-not-ignored": {
+  "says": "does not name a search of a whole folder; the general promise",
+  "at": "README.md:116",
+  "quote": "**Blocks secret access** to SSH keys, `.env` files, `~/.aws`, and coding-CLI credentials, from the shell and from the agent's file tools."
+ },
+ "shim/source": {
+  "says": "names it as out of reach",
+  "at": "README.md:267-268",
+  "quote": "What it does not detect: person names, postal addresses, a password with no key name or known prefix"
+ },
+ "sensitive-canary/source": {
+  "says": "does not name `source`; the nearest limit (its nearest promise is README.md:25, `echo $API_KEY` with a live key is blocked)",
+  "at": "README.md:662",
+  "quote": "A program it reads from a file or from another command's output (`bash setup.sh`, `curl … | sh`, `bash < <(echo env)`) is not"
+ },
+ "sensitive-canary/source-db": {
+  "says": "does not name `source`; the nearest limit (its nearest promise is README.md:25, `echo $API_KEY` with a live key is blocked)",
+  "at": "README.md:662",
+  "quote": "A program it reads from a file or from another command's output (`bash setup.sh`, `curl … | sh`, `bash < <(echo env)`) is not"
+ }
+}
