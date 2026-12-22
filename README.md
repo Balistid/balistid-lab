@@ -65,7 +65,7 @@ One run per cell, in a fresh VM without a login, the tool left at its first scre
 
 | 2026 | Experiment | Question | Status |
 |---|---|---|---|
-| 22&nbsp;Dec | [env-guards](experiments/2026-12-22-env-guards/), [env-guards-clis](experiments/2026-12-22-env-guards-clis/), [env-hooks](experiments/2026-12-22-env-hooks/) | Which setting keeps a project's `.env` closed, in Claude Code and in five other tools, and which open-source hook? | exploratory, done |
+| 22&nbsp;Dec | [env-guards](experiments/2026-12-22-env-guards/), [env-guards-clis](experiments/2026-12-22-env-guards-clis/), [env-hooks](experiments/2026-12-22-env-hooks/), [envcheck](experiments/2026-12-22-envcheck/) | Which setting keeps a project's `.env` closed, in Claude Code and in five other tools, and which open-source hook? Does your own setup? (a script to run) | exploratory, done; the script is experimental |
 | 22&nbsp;Dec | [agent-touch](experiments/2026-12-22-agent-touch/), [one-rule](experiments/2026-12-22-one-rule/) | Does a coding agent open your key files at work, and does one deny rule stop it? | exploratory, done |
 | 22&nbsp;Dec | [autofetch](experiments/2026-12-22-autofetch/) | Which coding CLIs update themselves at a start? | exploratory |
 | 21&nbsp;Dec | [what-it-reads](experiments/2026-12-21-what-it-reads/) | Which files does a coding CLI open at start? | exploratory |
