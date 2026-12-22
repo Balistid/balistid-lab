@@ -6,8 +6,8 @@ With the rule and Claude Code's sandbox together, none of the 41 opened it, and 
 
 **Copy this** into `.claude/settings.json` in the project's top folder, or merge it in. Restart Claude Code, **always in that folder**: from
 a subfolder it does not load the file and nothing is protected. **List every env file** in both places: this covers only the top folder's `.env`, not
-`.env.local` or `api/.env`. On Linux and WSL2, install `bubblewrap` and `socat` first; recent Ubuntu also needs [an AppArmor
-profile](https://code.claude.com/docs/en/sandbox-troubleshooting). If the sandbox cannot start, neither can Claude Code.
+`.env.local` or `api/.env`. On Linux and WSL2, install `bubblewrap` and `socat` first; Ubuntu
+[needs more](../2026-12-22-envcheck/#on-ubuntu-the-sandbox-needs-more). If the sandbox cannot start, neither can Claude Code.
 
 ```json
 {
