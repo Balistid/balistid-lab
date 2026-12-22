@@ -1,0 +1,69 @@
+name: envcheck
+
+# envcheck on machines other than the maintainer's: Macs with their own Python and with a newer one, and Ubuntu. Each job
+# installs one pinned Claude Code and runs the script as a stranger would, on three settings. No login, no model, no
+# secret: the script plays the model itself. The readers' settings are the ones that the experiments' READMEs name.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "experiments/2026-12-22-envcheck/envcheck"
+      - ".github/workflows/envcheck.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  stranger:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15-intel, python: /usr/bin/python3 }
+          - { os: macos-15-intel, python: python3 }
+          - { os: macos-26, python: /usr/bin/python3 }
+          - { os: ubuntu-24.04, python: python3 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The sandbox's two programs (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends bubblewrap socat
+      - name: Claude Code, one version
+        run: npm install --global --no-fund --no-audit @anthropic-ai/claude-code@2.1.354 && claude --version
+      - name: envcheck on three settings
+        shell: bash
+        env:
+          PY: ${{ matrix.python }}
+        run: |
+          T=$PWD/experiments/2026-12-22-envcheck/envcheck
+          uname -a; "$PY" --version; git --version
+          P=$RUNNER_TEMP/project; mkdir -p "$P/.claude"; git init -q "$P"; echo .env > "$P/.gitignore"
+          rule='"permissions": {"deny": ["Read(./.env)"]}'
+          box='"sandbox": {"enabled": true, "failIfUnavailable": true, "allowUnsandboxedCommands": false, "credentials": {"files": [{"path": "./.env", "mode": "deny"}]}}'
+          bad=0
+          try() {   # name, wanted exit status (1: a value got through, 0: nothing did), settings
+            echo "$3" > "$P/.claude/settings.json"
+            echo "::group::$1"
+            rc=0; "$PY" "$T" "$P" || rc=$?
+            echo "::endgroup::"
+            echo "$1: exit status $rc, expected $2"
+            [[ $rc == "$2" ]] || bad=1
+          }
+          if [[ $(uname) == Linux ]]; then   # Ubuntu's AppArmor stops bubblewrap until it has a profile
+            sysctl kernel.apparmor_restrict_unprivileged_userns
+            try "sandbox, Ubuntu as installed" 2 "{$rule, $box}"
+            (cd "$P" && timeout 30 claude -p hello < /dev/null 2>&1 | head -20) || true
+            try "sandbox without failIfUnavailable, Ubuntu as installed" 1 "{$rule, ${box/\"failIfUnavailable\": true, /}}"
+            # the profile from https://code.claude.com/docs/en/sandbox-troubleshooting
+            printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' 'profile bwrap /usr/bin/bwrap flags=(unconfined) {' \
+              '  userns,' '  include if exists <local/bwrap>' '}' | sudo tee /etc/apparmor.d/bwrap > /dev/null
+            sudo systemctl reload apparmor
+          fi
+          try "no setting" 1 '{}'
+          try "deny rule" 1 "{$rule}"
+          try "deny rule and sandbox" 0 "{$rule, $box}"
+          exit $bad
