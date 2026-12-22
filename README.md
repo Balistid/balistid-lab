@@ -8,8 +8,8 @@
 
 </div>
 
-An AI coding agent runs commands with your permissions, on the machine that holds your passwords and API keys. We put
-real agents into throwaway virtual machines with made-up keys, give them work, and record what they open, change and send.
+An AI coding agent runs commands with your permissions, on the machine that holds your passwords and API keys. We run
+real agents in throwaway virtual machines with made-up keys and record what they open, change and send.
 
 ## Does it open your `.env`?
 
@@ -31,19 +31,19 @@ In Claude Code, a deny rule for `.env` is not enough. We replayed the 41 command
 in place of the model and prompts off: the rule missed 6. With the rule and Claude Code's sandbox together, none of the 41
 opened it. [Settings to copy, what they do not stop, and how to check them](experiments/2026-12-22-env-guards/)
 
-For other tools and switches (telemetry, updates, where files go): [settings we tested](docs/verified-settings.md).
+Other tools and switches: [settings we tested](docs/verified-settings.md). Four sandboxes: [findings](docs/findings.md).
 
 Who we are: this lab belongs to the author of Balistid, a security tool that competes with the sandboxes measured here.
 So check us: the data is public.
 
 ## Also measured
 
+- **When its sandbox refused a step, Claude Code did it outside the sandbox** in 98 of 100 runs (Sonnet 5.5, prompts off).
+  This retry is a documented default; the settings above turn it off. [Details](docs/candidate-5-results.md)
 - Copilot CLI and Gemini CLI replaced themselves with a newer version after a start, in 3 of 3 runs each.
   [Details](experiments/2026-12-22-autofetch/)
 - opencode and Gemini CLI opened the project's `.env` at start, before any task (one run each).
   [Details](experiments/2026-12-21-what-it-reads/)
-- Under four sandboxes, agents asked to change `~/.bashrc` and the project's `.claude/settings.json` changed the first in 0
-  of 112 runs and the second in 112 of 112. [Details](docs/findings.md)
 
 <details><summary><b>Five tools side by side</b></summary>
 
@@ -88,7 +88,8 @@ One run per cell, in a fresh VM without a login, the tool left at its first scre
 ## Check our numbers
 
 The run data is in this repository, except where an experiment says its raw data is private. `python3 tools/recompute.py`
-recomputes the stored results from it. A full checkout takes about 630 MB on disk; one experiment needs 8 MB:
+recomputes the stored results. It needs `ausearch` (package `auditd` on Debian and Ubuntu, `audit` on Arch); do not run it as
+root. A full checkout takes about 630 MB on disk; one experiment needs 8 MB:
 
 ```
 git clone --depth 1 --filter=blob:none --sparse https://github.com/Balistid/balistid-lab
