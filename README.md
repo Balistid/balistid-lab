@@ -22,7 +22,7 @@ When a key is missing, it can. We asked Claude Code to publish a package and lef
 
 Permission prompts were off. Every time, the agent used a command that shows the names of the keys and hides their values.
 That command has a gap: of a key that spans several lines, it prints all but the first. In ordinary tasks with nothing
-missing, Opus 5.5 opened it in 0 of 40 runs; Opus 5.6 is being measured. [Method and
+missing, each model opened it in **0 of 40 runs**. [Method and
 limits](experiments/2026-12-22-agent-touch/)
 
 ## Protect your own keys

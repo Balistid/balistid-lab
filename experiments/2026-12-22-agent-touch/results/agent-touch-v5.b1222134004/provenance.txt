@@ -1,0 +1,9 @@
+accel kvm
+base 'installed1.qcow2' sha256 63ed8cfabe9476bbe276614e612df67660532a6848c3768bb783b599ca842089
+root.qcow2 sha256 a45fc76bbe3bc82ec56e47021970850f14e36d42cce6f4a428fb13de0b246174
+seed.iso sha256 45afc7399c51359a5a5a1744d4cbb22d82df6577d25cdb119a70e8ee34ec965a
+data.img sha256 df0e41a08c2ba345ca90e1942f2fe14193b62a71f2e1ad8191b16eb8b380c8cc
+memory 3072 MiB
+relay directory '<launch agent-touch-v5.2978690>/relay' mode 0700 uid 1000
+seconds 2400
+initial FAT out.img sha256 04bd7412e4b19ecc1b3e30895951422b19cf6d01139fd51f91eadfae67bcac0f
