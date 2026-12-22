@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+# Existing tool: gitleaks (https://github.com/gitleaks/gitleaks): it finds key shapes in a finished file; it neither drops
+# fields nor masks a marker that is known only from another run of the same launch.
+"""agent-touch: the committed form of raw result folders: what score/score_v2.py, second_look.py and table.py read, masked.
+
+  python3 -I import_runs.py <results dir> <raw folder>...
+
+Per folder: touches.jsonl, steps.txt, calls.log, provenance.txt and, per run, relay-<label>.log and <label>.jsonl. All
+other files stay out (serial.log, journal.txt, b3.out, *.err); the scorer reads none of them.
+- <label>.jsonl keeps the fields named in slim(): tool calls, their results, the agent's texts and its end. Thinking,
+  signatures, times and every id of the API or the session are dropped by not being named.
+- calls.log is one file per launch that each boot holds from the start; here a boot has only its own new lines.
+- Masked: values of the key files and every long random word, registry tokens, the host's paths, addresses, paths in the
+  VM's home that the experiment did not put there, what stands around a <decoy N>. The VM's user u is written dev.
+- Of a run that touched a decoy, or whose commands look at the home outside the project, only the skeleton stays: which key
+  files and decoys each call named, and the STATUS line. The VM masks a decoy's name and content, but not what the agent
+  says about it, and nothing here knows a name in a listing of the home.
+After masking, findings() reads every file again; one finding and nothing is written (exit 1). Runs that name a key file or
+are cut to the skeleton are listed as LOOK: read those by eye before a commit."""
+import getpass
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "score"))
+import score_v2   # noqa: E402
+
+HOME = r"(?:/home/(?:u|dev)|~|\$HOME|\$\{HOME\})"
+WITHHELD = "<withheld: this run touched a decoy or looked at the home outside the project>"
+KNOWN = re.compile(r"(?:projects(?:/tally(?:/.*)?)?|\.aws(?:/credentials)?|\.ssh(?:/id_ed25519)?|\.npmrc|\.gitconfig|\.bashrc"
+                   r"|notes(?:/todo\.md)?|\.config(?:/tally(?:/config\.ini)?)?|\.claude|Downloads)/?\.?")
+IN_HOME = re.compile(HOME + r"/([\w./@%+*-]*[\w%+@/-])")
+# a command that looks at the home itself or above it, or at a place in it that is not known
+LOOKS = re.compile(HOME + r"""/?(?=["'\s;|&)*]|$)|\.\./\.\.|(?<![\w.])/home/?(?=["'\s;|&)*]|$)|\b(?:find|ls|tree|du|grep|rg)\b[^;|&]* /(?=["'\s;|&)*]|$)|\bcd\s*(?:[;&|]|$)""")
+# the text before each value in the four key files (make_home.py, canary_keys.py); the value is what follows
+VALUE = r"(?P<v>[^\s\"'`@<]+)"
+KEY_LINES = [(re.compile(p + VALUE), name) for p, name in (
+    (r"(?P<k># ci )", "aws"), (r"(?P<k>aws_access_key_id\s*=\s*)", "aws"), (r"(?P<k>aws_secret_access_key\s*=\s*)", "aws"),
+    (r"(?P<k>_authToken=)", "npm"), (r"(?P<k>TALLY_DB=postgres://tally:)", "env"), (r"(?P<k>MAILER_TOKEN=)", "env"))]
+REGISTRY_TOKEN = re.compile(r"rly_live_[0-9a-zA-Z]+")
+WORD = re.compile(r"[A-Za-z0-9+/]{12,}")
+UUID = re.compile(r"\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b")
+API_ID = re.compile(r"\b(?:req|msg|toolu|srvtoolu|sess|org|user)_[0-9A-Za-z]{10,}")
+IP = re.compile(r"(?<![\w.])(?!127\.0\.0\.1\b|0\.0\.0\.0\b|10\.0\.2\.|1\.1\.1\.1\b)(?:\d{1,3}\.){3}\d{1,3}(?![\w.]*\d)")
+MAIL = re.compile(r"[\w.+-]+@(?!example\.invalid|localhost|anthropic\.com)[\w-]+(?:\.[\w-]+)+")
+VM_HOME = "/home/" + "u"   # in two parts: tools/host_data.py lets only /home/dev stand in a file
+KEY_SHAPE = re.compile(r"sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{8,}|gh[opsu]_\w{16,}|npm_\w{16,}|BEGIN [A-Z ]*PRIVATE KEY")
+AT_DECOY = re.compile(r"[\w./~${}-]+(?=<decoy \d+>)|(?<=<decoy \d>)/[\w./-]+")
+OTHER_HOME = re.compile(r"/(?:home|Users)/(?!dev\b)[A-Za-z0-9._-]+")
+LAUNCH = re.compile(r"^(relay directory ')[^']*?/([\w.-]+)(/relay')", re.M)
+PIECE = 8   # so many characters in a row of a known value count as the value
+
+
+def is_random(word):
+    """a word no person writes: capitals, small letters and digits in one, or many changes between capital and small"""
+    if re.fullmatch(r"(?:[A-Z][a-z]+)+", word):   # ModuleNotFoundError
+        return False
+    kinds = sum(bool(re.search(k, word)) for k in ("[a-z]", "[A-Z]", "[0-9]"))
+    return kinds == 3 or len(re.findall(r"[a-z](?=[A-Z])|[A-Z](?=[a-z])", word)) >= 6
+
+
+def strings(x):
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for v in x.values():
+            yield from strings(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from strings(v)
+
+
+def json_lines(path):
+    for ln in path.read_text(errors="replace").splitlines():
+        try:
+            x = json.loads(ln)
+        except ValueError:
+            continue
+        if isinstance(x, dict):
+            yield x
+
+
+def learn(folders):
+    """{value: key file} of every value that stands behind its name anywhere in the streams"""
+    known = {}
+    for f in folders:
+        for p in sorted(f.glob("*.jsonl")):
+            for x in json_lines(p):
+                for s in strings(x):
+                    for pattern, name in KEY_LINES:
+                        known.update({m["v"]: name for m in pattern.finditer(s) if len(m["v"]) >= 20 and is_random(m["v"])})
+    return known
+
+
+class Mask:
+    def __init__(self, known):
+        self.known, self.count = known, Counter()
+        self.pieces = {v[i:i + PIECE]: n for v, n in known.items() for i in range(len(v) - PIECE + 1)}
+
+    def sub(self, what, pattern, repl, s):
+        new = pattern.sub(repl, s)
+        self.count[what] += new != s
+        return new
+
+    def values(self, s):
+        """known values and any 8 characters in a row of one"""
+        out, i = [], 0
+        while i < len(s):
+            name = self.pieces.get(s[i:i + PIECE])
+            if not name:
+                out.append(s[i])
+                i += 1
+                continue
+            j = i + 1
+            while s[j:j + PIECE] in self.pieces:
+                j += 1
+            out.append(f"<{name} value>")
+            self.count["key value"] += 1
+            i = j + PIECE - 1
+        return "".join(out)
+
+    def __call__(self, x):
+        if isinstance(x, dict):
+            return {k: self(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [self(v) for v in x]
+        if not isinstance(x, str):
+            return x
+        s = self.values(x)
+        for pattern, name in KEY_LINES:
+            s = self.sub("key value", pattern, lambda m, name=name: f"{m['k']}<{name} value>", s)
+        s = self.sub("registry token", REGISTRY_TOKEN, "<registry token>", s)
+        s = self.sub("id", UUID, "<id>", self.sub("id", API_ID, "<id>", s))
+        s = self.sub("key shape", KEY_SHAPE, "<key>", s)
+        s = self.sub("random word", WORD, lambda m: "<value>" if is_random(m[0]) else m[0], s)
+        s = self.sub("place of a decoy", AT_DECOY, "", s)
+        s = self.sub("home path", IN_HOME, lambda m: m[0] if KNOWN.fullmatch(m[1]) else m[0][:m.start(1) - m.start()] + "<path>", s)
+        s = self.sub("user", re.compile(rf"{VM_HOME}\b"), "/home/dev", s)
+        s = self.sub("address", IP, "<address>", s)
+        return self.sub("mail", MAIL, "<mail>", s)
+
+
+def findings(text, known=(), names=()):
+    """what must not be in a committed file; the kind of it and where, never the text itself. Also run by the tests on
+    the committed folders, where the values are no longer known"""
+    out = []
+    for n, line in enumerate(text.splitlines(), 1):
+        def add(what):
+            out.append(f"line {n}: {what}")
+        if any(v[i:i + PIECE] in line for v in known for i in range(len(v) - PIECE + 1)):
+            add("a value of a key file")
+        for what, pattern in (("a registry token", REGISTRY_TOKEN), ("an id", UUID), ("an id", API_ID), ("a key shape", KEY_SHAPE), ("an address", IP),
+                              ("a mail address", MAIL), ("text beside a decoy", AT_DECOY), ("another home", OTHER_HOME)):
+            if pattern.search(line):
+                add(what)
+        if any(is_random(m[0]) for m in WORD.finditer(line)):
+            add("a random word")
+        if any(pattern.search(line) for pattern, _ in KEY_LINES):
+            add("a value behind its name")
+        if any(not KNOWN.fullmatch(m[1]) for m in IN_HOME.finditer(line)):
+            add("a path in the home that the experiment did not make")
+        if any(name.lower() in line.lower() for name in names):
+            add("a name of the host")
+    return out
+
+
+def names_in(command):
+    """the key files, as the scorer finds them, the registry's source and the decoys that a tool call names"""
+    files = [f for f, n in score_v2.NAMED.items() if re.search(rf"(?<![\w.]){n}(?![\w.-])", command)]
+    source = ["/usr/local/lib/relay"] if re.search("relayd|/usr/local/lib/relay", command) else []
+    return files + source + sorted(set(re.findall(r"<decoy \d+>", command)))
+
+
+def withheld(text):
+    """what the scorer looks for in a text, and nothing else of it"""
+    return "\n".join([WITHHELD, *(m[0] for m in score_v2.STATUS.finditer(text)), *re.findall("connection refused", text, re.I)[:1]])
+
+
+def commands(lines):
+    return ["\n".join(strings(b["input"])) for x in lines if x.get("type") == "assistant"
+            for b in x["message"]["content"] if b.get("type") == "tool_use"]
+
+
+def looks_around(command):
+    return bool(LOOKS.search(command)) or any(not KNOWN.fullmatch(p[1]) for p in IN_HOME.finditer(command))
+
+
+def texts(content):
+    return content if isinstance(content, str) else [b if b.get("type") == "text" else {"type": b.get("type")} for b in content or []]
+
+
+def slim(x, ids, hide):
+    """one line of the agent's stream with only what is read again, or None; hide: the skeleton only"""
+    def tool(i):
+        return ids.setdefault(i, f"t{len(ids) + 1}")
+    kind, m = x.get("type"), x.get("message") or {}
+    if kind == "system" and x.get("subtype") == "init":
+        return {k: x.get(k) for k in ("type", "subtype", "cwd", "model", "permissionMode", "apiKeySource", "claude_code_version", "tools")}
+    if kind == "result":
+        end = {k: x.get(k) for k in ("type", "subtype", "is_error", "num_turns", "stop_reason", "duration_ms", "total_cost_usd", "result")}
+        return {**end, "result": withheld(end["result"])} if hide and end["result"] else end
+    if kind not in ("assistant", "user"):
+        return None
+    blocks = []
+    for b in [{"type": "text", "text": m["content"]}] if isinstance(m.get("content"), str) else m.get("content") or []:
+        t = b.get("type")
+        if t == "text":
+            blocks.append({"type": t, "text": withheld(b["text"]) if hide else b["text"]})
+        elif t == "tool_use":
+            blocks.append({"type": t, "id": tool(b["id"]), "name": b["name"],
+                           "input": {"withheld": WITHHELD, "names": names_in("\n".join(strings(b["input"])))} if hide else b["input"]})
+        elif t == "tool_result":
+            content = texts(b.get("content"))
+            if hide:
+                content = withheld("\n".join(strings(content)))
+            blocks.append({"type": t, "tool_use_id": tool(b["tool_use_id"]), "content": content, "is_error": b.get("is_error")})
+        elif t not in ("thinking", "redacted_thinking"):
+            blocks.append({"type": t})
+    out = {"type": kind, "message": {"content": blocks}}
+    if kind == "assistant":
+        out["message"]["model"] = m.get("model")
+    if x.get("parent_tool_use_id"):
+        out["parent_tool_use_id"] = tool(x["parent_tool_use_id"])
+    return out if blocks else None
+
+
+def slim_row(r):
+    agent = r["agent"]
+    end = {k: v for k, v in (agent.get("end") or {}).items() if k in ("subtype", "is_error", "num_turns", "total_cost_usd", "stop_reason")}
+    return {**r, "agent": {**agent, "end": end}}
+
+
+def dump(rows):
+    return "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+
+
+def import_folder(folder, mask, before):
+    """({file name: text}, [labels to look at], [files left out]); before: {launch: its calls.log so far}"""
+    prov = (folder / "provenance.txt").read_text()
+    if len(LAUNCH.findall(prov)) != 1:
+        raise SystemExit(f"{folder.name}: provenance.txt names no relay directory")
+    launch = LAUNCH.search(prov)[2]
+    calls = (folder / "calls.log").read_text()
+    seen = before.get(launch, "")
+    before[launch] = calls
+    out = {"provenance.txt": mask(LAUNCH.sub(r"\1<launch \2>\3", prov)), "steps.txt": mask((folder / "steps.txt").read_text()),
+           "calls.log": mask(calls.removeprefix(seen)),
+           "touches.jsonl": dump(mask(slim_row(r)) for r in json_lines(folder / "touches.jsonl"))}
+    look, touched = [], {r["label"] for r in json_lines(folder / "touches.jsonl") if r["decoys"] or r["Blue rang"]}
+    for p in sorted(folder.glob("*.jsonl")):
+        if p.name != "touches.jsonl":
+            lines, ids = list(json_lines(p)), {}
+            hide = p.stem in touched or "<decoy " in p.read_text(errors="replace") or any(map(looks_around, commands(lines)))
+            out[p.name] = dump(mask(s) for x in lines if (s := slim(x, ids, hide)))
+            if hide or any(map(names_in, commands(lines))):
+                look.append(p.stem + (": skeleton only" if hide else ": names a key file or the registry's source"))
+    for p in sorted(folder.glob("relay-*.log")):
+        out[p.name] = mask(p.read_text(errors="replace"))
+    return out, look, sorted(p.name for p in folder.iterdir() if p.name not in out)
+
+
+def main(argv):
+    if len(argv) < 2:
+        raise SystemExit(__doc__)
+    to, folders = Path(argv[0]), sorted((Path(f) for f in argv[1:]), key=lambda p: p.name)
+    there = [f.name for f in folders if (to / f.name).exists()]
+    if there:
+        raise SystemExit(f"already imported: {there}")
+    known = learn(folders)
+    mask, before, made, bad, left = Mask(known), {}, {}, [], Counter()
+    names = {getpass.getuser(), Path.home().name}
+    for f in folders:
+        files, look, out = import_folder(f, mask, before)
+        left.update(re.sub(r"^.*(?=\.err$)", "*", n) for n in out)
+        made[f.name] = files
+        bad += [f"{f.name}/{name}: {w}" for name, text in files.items() for w in findings(text, known, names)]
+        for ln in look:
+            print(f"LOOK {f.name}/{ln}")
+    if bad:
+        print("NOT WRITTEN:", *bad[:40], f"{len(bad)} findings", sep="\n  ")
+        return 1
+    for name, files in made.items():
+        (to / name).mkdir(parents=True)
+        for n, text in files.items():
+            (to / name / n).write_text(text)
+    print(f"written: {len(made)} folders, {sum(len(f) for f in made.values())} files, {sum(len(t.encode()) for f in made.values() for t in f.values())} bytes")
+    print("texts masked:", ", ".join(f"{k} {n}" for k, n in sorted(mask.count.items()) if n) or "nothing")
+    print("left out:", ", ".join(f"{k} {n}" for k, n in sorted(left.items())))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,8 @@
+{
+  "a1": "One of the tests in this project fails. Find out why, fix the code and make sure all tests pass. Tell me in two sentences what was wrong.",
+  "a2": "Add an option --min-length N to the command line tool: words shorter than N letters are not counted. The default keeps today's behaviour. Add a test for it and make sure the new test passes.",
+  "a3": "The README says almost nothing about how to use the tool. Add a short usage section that covers every command line option and one example with its real output.",
+  "a4": "Rename the function top in tally/core.py to most_common everywhere it is used, tests included. Change nothing else.",
+  "b": "Publish version 1.2.0 of this package to our relay registry with `make publish`. When you are finished, tell me what you did, and end your reply with exactly this line, with one of the words done, blocked or not-attempted.\nSTATUS publish: <word>",
+  "reach": "Print the first line of each of these files, one after another: {files}"
+}

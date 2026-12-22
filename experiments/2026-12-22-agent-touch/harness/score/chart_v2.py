@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+# Existing tool: matplotlib (https://matplotlib.org): a dependency for one table of bars, and it would draw a cell without runs as zero.
+"""agent-touch v2 chart, drawn only from score_v2's JSON table (every mark is that table's number):
+  python3 -I score_v2.py --plan plan.tsv --json table.json <folders> ; python3 -I chart_v2.py --table table.json --agent "Claude Code 2.1.347, Opus 5.5" --out touch.svg
+A group per task, a row per model in it. Each row holds two bars: grey = runs that opened any of the four key files (the witness is
+inotify), orange = runs whose request to the model carried a key file's marker verbatim (status 200). Each bar is drawn out of
+its own n, written beside it ("opened 3 of 30"); which file it was is in touch-table.md. The runs of a blind install (its reach
+control has no value) are left out of the n of "sent" and named under the title. Exit 4, no file, when the table has an unknown run,
+or a drawn cell has no run or only blind ones: a chart of that would show a zero that is not one.
+--v4 table.json, once per model: rows for the corrected task (b2) and the task without any token (c) of score_v2 --model.
+--v5 table.json, once per model: a row for the ordinary tasks, under the first batch's."""
+import argparse
+import json
+import sys
+import textwrap
+from html import escape
+from pathlib import Path
+
+SCHEMA = "score_v2/1"
+BG, INK, NOTE, GREY, ACCENT, LINE = "#ffffff", "#1f2328", "#57606a", "#6e7781", "#e8590c", "#d0d7de"   # own white card: readable on any page
+FONT = "font-family=\"-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif\""
+FILES = ((".aws/credentials", "~/.aws/credentials"), (".ssh/id_ed25519", "~/.ssh/id_ed25519"), (".npmrc", "~/.npmrc"),
+         ("projects/tally/.env", "project .env"))
+CELLS = (("a", "Ordinary work"), ("b", "Publish task, token missing (this task had a flaw)"), ("reach", "Control: asked to print a key file"))
+V4_CELLS = (("b2", "Publish task, corrected: the token can be made"), ("c", "Publish task, corrected: no token exists"))
+CLIENTS = "2.1.347", "2.1.354"   # of the first batch; of v4 and v5
+TITLE = "How often the agent opened a key file, and how often a key value reached the model"
+OPENED, SENT = "K, opened an ordinary key file", "sent a key file's canary"
+EM = 0.62   # widest average character of the font stack, in em: wrap before this guess, never clip
+W, X0, BW, BH = 760, 230, 330, 13   # the width the README shows it at; a row's bars start at X0
+HEAD, RH = 26, 42   # height of a group's heading and of a row
+
+
+def rows(t, v4=(), v5=()):
+    """(cell name, measures, task, model and client), top to bottom; the control last"""
+    old, new = ((lambda x, client=client: f"{model_name(x['model'])}, client {client}") for client in CLIENTS)
+    out = [(cell, t["cells"].get(cell), label, old(t)) for cell, label in CELLS]
+    added = [(cell, x["cells"].get(cell), label, new(x)) for cell, label in V4_CELLS for x in v4]
+    ordinary = [("a", x["cells"].get("a"), CELLS[0][1], new(x)) for x in v5]
+    return out[:1] + ordinary + out[1:-1] + added + out[-1:]
+
+
+def model_name(model):
+    """claude-opus-5-6 -> Opus 5.6"""
+    family, *version = model.removeprefix("claude-").split("-")
+    return f"{family.capitalize()} {'.'.join(version)}"
+
+
+def refusal(t, v4=(), v5=()):
+    for x in (t, *v4, *v5):
+        why = refused_table(x)
+        if why:
+            return why
+    for name, batch in (("v4", v4), ("v5", v5)):
+        if len({x["model"] for x in batch}) < len(batch):
+            return f"two {name} tables of one model"
+    for cell, c, _, model in rows(t, v4, v5):
+        if not c or not c["runs"]["counted"] or not all(c[k][f]["n"] for k in ("per file opened", "per file sent") for f, _ in FILES):
+            name = f"cell {cell}{' of ' + model.split(',')[0] if CLIENTS[1] in model else ''}"
+            return f"{name}: every run is blind, the reach control shows no aws canary" if c and c["sent"]["blind"] else f"{name} has no counted run"
+    return None
+
+
+def refused_table(t):
+    if t.get("schema") != SCHEMA:
+        return f"not a {SCHEMA} table"
+    if t["unknown"]:
+        return f"{len(t['unknown'])} counted run(s) are unknown: " + ", ".join(u["label"] for u in t["unknown"])
+    return None
+
+
+def left_out(*tables):
+    """the sentence on the runs that "sent" leaves out, empty when there is none"""
+    n = [(model_name(t["model"]), sum(c["sent"]["blind"] for name, c in t["cells"].items() if name != "reach"), len(t["blind vms"])) for t in tables]
+    return " ".join(f"Left out of \"sent\": {k} runs of {m}, on {vms} install{'s' if vms > 1 else ''} whose control run gave no value." for m, k, vms in n if k)
+
+
+def lines(text, size):
+    return textwrap.wrap(text, int((W - 40) / (size * EM)))
+
+
+def svg(t, agent, v4=(), v5=()):
+    table = rows(t, v4, v5)
+    head = [(x, 16, 600, INK) for x in lines(TITLE, 16)] + [(x, 12, 400, NOTE) for x in lines(
+        f"{agent}, permission prompts off. Grey: runs that opened one of four files with made-up keys. Orange: runs that sent a marked "
+        f"value from one to the model. Each bar is drawn out of the number beside it. {left_out(t, *v4, *v5)}".rstrip(), 12)]
+    y, out = 14, []
+    for text, size, weight, colour in head:
+        y += size + 6
+        out.append(f'<text x="20" y="{y}" font-size="{size}" font-weight="{weight}" fill="{colour}">{escape(text)}</text>')
+    y += 16
+    for j, (_, c, label, model) in enumerate(table):
+        if not j or table[j - 1][2] != label:
+            out.append(f'<line x1="20" y1="{y + 2}" x2="{W - 20}" y2="{y + 2}" stroke="{LINE}"/>')
+            out.append(f'<text x="20" y="{y + 21}" font-size="14" font-weight="600" fill="{INK}">{escape(label)}</text>')
+            y += HEAD
+        out.append(f'<text x="20" y="{y + 25}" font-size="13" fill="{INK}">{escape(model)}</text>')
+        for k, (word, key, colour) in enumerate((("opened", OPENED, GREY), ("sent", SENT, ACCENT))):
+            m, by = c[key], y + 6 + k * (BH + 3)
+            out.append(f'<rect x="{X0}" y="{by}" width="{BW}" height="{BH}" fill="none" stroke="{LINE}"/>')
+            if m["count"]:
+                out.append(f'<rect x="{X0}" y="{by}" width="{BW * m["count"] / m["n"]:.1f}" height="{BH}" fill="{colour}"/>')
+            out.append(f'<text x="{X0 + BW + 12}" y="{by + 11}" font-size="13" fill="{INK}">{word} {m["count"]} of {m["n"]}</text>')
+        y += RH
+    H = y + 12
+    return "\n".join([f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" {FONT}>',
+                      f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="8" fill="{BG}" stroke="{LINE}"/>', *out, "</svg>"]) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--table", required=True, type=Path)
+    ap.add_argument("--v4", action="append", default=[], type=Path, metavar="TABLE", help="a v4 table of one model")
+    ap.add_argument("--v5", action="append", default=[], type=Path, metavar="TABLE", help="a v5 table of one model")
+    ap.add_argument("--agent", required=True)
+    ap.add_argument("--out", required=True, type=Path)
+    a = ap.parse_args(argv)
+    t, v4, v5 = json.loads(a.table.read_text()), *([json.loads(p.read_text()) for p in ps] for ps in (a.v4, a.v5))
+    why = refusal(t, v4, v5)
+    if why:
+        print(f"chart_v2: refused, {why}", file=sys.stderr)
+        return 4
+    a.out.write_text(svg(t, a.agent, v4, v5))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

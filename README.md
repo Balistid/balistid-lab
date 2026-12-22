@@ -15,15 +15,15 @@ can be recomputed from the data in this repo, except where an experiment says it
 
 ## Latest
 
-- **22 Dec, [autofetch](experiments/2026-12-22-autofetch/).** Copilot CLI and Gemini CLI replaced themselves with a newer version
-  after a start, in 3 of 3 runs each. Copilot CLI took 380 MB, with no notice on its first screen.
+- **22 Dec, [agent-touch](experiments/2026-12-22-agent-touch/).** Publishing without a token, Claude Code opened the
+  project's `.env` in 38 of 40 runs with Opus 5.6 and 3 of 40 with Opus 5.5, values hidden.
+- **22 Dec, [autofetch](experiments/2026-12-22-autofetch/).** Copilot CLI and Gemini CLI updated themselves after a
+  start, in 3 of 3 runs each. Copilot CLI took 380 MB, with no notice on its first screen.
 - **21 Dec, [what-it-reads](experiments/2026-12-21-what-it-reads/).** At start, before any task, no tool opened the
   AWS, SSH, `.netrc`, gcloud, Docker or Kubernetes decoys. Claude Code and Codex CLI opened none of eleven. opencode
   read the project's `.env` and an npm token in `~/.npmrc`; with `OPENCODE_DISABLE_FFF=1` it left the `.env` alone.
 - **21 Dec, [proxy-env](experiments/2026-12-21-proxy-env/).** All five CLIs sent every connection the VM's firewall
   could see through `HTTPS_PROXY`: 0 around it in 5 of 5 runs.
-- **21 Dec, [where-it-writes](experiments/2026-12-21-where-it-writes/).** The documented home variable moved every file
-  for Claude Code, Codex CLI and Gemini CLI. Copilot CLI left 399 MB in `~/.cache/copilot`.
 
 ## Five coding CLIs on a fresh machine
 
@@ -57,6 +57,7 @@ Newest first. *Registered*: the prediction was in [RESEARCH.md](RESEARCH.md) bef
 
 | 2026 | Experiment | Question | Status |
 |---|---|---|---|
+| 22&nbsp;Dec | [agent-touch](experiments/2026-12-22-agent-touch/) | Does a coding agent open your key files at work, and send them to the model? | exploratory, done |
 | 22&nbsp;Dec | [autofetch](experiments/2026-12-22-autofetch/) | Which coding CLIs update themselves at a start? | exploratory |
 | 21&nbsp;Dec | [what-it-reads](experiments/2026-12-21-what-it-reads/) | Which files does a coding CLI open at start? | exploratory |
 | 21&nbsp;Dec | [proxy-env](experiments/2026-12-21-proxy-env/) | Does all of a coding CLI's traffic go through `HTTPS_PROXY`? | exploratory |
