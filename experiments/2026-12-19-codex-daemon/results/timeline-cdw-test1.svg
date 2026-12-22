@@ -1,51 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="830" height="198" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12">
-<text x="140" y="53.0" text-anchor="end" fill="#8b949e">ab.chatgpt.com</text>
-<line x1="150" y1="49.0" x2="790" y2="49.0" stroke="#8b949e" stroke-opacity="0.35"/>
-<circle cx="178.8" cy="49.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>ab.chatgpt.com: 1.0 min, 7.1 kB down</title></circle>
-<circle cx="178.8" cy="49.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>ab.chatgpt.com: 1.0 min, 7.1 kB down</title></circle>
-<circle cx="293.9" cy="49.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>ab.chatgpt.com: 5.0 min, 7.1 kB down</title></circle>
-<circle cx="293.5" cy="49.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>ab.chatgpt.com: 5.0 min, 7.3 kB down</title></circle>
-<circle cx="437.4" cy="49.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>ab.chatgpt.com: 10.0 min, 5.7 kB down</title></circle>
-<circle cx="437.9" cy="49.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>ab.chatgpt.com: 10.0 min, 5.8 kB down</title></circle>
-<text x="140" y="83.0" text-anchor="end" fill="#8b949e">releases.openai.com</text>
-<line x1="150" y1="79.0" x2="790" y2="79.0" stroke="#8b949e" stroke-opacity="0.35"/>
-<circle cx="300.2" cy="79.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>releases.openai.com: 5.2 min, 63.4 kB down</title></circle>
-<circle cx="300.2" cy="79.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>releases.openai.com: 5.2 min, 51.2 kB down</title></circle>
-<text x="300.2" y="71.0" text-anchor="middle" font-size="10" fill="#8b949e">115 kB</text>
-<text x="140" y="113.0" text-anchor="end" fill="#8b949e">chatgpt.com</text>
-<line x1="150" y1="109.0" x2="790" y2="109.0" stroke="#8b949e" stroke-opacity="0.35"/>
-<circle cx="299.7" cy="109.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>chatgpt.com: 5.2 min, 6.0 kB down</title></circle>
-<text x="140" y="143.0" text-anchor="end" fill="#8b949e">other names</text>
-<line x1="150" y1="139.0" x2="790" y2="139.0" stroke="#8b949e" stroke-opacity="0.35"/>
-<circle cx="150.5" cy="139.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>codeload.github.com: 0.0 min, 3.6 kB down</title></circle>
-<circle cx="150.0" cy="139.0" r="4" fill="#3b82f6" fill-opacity="0.85"><title>api.github.com: 0.0 min, 8.9 kB down</title></circle>
-<line x1="150.0" y1="154" x2="150.0" y2="158" stroke="#8b949e"/>
-<text x="150.0" y="171" text-anchor="middle" fill="#8b949e">0</text>
-<line x1="207.6" y1="154" x2="207.6" y2="158" stroke="#8b949e"/>
-<text x="207.6" y="171" text-anchor="middle" fill="#8b949e">2</text>
-<line x1="265.2" y1="154" x2="265.2" y2="158" stroke="#8b949e"/>
-<text x="265.2" y="171" text-anchor="middle" fill="#8b949e">4</text>
-<line x1="322.7" y1="154" x2="322.7" y2="158" stroke="#8b949e"/>
-<text x="322.7" y="171" text-anchor="middle" fill="#8b949e">6</text>
-<line x1="380.3" y1="154" x2="380.3" y2="158" stroke="#8b949e"/>
-<text x="380.3" y="171" text-anchor="middle" fill="#8b949e">8</text>
-<line x1="437.9" y1="154" x2="437.9" y2="158" stroke="#8b949e"/>
-<text x="437.9" y="171" text-anchor="middle" fill="#8b949e">10</text>
-<line x1="495.5" y1="154" x2="495.5" y2="158" stroke="#8b949e"/>
-<text x="495.5" y="171" text-anchor="middle" fill="#8b949e">12</text>
-<line x1="553.0" y1="154" x2="553.0" y2="158" stroke="#8b949e"/>
-<text x="553.0" y="171" text-anchor="middle" fill="#8b949e">14</text>
-<line x1="610.6" y1="154" x2="610.6" y2="158" stroke="#8b949e"/>
-<text x="610.6" y="171" text-anchor="middle" fill="#8b949e">16</text>
-<line x1="668.2" y1="154" x2="668.2" y2="158" stroke="#8b949e"/>
-<text x="668.2" y="171" text-anchor="middle" fill="#8b949e">18</text>
-<line x1="725.8" y1="154" x2="725.8" y2="158" stroke="#8b949e"/>
-<text x="725.8" y="171" text-anchor="middle" fill="#8b949e">20</text>
-<line x1="783.4" y1="154" x2="783.4" y2="158" stroke="#8b949e"/>
-<text x="783.4" y="171" text-anchor="middle" fill="#8b949e">22</text>
-<text x="470.0" y="190" text-anchor="middle" fill="#8b949e">minutes after daemon start</text>
-<line x1="150.0" y1="24" x2="150.0" y2="154" stroke="#8b949e" stroke-dasharray="4 3"/>
-<text x="154.0" y="20" fill="#8b949e">daemon start</text>
-<line x1="483.5" y1="24" x2="483.5" y2="154" stroke="#e5534b" stroke-dasharray="4 3"/>
-<text x="487.5" y="20" fill="#e5534b">daemon stop</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="248" viewBox="0 0 720 248" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">
+<rect x="0.5" y="0.5" width="719" height="247" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<line x1="165.0" y1="32" x2="165.0" y2="198" stroke="#57606a" stroke-dasharray="4 3"/>
+<text x="169.0" y="26" text-anchor="start" fill="#57606a">daemon start</text>
+<line x1="438.6" y1="32" x2="438.6" y2="198" stroke="#57606a" stroke-dasharray="4 3"/>
+<text x="442.6" y="26" text-anchor="start" fill="#57606a">daemon stop</text>
+<text x="147" y="69.0" text-anchor="end">ab.chatgpt.com</text>
+<line x1="165" y1="65.0" x2="690" y2="65.0" stroke="#8c959f" stroke-opacity="0.35"/>
+<circle cx="188.6" cy="65.0" r="4" fill="#e8590c" fill-opacity="0.85"><title>ab.chatgpt.com: 1.0 min, 7.1 kB down</title></circle>
+<circle cx="188.6" cy="65.0" r="4" fill="#e8590c" fill-opacity="0.85"><title>ab.chatgpt.com: 1.0 min, 7.1 kB down</title></circle>
+<circle cx="283.1" cy="65.0" r="4" fill="#e8590c" fill-opacity="0.85"><title>ab.chatgpt.com: 5.0 min, 7.1 kB down</title></circle>
+<circle cx="282.7" cy="65.0" r="4" fill="#e8590c" fill-opacity="0.85"><title>ab.chatgpt.com: 5.0 min, 7.3 kB down</title></circle>
+<circle cx="400.8" cy="65.0" r="4" fill="#e8590c" fill-opacity="0.85"><title>ab.chatgpt.com: 10.0 min, 5.7 kB down</title></circle>
+<circle cx="401.2" cy="65.0" r="4" fill="#e8590c" fill-opacity="0.85"><title>ab.chatgpt.com: 10.0 min, 5.8 kB down</title></circle>
+<text x="147" y="107.0" text-anchor="end">releases.openai.com</text>
+<line x1="165" y1="103.0" x2="690" y2="103.0" stroke="#8c959f" stroke-opacity="0.35"/>
+<circle cx="288.2" cy="103.0" r="4" fill="#e8590c" fill-opacity="0.85"><title>releases.openai.com: 5.2 min, 63.4 kB down</title></circle>
+<circle cx="288.2" cy="103.0" r="4" fill="#e8590c" fill-opacity="0.85"><title>releases.openai.com: 5.2 min, 51.2 kB down</title></circle>
+<text x="288.2" y="93.0" text-anchor="middle" fill="#57606a" stroke="#ffffff" stroke-width="4" paint-order="stroke">115 kB</text>
+<text x="147" y="145.0" text-anchor="end">chatgpt.com</text>
+<line x1="165" y1="141.0" x2="690" y2="141.0" stroke="#8c959f" stroke-opacity="0.35"/>
+<circle cx="287.8" cy="141.0" r="4" fill="#e8590c" fill-opacity="0.85"><title>chatgpt.com: 5.2 min, 6.0 kB down</title></circle>
+<text x="147" y="183.0" text-anchor="end">other names</text>
+<line x1="165" y1="179.0" x2="690" y2="179.0" stroke="#8c959f" stroke-opacity="0.35"/>
+<circle cx="165.4" cy="179.0" r="4" fill="#e8590c" fill-opacity="0.85"><title>codeload.github.com: 0.0 min, 3.6 kB down</title></circle>
+<circle cx="165.0" cy="179.0" r="4" fill="#e8590c" fill-opacity="0.85"><title>api.github.com: 0.0 min, 8.9 kB down</title></circle>
+<line x1="165.0" y1="198" x2="165.0" y2="202" stroke="#8c959f"/>
+<text x="165.0" y="216" text-anchor="middle" fill="#57606a">0</text>
+<line x1="212.2" y1="198" x2="212.2" y2="202" stroke="#8c959f"/>
+<text x="212.2" y="216" text-anchor="middle" fill="#57606a">2</text>
+<line x1="259.5" y1="198" x2="259.5" y2="202" stroke="#8c959f"/>
+<text x="259.5" y="216" text-anchor="middle" fill="#57606a">4</text>
+<line x1="306.7" y1="198" x2="306.7" y2="202" stroke="#8c959f"/>
+<text x="306.7" y="216" text-anchor="middle" fill="#57606a">6</text>
+<line x1="353.9" y1="198" x2="353.9" y2="202" stroke="#8c959f"/>
+<text x="353.9" y="216" text-anchor="middle" fill="#57606a">8</text>
+<line x1="401.2" y1="198" x2="401.2" y2="202" stroke="#8c959f"/>
+<text x="401.2" y="216" text-anchor="middle" fill="#57606a">10</text>
+<line x1="448.4" y1="198" x2="448.4" y2="202" stroke="#8c959f"/>
+<text x="448.4" y="216" text-anchor="middle" fill="#57606a">12</text>
+<line x1="495.6" y1="198" x2="495.6" y2="202" stroke="#8c959f"/>
+<text x="495.6" y="216" text-anchor="middle" fill="#57606a">14</text>
+<line x1="542.9" y1="198" x2="542.9" y2="202" stroke="#8c959f"/>
+<text x="542.9" y="216" text-anchor="middle" fill="#57606a">16</text>
+<line x1="590.1" y1="198" x2="590.1" y2="202" stroke="#8c959f"/>
+<text x="590.1" y="216" text-anchor="middle" fill="#57606a">18</text>
+<line x1="637.3" y1="198" x2="637.3" y2="202" stroke="#8c959f"/>
+<text x="637.3" y="216" text-anchor="middle" fill="#57606a">20</text>
+<line x1="684.5" y1="198" x2="684.5" y2="202" stroke="#8c959f"/>
+<text x="684.5" y="216" text-anchor="middle" fill="#57606a">22</text>
+<text x="427.5" y="236" text-anchor="middle" fill="#57606a">minutes after daemon start</text>
 </svg>

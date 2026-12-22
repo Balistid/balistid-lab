@@ -13,7 +13,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "score"))
 import table   # noqa: E402
 
-GREY, ACCENT = "#7b7b7b", "#e8590c"   # as telemetry-off's chart: readable on white and on #0d1117
+# as telemetry-off's chart: dark ink on the white card, so one set reads on light and dark pages
+TEXT, SECOND, MARK = "#1f2328", "#57606a", "#6e7781"
+ACCENT, ACCENT_TEXT = "#e8590c", "#bc4c00"
 FONT = "font-family=\"-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif\""
 ROWS = (("copilot:previous", "Copilot CLI"), ("gemini:previous", "Gemini CLI"), ("opencode:previous", "opencode"),
         ("codex:previous", "Codex CLI"), ("claude:previous", "Claude Code (npm)"),
@@ -34,25 +36,28 @@ def main():
     rows = [(name, *reading(cell)) for cell, name in ROWS]
     updated = [name for name, v0, _, after in rows if set(after) != {v0}]
     title = f"{' and '.join(updated)} updated themselves at a signed-out first screen"
-    W, X0, top, RH = 760, 210, 84, 30
-    scale = 290 / max(r[2] for r in rows)
-    body = [f'<text x="20" y="28" font-size="15" font-weight="600" fill="{GREY}">{escape(title)}</text>',
-            f'<text x="20" y="48" font-size="11" fill="{GREY}">Megabytes received in the first 180 s, first run, each '
-            f'tool on an older version; orange: a newer version ran at the next start.</text>']
+    W, X0, top, RH = 760, 232, 98, 32
+    scale = 200 / max(r[2] for r in rows)
+    body = [f'<text x="20" y="30" font-size="16" font-weight="600" fill="{TEXT}">{escape(title)}</text>',
+            f'<text x="20" y="54" font-size="13" fill="{SECOND}">Megabytes received in the first 180 s, first run, each '
+            f'tool on an older version;</text>',
+            f'<text x="20" y="72" font-size="13" fill="{SECOND}">orange: a newer version ran at the next start.</text>']
     for i, (name, v0, mb, after) in enumerate(rows):
         y, n = top + i * RH, sum(v != v0 for v in after)
-        colour = ACCENT if n else GREY
+        colour, ink = (ACCENT, ACCENT_TEXT) if n else (MARK, TEXT)
         runs = f"{n} of {len(after)} runs" if len(after) > 1 else "1 run"
         what = f"updated to {after[-1]}, {runs}" if n else f"no update, {runs}"
-        body += [f'<text x="20" y="{y + 13}" font-size="12" font-weight="600" fill="{GREY}">{escape(f"{name} {v0}")}</text>',
+        body += [f'<text x="20" y="{y + 14}" font-size="13" font-weight="600" fill="{TEXT}">{escape(f"{name} {v0}")}</text>',
                  f'<rect x="{X0}" y="{y + 2}" width="{max(mb * scale, 1):.1f}" height="14" fill="{colour}"/>',
-                 f'<text x="{X0 + max(mb * scale, 1) + 8:.1f}" y="{y + 13}" font-size="11" fill="{colour}">'
+                 f'<text x="{X0 + max(mb * scale, 1) + 8:.1f}" y="{y + 14}" font-size="13" fill="{ink}">'
                  f'{mb:.1f} MB, {escape(what)}</text>']
-    H = top + len(rows) * RH + 24
-    body.append(f'<text x="20" y="{H - 10}" font-size="10" fill="{GREY}">Codex CLI fetched plugins and opencode npm '
+    H = top + len(rows) * RH + 30
+    body.append(f'<text x="20" y="{H - 14}" font-size="12" fill="{SECOND}">Codex CLI fetched plugins and opencode npm '
                 f'packages, not a newer version of themselves.</text>')
     a.out.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" {FONT}>\n'
-                     f'<title>{escape(title)}</title>\n' + "\n".join(body) + "\n</svg>\n")
+                     f'<title>{escape(title)}</title>\n'
+                     f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="8" fill="#ffffff" stroke="#d0d7de"/>\n'
+                     + "\n".join(body) + "\n</svg>\n")
     print(title)
 
 

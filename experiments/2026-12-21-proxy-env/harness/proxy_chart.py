@@ -12,7 +12,9 @@ from collections import Counter
 from html import escape
 from pathlib import Path
 
-GREY, ACCENT = "#7b7b7b", "#e8590c"   # as telemetry-off's chart: readable on white and on #0d1117
+# as telemetry-off's chart: dark ink on the white card, so one set reads on light and dark pages
+TEXT, SECOND, MARK = "#1f2328", "#57606a", "#6e7781"
+ACCENT_TEXT = "#bc4c00"
 FONT = "font-family=\"-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif\""
 TOOLS = (("claude", "Claude Code 2.1.353"), ("codex", "Codex CLI 0.179.0"), ("gemini", "Gemini CLI 0.74.1"),
          ("copilot", "Copilot CLI 1.0.129"), ("opencode", "opencode 1.19.6"))
@@ -46,41 +48,44 @@ def main():
     total_around = sum(r[2] for r in rows)
     kept = sum(1 for r in rows if r[2] == 0)
     title = f"With HTTPS_PROXY set, {kept} of {len(rows)} tools sent every connection seen through the proxy"
-    W, X0, top, scale = 760, 170, 92, 22.0
-    body = [f'<text x="20" y="28" font-size="15" font-weight="600" fill="{GREY}">{escape(title)}</text>',
-            f'<text x="20" y="48" font-size="11" fill="{GREY}">Connections in a 180 s session at the first screen and '
+    W, X0, top, scale = 760, 180, 102, 22.0
+    body = [f'<text x="20" y="28" font-size="16" font-weight="600" fill="{TEXT}">{escape(title)}</text>',
+            f'<text x="20" y="52" font-size="13" fill="{SECOND}">Connections in a 180 s session at the first screen and '
             f'a 600 s idle watch, no login, one run per tool.</text>',
-            f'<text x="20" y="63" font-size="11" fill="{GREY}">Bar: through the proxy, by host. Orange number: around '
+            f'<text x="20" y="70" font-size="13" fill="{SECOND}">Bar: through the proxy, by host. Orange number: around '
             f'it.</text>']
     y = top
     for name, hosts, around in rows:
-        body.append(f'<text x="20" y="{y + 13}" font-size="12" font-weight="600" fill="{GREY}">{escape(name)}</text>')
+        body.append(f'<text x="20" y="{y + 15}" font-size="13" font-weight="600" fill="{TEXT}">{escape(name)}</text>')
         x = X0
         for i, (host, n) in enumerate(sorted(hosts.items(), key=lambda kv: -kv[1])):
             w = n * scale
-            body.append(f'<rect x="{x:.1f}" y="{y + 2}" width="{max(w - 1.5, 1):.1f}" height="16" fill="{GREY}" '
+            body.append(f'<rect x="{x:.1f}" y="{y + 2}" width="{max(w - 1.5, 1):.1f}" height="16" fill="{MARK}" '
                         f'fill-opacity="{0.9 - 0.15 * (i % 4):.2f}"><title>{escape(host)}: {n}</title></rect>')
             x += w
         label = ", ".join(f"{h} {n}" for h, n in sorted(hosts.items(), key=lambda kv: -kv[1]))
-        body.append(f'<text x="{x + 8:.1f}" y="{y + 14}" font-size="11" fill="{GREY}">{sum(hosts.values())}</text>')
+        body.append(f'<text x="{x + 8:.1f}" y="{y + 15}" font-size="13" fill="{TEXT}">{sum(hosts.values())}</text>')
         parts, line = [], ""
         for item in label.split(", "):
-            if line and len(line) + len(item) > 80:
+            if line and len(line) + len(item) > 70:
                 parts.append(line + ","); line = item
             else:
                 line = f"{line}, {item}" if line else item
         parts.append(line)
         for k, text in enumerate(parts):
-            body.append(f'<text x="{X0}" y="{y + 32 + 13 * k}" font-size="10" fill="{GREY}">{escape(text)}</text>')
-        body.append(f'<text x="{W - 20}" y="{y + 14}" font-size="12" font-weight="600" text-anchor="end" '
-                    f'fill="{ACCENT}">{around} around</text>')
-        y += 48 + 13 * (len(parts) - 1)
-    H = y + 22
-    body.append(f'<text x="20" y="{H - 10}" font-size="10" fill="{GREY}">Around the proxy: new connections of the '
-                f'tool\'s user that nftables logged inside 10.0.2.0/24, other than the proxy and the resolver; '
+            body.append(f'<text x="{X0}" y="{y + 36 + 17 * k}" font-size="13" fill="{SECOND}">{escape(text)}</text>')
+        body.append(f'<text x="{W - 20}" y="{y + 15}" font-size="13" font-weight="600" text-anchor="end" '
+                    f'fill="{ACCENT_TEXT}">{around} around</text>')
+        y += 54 + 17 * (len(parts) - 1)
+    H = y + 42
+    body.append(f'<text x="20" y="{H - 30}" font-size="12" fill="{SECOND}">Around the proxy: new connections of the '
+                f'tool\'s user that nftables logged inside 10.0.2.0/24,</text>')
+    body.append(f'<text x="20" y="{H - 14}" font-size="12" fill="{SECOND}">other than the proxy and the resolver; '
                 f'{total_around} in all.</text>')
     a.out.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" {FONT}>\n'
-                     f'<title>{escape(title)}</title>\n' + "\n".join(body) + "\n</svg>\n")
+                     f'<title>{escape(title)}</title>\n'
+                     f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="8" fill="#ffffff" stroke="#d0d7de"/>\n'
+                     + "\n".join(body) + "\n</svg>\n")
     print(title)
 
 

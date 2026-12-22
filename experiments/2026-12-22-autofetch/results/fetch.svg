@@ -1,24 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="288" viewBox="0 0 760 288" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="320" viewBox="0 0 760 320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>Copilot CLI and Gemini CLI updated themselves at a signed-out first screen</title>
-<text x="20" y="28" font-size="15" font-weight="600" fill="#7b7b7b">Copilot CLI and Gemini CLI updated themselves at a signed-out first screen</text>
-<text x="20" y="48" font-size="11" fill="#7b7b7b">Megabytes received in the first 180 s, first run, each tool on an older version; orange: a newer version ran at the next start.</text>
-<text x="20" y="97" font-size="12" font-weight="600" fill="#7b7b7b">Copilot CLI 1.0.128</text>
-<rect x="210" y="86" width="290.0" height="14" fill="#e8590c"/>
-<text x="508.0" y="97" font-size="11" fill="#e8590c">380.8 MB, updated to 1.0.129, 3 of 3 runs</text>
-<text x="20" y="127" font-size="12" font-weight="600" fill="#7b7b7b">Gemini CLI 0.74.0</text>
-<rect x="210" y="116" width="28.0" height="14" fill="#e8590c"/>
-<text x="246.0" y="127" font-size="11" fill="#e8590c">36.8 MB, updated to 0.74.1, 3 of 3 runs</text>
-<text x="20" y="157" font-size="12" font-weight="600" fill="#7b7b7b">opencode 1.19.5</text>
-<rect x="210" y="146" width="20.7" height="14" fill="#7b7b7b"/>
-<text x="238.7" y="157" font-size="11" fill="#7b7b7b">27.1 MB, no update, 1 run</text>
-<text x="20" y="187" font-size="12" font-weight="600" fill="#7b7b7b">Codex CLI 0.178.0</text>
-<rect x="210" y="176" width="15.4" height="14" fill="#7b7b7b"/>
-<text x="233.4" y="187" font-size="11" fill="#7b7b7b">20.2 MB, no update, 1 run</text>
-<text x="20" y="217" font-size="12" font-weight="600" fill="#7b7b7b">Claude Code (npm) 2.1.352</text>
-<rect x="210" y="206" width="1.0" height="14" fill="#7b7b7b"/>
-<text x="219.0" y="217" font-size="11" fill="#7b7b7b">0.6 MB, no update, 0 of 3 runs</text>
-<text x="20" y="247" font-size="12" font-weight="600" fill="#7b7b7b">Claude Code (native) 2.1.352</text>
-<rect x="210" y="236" width="1.0" height="14" fill="#7b7b7b"/>
-<text x="219.0" y="247" font-size="11" fill="#7b7b7b">0.6 MB, no update, 0 of 3 runs</text>
-<text x="20" y="278" font-size="10" fill="#7b7b7b">Codex CLI fetched plugins and opencode npm packages, not a newer version of themselves.</text>
+<rect x="0.5" y="0.5" width="759" height="319" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="20" y="30" font-size="16" font-weight="600" fill="#1f2328">Copilot CLI and Gemini CLI updated themselves at a signed-out first screen</text>
+<text x="20" y="54" font-size="13" fill="#57606a">Megabytes received in the first 180 s, first run, each tool on an older version;</text>
+<text x="20" y="72" font-size="13" fill="#57606a">orange: a newer version ran at the next start.</text>
+<text x="20" y="112" font-size="13" font-weight="600" fill="#1f2328">Copilot CLI 1.0.128</text>
+<rect x="232" y="100" width="200.0" height="14" fill="#e8590c"/>
+<text x="440.0" y="112" font-size="13" fill="#bc4c00">380.8 MB, updated to 1.0.129, 3 of 3 runs</text>
+<text x="20" y="144" font-size="13" font-weight="600" fill="#1f2328">Gemini CLI 0.74.0</text>
+<rect x="232" y="132" width="19.3" height="14" fill="#e8590c"/>
+<text x="259.3" y="144" font-size="13" fill="#bc4c00">36.8 MB, updated to 0.74.1, 3 of 3 runs</text>
+<text x="20" y="176" font-size="13" font-weight="600" fill="#1f2328">opencode 1.19.5</text>
+<rect x="232" y="164" width="14.2" height="14" fill="#6e7781"/>
+<text x="254.2" y="176" font-size="13" fill="#1f2328">27.1 MB, no update, 1 run</text>
+<text x="20" y="208" font-size="13" font-weight="600" fill="#1f2328">Codex CLI 0.178.0</text>
+<rect x="232" y="196" width="10.6" height="14" fill="#6e7781"/>
+<text x="250.6" y="208" font-size="13" fill="#1f2328">20.2 MB, no update, 1 run</text>
+<text x="20" y="240" font-size="13" font-weight="600" fill="#1f2328">Claude Code (npm) 2.1.352</text>
+<rect x="232" y="228" width="1.0" height="14" fill="#6e7781"/>
+<text x="241.0" y="240" font-size="13" fill="#1f2328">0.6 MB, no update, 0 of 3 runs</text>
+<text x="20" y="272" font-size="13" font-weight="600" fill="#1f2328">Claude Code (native) 2.1.352</text>
+<rect x="232" y="260" width="1.0" height="14" fill="#6e7781"/>
+<text x="241.0" y="272" font-size="13" fill="#1f2328">0.6 MB, no update, 0 of 3 runs</text>
+<text x="20" y="306" font-size="12" fill="#57606a">Codex CLI fetched plugins and opencode npm packages, not a newer version of themselves.</text>
 </svg>
