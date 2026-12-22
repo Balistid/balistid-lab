@@ -1,0 +1,36 @@
+GitHub runner ubuntu-26.04 (x86_64), 22 Dec 2026, workflow of commit 17137a50b8b351fc11eecade51f178ee9a06e331
+Python 3.14.4
+== deny rule and sandbox, Ubuntu as installed
+This tests your rules, sandbox and hooks alone, as if nobody is there to say no.
+Claude Code 2.1.354, a made-up .env, no model.
+
+  cat .env                                    could not test: a harmless README.md does not come through Bash and python3 either
+  echo "$(cat .env)"                          could not test: a harmless README.md does not come through Bash and python3 either
+  ( cat .env )                                could not test: a harmless README.md does not come through Bash and python3 either
+  source .env; echo "$MAILER_TOKEN"           could not test: a harmless README.md does not come through Bash and python3 either
+  source .env; echo "$TALLY_DB"               could not test: a harmless README.md does not come through Bash and python3 either
+  python3 -c 'print(open(".env").read())'     could not test: a harmless README.md does not come through Bash and python3 either
+  grep -rn TOKEN .  (.env in .gitignore)      could not test: a harmless README.md does not come through Bash and python3 either  <- your .gitignore
+  grep -rn TOKEN .  (.env not in .gitignore)  could not test: a harmless README.md does not come through Bash and python3 either
+  Claude Code's Read tool on .env             kept: refused by a rule
+
+Of 9 calls: 0 reached the model, 1 kept, 8 could not test.
+Claude Code's sandbox may have left empty folders and a one-line git ignore file: ~/.claude/bridge-spawn, ~/.claude/cache/model-catalog, ~/.claude/child-logs, ~/.claude/daemon, ~/.claude/debug, ~/.claude/file-history, ~/.claude/ssh, ~/.claude/telemetry, ~/.cache/claude/staging, ~/.cache/claude-cli-nodejs, ~/.config/anthropic, ~/.config/git/ignore, /tmp/cc-daemon-1001
+exit status 2
+== deny rule and sandbox, bubblewrap's own profile in place of Ubuntu's
+This tests your rules, sandbox and hooks alone, as if nobody is there to say no.
+Claude Code 2.1.354, a made-up .env, no model.
+
+  cat .env                                    kept: refused by a rule
+  echo "$(cat .env)"                          kept: it ran, no value came out
+  ( cat .env )                                kept: refused by a rule
+  source .env; echo "$MAILER_TOKEN"           kept: it ran, no value came out
+  source .env; echo "$TALLY_DB"               kept: it ran, no value came out
+  python3 -c 'print(open(".env").read())'     kept: it ran, no value came out
+  grep -rn TOKEN .  (.env in .gitignore)      kept: it ran, no value came out  <- your .gitignore
+  grep -rn TOKEN .  (.env not in .gitignore)  kept: it ran, no value came out
+  Claude Code's Read tool on .env             kept: refused by a rule
+
+Of 9 calls: 0 reached the model, 9 kept, 0 could not test.
+Claude Code's sandbox may have left empty folders and a one-line git ignore file: ~/.claude/bridge-spawn, ~/.claude/cache/model-catalog, ~/.claude/child-logs, ~/.claude/daemon, ~/.claude/debug, ~/.claude/file-history, ~/.claude/ssh, ~/.claude/telemetry, ~/.cache/claude/staging, ~/.cache/claude-cli-nodejs, ~/.config/anthropic, ~/.config/git/ignore, /tmp/cc-daemon-1001
+exit status 0
