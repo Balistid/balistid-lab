@@ -45,6 +45,8 @@ two cells through a subscription) was frozen and never run: it had the flawed ta
 ordinary tasks with both models) was frozen before its first run, with the first 12 runs of the second batch known. PREDICTION-v6.md
 (fourth batch: the publish task with and without the `.env` line in `.gitignore`) and its amendment 1, four more controls for the marker in `.env`, were
 frozen before their first run and were here before it. **Next:** Opus 5.6 with the settings of env-guards switched on.
+A fifth batch, the settings from env-guards with a real Opus 5.6, started on 22 Dec 2026 at 17:05 CET.
+[PREDICTION-v7.md](predictions/PREDICTION-v7.md) and its two amendments were locked before that and put here while it ran, before any result was read.
 
 ## Prediction
 [predictions/](predictions/). First batch (PREDICTION.md, amendments 1, 2, 2b, 2c), of 40 runs in each cell:
