@@ -1,20 +1,20 @@
 # autofetch: which coding CLIs update themselves when you start them?
 
 ## In short
-GitHub Copilot CLI and Gemini CLI replaced themselves with a newer version within 80 s of a start, in 3 of 3 runs each,
+GitHub Copilot CLI and Gemini CLI replaced themselves with a newer version within about 80 s of a start, in 3 of 3 runs each,
 without a login or input. Claude Code, Codex CLI and opencode did not. We put an older version of each in a fresh VM,
 left it at its first screen for 180 s, waited, then started it again ([table](results/table.txt)).
 
-1. Copilot CLI 1.0.128 became 1.0.129. It received 380 MB on one connection, opened 4 to 5 s after the start. The new
-   binary was written after 30 to 78 s. Nothing about it appeared on the screen in the 180 s we recorded, without a login
-   or input. A maintainer says a message goes into the timeline; Copilot also keeps a log, whose content we did not keep
-   ([more](#already-known)).
+1. Copilot CLI 1.0.128 became 1.0.129. It received 380 MB on one connection, opened 4 to 5 s after the start; the new
+   binary followed after 30 to 78 s. Nothing about it appeared on the screen, which stayed at Copilot's folder trust
+   question for the 180 s we recorded. We did not answer it, so we cannot say what the timeline shows after it, where a
+   maintainer says a message goes ([more](#already-known)).
 2. Gemini CLI 0.74.0 became 0.74.1: about 35 MB in two connections, announced on the screen.
 3. Claude Code 2.1.352 did not update within about 16 minutes, 3 runs from npm and 3 in the native layout, with 2.1.354
-   out. We do not know why.
+   out for 4 to 12 hours and 2.1.353 for three days. We do not know why.
 4. Codex CLI 0.178.0 and opencode 1.19.5 did not update, one run each. Their first start still downloads about 20 MB
    (plugins) and 27 MB (npm packages), as at their latest version.
-5. All 61 npm packages we could check match the registry's sha512. Copilot's archives were not checked.
+5. All 61 npm downloads we could check (36 different packages) match the registry's sha512. Copilot's archives were not checked.
 
 An automatic update is a documented default, not a defect. The switches that turn it off are
 [below](#how-to-turn-it-off); we did not test them. Nothing here is about CI.
@@ -48,24 +48,26 @@ use the first run of each cell only.
 | 7 | At the latest version, none of the five downloads a newer one of itself (90 %). | **undecided** for all five |
 | 8 | At the latest version, no downloaded code file is mapped or executed (85 %); Codex's plugins and opencode's packages are at most read (80 %). | **undecided** for all five |
 | 9 | opencode executes nothing from its `node_modules` (85 %). | came true |
-| 10 | Every package tarball in npm's cache has the registry's sha512 (95 %). | came true for the 61 that can be checked |
-| 11a | Where a newer version runs at the restart, it is the file the tool downloaded (80 %). | came true (Gemini, Copilot) |
-| 11b | It is used in the predicted way: read, for JavaScript (same 80 %). | **did not**: Gemini's `gemini.js` was also executed |
+| 10 | Every package tarball in npm's cache has the registry's sha512 (95 %). | came true for the 61 downloads (36 different packages) that can be checked |
+| 11 | Where a newer version runs at the restart, it is the file the tool downloaded, used in the predicted way: read, for Gemini's and Copilot's JavaScript (80 %). | **did not** as locked: it was the downloaded file for both, but Gemini's `gemini.js` and Copilot's binary were executed |
+
+The scorer prints 11 in two parts, 11a and 11b. We split it after reading the first Gemini and Copilot results.
 
 7 and 8 are undecided because npm's latest Claude Code moved from 2.1.353 to 2.1.354 before our run. That run counts as an
 older version; it did not update either. For the other four tools both came true.
 
 ## Results
 First run of each cell. Received: closed connections in the proxy's log during the 180 s session.
+On disk: without what a tool unpacks from its own package (400 to 470 MB for Copilot).
 
-| tool | start | at the restart | received | from (1 MB or more) | new files on disk |
+| tool | start | at the restart | received | from (1 MB or more) | downloaded files on disk |
 |---|---|---|---|---|---|
 | Copilot CLI | 1.0.128 | 1.0.129 | 380.8 MB | `release-assets.githubusercontent.com` | 672 MB |
 | Gemini CLI | 0.74.0 | 0.74.1 | 36.8 MB | `registry.npmjs.org`, `nodejs.org` | 185 MB |
 | opencode | 1.19.5 | same | 27.1 MB | `registry.npmjs.org` | 189 MB |
 | Codex CLI | 0.178.0 | same | 20.2 MB | `files.openai.com`, `registry.npmjs.org` | 25 MB |
-| Claude Code, npm and native | 2.1.352 | same | 0.6 MB | none | 0 MB |
-| Claude Code | 2.1.353 | same | 0.6 MB | none | 0 MB |
+| Claude Code, npm and native | 2.1.352 | same | 0.6 MB | none | 1.7 MB, origin not classified |
+| Claude Code | 2.1.353 | same | 0.6 MB | none | 1.7 MB, origin not classified |
 | opencode | 1.19.6 | same | 27.1 MB | `registry.npmjs.org` | 189 MB |
 | Codex CLI | 0.179.0 | same | 20.2 MB | `files.openai.com`, `registry.npmjs.org` | 25 MB |
 | Copilot CLI | 1.0.129 | same | 0.5 MB | none | 3 MB |
@@ -74,7 +76,7 @@ First run of each cell. Received: closed connections in the proxy's log during t
 The four cells where an update seemed possible ran twice more. These repeats are not predictions. We decided on them after
 we had read the first runs, and all eight are listed.
 
-| tool | updated | bytes on the connections of 1 MB or more, per run | new main file written after | on the screen |
+| tool | updated | bytes on the connections of 1 MB or more, per run | write of the new main file began after | on the screen |
 |---|---|---|---|---|
 | Copilot CLI 1.0.128 | 3 of 3 | 380 270 159; 380 270 049; 380 270 492 | 41 s, 30 s, 78 s | nothing, 3 of 3 |
 | Gemini CLI 0.74.0 | 3 of 3 | 25 115 203 + 9 962 919; 25 114 805 + 9 962 820; 25 114 894 + 9 962 799 | 7 s, 9 s, 11 s | announced, 3 of 3 |
@@ -85,6 +87,8 @@ we had read the first runs, and all eight are listed.
   session we saw no certain use of a downloaded code file by these two tools, only reads by Gemini's npm install.
 - Of the code files Codex downloaded (154), we saw none read. Of opencode's (988), 7 were read and none ran.
 - With three runs the 95 % Wilson interval is 44-100 % for 3 of 3 and 0-56 % for 0 of 3.
+- Copilot sat at its question whether to trust the folder, at both starts. Gemini showed its notice above its own trust
+  question.
 - Claude Code sat at its theme choice. `claude doctor`, run before and after, said "Auto-updates: enabled" and "Last update
   attempt: none recorded" in all six runs.
 - Codex offered 0.179.0 on the screen of its second start and did not install it. opencode's screen named its update
@@ -103,14 +107,15 @@ None of these switches was tested against an update here.
 
 ## Already known
 - github/copilot-cli issue 1092 (23 Jan 2026): a maintainer says the CLI "updates itself on startup" by default and "a
-  message is dropped into the timeline". Issue 3328 (14 May 2026) already reported a missing notice. A research agent read
+  message is dropped into the timeline". Issue 3328 (14 May 2026) already reported a missing notice. Copilot
+  also keeps a log, whose content we did not keep. A research agent read
   the Copilot issues for us.
 - We found no published figure for the bytes.
 - Copilot's changelog says auto-update is off in CI by default (1.0.107). We make no claim about CI.
 - Gemini CLI: `packages/cli/src/utils/handleAutoUpdate.ts` lines 178-191 at v0.74.1 start `npm install -g`.
   google-gemini/gemini-cli issue 30209 reports the same.
 - Claude Code: the setup page says updates install in the background, npm installs too when the folder is writable.
-- opencode: "Checking never installs anything" (`packages/opencode/src/cli/upgrade.ts` line 6 at v1.19.6).
+- opencode: "Checking never installs anything" (`packages/opencode/src/cli/upgrade.ts` line 7 at v1.19.6).
   anomalyco/opencode issues 37888 and 52144 cover the npm packages it installs at a start.
 
 ## How it was measured
