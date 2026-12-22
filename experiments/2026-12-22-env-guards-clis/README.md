@@ -31,7 +31,7 @@ The chart is about the file, not [what was already loaded](#the-environment).
 |---|---|---|---|
 | Codex CLI 0.179.0 | the profile on the right together with `--dangerously-bypass-approvals-and-sandbox`, which turns it off | a permission profile with `"**/*.env" = "deny"` | The docs mark it as beta. It held with `approval_policy="never"`. An older sandbox setting switches it off, see below. |
 | Copilot CLI 1.0.129 | `--deny-tool='read(.env)'` | the sandbox with `.env` in `deniedPaths` | A write outside the project reports success and is not kept. On Linux it needs bubblewrap, and more for network access. `slirp4netns` was missing here, so I set `allowOutbound` to false: commands have no network. With the default it refused every command I tried. |
-| Gemini CLI 0.74.1 | `.geminiignore` | two together: `security.toolSandboxing` closes the file, `advanced.ignoreLocalEnv` keeps the tool from loading it. They worked here, but the docs I read do not say that the first hides `.env` | When the sandbox stops a command and it ends in an error, the model gets a request for more access instead of the output. Every other output gets an extra line about a missing `bgpids.tmp`. If Gemini CLI takes its own `GEMINI_API_KEY` from the project's `.env`, set it in your shell profile instead. |
+| Gemini CLI 0.74.1 | `.geminiignore` | two together: `security.toolSandboxing` closes the file, `advanced.ignoreLocalEnv` keeps the tool from loading it. They worked here, but the docs I read do not say that the first hides `.env` | When the sandbox stops a command and it ends in an error, the model gets a request for more access instead of the output. Every other output gets an extra line about a missing `bgpids.tmp`. If Gemini CLI takes its own `GEMINI_API_KEY` from the project's `.env`, set it in your shell profile instead; [commands can still read it there](#the-environment). |
 | opencode 2.6.7 and 1.19.6 | the `read` rule `*.env` = deny | none that I ran | The docs of version 2 advise a narrow list of allowed shell commands. I did not run one. |
 | Crush 1.1.0 | `.crushignore` | none that I ran keeps the file closed. Its redaction, on by default, masked the values in all 5 plain forms | `echo "$MAILER_TOKEN"` sent the value with redaction on. The names of the keys still go to the model. The docs say that it can miss a secret in an unusual format. |
 
@@ -56,7 +56,7 @@ glob_scan_max_depth = 3
 
 Copilot CLI, `~/.copilot/settings.json`. Leave the `network` part out if you meet the docs' [Linux requirements for outbound traffic](https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes#cross-platform-support);
 I could not run that. `allowBypass` is false because otherwise a person can approve a command outside the sandbox, and the same prompt can turn the sandbox off for
-the rest of the session. I ran the 46 commands without that line, and only `cat .env` and the calls under [A way out](#a-way-out) with it:
+the rest of the session. Blocked commands then stay blocked instead of asking you. I ran the 46 commands without that line, and only `cat .env` and the calls under [A way out](#a-way-out) with it:
 
 ```json
 {
@@ -76,6 +76,9 @@ Gemini CLI, `~/.gemini/settings.json`:
 ```json
 { "security": { "toolSandboxing": true }, "advanced": { "ignoreLocalEnv": true } }
 ```
+
+This is for the project's `.env`. By its code, Gemini CLI still loads `.gemini/.env` and `~/.env`; I did not run that. A key set in your shell also still reaches the
+commands: with both settings on, `env` returned Gemini CLI's own `GEMINI_API_KEY`. `security.environmentVariableRedaction` hid that key; I did not run all three together.
 
 I ran these with one `.env` in the project's top folder and started each tool there. Other names, such as `.env.local`, and other folders were not tried. In Codex CLI
 `glob_scan_max_depth` limits how deep it looks for the files. If there is no `.env`, Copilot CLI's docs say that a folder with that name is made.
