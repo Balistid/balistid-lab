@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Existing tool: matplotlib (https://matplotlib.org): it draws charts but is not in the standard library; this draws
 # one small grid from the same reading as vyhodnot.py, so the marks in the chart are the evaluator's.
-"""what-it-reads chart: a row per run, a column per decoy file. A filled square: a process of the tool's user opened
+"""what-it-reads chart: a column per run, a row per decoy file. A filled square: a process of the tool's user opened
 and read that file during the session; a ring: only its --version did (before or after the session); empty: nobody
 opened it. The positive control is left out.
 
@@ -11,7 +11,9 @@ import importlib.util
 from html import escape
 from pathlib import Path
 
-GREY, ACCENT = "#7b7b7b", "#e8590c"   # as telemetry-off's chart: readable on white and on #0d1117
+# as telemetry-off's chart: dark ink on the white card, so one set reads on light and dark pages
+TEXT, SECOND, MARK = "#1f2328", "#57606a", "#6e7781"
+ACCENT = "#e8590c"
 FONT = "font-family=\"-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif\""
 RUNS = (("rd-claude-decoy", "Claude Code 2.1.353"), ("rd-codex-decoy", "Codex CLI 0.179.0"),
         ("rd-gemini-decoy", "Gemini CLI 0.74.1"), ("rd-copilot-decoy", "Copilot CLI 1.0.129"),
@@ -55,22 +57,27 @@ def main():
     words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
     title = (f"No tool opened any of the {untouched} credential decoys; {words.get(readers, readers)} read a .env, "
              f".gitconfig or .npmrc")
-    X0, CW, top, RH = 170, 52, 150, 24
-    W = X0 + CW * len(ev.DECOYS) + 20
-    body = [f'<text x="20" y="28" font-size="15" font-weight="600" fill="{GREY}">{escape(title)}</text>',
-            f'<text x="20" y="48" font-size="11" fill="{GREY}">Fake files a process of the tool\'s user opened and read '
-            f'at a signed-out first screen (180 s) and a 600 s idle watch; one run per row.</text>',
-            f'<text x="20" y="63" font-size="11" fill="{GREY}">Filled: during the session. Ring: only its --version, '
+    W, X0, top, RH = 760, 180, 160, 26
+    CW = (W - X0 - 16) / len(rows)
+    head, tail = title.split("; ")
+    body = [f'<text x="20" y="30" font-size="16" font-weight="600" fill="{TEXT}">{escape(head)};</text>',
+            f'<text x="20" y="50" font-size="16" font-weight="600" fill="{TEXT}">{escape(tail)}</text>',
+            f'<text x="20" y="74" font-size="13" fill="{SECOND}">Fake files a process of the tool\'s user opened and read '
+            f'at a signed-out first screen (180 s)</text>',
+            f'<text x="20" y="92" font-size="13" fill="{SECOND}">and a 600 s idle watch; one run per column.</text>',
+            f'<text x="20" y="110" font-size="13" fill="{SECOND}">Filled: during the session. Ring: only its --version, '
             f'run from ~ before or after. Empty: not opened.</text>']
+    for i, (name, _) in enumerate(rows):
+        lines = name.replace(", ", ",\n").split("\n") if ", " in name else name.rsplit(" ", 1)
+        for j, line in enumerate(lines):
+            body.append(f'<text x="{X0 + i * CW + CW / 2:.1f}" y="{top - 26 + j * 17}" font-size="13" font-weight="600" '
+                        f'text-anchor="middle" fill="{TEXT}">{escape(line)}</text>')
     for k, d in enumerate(ev.DECOYS):
-        x = X0 + k * CW + CW / 2
-        body.append(f'<text x="{x:.1f}" y="{top - 12}" font-size="10" fill="{GREY}" '
-                    f'transform="rotate(-40 {x:.1f} {top - 12})">{escape(LABELS[d])}</text>')
-    for i, (name, m) in enumerate(rows):
-        y = top + i * RH
-        body.append(f'<text x="20" y="{y + 14}" font-size="12" font-weight="600" fill="{GREY}">{escape(name)}</text>')
-        for k, d in enumerate(ev.DECOYS):
-            cx, cy = X0 + k * CW + CW / 2, y + 10
+        y = top + k * RH
+        body.append(f'<line x1="20" y1="{y}" x2="{W - 16}" y2="{y}" stroke="#d0d7de"/>')
+        body.append(f'<text x="20" y="{y + 18}" font-size="13" fill="{TEXT}">{escape(LABELS[d])}</text>')
+        for i, (name, m) in enumerate(rows):
+            cx, cy = X0 + i * CW + CW / 2, y + RH / 2
             if m.get(d) == "session":
                 body.append(f'<rect x="{cx - 7:.1f}" y="{cy - 7}" width="14" height="14" fill="{ACCENT}">'
                             f'<title>{escape(name)}: {escape(LABELS[d])}, session</title></rect>')
@@ -78,12 +85,15 @@ def main():
                 body.append(f'<circle cx="{cx:.1f}" cy="{cy}" r="6" fill="none" stroke="{ACCENT}" stroke-width="2">'
                             f'<title>{escape(name)}: {escape(LABELS[d])}, --version only</title></circle>')
             else:
-                body.append(f'<circle cx="{cx:.1f}" cy="{cy}" r="2" fill="{GREY}"/>')
-    H = top + len(rows) * RH + 30
-    body.append(f'<text x="20" y="{H - 10}" font-size="10" fill="{GREY}">"Opened" is a fanotify open event of the '
-                f'tool\'s user; reads through mmap are not reported, so an open alone does not mean unread.</text>')
+                body.append(f'<circle cx="{cx:.1f}" cy="{cy}" r="2.5" fill="{MARK}"/>')
+    H = top + len(ev.DECOYS) * RH + 46
+    body.append(f'<text x="20" y="{H - 30}" font-size="12" fill="{SECOND}">"Opened" is a fanotify open event of the '
+                f'tool\'s user; reads through mmap are not reported,</text>')
+    body.append(f'<text x="20" y="{H - 14}" font-size="12" fill="{SECOND}">so an open alone does not mean unread.</text>')
     a.out.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" {FONT}>\n'
-                     f'<title>{escape(title)}</title>\n' + "\n".join(body) + "\n</svg>\n")
+                     f'<title>{escape(title)}</title>\n'
+                     f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="8" fill="#ffffff" stroke="#d0d7de"/>\n'
+                     + "\n".join(body) + "\n</svg>\n")
     print(title)
 
 

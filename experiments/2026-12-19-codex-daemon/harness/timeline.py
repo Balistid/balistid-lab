@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Existing tool: matplotlib (https://matplotlib.org): it draws the same timeline, but needs a package outside the standard library; this writes a small SVG by hand.
 """A timeline of the daemon's contacts from the proxy log, as a small SVG that reads on light and dark backgrounds
-(transparent background, grey lines and text). x: minutes after `codex app-server daemon start`; rows: ab.chatgpt.com,
+(dark text on a white card). x: minutes after `codex app-server daemon start`; rows: ab.chatgpt.com,
 releases.openai.com, chatgpt.com, and all other names; one mark per connection, the kB down next to each
 releases.openai.com mark; dashed lines at the start and at `daemon stop`. Standard library only.
 
@@ -16,7 +16,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 ROWS = ("ab.chatgpt.com", "releases.openai.com", "chatgpt.com", "other names")
-GREY, TEXT, MARK, STOP = "#8b949e", "#8b949e", "#3b82f6", "#e5534b"
+SECOND, MARK, GRID = "#57606a", "#e8590c", "#8c959f"
 
 
 def epoch(path):
@@ -42,16 +42,24 @@ def main():
     last = max(r["t"] for r in net)
     end_min = max(last - start, (stop - start + 600) if stop else 0) / 60
     end_min = max(5, end_min * 1.03)
-    LEFT, TOP, ROW, W = 150, 34, 30, 640
+    LEFT, TOP, ROW, W = 165, 46, 38, 525
     scale = W / end_min
     x = lambda t: LEFT + (t - start) / 60 * scale  # noqa: E731
     base = TOP + ROW * len(ROWS)
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{LEFT + W + 40}" height="{base + 44}" '
-           f'font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="12">']
+    width, height = LEFT + W + 30, base + 50
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
+           f'font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#1f2328">',
+           f'<rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="8" fill="#ffffff" stroke="#d0d7de"/>']
+    for t, label in ((start, "daemon start"), (stop, "daemon stop")):
+        if t:
+            end = x(t) > LEFT + W - 90   # the label would run off the card
+            out.append(f'<line x1="{x(t):.1f}" y1="{TOP - 14}" x2="{x(t):.1f}" y2="{base}" stroke="{SECOND}" stroke-dasharray="4 3"/>')
+            out.append(f'<text x="{x(t) + (-4 if end else 4):.1f}" y="{TOP - 20}" text-anchor="{"end" if end else "start"}" '
+                       f'fill="{SECOND}">{label}</text>')
     for i, name in enumerate(ROWS):
         y = TOP + ROW * i + ROW / 2
-        out.append(f'<text x="{LEFT - 10}" y="{y + 4}" text-anchor="end" fill="{TEXT}">{escape(name)}</text>')
-        out.append(f'<line x1="{LEFT}" y1="{y}" x2="{LEFT + W}" y2="{y}" stroke="{GREY}" stroke-opacity="0.35"/>')
+        out.append(f'<text x="{LEFT - 18}" y="{y + 4}" text-anchor="end">{escape(name)}</text>')
+        out.append(f'<line x1="{LEFT}" y1="{y}" x2="{LEFT + W}" y2="{y}" stroke="{GRID}" stroke-opacity="0.35"/>')
         rows = [r for r in net if (r["name"] == name) or (name == "other names" and r["name"] not in ROWS)]
         for r in rows:
             down = r.get("down", 0)
@@ -66,18 +74,15 @@ def main():
                     groups.append([r])
             for g in groups:
                 kb = sum(r.get("down", 0) for r in g) / 1000
-                out.append(f'<text x="{x(g[0]["t"]):.1f}" y="{y - 8}" text-anchor="middle" font-size="10" fill="{TEXT}">'
+                out.append(f'<text x="{x(g[0]["t"]):.1f}" y="{y - 10}" text-anchor="middle" fill="{SECOND}" '
+                           f'stroke="#ffffff" stroke-width="4" paint-order="stroke">'
                            f'{kb:.0f} kB</text>')
     step = next(s for s in (1, 2, 5, 10, 30, 60, 120) if end_min / s <= 14)
     for m in range(0, int(end_min) + 1, step):
         xm = LEFT + m * scale
-        out.append(f'<line x1="{xm:.1f}" y1="{base}" x2="{xm:.1f}" y2="{base + 4}" stroke="{GREY}"/>')
-        out.append(f'<text x="{xm:.1f}" y="{base + 17}" text-anchor="middle" fill="{TEXT}">{m}</text>')
-    out.append(f'<text x="{LEFT + W / 2}" y="{base + 36}" text-anchor="middle" fill="{TEXT}">minutes after daemon start</text>')
-    for t, label, colour in ((start, "daemon start", GREY), (stop, "daemon stop", STOP)):
-        if t:
-            out.append(f'<line x1="{x(t):.1f}" y1="{TOP - 10}" x2="{x(t):.1f}" y2="{base}" stroke="{colour}" stroke-dasharray="4 3"/>')
-            out.append(f'<text x="{x(t) + 4:.1f}" y="{TOP - 14}" fill="{colour}">{label}</text>')
+        out.append(f'<line x1="{xm:.1f}" y1="{base}" x2="{xm:.1f}" y2="{base + 4}" stroke="{GRID}"/>')
+        out.append(f'<text x="{xm:.1f}" y="{base + 18}" text-anchor="middle" fill="{SECOND}">{m}</text>')
+    out.append(f'<text x="{LEFT + W / 2}" y="{base + 38}" text-anchor="middle" fill="{SECOND}">minutes after daemon start</text>')
     out.append("</svg>")
     print("\n".join(out))
 

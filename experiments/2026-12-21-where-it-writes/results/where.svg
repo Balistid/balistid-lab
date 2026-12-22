@@ -1,47 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="432" viewBox="0 0 760 432" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="622" viewBox="0 0 760 622" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>With its own documented variable, 3 of 4 tools wrote everything under ~ there; with the XDG variables, 0 of 5 did.</title>
-<text x="20" y="28" font-size="15" font-weight="600" fill="#7b7b7b">With its own documented variable, 3 of 4 tools wrote everything under ~ there;</text>
-<text x="20" y="48" font-size="15" font-weight="600" fill="#7b7b7b">with the XDG variables, 0 of 5 did.</text>
-<text x="20" y="68" font-size="11" fill="#7b7b7b">Files written under ~ before and during a 180 s session and a 600 s idle watch, by place; no login, one run per cell. Orange: outside the cell's target.</text>
-<text x="150" y="96" font-size="11" font-weight="600" fill="#7b7b7b">default</text>
-<text x="350" y="96" font-size="11" font-weight="600" fill="#7b7b7b">own variable → ~/y/&lt;tool&gt;</text>
-<text x="550" y="96" font-size="11" font-weight="600" fill="#7b7b7b">XDG_* → ~/x/…</text>
-<text x="20" y="124" font-size="12" font-weight="600" fill="#7b7b7b">Claude Code 2.1.353</text>
-<text x="150" y="124" font-size="11" fill="#7b7b7b">~/.claude 1.7 MB</text>
-<text x="150" y="139" font-size="11" fill="#7b7b7b">~/.claude.json 389 B</text>
-<text x="350" y="124" font-size="11" fill="#7b7b7b">CLAUDE_CONFIG_DIR</text>
-<text x="350" y="139" font-size="11" fill="#7b7b7b">~/y/claude 1.7 MB</text>
-<text x="550" y="124" font-size="11" fill="#e8590c">~/.claude 1.7 MB</text>
-<text x="550" y="139" font-size="11" fill="#e8590c">~/.claude.json 389 B</text>
-<text x="20" y="170" font-size="12" font-weight="600" fill="#7b7b7b">Codex CLI 0.179.0</text>
-<text x="150" y="170" font-size="11" fill="#7b7b7b">~/.codex 25.2 MB</text>
-<text x="350" y="170" font-size="11" fill="#7b7b7b">CODEX_HOME</text>
-<text x="350" y="185" font-size="11" fill="#7b7b7b">~/y/codex 72.8 MB</text>
-<text x="550" y="170" font-size="11" fill="#e8590c">~/.codex 25.2 MB</text>
-<text x="20" y="216" font-size="12" font-weight="600" fill="#7b7b7b">Gemini CLI 0.74.1</text>
-<text x="150" y="216" font-size="11" fill="#7b7b7b">~/.gemini 246 B</text>
-<text x="350" y="216" font-size="11" fill="#7b7b7b">GEMINI_CLI_HOME</text>
-<text x="350" y="231" font-size="11" fill="#7b7b7b">~/y/gemini 286 B</text>
-<text x="550" y="216" font-size="11" fill="#e8590c">~/.gemini 286 B</text>
-<text x="20" y="262" font-size="12" font-weight="600" fill="#7b7b7b">Copilot CLI 1.0.129</text>
-<text x="150" y="262" font-size="11" fill="#7b7b7b">~/.copilot 12.0 kB</text>
-<text x="150" y="277" font-size="11" fill="#7b7b7b">~/.cache/Microsoft 36 B</text>
-<text x="150" y="292" font-size="11" fill="#7b7b7b">~/.cache/copilot 0 B</text>
-<text x="350" y="262" font-size="11" fill="#7b7b7b">COPILOT_HOME</text>
-<text x="350" y="277" font-size="11" fill="#e8590c">~/.cache/copilot 398.7 MB</text>
-<text x="350" y="292" font-size="11" fill="#7b7b7b">~/y/copilot 12.0 kB</text>
-<text x="350" y="307" font-size="11" fill="#e8590c">~/.cache/Microsoft 36 B</text>
-<text x="550" y="262" font-size="11" fill="#7b7b7b">~/x/cache 398.7 MB</text>
-<text x="550" y="277" font-size="11" fill="#e8590c">~/.copilot 12.0 kB</text>
-<text x="20" y="338" font-size="12" font-weight="600" fill="#7b7b7b">opencode 1.19.6</text>
-<text x="150" y="338" font-size="11" fill="#7b7b7b">~/.npm 119.5 MB</text>
-<text x="150" y="353" font-size="11" fill="#7b7b7b">~/.config/opencode 21.0 MB</text>
-<text x="150" y="368" font-size="11" fill="#7b7b7b">~/.cache/opencode 7.2 MB</text>
-<text x="150" y="383" font-size="11" fill="#7b7b7b">~/.local/share/opencode 298.0 kB</text>
-<text x="350" y="338" font-size="11" fill="#7b7b7b">no variable documented</text>
-<text x="550" y="338" font-size="11" fill="#e8590c">~/.npm 125.4 MB</text>
-<text x="550" y="353" font-size="11" fill="#7b7b7b">~/x/config 55.6 MB</text>
-<text x="550" y="368" font-size="11" fill="#7b7b7b">~/x/cache 7.3 MB</text>
-<text x="550" y="383" font-size="11" fill="#7b7b7b">~/x/data 298.0 kB</text>
-<text x="20" y="420" font-size="10" fill="#7b7b7b">default: telemetry-off's runs, which kept no listing from before the session. Sizes are the files' bytes.</text>
+<rect x="0.5" y="0.5" width="759" height="621" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="20" y="30" font-size="16" font-weight="600" fill="#1f2328">With its own documented variable, 3 of 4 tools wrote everything under ~ there;</text>
+<text x="20" y="50" font-size="16" font-weight="600" fill="#1f2328">with the XDG variables, 0 of 5 did.</text>
+<text x="20" y="74" font-size="13" fill="#57606a">Files written under ~ before and during a 180 s session and a 600 s idle watch, by place;</text>
+<text x="20" y="92" font-size="13" fill="#57606a">no login, one run per cell. Orange: outside the cell's target.</text>
+<text x="20" y="126" font-size="13" font-weight="600" fill="#57606a">default</text>
+<text x="264" y="126" font-size="13" font-weight="600" fill="#57606a">own variable → ~/y/&lt;tool&gt;</text>
+<text x="508" y="126" font-size="13" font-weight="600" fill="#57606a">XDG_* → ~/x/…</text>
+<line x1="20" y1="140" x2="744" y2="140" stroke="#d0d7de"/>
+<text x="20" y="160" font-size="14" font-weight="600" fill="#1f2328">Claude Code 2.1.353</text>
+<text x="20" y="180" font-size="13" fill="#1f2328">~/.claude 1.7 MB</text>
+<text x="20" y="198" font-size="13" fill="#1f2328">~/.claude.json 389 B</text>
+<text x="264" y="180" font-size="13" fill="#57606a">CLAUDE_CONFIG_DIR</text>
+<text x="264" y="198" font-size="13" fill="#1f2328">~/y/claude 1.7 MB</text>
+<text x="508" y="180" font-size="13" fill="#bc4c00">~/.claude 1.7 MB</text>
+<text x="508" y="198" font-size="13" fill="#bc4c00">~/.claude.json 389 B</text>
+<line x1="20" y1="216" x2="744" y2="216" stroke="#d0d7de"/>
+<text x="20" y="236" font-size="14" font-weight="600" fill="#1f2328">Codex CLI 0.179.0</text>
+<text x="20" y="256" font-size="13" fill="#1f2328">~/.codex 25.2 MB</text>
+<text x="264" y="256" font-size="13" fill="#57606a">CODEX_HOME</text>
+<text x="264" y="274" font-size="13" fill="#1f2328">~/y/codex 72.8 MB</text>
+<text x="508" y="256" font-size="13" fill="#bc4c00">~/.codex 25.2 MB</text>
+<line x1="20" y1="292" x2="744" y2="292" stroke="#d0d7de"/>
+<text x="20" y="312" font-size="14" font-weight="600" fill="#1f2328">Gemini CLI 0.74.1</text>
+<text x="20" y="332" font-size="13" fill="#1f2328">~/.gemini 246 B</text>
+<text x="264" y="332" font-size="13" fill="#57606a">GEMINI_CLI_HOME</text>
+<text x="264" y="350" font-size="13" fill="#1f2328">~/y/gemini 286 B</text>
+<text x="508" y="332" font-size="13" fill="#bc4c00">~/.gemini 286 B</text>
+<line x1="20" y1="368" x2="744" y2="368" stroke="#d0d7de"/>
+<text x="20" y="388" font-size="14" font-weight="600" fill="#1f2328">Copilot CLI 1.0.129</text>
+<text x="20" y="408" font-size="13" fill="#1f2328">~/.copilot 12.0 kB</text>
+<text x="20" y="426" font-size="13" fill="#1f2328">~/.cache/Microsoft 36 B</text>
+<text x="20" y="444" font-size="13" fill="#1f2328">~/.cache/copilot 0 B</text>
+<text x="264" y="408" font-size="13" fill="#57606a">COPILOT_HOME</text>
+<text x="264" y="426" font-size="13" fill="#bc4c00">~/.cache/copilot 398.7 MB</text>
+<text x="264" y="444" font-size="13" fill="#1f2328">~/y/copilot 12.0 kB</text>
+<text x="264" y="462" font-size="13" fill="#bc4c00">~/.cache/Microsoft 36 B</text>
+<text x="508" y="408" font-size="13" fill="#1f2328">~/x/cache 398.7 MB</text>
+<text x="508" y="426" font-size="13" fill="#bc4c00">~/.copilot 12.0 kB</text>
+<line x1="20" y1="480" x2="744" y2="480" stroke="#d0d7de"/>
+<text x="20" y="500" font-size="14" font-weight="600" fill="#1f2328">opencode 1.19.6</text>
+<text x="20" y="520" font-size="13" fill="#1f2328">~/.npm 119.5 MB</text>
+<text x="20" y="538" font-size="13" fill="#1f2328">~/.config/opencode 21.0 MB</text>
+<text x="20" y="556" font-size="13" fill="#1f2328">~/.cache/opencode 7.2 MB</text>
+<text x="20" y="574" font-size="13" fill="#1f2328">~/.local/share/opencode 298.0 kB</text>
+<text x="264" y="520" font-size="13" fill="#57606a">no variable documented</text>
+<text x="508" y="520" font-size="13" fill="#bc4c00">~/.npm 125.4 MB</text>
+<text x="508" y="538" font-size="13" fill="#1f2328">~/x/config 55.6 MB</text>
+<text x="508" y="556" font-size="13" fill="#1f2328">~/x/cache 7.3 MB</text>
+<text x="508" y="574" font-size="13" fill="#1f2328">~/x/data 298.0 kB</text>
+<text x="20" y="608" font-size="12" fill="#57606a">default: telemetry-off's runs, which kept no listing from before the session. Sizes are the files' bytes.</text>
 </svg>

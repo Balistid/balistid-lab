@@ -46,7 +46,9 @@ CATEGORIES = {
 }
 CODEX_HOSTS = {"codeload.github.com": "plugin sync", "files.openai.com": "plugin sync", "chatgpt.com": "plugin sync",
                "registry.npmjs.org": "update check", "raw.githubusercontent.com": "announcement tip"}
-GREY, ACCENT = "#7b7b7b", "#e8590c"   # grey: contrast 4.3 on white and 4.4 on #0d1117; accent: 3.6 and 5.3
+# dark ink on a white card, so one set reads on light and dark pages; MARK and ACCENT are for shapes only
+TEXT, SECOND, MARK = "#1f2328", "#57606a", "#6e7781"
+ACCENT, ACCENT_TEXT = "#e8590c", "#bc4c00"
 FONT = "font-family=\"-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif\""
 
 
@@ -235,7 +237,7 @@ def render(data):
     W, LEFT, X0, XR, GAP = 720, 20, 116, 700, 16
     panels = [k for k, _ in WINDOWS if k == "session" or any(totals(d["hosts"][k])[0] for d in data.values())]
     pw = (XR - X0 - GAP * (len(panels) - 1)) / len(panels)
-    bar_w = pw - 125
+    bar_w = pw - 150
     px0 = {k: X0 + i * (pw + GAP) for i, k in enumerate(panels)}
     top = {k: max([totals(d["hosts"][k])[1] for d in data.values()] + [1]) for k in panels}
     step = {k: nice_step(top[k]) for k in panels}
@@ -244,34 +246,34 @@ def render(data):
         return px0[k] + bar_w * v / top[k]
 
     title = wrap(title_of(data), W - 2 * LEFT, 16)
-    el = [f'<text x="{LEFT}" y="{28 + 20 * i}" font-size="16" font-weight="600" fill="{GREY}">{escape(t)}</text>'
+    el = [f'<text x="{LEFT}" y="{28 + 20 * i}" font-size="16" font-weight="600" fill="{TEXT}">{escape(t)}</text>'
           for i, t in enumerate(title)]
     y = 28 + 20 * (len(title) - 1) + 20
     sub = (f"Each tool started and left at its first screen for {seconds(data, 'session') or 'the session'}, no login, one run per "
            "cell. Bar = bytes sent up through the proxy, split by host; numbers are connections and bytes up.")
-    for text in [idle_line(data)] + wrap(sub, W - 2 * LEFT, 11):
+    for text in [idle_line(data)] + wrap(sub, W - 2 * LEFT, 12):
         if text:
-            el.append(f'<text x="{LEFT}" y="{y}" font-size="11" fill="{GREY}">{escape(text)}</text>')
-            y += 16
+            el.append(f'<text x="{LEFT}" y="{y}" font-size="13" fill="{SECOND}">{escape(text)}</text>')
+            y += 18
     y += 26
     for k in panels:
         label = ", ".join(x for x in (dict(WINDOWS)[k], seconds(data, k)) if x)
-        el.append(f'<text x="{px0[k]}" y="{y - 16}" font-size="12" font-weight="600" fill="{GREY}">{escape(label)}</text>')
+        el.append(f'<text x="{px0[k]}" y="{y - 16}" font-size="13" font-weight="600" fill="{TEXT}">{escape(label)}</text>')
         for i in range(int(top[k] // step[k]) + 1):
-            el.append(f'<text x="{x_of(k, i * step[k]):.1f}" y="{y}" font-size="10" text-anchor="middle" fill="{GREY}">'
+            el.append(f'<text x="{x_of(k, i * step[k]):.1f}" y="{y}" font-size="13" text-anchor="middle" fill="{SECOND}">'
                       f'{nbytes(round(i * step[k]), None)}</text>')
     y0 = y = y + 8
     body = []
     seen = set()
     for tool, name in TOOLS:
-        body.append(f'<text x="{LEFT}" y="{y + 16}" font-size="13" font-weight="600" fill="{GREY}">{escape(name)}</text>')
+        body.append(f'<text x="{LEFT}" y="{y + 16}" font-size="14" font-weight="600" fill="{TEXT}">{escape(name)}</text>')
         y += 24
         for mode in MODES:
             d = data.get((tool, mode))
-            colour = ACCENT if mode == "off" else GREY
-            body.append(f'<text x="{LEFT + 14}" y="{y + 13}" font-size="11" fill="{colour}">{mode}</text>')
+            colour, ink = (ACCENT, ACCENT_TEXT) if mode == "off" else (MARK, TEXT)
+            body.append(f'<text x="{LEFT + 14}" y="{y + 14}" font-size="13" fill="{ink}">{mode}</text>')
             if d is None:
-                body.append(f'<text x="{X0}" y="{y + 13}" font-size="11" font-style="italic" fill="{GREY}">not run yet</text>')
+                body.append(f'<text x="{X0}" y="{y + 14}" font-size="13" font-style="italic" fill="{SECOND}">not run yet</text>')
                 y += 24
                 continue
             row_h = 0
@@ -289,44 +291,46 @@ def render(data):
                     x += w
                 if u == 0:
                     body.append(f'<circle cx="{x_of(k, 0):.1f}" cy="{y + 10}" r="4.5" fill="none" stroke="{colour}" stroke-width="1.8"/>')
-                body.append(f'<text x="{x_of(k, u) + 8:.1f}" y="{y + 14}" font-size="11" fill="{colour}">{c} conn, {nbytes(u)} up</text>')
-                lx, ly, rows = px0[k], y + 30, 1
+                body.append(f'<text x="{x_of(k, u) + 8:.1f}" y="{y + 14}" font-size="13" fill="{ink}">{c} conn, {nbytes(u)} up</text>')
+                lx, ly, rows = px0[k], y + 34, 1
                 for n, cat, v in ents:
                     seen.add((tool, cat))
                     text = f"{n}{CATEGORIES[cat][0] if cat else ''} {v[0]}"
-                    width = 11 + len(text) * 9.5 * 0.52 + 12
+                    width = 11 + len(text) * 13 * 0.56 + 12
                     if lx > px0[k] and lx + width > px0[k] + pw:
-                        lx, ly, rows = px0[k], ly + 11, rows + 1
-                    body.append(f'<rect x="{lx:.1f}" y="{ly - 7}" width="7" height="7" fill="{colour}"'
+                        lx, ly, rows = px0[k], ly + 17, rows + 1
+                    body.append(f'<rect x="{lx:.1f}" y="{ly - 8}" width="8" height="8" fill="{colour}"'
                                 f'{shade(cat)}/>')
-                    body.append(f'<text x="{lx + 11:.1f}" y="{ly}" font-size="9.5" fill="{GREY}">{escape(text)}</text>')
+                    body.append(f'<text x="{lx + 11:.1f}" y="{ly}" font-size="13" fill="{SECOND}">{escape(text)}</text>')
                     lx += width
                 if not ents:
-                    body.append(f'<text x="{px0[k]}" y="{ly}" font-size="9.5" fill="{GREY}">no connections</text>')
-                row_h = max(row_h, 24 + 11 * rows)
+                    body.append(f'<text x="{px0[k]}" y="{ly}" font-size="13" fill="{SECOND}">no connections</text>')
+                row_h = max(row_h, 24 + 17 * rows)
             y += row_h
         y += 8
-    grid = [f'<line x1="{x_of(k, i * step[k]):.1f}" y1="{y0}" x2="{x_of(k, i * step[k]):.1f}" y2="{y}" stroke="{GREY}" stroke-opacity="0.2"/>'
+    grid = [f'<line x1="{x_of(k, i * step[k]):.1f}" y1="{y0}" x2="{x_of(k, i * step[k]):.1f}" y2="{y}" stroke="{MARK}" stroke-opacity="0.25"/>'
             for k in panels for i in range(int(top[k] // step[k]) + 1)]
     foot = []
     notes = [f"{mark} {note}." for cat, (mark, _o, by_tool) in CATEGORIES.items() for tool, note in by_tool.items() if (tool, cat) in seen]
     if notes:
         tools = [SOURCES[t] for t in SOURCES if any(tt == t and c for tt, c in seen)]
         notes.append(f"Rules read from {', '.join(tools[:-1]) + ' and ' + tools[-1] if len(tools) > 1 else tools[0]}; "
-                     "lighter shades are traffic the switch is not documented to cover and are not counted in the title."
-                     + (" The api.github.com split is inferred from connection timing: the proxy sees names only."
-                        if ("codex", "plugin sync") in seen or ("codex", "update check") in seen else ""))
+                     "lighter shades are traffic the switch is not documented to cover and are not counted in the title.")
+        if ("codex", "plugin sync") in seen or ("codex", "update check") in seen:
+            notes.append("The api.github.com split is inferred from connection timing: the proxy sees names only.")
     if any(t in ("claude", "opencode") for t, _m in data):
         notes.append("Switches: Claude Code's CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC is broader than telemetry; opencode has no telemetry "
                      "switch (its switches are DISABLE_AUTOUPDATE and DISABLE_MODELS_FETCH).")
     if notes:
         for note in notes:
-            for ln in wrap(note, W - 2 * LEFT, 10):
-                foot.append(f'<text x="{LEFT}" y="{y + 12 + 13 * len(foot)}" font-size="10" fill="{GREY}">{escape(ln)}</text>')
-        y += 4 + 13 * len(foot)
+            for ln in wrap(note, W - 2 * LEFT, 12):
+                foot.append(f'<text x="{LEFT}" y="{y + 14 + 16 * len(foot)}" font-size="12" fill="{SECOND}">{escape(ln)}</text>')
+        y += 6 + 16 * len(foot)
     H = y + 12
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" {FONT}>\n'
-            f'<title>{escape(title_of(data))}</title>\n' + "\n".join(el + grid + body + foot) + "\n</svg>\n")
+            f'<title>{escape(title_of(data))}</title>\n'
+            f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="8" fill="#ffffff" stroke="#d0d7de"/>\n'
+            + "\n".join(el + grid + body + foot) + "\n</svg>\n")
 
 
 def main():

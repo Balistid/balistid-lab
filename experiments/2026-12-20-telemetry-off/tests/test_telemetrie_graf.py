@@ -71,7 +71,8 @@ class Graf(unittest.TestCase):
         self.assertIn("other (3 hosts) (3, 600)", line)
         svg = self.out.read_text()
         self.assertIn("not run yet", svg)
-        self.assertNotRegex(svg, r'<rect x="0"|<rect[^>]*width="(100%|720)')   # bars only, no background
+        self.assertNotRegex(svg, r'<rect x="0"|<rect[^>]*width="(100%|720)')   # no full-bleed background
+        self.assertEqual(svg.count('fill="#ffffff"'), 1)   # one white card; every other rect is a bar or a legend mark
 
     def test_codex_switch_independent_traffic_is_categorised_for_codex_only(self):
         def net():

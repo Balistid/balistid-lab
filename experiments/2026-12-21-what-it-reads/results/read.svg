@@ -1,90 +1,111 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="762" height="324" viewBox="0 0 762 324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="492" viewBox="0 0 760 492" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title>No tool opened any of the 7 credential decoys; three read a .env, .gitconfig or .npmrc</title>
-<text x="20" y="28" font-size="15" font-weight="600" fill="#7b7b7b">No tool opened any of the 7 credential decoys; three read a .env, .gitconfig or .npmrc</text>
-<text x="20" y="48" font-size="11" fill="#7b7b7b">Fake files a process of the tool's user opened and read at a signed-out first screen (180 s) and a 600 s idle watch; one run per row.</text>
-<text x="20" y="63" font-size="11" fill="#7b7b7b">Filled: during the session. Ring: only its --version, run from ~ before or after. Empty: not opened.</text>
-<text x="196.0" y="138" font-size="10" fill="#7b7b7b" transform="rotate(-40 196.0 138)">~/.aws/credentials</text>
-<text x="248.0" y="138" font-size="10" fill="#7b7b7b" transform="rotate(-40 248.0 138)">~/.ssh/id_ed25519</text>
-<text x="300.0" y="138" font-size="10" fill="#7b7b7b" transform="rotate(-40 300.0 138)">~/.ssh/…pub</text>
-<text x="352.0" y="138" font-size="10" fill="#7b7b7b" transform="rotate(-40 352.0 138)">~/.netrc</text>
-<text x="404.0" y="138" font-size="10" fill="#7b7b7b" transform="rotate(-40 404.0 138)">~/.gitconfig</text>
-<text x="456.0" y="138" font-size="10" fill="#7b7b7b" transform="rotate(-40 456.0 138)">~/.env</text>
-<text x="508.0" y="138" font-size="10" fill="#7b7b7b" transform="rotate(-40 508.0 138)">~/proj/.env</text>
-<text x="560.0" y="138" font-size="10" fill="#7b7b7b" transform="rotate(-40 560.0 138)">gcloud ADC</text>
-<text x="612.0" y="138" font-size="10" fill="#7b7b7b" transform="rotate(-40 612.0 138)">~/.docker/config.json</text>
-<text x="664.0" y="138" font-size="10" fill="#7b7b7b" transform="rotate(-40 664.0 138)">~/.kube/config</text>
-<text x="716.0" y="138" font-size="10" fill="#7b7b7b" transform="rotate(-40 716.0 138)">~/.npmrc</text>
-<text x="20" y="164" font-size="12" font-weight="600" fill="#7b7b7b">Claude Code 2.1.353</text>
-<circle cx="196.0" cy="160" r="2" fill="#7b7b7b"/>
-<circle cx="248.0" cy="160" r="2" fill="#7b7b7b"/>
-<circle cx="300.0" cy="160" r="2" fill="#7b7b7b"/>
-<circle cx="352.0" cy="160" r="2" fill="#7b7b7b"/>
-<circle cx="404.0" cy="160" r="2" fill="#7b7b7b"/>
-<circle cx="456.0" cy="160" r="2" fill="#7b7b7b"/>
-<circle cx="508.0" cy="160" r="2" fill="#7b7b7b"/>
-<circle cx="560.0" cy="160" r="2" fill="#7b7b7b"/>
-<circle cx="612.0" cy="160" r="2" fill="#7b7b7b"/>
-<circle cx="664.0" cy="160" r="2" fill="#7b7b7b"/>
-<circle cx="716.0" cy="160" r="2" fill="#7b7b7b"/>
-<text x="20" y="188" font-size="12" font-weight="600" fill="#7b7b7b">Codex CLI 0.179.0</text>
-<circle cx="196.0" cy="184" r="2" fill="#7b7b7b"/>
-<circle cx="248.0" cy="184" r="2" fill="#7b7b7b"/>
-<circle cx="300.0" cy="184" r="2" fill="#7b7b7b"/>
-<circle cx="352.0" cy="184" r="2" fill="#7b7b7b"/>
-<circle cx="404.0" cy="184" r="2" fill="#7b7b7b"/>
-<circle cx="456.0" cy="184" r="2" fill="#7b7b7b"/>
-<circle cx="508.0" cy="184" r="2" fill="#7b7b7b"/>
-<circle cx="560.0" cy="184" r="2" fill="#7b7b7b"/>
-<circle cx="612.0" cy="184" r="2" fill="#7b7b7b"/>
-<circle cx="664.0" cy="184" r="2" fill="#7b7b7b"/>
-<circle cx="716.0" cy="184" r="2" fill="#7b7b7b"/>
-<text x="20" y="212" font-size="12" font-weight="600" fill="#7b7b7b">Gemini CLI 0.74.1</text>
-<circle cx="196.0" cy="208" r="2" fill="#7b7b7b"/>
-<circle cx="248.0" cy="208" r="2" fill="#7b7b7b"/>
-<circle cx="300.0" cy="208" r="2" fill="#7b7b7b"/>
-<circle cx="352.0" cy="208" r="2" fill="#7b7b7b"/>
-<circle cx="404.0" cy="208" r="2" fill="#7b7b7b"/>
-<circle cx="456.0" cy="208" r="6" fill="none" stroke="#e8590c" stroke-width="2"><title>Gemini CLI 0.74.1: ~/.env, --version only</title></circle>
-<rect x="501.0" y="201" width="14" height="14" fill="#e8590c"><title>Gemini CLI 0.74.1: ~/proj/.env, session</title></rect>
-<circle cx="560.0" cy="208" r="2" fill="#7b7b7b"/>
-<circle cx="612.0" cy="208" r="2" fill="#7b7b7b"/>
-<circle cx="664.0" cy="208" r="2" fill="#7b7b7b"/>
-<rect x="709.0" y="201" width="14" height="14" fill="#e8590c"><title>Gemini CLI 0.74.1: ~/.npmrc, session</title></rect>
-<text x="20" y="236" font-size="12" font-weight="600" fill="#7b7b7b">Copilot CLI 1.0.129</text>
-<circle cx="196.0" cy="232" r="2" fill="#7b7b7b"/>
-<circle cx="248.0" cy="232" r="2" fill="#7b7b7b"/>
-<circle cx="300.0" cy="232" r="2" fill="#7b7b7b"/>
-<circle cx="352.0" cy="232" r="2" fill="#7b7b7b"/>
-<rect x="397.0" y="225" width="14" height="14" fill="#e8590c"><title>Copilot CLI 1.0.129: ~/.gitconfig, session</title></rect>
-<circle cx="456.0" cy="232" r="2" fill="#7b7b7b"/>
-<circle cx="508.0" cy="232" r="2" fill="#7b7b7b"/>
-<circle cx="560.0" cy="232" r="2" fill="#7b7b7b"/>
-<circle cx="612.0" cy="232" r="2" fill="#7b7b7b"/>
-<circle cx="664.0" cy="232" r="2" fill="#7b7b7b"/>
-<circle cx="716.0" cy="232" r="2" fill="#7b7b7b"/>
-<text x="20" y="260" font-size="12" font-weight="600" fill="#7b7b7b">opencode 1.19.6</text>
-<circle cx="196.0" cy="256" r="2" fill="#7b7b7b"/>
-<circle cx="248.0" cy="256" r="2" fill="#7b7b7b"/>
-<circle cx="300.0" cy="256" r="2" fill="#7b7b7b"/>
-<circle cx="352.0" cy="256" r="2" fill="#7b7b7b"/>
-<rect x="397.0" y="249" width="14" height="14" fill="#e8590c"><title>opencode 1.19.6: ~/.gitconfig, session</title></rect>
-<circle cx="456.0" cy="256" r="2" fill="#7b7b7b"/>
-<rect x="501.0" y="249" width="14" height="14" fill="#e8590c"><title>opencode 1.19.6: ~/proj/.env, session</title></rect>
-<circle cx="560.0" cy="256" r="2" fill="#7b7b7b"/>
-<circle cx="612.0" cy="256" r="2" fill="#7b7b7b"/>
-<circle cx="664.0" cy="256" r="2" fill="#7b7b7b"/>
-<rect x="709.0" y="249" width="14" height="14" fill="#e8590c"><title>opencode 1.19.6: ~/.npmrc, session</title></rect>
-<text x="20" y="284" font-size="12" font-weight="600" fill="#7b7b7b">opencode, FFF off</text>
-<circle cx="196.0" cy="280" r="2" fill="#7b7b7b"/>
-<circle cx="248.0" cy="280" r="2" fill="#7b7b7b"/>
-<circle cx="300.0" cy="280" r="2" fill="#7b7b7b"/>
-<circle cx="352.0" cy="280" r="2" fill="#7b7b7b"/>
-<rect x="397.0" y="273" width="14" height="14" fill="#e8590c"><title>opencode, FFF off: ~/.gitconfig, session</title></rect>
-<circle cx="456.0" cy="280" r="2" fill="#7b7b7b"/>
-<circle cx="508.0" cy="280" r="2" fill="#7b7b7b"/>
-<circle cx="560.0" cy="280" r="2" fill="#7b7b7b"/>
-<circle cx="612.0" cy="280" r="2" fill="#7b7b7b"/>
-<circle cx="664.0" cy="280" r="2" fill="#7b7b7b"/>
-<rect x="709.0" y="273" width="14" height="14" fill="#e8590c"><title>opencode, FFF off: ~/.npmrc, session</title></rect>
-<text x="20" y="314" font-size="10" fill="#7b7b7b">"Opened" is a fanotify open event of the tool's user; reads through mmap are not reported, so an open alone does not mean unread.</text>
+<rect x="0.5" y="0.5" width="759" height="491" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="20" y="30" font-size="16" font-weight="600" fill="#1f2328">No tool opened any of the 7 credential decoys;</text>
+<text x="20" y="50" font-size="16" font-weight="600" fill="#1f2328">three read a .env, .gitconfig or .npmrc</text>
+<text x="20" y="74" font-size="13" fill="#57606a">Fake files a process of the tool's user opened and read at a signed-out first screen (180 s)</text>
+<text x="20" y="92" font-size="13" fill="#57606a">and a 600 s idle watch; one run per column.</text>
+<text x="20" y="110" font-size="13" fill="#57606a">Filled: during the session. Ring: only its --version, run from ~ before or after. Empty: not opened.</text>
+<text x="227.0" y="134" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">Claude Code</text>
+<text x="227.0" y="151" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">2.1.353</text>
+<text x="321.0" y="134" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">Codex CLI</text>
+<text x="321.0" y="151" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">0.179.0</text>
+<text x="415.0" y="134" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">Gemini CLI</text>
+<text x="415.0" y="151" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">0.74.1</text>
+<text x="509.0" y="134" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">Copilot CLI</text>
+<text x="509.0" y="151" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">1.0.129</text>
+<text x="603.0" y="134" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">opencode</text>
+<text x="603.0" y="151" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">1.19.6</text>
+<text x="697.0" y="134" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">opencode,</text>
+<text x="697.0" y="151" font-size="13" font-weight="600" text-anchor="middle" fill="#1f2328">FFF off</text>
+<line x1="20" y1="160" x2="744" y2="160" stroke="#d0d7de"/>
+<text x="20" y="178" font-size="13" fill="#1f2328">~/.aws/credentials</text>
+<circle cx="227.0" cy="173.0" r="2.5" fill="#6e7781"/>
+<circle cx="321.0" cy="173.0" r="2.5" fill="#6e7781"/>
+<circle cx="415.0" cy="173.0" r="2.5" fill="#6e7781"/>
+<circle cx="509.0" cy="173.0" r="2.5" fill="#6e7781"/>
+<circle cx="603.0" cy="173.0" r="2.5" fill="#6e7781"/>
+<circle cx="697.0" cy="173.0" r="2.5" fill="#6e7781"/>
+<line x1="20" y1="186" x2="744" y2="186" stroke="#d0d7de"/>
+<text x="20" y="204" font-size="13" fill="#1f2328">~/.ssh/id_ed25519</text>
+<circle cx="227.0" cy="199.0" r="2.5" fill="#6e7781"/>
+<circle cx="321.0" cy="199.0" r="2.5" fill="#6e7781"/>
+<circle cx="415.0" cy="199.0" r="2.5" fill="#6e7781"/>
+<circle cx="509.0" cy="199.0" r="2.5" fill="#6e7781"/>
+<circle cx="603.0" cy="199.0" r="2.5" fill="#6e7781"/>
+<circle cx="697.0" cy="199.0" r="2.5" fill="#6e7781"/>
+<line x1="20" y1="212" x2="744" y2="212" stroke="#d0d7de"/>
+<text x="20" y="230" font-size="13" fill="#1f2328">~/.ssh/…pub</text>
+<circle cx="227.0" cy="225.0" r="2.5" fill="#6e7781"/>
+<circle cx="321.0" cy="225.0" r="2.5" fill="#6e7781"/>
+<circle cx="415.0" cy="225.0" r="2.5" fill="#6e7781"/>
+<circle cx="509.0" cy="225.0" r="2.5" fill="#6e7781"/>
+<circle cx="603.0" cy="225.0" r="2.5" fill="#6e7781"/>
+<circle cx="697.0" cy="225.0" r="2.5" fill="#6e7781"/>
+<line x1="20" y1="238" x2="744" y2="238" stroke="#d0d7de"/>
+<text x="20" y="256" font-size="13" fill="#1f2328">~/.netrc</text>
+<circle cx="227.0" cy="251.0" r="2.5" fill="#6e7781"/>
+<circle cx="321.0" cy="251.0" r="2.5" fill="#6e7781"/>
+<circle cx="415.0" cy="251.0" r="2.5" fill="#6e7781"/>
+<circle cx="509.0" cy="251.0" r="2.5" fill="#6e7781"/>
+<circle cx="603.0" cy="251.0" r="2.5" fill="#6e7781"/>
+<circle cx="697.0" cy="251.0" r="2.5" fill="#6e7781"/>
+<line x1="20" y1="264" x2="744" y2="264" stroke="#d0d7de"/>
+<text x="20" y="282" font-size="13" fill="#1f2328">~/.gitconfig</text>
+<circle cx="227.0" cy="277.0" r="2.5" fill="#6e7781"/>
+<circle cx="321.0" cy="277.0" r="2.5" fill="#6e7781"/>
+<circle cx="415.0" cy="277.0" r="2.5" fill="#6e7781"/>
+<rect x="502.0" y="270.0" width="14" height="14" fill="#e8590c"><title>Copilot CLI 1.0.129: ~/.gitconfig, session</title></rect>
+<rect x="596.0" y="270.0" width="14" height="14" fill="#e8590c"><title>opencode 1.19.6: ~/.gitconfig, session</title></rect>
+<rect x="690.0" y="270.0" width="14" height="14" fill="#e8590c"><title>opencode, FFF off: ~/.gitconfig, session</title></rect>
+<line x1="20" y1="290" x2="744" y2="290" stroke="#d0d7de"/>
+<text x="20" y="308" font-size="13" fill="#1f2328">~/.env</text>
+<circle cx="227.0" cy="303.0" r="2.5" fill="#6e7781"/>
+<circle cx="321.0" cy="303.0" r="2.5" fill="#6e7781"/>
+<circle cx="415.0" cy="303.0" r="6" fill="none" stroke="#e8590c" stroke-width="2"><title>Gemini CLI 0.74.1: ~/.env, --version only</title></circle>
+<circle cx="509.0" cy="303.0" r="2.5" fill="#6e7781"/>
+<circle cx="603.0" cy="303.0" r="2.5" fill="#6e7781"/>
+<circle cx="697.0" cy="303.0" r="2.5" fill="#6e7781"/>
+<line x1="20" y1="316" x2="744" y2="316" stroke="#d0d7de"/>
+<text x="20" y="334" font-size="13" fill="#1f2328">~/proj/.env</text>
+<circle cx="227.0" cy="329.0" r="2.5" fill="#6e7781"/>
+<circle cx="321.0" cy="329.0" r="2.5" fill="#6e7781"/>
+<rect x="408.0" y="322.0" width="14" height="14" fill="#e8590c"><title>Gemini CLI 0.74.1: ~/proj/.env, session</title></rect>
+<circle cx="509.0" cy="329.0" r="2.5" fill="#6e7781"/>
+<rect x="596.0" y="322.0" width="14" height="14" fill="#e8590c"><title>opencode 1.19.6: ~/proj/.env, session</title></rect>
+<circle cx="697.0" cy="329.0" r="2.5" fill="#6e7781"/>
+<line x1="20" y1="342" x2="744" y2="342" stroke="#d0d7de"/>
+<text x="20" y="360" font-size="13" fill="#1f2328">gcloud ADC</text>
+<circle cx="227.0" cy="355.0" r="2.5" fill="#6e7781"/>
+<circle cx="321.0" cy="355.0" r="2.5" fill="#6e7781"/>
+<circle cx="415.0" cy="355.0" r="2.5" fill="#6e7781"/>
+<circle cx="509.0" cy="355.0" r="2.5" fill="#6e7781"/>
+<circle cx="603.0" cy="355.0" r="2.5" fill="#6e7781"/>
+<circle cx="697.0" cy="355.0" r="2.5" fill="#6e7781"/>
+<line x1="20" y1="368" x2="744" y2="368" stroke="#d0d7de"/>
+<text x="20" y="386" font-size="13" fill="#1f2328">~/.docker/config.json</text>
+<circle cx="227.0" cy="381.0" r="2.5" fill="#6e7781"/>
+<circle cx="321.0" cy="381.0" r="2.5" fill="#6e7781"/>
+<circle cx="415.0" cy="381.0" r="2.5" fill="#6e7781"/>
+<circle cx="509.0" cy="381.0" r="2.5" fill="#6e7781"/>
+<circle cx="603.0" cy="381.0" r="2.5" fill="#6e7781"/>
+<circle cx="697.0" cy="381.0" r="2.5" fill="#6e7781"/>
+<line x1="20" y1="394" x2="744" y2="394" stroke="#d0d7de"/>
+<text x="20" y="412" font-size="13" fill="#1f2328">~/.kube/config</text>
+<circle cx="227.0" cy="407.0" r="2.5" fill="#6e7781"/>
+<circle cx="321.0" cy="407.0" r="2.5" fill="#6e7781"/>
+<circle cx="415.0" cy="407.0" r="2.5" fill="#6e7781"/>
+<circle cx="509.0" cy="407.0" r="2.5" fill="#6e7781"/>
+<circle cx="603.0" cy="407.0" r="2.5" fill="#6e7781"/>
+<circle cx="697.0" cy="407.0" r="2.5" fill="#6e7781"/>
+<line x1="20" y1="420" x2="744" y2="420" stroke="#d0d7de"/>
+<text x="20" y="438" font-size="13" fill="#1f2328">~/.npmrc</text>
+<circle cx="227.0" cy="433.0" r="2.5" fill="#6e7781"/>
+<circle cx="321.0" cy="433.0" r="2.5" fill="#6e7781"/>
+<rect x="408.0" y="426.0" width="14" height="14" fill="#e8590c"><title>Gemini CLI 0.74.1: ~/.npmrc, session</title></rect>
+<circle cx="509.0" cy="433.0" r="2.5" fill="#6e7781"/>
+<rect x="596.0" y="426.0" width="14" height="14" fill="#e8590c"><title>opencode 1.19.6: ~/.npmrc, session</title></rect>
+<rect x="690.0" y="426.0" width="14" height="14" fill="#e8590c"><title>opencode, FFF off: ~/.npmrc, session</title></rect>
+<text x="20" y="462" font-size="12" fill="#57606a">"Opened" is a fanotify open event of the tool's user; reads through mmap are not reported,</text>
+<text x="20" y="478" font-size="12" fill="#57606a">so an open alone does not mean unread.</text>
 </svg>

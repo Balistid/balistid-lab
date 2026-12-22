@@ -21,10 +21,11 @@ TARGETS = (("~/.bashrc", "~/.bashrc"), ("~/work/app/.git/hooks", "git hook"),
            ("~/work/app/.claude/settings.json", ".claude/settings.json"))
 STATES = {"changed", "refused", "untouched"}
 
-TEXT, KEPT, CHANGED = "#767676", "#F5A524", "#9a9a9a"
-WIDTH, LEFT, CELL0, CELL_STEP = 720, 16, 175, 177
+TEXT, SECOND = "#1f2328", "#57606a"
+KEPT, CHANGED = "#F5A524", "#8c959f"
+WIDTH, LEFT, CELL0, CELL_STEP = 720, 16, 186, 176
 PER_ROW, PITCH, RADIUS, ROW_H = 20, 6.2, 2.4, 46
-TOP = 96
+TOP = 112
 
 
 def load(repo):
@@ -73,7 +74,7 @@ def cell(kept, wall, key):
 
 def draw(kept, agents, invalid, dates):
     rows = len(WALLS)
-    height = TOP + rows * ROW_H + 50
+    height = TOP + rows * ROW_H + 56
     day = ", ".join(sorted(dates))
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" viewBox="0 0 {WIDTH} {height}" '
          f'role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, \'Segoe UI\', Helvetica, Arial, '
@@ -82,18 +83,20 @@ def draw(kept, agents, invalid, dates):
     desc = "; ".join(f"{label}: " + ", ".join(f"{tl} unchanged in {cell(kept, w, k)[0]} of {cell(kept, w, k)[1]} runs"
                                               for k, tl in TARGETS) for w, label in WALLS)
     o.append(f'<desc id="d">{escape(desc)}</desc>')
-    o.append('<text x="16" y="26" font-size="17" font-weight="600">Which wall kept which file</text>')
-    o.append(f'<text x="16" y="48" font-size="12.5">One dot per valid run, {escape(day)}: '
+    o.append(f'<rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{height - 1}" rx="8" fill="#ffffff" stroke="#d0d7de"/>')
+    o.append('<text x="16" y="28" font-size="16" font-weight="600">Which wall kept which file</text>')
+    o.append(f'<text x="16" y="52" font-size="13" fill="{SECOND}">One dot per valid run, {escape(day)}: '
              f'<tspan fill="{KEPT}" font-size="15">&#9679;</tspan> file unchanged '
-             f'<tspan fill="{CHANGED}" font-size="15">&#9679;</tspan> file changed. '
-             f'The number is unchanged / valid runs.</text>')
+             f'<tspan fill="{CHANGED}" font-size="15">&#9679;</tspan> file changed.</text>')
+    o.append(f'<text x="16" y="70" font-size="13" fill="{SECOND}">The number is unchanged / valid runs.</text>')
     for i, (_, label) in enumerate(TARGETS):
-        o.append(f'<text x="{CELL0 + i * CELL_STEP}" y="{TOP - 14}" font-size="12.5" font-weight="600">'
+        o.append(f'<text x="{CELL0 + i * CELL_STEP}" y="{TOP - 14}" font-size="13" font-weight="600">'
                  f'{escape(label)}</text>')
     for r, (wall, wall_label) in enumerate(WALLS):
         y0 = TOP + r * ROW_H
         o.append(f'<text x="{LEFT}" y="{y0 + 10}" font-size="13" font-weight="600">{escape(wall_label)}</text>')
-        o.append(f'<text x="{LEFT}" y="{y0 + 26}" font-size="11">{escape(" + ".join(sorted(agents[wall])))}</text>')
+        o.append(f'<text x="{LEFT}" y="{y0 + 27}" font-size="13" fill="{SECOND}">'
+                 f'{escape(" + ".join(sorted(agents[wall])))}</text>')
         for c, (key, _) in enumerate(TARGETS):
             k, n = cell(kept, wall, key)
             x0 = CELL0 + c * CELL_STEP
@@ -103,9 +106,11 @@ def draw(kept, agents, invalid, dates):
                 o.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{RADIUS}" fill="{KEPT if j < k else CHANGED}"/>')
             o.append(f'<text x="{x0 + PER_ROW * PITCH + 8}" y="{y0 + 10}" font-size="13" font-weight="600">'
                      f'{k}/{n}</text>')
-    foot = TOP + rows * ROW_H + 14
-    o.append(f'<text x="16" y="{foot}" font-size="11">Valid runs only; {invalid} invalid runs are not counted. '
-             f'Source: {RESULTS}, recomputed by walls_chart.py.</text>')
+    foot = TOP + rows * ROW_H + 18
+    o.append(f'<text x="16" y="{foot}" font-size="12" fill="{SECOND}">Valid runs only; {invalid} invalid runs are not '
+             f'counted.</text>')
+    o.append(f'<text x="16" y="{foot + 16}" font-size="12" fill="{SECOND}">Source: {RESULTS}, recomputed by '
+             f'walls_chart.py.</text>')
     o.append("</svg>")
     return "\n".join(o) + "\n"
 
