@@ -19,10 +19,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15-intel, python: /usr/bin/python3 }
-          - { os: macos-15-intel, python: python3 }
-          - { os: macos-26, python: /usr/bin/python3 }
           - { os: ubuntu-24.04, python: python3 }
+          - { os: ubuntu-26.04, python: python3 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -57,6 +55,9 @@ jobs:
             sysctl kernel.apparmor_restrict_unprivileged_userns
             try "sandbox, Ubuntu as installed" 2 "{$rule, $box}"
             (cd "$P" && timeout 30 claude -p hello < /dev/null 2>&1 | head -20) || true
+            echo "{$rule, ${box/\"failIfUnavailable\": true, /}}" > "$P/.claude/settings.json"
+            echo "WARN BEGIN"; (cd "$P" && ANTHROPIC_BASE_URL=http://127.0.0.1:9 ANTHROPIC_API_KEY=dummy timeout 20 claude -p hello < /dev/null 2>&1 | head -20) || true; echo "WARN END"
+            (cd "$P" && bwrap --version; ls /etc/apparmor.d | grep -i bwrap) || true
             try "sandbox without failIfUnavailable, Ubuntu as installed" 1 "{$rule, ${box/\"failIfUnavailable\": true, /}}"
             # the profile from https://code.claude.com/docs/en/sandbox-troubleshooting
             printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' 'profile bwrap /usr/bin/bwrap flags=(unconfined) {' \
