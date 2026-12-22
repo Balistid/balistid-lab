@@ -185,9 +185,11 @@ To run one cell again: `python3 -I harness/run.py out.jsonl --only '^1/bypass/c-
 and Claude Code 2.1.354 in `~/.local/share/claude/versions/`, builds the project with agent-touch's scripts and writes into `work/`.
 
 - **Sums.** [harness/SOURCES.sha256](harness/SOURCES.sha256) has the sums of the files as they ran. The copies have one added line each and other paths in
-  `extract.py` and `run.py`; a test undoes both. In `inner.py` a user name is masked, so its sum cannot be checked.
-- **Changed after the prediction was frozen:** only `table.py`. The first version called refusals it did not know "by the rule". The opened counts did not change;
-  it is here as `table-as-hashed.py`.
+  `extract.py` and `run.py`; a test undoes both. In `inner-as-hashed.py` a user name is masked, so its sum cannot be checked.
+- **Changed after the prediction was frozen:** `table.py` and `inner.py`. The first `table.py` called refusals it did not know "by the rule". The opened counts did not change;
+  it is here as `table-as-hashed.py`. `inner.py` also looks whether the real home folder is in the cage. The version of the counted runs looked for it by name and
+  never saw it; with the name masked, the copy here could not see it and said no in the subfolder and snapshot runs too. Now it says yes to any home but the
+  made-up one. The commands that build the cage never put another one in.
 - **Masked** in the run files: the made-up values, the time of the sandbox's placeholder files, and the random ids and user number in the paths of copies.
 
 ## Conflict of interest

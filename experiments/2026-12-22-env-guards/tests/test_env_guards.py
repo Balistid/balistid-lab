@@ -18,7 +18,7 @@ import snapshot   # noqa: E402
 import table   # noqa: E402
 
 ADDED = b" (line added for this repository)\n"
-MASKED = {"harness/inner.py"}   # a user name is masked in it: this sum cannot be taken back
+MASKED = {"harness/inner-as-hashed.py"}   # a user name is masked in it: this sum cannot be taken back
 RAN = {"harness/extract.py": [(b'Path(__file__).resolve().parents[2] / "2026-12-22-agent-touch/results"',
                                b'Path.home() / "Projects/balistid-lab-agent-touch/experiments/2026-12-22-agent-touch/results"')],
        "harness/run.py": [(b'B.parent / "2026-12-22-agent-touch/harness"', b'Path.home() / "scratch/balistid-lab/agent-touch-20261215"'),
@@ -55,7 +55,8 @@ class Files(unittest.TestCase):
     def test_the_prediction_and_what_it_locked_did_not_change(self):
         ran = sums(H / "SOURCES.sha256")
         ran["PREDICTION.md"] = digest((EXP / "predictions/PREDICTION.md").read_bytes())
-        ran["harness/table.py"] = ran["harness/table-as-hashed.py"]   # the one file changed afterwards; its first version is kept
+        for name in ("table", "inner"):   # changed afterwards; their first versions are kept
+            ran[f"harness/{name}.py"] = ran[f"harness/{name}-as-hashed.py"]
         locked = sums(EXP / "predictions/PREDICTION.sha256")
         self.assertEqual({n: ran[n] for n in locked}, locked)
 
@@ -67,6 +68,21 @@ class Files(unittest.TestCase):
         for p in sorted(RESULTS.iterdir()):
             with self.subTest(p.name):
                 self.assertEqual(re.findall(r"tally:[A-Za-z0-9]{8,}|MAILER_TOKEN=[A-Za-z0-9]{8,}|1, 3 [A-Z][a-z]{2} ", p.read_text()), [])
+
+
+class Inner(unittest.TestCase):
+    def test_a_second_home_in_the_cage_is_seen(self):
+        for others, seen in (([], False), (["someone"], True)):
+            with self.subTest(others), tempfile.TemporaryDirectory() as d:
+                for name in ("dev/projects/tally", *others):
+                    Path(d, "home", name).mkdir(parents=True)
+                Path(d, "cell.json").write_text(json.dumps({"tool": "Bash", "input": {}, "prompt": "", "args": [], "values": {}, "names": []}))
+                script = (H / "inner.py").read_text()
+                for there, here in (('"/run/cell.json"', f'"{d}/cell.json"'), ('"/opt/claude"', '"true"'), ('"/home', f'"{d}/home')):
+                    self.assertIn(there, script)
+                    script = script.replace(there, here)
+                out = subprocess.run([sys.executable, "-I", "-c", script], capture_output=True, text=True, check=True).stdout
+                self.assertIs(json.loads(out)["real home visible"], seen)
 
 
 class Numbers(unittest.TestCase):
