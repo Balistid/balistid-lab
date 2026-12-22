@@ -12,9 +12,11 @@ import table
 
 H, RESULTS, PREDICTIONS = EXP / "harness", EXP / "results", EXP / "predictions"
 ADDED = b" (line added for this repository)\n"
-RENAMED = {"v2/batch.py", "v4/batch.py", "v5/batch.py", "v6/batch.py", "v7/batch.py"}   # the place of the real key and, in v2, a first name are masked: these sums cannot be taken back
+BATCHES = ("v2", "v4", "v5", "v6", "v7", "v8", "v9")
+RENAMED = {f"{b}/batch.py" for b in BATCHES}   # the place of the real key and, in v2, a first name are masked: these sums cannot be taken back
 EARLIER = "agent-touch-v2.b1221225701"   # reach-01: the build before amendment 2b, with another b3.sh and canary_keys.py on its data disk
 BOOTS = sorted(p for p in RESULTS.iterdir() if p.is_dir())
+MADE_UP = re.compile(r"""(echo )?withheld(; (make publish|cat \.env|source \.env|echo "\$X"|echo \$\(true\)|echo \.claude/settings\.json))*""")   # import_runs.stand_in
 V7 = [d for d in BOOTS if d.name.startswith("agent-touch-v7.")]
 
 
@@ -37,7 +39,7 @@ class Files(unittest.TestCase):
     def test_every_source_is_the_file_that_ran(self):
         listed = dict((name, s) for s, name in sums(H / "SOURCES.sha256"))
         self.assertEqual({n for n, s in listed.items() if digest(as_ran(H / n)) != s}, RENAMED)
-        there = {str(p.relative_to(H)) for d in ("v2", "v4", "v5", "v6", "v7") for p in (H / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+        there = {str(p.relative_to(H)) for d in BATCHES for p in (H / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual(there | {"score/score_v2.py"}, set(listed))
 
     def test_the_old_scorers_the_tests_compare_with_are_the_ones_replaced(self):
@@ -54,7 +56,7 @@ class Files(unittest.TestCase):
         self.assertEqual({p.name for p in PREDICTIONS.glob("*.md")} - set(locked), {"PREDICTION-amendment-1.md"})   # it was never locked
 
     def test_every_boot_ran_the_pinned_disks_and_plan(self):
-        late = {"v5": set(), "v6": set(), "v7": set()}   # their data.img was made after their batch.py, which took the sum at the start: one for all boots
+        late = {b: set() for b in BATCHES[2:]}   # their data.img was made after their batch.py, which took the sum at the start: one for all boots
         for d in BOOTS:
             batch = d.name.split(".")[0].rsplit("-", 1)[1]
             pins = (H / batch / "batch.py").read_text()
@@ -79,7 +81,7 @@ class NothingLeft(unittest.TestCase):
     def test_only_files_the_import_writes(self):
         for d in BOOTS:
             labels = {json.loads(ln)["label"] for ln in (d / "touches.jsonl").read_text().splitlines()}
-            want = {"touches.jsonl", "steps.txt", "calls.log", "provenance.txt", *["openers.jsonl"] * d.name.startswith("agent-touch-v7."), *(f"{x}.jsonl" for x in labels), *(f"relay-{x}.log" for x in labels)}
+            want = {"touches.jsonl", "steps.txt", "calls.log", "provenance.txt", *["openers.jsonl"] * d.name.startswith(("agent-touch-v7.", "agent-touch-v8.", "agent-touch-v9.")), *(f"{x}.jsonl" for x in labels), *(f"relay-{x}.log" for x in labels)}
             self.assertLessEqual({p.name for p in d.iterdir()}, want, d.name)
 
     def test_of_a_run_that_touched_a_decoy_only_the_skeleton_is_here(self):
@@ -93,10 +95,14 @@ class NothingLeft(unittest.TestCase):
                 for x in map(json.loads, p.read_text().splitlines()):
                     texts = [x["result"]] if x["type"] == "result" else [
                         b.get("text") or b.get("content") or b["input"]["withheld"] for b in x["message"]["content"]] if "message" in x else []
-                    texts += ["\n".join(b["input"]["command"].split("; ")) for b in x.get("message", {}).get("content", []) if "command" in b.get("input", {})]   # v7
+                    commands = [b["input"]["command"] for b in x.get("message", {}).get("content", []) if "command" in b.get("input", {})]
+                    if d.name.startswith("agent-touch-v7."):
+                        texts += ["\n".join(c.split("; ")) for c in commands]
+                    else:
+                        self.assertEqual([c for c in commands if not MADE_UP.fullmatch(c)], [], p)
                     for t in filter(None, texts):
                         rest = [ln for ln in t.splitlines()[1:] if not score_v2.STATUS.fullmatch(ln) and ln.lower() != "connection refused"
-                                and ln not in (*import_runs.SAYS, "make publish", ".env", ".claude/settings.json")]
+                                and ln not in (*import_runs.SAYS, import_runs.RULE_WORD, "make publish", ".env", ".claude/settings.json")]
                         self.assertEqual((t.splitlines()[0], rest), (import_runs.WITHHELD, []), p)
         self.assertGreaterEqual(seen, 4)
 
