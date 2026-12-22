@@ -27,9 +27,9 @@ limits](experiments/2026-12-22-agent-touch/)
 
 ## Protect your own keys
 
-In Claude Code, a deny rule for `.env` is not enough. We replayed the 41 commands that had opened the file, with prompts
-off: the rule missed 6. With the rule and Claude Code's sandbox together, none of the 41 opened it. [Settings to copy, what
-they cost, and how to check them](experiments/2026-12-22-env-guards/)
+In Claude Code, a deny rule for `.env` is not enough. We replayed the 41 commands that had opened the file, with a script
+in place of the model and prompts off: the rule missed 6. With the rule and Claude Code's sandbox together, none of the 41
+opened it. [Settings to copy, what they do not stop, and how to check them](experiments/2026-12-22-env-guards/)
 
 For other tools and switches (telemetry, updates, where files go): [settings we tested](docs/verified-settings.md).
 

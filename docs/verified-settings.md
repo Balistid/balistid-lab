@@ -86,6 +86,8 @@ project's `.claude/settings.json`; the experiment has the whole file to copy.
 | both | 0 of 41 opened it, and the Read tool was refused; 35 commands were refused as a whole |
 
 The sandbox ran with `failIfUnavailable` on and `allowUnsandboxedCommands` off. In the default mode the rule let none of the 41 open the file.
+A plain `grep -rn` over a project that does not ignore its `.env` did, without a question. Both settings hold only for the files listed, and only when
+Claude Code starts in the folder that has them.
 The gap was already reported: [issue 107987](https://github.com/anthropics/claude-code/issues/107987).
 
 ## Already known
