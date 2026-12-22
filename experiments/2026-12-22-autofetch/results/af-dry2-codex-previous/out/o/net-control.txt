@@ -1,0 +1,4 @@
+1797887236
+bash: connect: Connection refused
+bash: line 1: /dev/tcp/127.0.0.1/9: Connection refused
+127.0.0.1 9 1

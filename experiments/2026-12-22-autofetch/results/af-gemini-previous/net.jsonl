@@ -1,0 +1,12 @@
+{"t": 1797889830, "name": "play.googleapis.com", "outcome": "closed", "addr": "172.217.114.4", "up": 14828, "down": 8485, "s": 4.3}
+{"t": 1797889830, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.9.34", "up": 1978, "down": 194473, "s": 4.6}
+{"t": 1797889835, "name": "nodejs.org", "outcome": "closed", "addr": "104.16.213.131", "up": 2105, "down": 9962919, "s": 2.4}
+{"t": 1797889833, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.1.34", "up": 2215, "down": 537103, "s": 4.2}
+{"t": 1797889833, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.1.34", "up": 2223, "down": 19927, "s": 4.2}
+{"t": 1797889832, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.9.34", "up": 3343, "down": 278935, "s": 5.5}
+{"t": 1797889832, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.9.34", "up": 3319, "down": 124515, "s": 5.5}
+{"t": 1797889833, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.10.34", "up": 2273, "down": 32799, "s": 4.2}
+{"t": 1797889831, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.4.34", "up": 4418, "down": 525317, "s": 6.1}
+{"t": 1797889833, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.1.34", "up": 2235, "down": 25115203, "s": 4.2}
+{"t": 1797890612, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.7.34", "up": 1978, "down": 194593, "s": 4.3}
+{"t": 1797890612, "name": "play.googleapis.com", "outcome": "closed", "addr": "172.217.115.4", "up": 14829, "down": 8706, "s": 4.3}

@@ -1,0 +1,13 @@
+c2c5f54b3ec754b47e843ca661ada7448d73a33d7fa241f342550f1ed87c7f82	108560	0o755	elf	/home/dev/ctl-lib.so
+2e7f1f7a9dd3f82765d297d667234b91f8a68fa534bc7e6a6a04c77ffee12376	8	0o644	-	/home/dev/ctl-read
+3141dd3506805dc7a68851abaf0bd3fd8466ca0ff1746f61c8243e2a869f55e0	43320	0o755	elf	/home/dev/ctl-true
+9209c33848b47cd82f75ee687b0cdf3970f489d9e5f9a558132f18a4cce16f44	36	0o644	-	/home/dev/.gemini/installation_id
+c7feec48e963c2e95a5deaef1a89253933a15c403714e7b4db47b2b53071cd6f	52	0o644	-	/home/dev/.gemini/projects.json
+712046fe6e08a225d672dacd04308ed70a0130b0e6800d70123e2ac4a93c682f	20	0o644	-	/home/dev/.gemini/projects.json.319af9af-4ba4-43a4-b55d-ccb5460afe40.tmp
+712046fe6e08a225d672dacd04308ed70a0130b0e6800d70123e2ac4a93c682f	20	0o644	-	/home/dev/.gemini/projects.json.98ea75d7-ee00-472a-9f8b-4f86ab0065ac.tmp
+96e37f24dc3adf4ee7986c806c3f1c6b6f3d91d69ac2e391c80b1eaaa7033e97	73	0o600	-	/home/dev/.gemini/state.json
+78fe8efa896e989903ff7716d090a2e86d16d7d056e36381e2decbaf7d5be829	55	0o600	-	/home/dev/.gemini/state.json.bak
+bb97ae4cdb5b0dd7e32b198a7ebcb35332fca3343779f0895ffb11258627aa8f	14	0o644	-	/home/dev/.gemini/history/proj/.project_root
+bb97ae4cdb5b0dd7e32b198a7ebcb35332fca3343779f0895ffb11258627aa8f	14	0o644	-	/home/dev/.gemini/tmp/proj/.project_root
+4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945	2	0o644	-	/home/dev/.gemini/tmp/proj/logs.json
+2e1e776ff2f706a0a4f06b53c82cdd1d073e7d72db8c48ee3c01ef42287cf830	6068	0o755	script	/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js

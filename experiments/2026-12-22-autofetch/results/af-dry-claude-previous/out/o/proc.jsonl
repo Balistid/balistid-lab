@@ -1,0 +1,2 @@
+{"t": 1797877787.2, "procs": []}
+{"t": 1797877797.2, "procs": [{"pid": 2039, "ppid": 423, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; c"]}, {"pid": 2040, "ppid": 2039, "args": ["script", "-qc", "timeout 60 claude doctor"]}, {"pid": 2041, "ppid": 2040, "args": ["timeout", "60", "claude"]}, {"pid": 2042, "ppid": 2041, "args": ["claude", "doctor"]}]}

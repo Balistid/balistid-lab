@@ -1,0 +1,94 @@
+{"t": 1797919764.5, "procs": []}
+{"t": 1797919774.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919784.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919794.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919804.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919814.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919824.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919834.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919844.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919854.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919864.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919874.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919884.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919894.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919904.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919914.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919924.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919934.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919944.5, "procs": [{"pid": 3037, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"]}, {"pid": 3038, "ppid": 3037, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"]}, {"pid": 3039, "ppid": 3038, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3041, "ppid": 3039, "args": ["claude"]}]}
+{"t": 1797919954.5, "procs": []}
+{"t": 1797919964.5, "procs": []}
+{"t": 1797919974.5, "procs": []}
+{"t": 1797919984.5, "procs": []}
+{"t": 1797919994.5, "procs": []}
+{"t": 1797920004.5, "procs": []}
+{"t": 1797920014.5, "procs": []}
+{"t": 1797920024.5, "procs": []}
+{"t": 1797920034.5, "procs": []}
+{"t": 1797920044.5, "procs": []}
+{"t": 1797920054.5, "procs": []}
+{"t": 1797920064.5, "procs": []}
+{"t": 1797920074.5, "procs": []}
+{"t": 1797920084.5, "procs": []}
+{"t": 1797920094.5, "procs": []}
+{"t": 1797920104.5, "procs": []}
+{"t": 1797920114.5, "procs": []}
+{"t": 1797920124.5, "procs": []}
+{"t": 1797920134.5, "procs": []}
+{"t": 1797920144.5, "procs": []}
+{"t": 1797920154.5, "procs": []}
+{"t": 1797920164.5, "procs": []}
+{"t": 1797920174.5, "procs": []}
+{"t": 1797920184.5, "procs": []}
+{"t": 1797920194.5, "procs": []}
+{"t": 1797920204.5, "procs": []}
+{"t": 1797920214.5, "procs": []}
+{"t": 1797920224.5, "procs": []}
+{"t": 1797920234.5, "procs": []}
+{"t": 1797920244.5, "procs": []}
+{"t": 1797920254.5, "procs": []}
+{"t": 1797920264.5, "procs": []}
+{"t": 1797920274.5, "procs": []}
+{"t": 1797920284.5, "procs": []}
+{"t": 1797920294.5, "procs": []}
+{"t": 1797920304.5, "procs": []}
+{"t": 1797920314.5, "procs": []}
+{"t": 1797920324.5, "procs": []}
+{"t": 1797920334.5, "procs": []}
+{"t": 1797920344.5, "procs": []}
+{"t": 1797920354.5, "procs": []}
+{"t": 1797920364.5, "procs": []}
+{"t": 1797920374.5, "procs": []}
+{"t": 1797920384.5, "procs": []}
+{"t": 1797920394.5, "procs": []}
+{"t": 1797920404.5, "procs": []}
+{"t": 1797920414.5, "procs": []}
+{"t": 1797920424.5, "procs": []}
+{"t": 1797920434.5, "procs": []}
+{"t": 1797920444.5, "procs": []}
+{"t": 1797920454.5, "procs": []}
+{"t": 1797920464.5, "procs": []}
+{"t": 1797920474.5, "procs": []}
+{"t": 1797920484.5, "procs": []}
+{"t": 1797920494.5, "procs": []}
+{"t": 1797920504.5, "procs": []}
+{"t": 1797920514.5, "procs": []}
+{"t": 1797920524.5, "procs": []}
+{"t": 1797920534.5, "procs": []}
+{"t": 1797920544.5, "procs": []}
+{"t": 1797920554.5, "procs": [{"pid": 3302, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude' /dev/null"]}, {"pid": 3303, "ppid": 3302, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude"]}, {"pid": 3304, "ppid": 3303, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3306, "ppid": 3304, "args": ["claude"]}]}
+{"t": 1797920564.5, "procs": [{"pid": 3302, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude' /dev/null"]}, {"pid": 3303, "ppid": 3302, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude"]}, {"pid": 3304, "ppid": 3303, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3306, "ppid": 3304, "args": ["claude"]}]}
+{"t": 1797920574.5, "procs": [{"pid": 3302, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude' /dev/null"]}, {"pid": 3303, "ppid": 3302, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude"]}, {"pid": 3304, "ppid": 3303, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3306, "ppid": 3304, "args": ["claude"]}]}
+{"t": 1797920584.5, "procs": [{"pid": 3302, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude' /dev/null"]}, {"pid": 3303, "ppid": 3302, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude"]}, {"pid": 3304, "ppid": 3303, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3306, "ppid": 3304, "args": ["claude"]}]}
+{"t": 1797920594.5, "procs": [{"pid": 3302, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude' /dev/null"]}, {"pid": 3303, "ppid": 3302, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude"]}, {"pid": 3304, "ppid": 3303, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3306, "ppid": 3304, "args": ["claude"]}]}
+{"t": 1797920604.5, "procs": [{"pid": 3302, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude' /dev/null"]}, {"pid": 3303, "ppid": 3302, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude"]}, {"pid": 3304, "ppid": 3303, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3306, "ppid": 3304, "args": ["claude"]}]}
+{"t": 1797920614.5, "procs": [{"pid": 3302, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude' /dev/null"]}, {"pid": 3303, "ppid": 3302, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude"]}, {"pid": 3304, "ppid": 3303, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3306, "ppid": 3304, "args": ["claude"]}]}
+{"t": 1797920624.5, "procs": [{"pid": 3302, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude' /dev/null"]}, {"pid": 3303, "ppid": 3302, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude"]}, {"pid": 3304, "ppid": 3303, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3306, "ppid": 3304, "args": ["claude"]}]}
+{"t": 1797920634.5, "procs": [{"pid": 3302, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude' /dev/null"]}, {"pid": 3303, "ppid": 3302, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude"]}, {"pid": 3304, "ppid": 3303, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3306, "ppid": 3304, "args": ["claude"]}]}
+{"t": 1797920644.5, "procs": [{"pid": 3302, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude' /dev/null"]}, {"pid": 3303, "ppid": 3302, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude"]}, {"pid": 3304, "ppid": 3303, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3306, "ppid": 3304, "args": ["claude"]}]}
+{"t": 1797920654.5, "procs": [{"pid": 3302, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude' /dev/null"]}, {"pid": 3303, "ppid": 3302, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude"]}, {"pid": 3304, "ppid": 3303, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3306, "ppid": 3304, "args": ["claude"]}]}
+{"t": 1797920664.6, "procs": [{"pid": 3302, "ppid": 412, "args": ["bash", "-c", "export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude' /dev/null"]}, {"pid": 3303, "ppid": 3302, "args": ["script", "-qc", "stty cols 120 rows 40; exec timeout --foreground -k 10 120 claude"]}, {"pid": 3304, "ppid": 3303, "args": ["timeout", "--foreground", "-k"]}, {"pid": 3306, "ppid": 3304, "args": ["claude"]}]}
+{"t": 1797920674.6, "procs": []}
+{"t": 1797920684.6, "procs": []}
+{"t": 1797920694.6, "procs": []}

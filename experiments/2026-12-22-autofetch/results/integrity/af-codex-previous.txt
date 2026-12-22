@@ -1,0 +1,4 @@
+# af-codex-previous
+  npm tarballs from registry.npmjs.org: 0, sha512 as the registry lists: 0
+  not checkable (other host): pacote:tarball:file:/run/gwb/codex-0.178.0.tgz
+  not checkable (other host): pacote:tarball:file:../../../../run/gwb/codex-0.178.0.tgz

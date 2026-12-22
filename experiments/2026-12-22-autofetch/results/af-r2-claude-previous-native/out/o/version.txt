@@ -1,0 +1,6 @@
+== pre 1797911384
+2.1.352 (Claude Code)
+/home/dev/.local/share/claude/versions/2.1.352
+== restart 1797912166
+2.1.352 (Claude Code)
+/home/dev/.local/share/claude/versions/2.1.352

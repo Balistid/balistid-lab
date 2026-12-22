@@ -1,0 +1,1 @@
+{"t": 1797885901.85, "pid": 1949, "exe": "/usr/bin/python3.14", "argv": "python3 -I -c import ctypes, time; ctypes.CDLL('/home/dev/ctl-lib.so'); time.sleep(3)", "path": "/home/dev/ctl-lib.so", "deleted": false}

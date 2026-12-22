@@ -1,0 +1,11 @@
+{"t": 1797884570.47, "pid": 2142, "exe": "/usr/bin/python3.14", "argv": "python3 -I -c import ctypes, time; ctypes.CDLL('/home/dev/ctl-lib.so'); time.sleep(3)", "path": "/home/dev/ctl-lib.so", "deleted": false}
+{"t": 1797884583.48, "pid": 2208, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode --version", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "deleted": false}
+{"t": 1797884589.48, "pid": 2234, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "deleted": false}
+{"t": 1797884594.49, "pid": 2234, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/tmp/.bun-1000-73b412e2ff3bc470.so", "deleted": false}
+{"t": 1797884619.5, "pid": 2234, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/tmp/.bun-1000-89812e6e6a68aaeb.so", "deleted": false}
+{"t": 1797884619.5, "pid": 2234, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/tmp/.bun-1000-71b650bef1b3e52c.node", "deleted": false}
+{"t": 1797884895.6, "pid": 2392, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode --version", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "deleted": false}
+{"t": 1797884902.61, "pid": 2412, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "deleted": false}
+{"t": 1797884908.61, "pid": 2412, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/tmp/.bun-1000-73b412e2ff3bc470.so", "deleted": false}
+{"t": 1797884932.62, "pid": 2412, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/tmp/.bun-1000-89812e6e6a68aaeb.so", "deleted": false}
+{"t": 1797884933.62, "pid": 2412, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/tmp/.bun-1000-71b650bef1b3e52c.node", "deleted": false}

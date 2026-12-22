@@ -1,0 +1,622 @@
+{"t": 1797916379.33, "pid": 2900, "uid": 1000, "exe": "/usr/bin/cat", "argv0": "", "path": "/usr/bin/cat", "kind": "exec", "argv": ""}
+{"t": 1797916379.33, "pid": 2900, "uid": null, "exe": "gone", "argv0": "g", "path": "/home/dev/ctl-read", "kind": "open"}
+{"t": 1797916379.33, "pid": 2901, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/home/dev/ctl-true", "kind": "open"}
+{"t": 1797916379.33, "pid": 2901, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/home/dev/ctl-true", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env /home/dev/ctl-true"}
+{"t": 1797916379.33, "pid": 2901, "uid": 1000, "exe": "/home/dev/ctl-true", "argv0": "", "path": "/home/dev/ctl-true", "kind": "read"}
+{"t": 1797916379.34, "pid": 2902, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "", "path": "/usr/bin/python3.14", "kind": "exec", "argv": ""}
+{"t": 1797916379.36, "pid": 2902, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "python3", "path": "/home/dev/ctl-lib.so", "kind": "read"}
+{"t": 1797916386.58, "pid": 2945, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797916386.58, "pid": 2946, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916386.58, "pid": 2946, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c exec 3<>/dev/tcp/127.0.0.1/9"}
+{"t": 1797916386.58, "pid": 2946, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916387.59, "pid": 2951, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797916387.6, "pid": 2952, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/usr/bin/bash", "kind": "exec", "argv": "timeout 2 bash -c exec 3<>/dev/tcp/192.0.2.1/443"}
+{"t": 1797916387.6, "pid": 2952, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916387.6, "pid": 2952, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916388.61, "pid": 2957, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/usr/bin/timeout", "kind": "exec", "argv": "timeout 2 bash -c exec 3<>/dev/tcp/2001:db8::1/443"}
+{"t": 1797916388.61, "pid": 2958, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916388.61, "pid": 2958, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c exec 3<>/dev/tcp/2001:db8::1/443"}
+{"t": 1797916388.61, "pid": 2958, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916391.85, "pid": 2968, "uid": null, "exe": "gone", "argv0": "g", "path": "/tmp/node-compile-cache/v22.24.0-x64-9ac5647c-1000/fcac3240", "kind": "read"}
+{"t": 1797916391.85, "pid": 2968, "uid": null, "exe": "gone", "argv0": "g", "path": "/tmp/node-compile-cache/v22.24.0-x64-9ac5647c-1000/ffa931aa", "kind": "open"}
+{"t": 1797916391.86, "pid": 2986, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916391.86, "pid": 2987, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/timeout", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 gemini --version; readlink -f $(command -v gemini)"}
+{"t": 1797916391.86, "pid": 2987, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916391.86, "pid": 2987, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916391.86, "pid": 2988, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "open"}
+{"t": 1797916391.86, "pid": 2988, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "exec", "argv": ""}
+{"t": 1797916391.86, "pid": 2988, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "read"}
+{"t": 1797916391.86, "pid": 2988, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/usr/bin/env", "kind": "exec", "argv": ""}
+{"t": 1797916391.86, "pid": 2988, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini --version"}
+{"t": 1797916391.86, "pid": 2988, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797916391.89, "pid": 2988, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-QK27GMNK.js", "kind": "read"}
+{"t": 1797916391.89, "pid": 2988, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-QK27GMNK.js", "kind": "open"}
+{"t": 1797916391.89, "pid": 2988, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-B5WYHPUV.js", "kind": "read"}
+{"t": 1797916391.89, "pid": 2988, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-B5WYHPUV.js", "kind": "open"}
+{"t": 1797916391.9, "pid": 2988, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-EOJF7PHX.js", "kind": "read"}
+{"t": 1797916391.9, "pid": 2988, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-EOJF7PHX.js", "kind": "open"}
+{"t": 1797916391.9, "pid": 2988, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-N75JASHD.js", "kind": "open"}
+{"t": 1797916391.95, "pid": 2988, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-N75JASHD.js", "kind": "read"}
+{"t": 1797916392.31, "pid": 2988, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/etc/nsswitch.conf", "kind": "open"}
+{"t": 1797916392.7, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797916392.7, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916392.73, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "read"}
+{"t": 1797916392.73, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "open"}
+{"t": 1797916392.73, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-QK27GMNK.js", "kind": "read"}
+{"t": 1797916392.73, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-QK27GMNK.js", "kind": "open"}
+{"t": 1797916392.74, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-B5WYHPUV.js", "kind": "read"}
+{"t": 1797916392.74, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-B5WYHPUV.js", "kind": "open"}
+{"t": 1797916392.74, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-EOJF7PHX.js", "kind": "read"}
+{"t": 1797916392.74, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-EOJF7PHX.js", "kind": "open"}
+{"t": 1797916392.74, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-N75JASHD.js", "kind": "open"}
+{"t": 1797916392.74, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-N75JASHD.js", "kind": "read"}
+{"t": 1797916393.46, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini-YFRK5MEP.js", "kind": "open"}
+{"t": 1797916393.46, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini-YFRK5MEP.js", "kind": "read"}
+{"t": 1797916393.48, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-JZUNHNJ3.js", "kind": "read"}
+{"t": 1797916393.48, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-JZUNHNJ3.js", "kind": "open"}
+{"t": 1797916393.48, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-AATR7CTU.js", "kind": "open"}
+{"t": 1797916393.48, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-AATR7CTU.js", "kind": "read"}
+{"t": 1797916393.48, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-B4JY73SD.js", "kind": "open"}
+{"t": 1797916393.48, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-B4JY73SD.js", "kind": "read"}
+{"t": 1797916393.52, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-Z5URHWST.js", "kind": "read"}
+{"t": 1797916393.52, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-Z5URHWST.js", "kind": "open"}
+{"t": 1797916393.52, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-N6ILNGVK.js", "kind": "open"}
+{"t": 1797916393.52, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-N6ILNGVK.js", "kind": "read"}
+{"t": 1797916393.83, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/dist-CBQ3XKLE.js", "kind": "read"}
+{"t": 1797916393.83, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/dist-CBQ3XKLE.js", "kind": "open"}
+{"t": 1797916393.83, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/cleanup-LA5F6BJH.js", "kind": "read"}
+{"t": 1797916393.83, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/cleanup-LA5F6BJH.js", "kind": "open"}
+{"t": 1797916393.84, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/formatError-DGYQHIEZ.js", "kind": "read"}
+{"t": 1797916393.84, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/formatError-DGYQHIEZ.js", "kind": "open"}
+{"t": 1797916393.91, "pid": 2996, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.gemini/projects.json.53de3d4e-b1fb-4c22-a438-5e6d55b722c2.tmp", "kind": "open"}
+{"t": 1797916393.95, "pid": 2986, "uid": 1000, "exe": "/usr/bin/readlink", "argv0": "readlink", "path": "/usr/bin/readlink", "kind": "exec", "argv": "readlink -f /home/dev/.npm-global/bin/gemini"}
+{"t": 1797916393.97, "pid": 3020, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/usr/bin/bash", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 gemini' /dev/null"}
+{"t": 1797916393.97, "pid": 3021, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/script", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 gemini' /dev/null"}
+{"t": 1797916393.97, "pid": 3021, "uid": 1000, "exe": "/usr/bin/script", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916393.97, "pid": 3021, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916393.97, "pid": 3022, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916393.97, "pid": 3022, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c stty cols 120 rows 40; exec timeout --foreground -k 10 180 gemini"}
+{"t": 1797916393.98, "pid": 3023, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/stty", "kind": "exec", "argv": "bash -c stty cols 120 rows 40; exec timeout --foreground -k 10 180 gemini"}
+{"t": 1797916393.98, "pid": 3023, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "stty", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "stty cols 120 rows 40"}
+{"t": 1797916393.98, "pid": 3023, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "stty", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916393.98, "pid": 3022, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797916393.98, "pid": 3024, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "open"}
+{"t": 1797916393.98, "pid": 3024, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797916393.98, "pid": 3024, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "read"}
+{"t": 1797916393.98, "pid": 3024, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/bin/env", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797916393.98, "pid": 3024, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797916393.98, "pid": 3024, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797916394.03, "pid": 3024, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-QK27GMNK.js", "kind": "read"}
+{"t": 1797916394.03, "pid": 3024, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-QK27GMNK.js", "kind": "open"}
+{"t": 1797916394.03, "pid": 3024, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-B5WYHPUV.js", "kind": "read"}
+{"t": 1797916394.03, "pid": 3024, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-B5WYHPUV.js", "kind": "open"}
+{"t": 1797916394.03, "pid": 3024, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-EOJF7PHX.js", "kind": "read"}
+{"t": 1797916394.03, "pid": 3024, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-EOJF7PHX.js", "kind": "open"}
+{"t": 1797916394.03, "pid": 3024, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-N75JASHD.js", "kind": "open"}
+{"t": 1797916394.04, "pid": 3024, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-N75JASHD.js", "kind": "read"}
+{"t": 1797916394.41, "pid": 3024, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/etc/nsswitch.conf", "kind": "open"}
+{"t": 1797916394.77, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797916394.77, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916394.81, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "read"}
+{"t": 1797916394.81, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "open"}
+{"t": 1797916394.82, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-QK27GMNK.js", "kind": "read"}
+{"t": 1797916394.82, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-QK27GMNK.js", "kind": "open"}
+{"t": 1797916394.82, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-B5WYHPUV.js", "kind": "read"}
+{"t": 1797916394.82, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-B5WYHPUV.js", "kind": "open"}
+{"t": 1797916394.82, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-EOJF7PHX.js", "kind": "read"}
+{"t": 1797916394.82, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-EOJF7PHX.js", "kind": "open"}
+{"t": 1797916394.82, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-N75JASHD.js", "kind": "open"}
+{"t": 1797916394.83, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-N75JASHD.js", "kind": "read"}
+{"t": 1797916395.66, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini-YFRK5MEP.js", "kind": "open"}
+{"t": 1797916395.66, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini-YFRK5MEP.js", "kind": "read"}
+{"t": 1797916395.68, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-JZUNHNJ3.js", "kind": "read"}
+{"t": 1797916395.68, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-JZUNHNJ3.js", "kind": "open"}
+{"t": 1797916395.68, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-AATR7CTU.js", "kind": "open"}
+{"t": 1797916395.68, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-AATR7CTU.js", "kind": "read"}
+{"t": 1797916395.68, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-B4JY73SD.js", "kind": "open"}
+{"t": 1797916395.68, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-B4JY73SD.js", "kind": "read"}
+{"t": 1797916395.73, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-Z5URHWST.js", "kind": "read"}
+{"t": 1797916395.73, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-Z5URHWST.js", "kind": "open"}
+{"t": 1797916395.73, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-N6ILNGVK.js", "kind": "open"}
+{"t": 1797916395.73, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-N6ILNGVK.js", "kind": "read"}
+{"t": 1797916395.93, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/dist-CBQ3XKLE.js", "kind": "read"}
+{"t": 1797916395.93, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/dist-CBQ3XKLE.js", "kind": "open"}
+{"t": 1797916395.94, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/cleanup-LA5F6BJH.js", "kind": "read"}
+{"t": 1797916395.94, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/cleanup-LA5F6BJH.js", "kind": "open"}
+{"t": 1797916395.94, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/formatError-DGYQHIEZ.js", "kind": "read"}
+{"t": 1797916395.94, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/formatError-DGYQHIEZ.js", "kind": "open"}
+{"t": 1797916397.16, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/liteRtServerManager-JY33SDWW.js", "kind": "read"}
+{"t": 1797916397.16, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/liteRtServerManager-JY33SDWW.js", "kind": "open"}
+{"t": 1797916397.16, "pid": 3046, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.16, "pid": 3046, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.16, "pid": 3046, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.16, "pid": 3047, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/usr/bin/lspci", "kind": "exec", "argv": "/bin/sh -c lspci -vvv  2>/dev/null"}
+{"t": 1797916397.16, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/interactiveCli-AMRGF7RH.js", "kind": "open"}
+{"t": 1797916397.17, "pid": 3047, "uid": 1000, "exe": "/usr/bin/lspci", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.17, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/interactiveCli-AMRGF7RH.js", "kind": "read"}
+{"t": 1797916397.19, "pid": 3047, "uid": 1000, "exe": "/usr/bin/lspci", "argv0": "lspci", "path": "/etc/passwd", "kind": "open"}
+{"t": 1797916397.22, "pid": 3048, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.22, "pid": 3048, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.22, "pid": 3048, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.22, "pid": 3049, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.22, "pid": 3049, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.22, "pid": 3049, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.23, "pid": 3050, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.23, "pid": 3050, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.23, "pid": 3050, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.23, "pid": 3051, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.23, "pid": 3051, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.23, "pid": 3051, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.23, "pid": 3052, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.23, "pid": 3052, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.23, "pid": 3052, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.24, "pid": 3053, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.24, "pid": 3053, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.24, "pid": 3053, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.24, "pid": 3054, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.24, "pid": 3054, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.24, "pid": 3054, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.24, "pid": 3055, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.24, "pid": 3055, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.24, "pid": 3055, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.25, "pid": 3056, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.25, "pid": 3056, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.25, "pid": 3056, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.25, "pid": 3057, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.25, "pid": 3057, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.25, "pid": 3057, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.25, "pid": 3058, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.25, "pid": 3058, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.25, "pid": 3058, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.26, "pid": 3059, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.26, "pid": 3059, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.26, "pid": 3059, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.26, "pid": 3060, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.26, "pid": 3060, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.26, "pid": 3060, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.26, "pid": 3061, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.26, "pid": 3061, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.26, "pid": 3061, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.27, "pid": 3062, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.27, "pid": 3062, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.27, "pid": 3062, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.27, "pid": 3063, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.27, "pid": 3063, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.27, "pid": 3063, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.27, "pid": 3064, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.27, "pid": 3064, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.27, "pid": 3064, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.27, "pid": 3065, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.27, "pid": 3065, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.27, "pid": 3065, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.44, "pid": 3066, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.44, "pid": 3066, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.44, "pid": 3066, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "ps", "path": "/usr/bin/ps", "kind": "exec", "argv": "ps -o comm= -p 3032"}
+{"t": 1797916397.44, "pid": 3067, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.44, "pid": 3067, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.44, "pid": 3067, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "ps", "path": "/usr/bin/ps", "kind": "exec", "argv": "ps -o ppid=,command= -p 3032"}
+{"t": 1797916397.5, "pid": 3070, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.5, "pid": 3070, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.5, "pid": 3070, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.5, "pid": 3072, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "", "path": "/usr/bin/grep", "kind": "exec", "argv": ""}
+{"t": 1797916397.5, "pid": 3072, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "grep Bus Address: "}
+{"t": 1797916397.5, "pid": 3072, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.5, "pid": 3074, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.5, "pid": 3074, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.51, "pid": 3074, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.54, "pid": 3075, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.54, "pid": 3075, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.54, "pid": 3075, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/usr/bin/ps", "kind": "exec", "argv": "/bin/sh -c ps -o ppid=,command= -p 3024"}
+{"t": 1797916397.55, "pid": 3076, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.55, "pid": 3076, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.55, "pid": 3076, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.55, "pid": 3079, "uid": 1000, "exe": "/usr/bin/gawk", "argv0": "", "path": "/usr/bin/gawk", "kind": "exec", "argv": ""}
+{"t": 1797916397.55, "pid": 3078, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "", "path": "/usr/bin/grep", "kind": "exec", "argv": ""}
+{"t": 1797916397.55, "pid": 3079, "uid": 1000, "exe": "/usr/bin/gawk", "argv0": "awk", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "awk { print $5 }"}
+{"t": 1797916397.55, "pid": 3078, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "grep depth of root window"}
+{"t": 1797916397.55, "pid": 3079, "uid": 1000, "exe": "/usr/bin/gawk", "argv0": "awk", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.55, "pid": 3078, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.55, "pid": 3080, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.55, "pid": 3080, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.55, "pid": 3080, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797916397.55, "pid": 3081, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.55, "pid": 3081, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.55, "pid": 3081, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916397.63, "pid": 3083, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.63, "pid": 3083, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.64, "pid": 3083, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/usr/bin/ps", "kind": "exec", "argv": "/bin/sh -c ps -o ppid=,command= -p 3021"}
+{"t": 1797916397.69, "pid": 3084, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/usr/bin/bash", "kind": "exec", "argv": "/usr/local/bin/node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797916397.69, "pid": 3084, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.69, "pid": 3084, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797916397.73, "pid": 3085, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.73, "pid": 3085, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.73, "pid": 3085, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797916397.74, "pid": 3086, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.74, "pid": 3086, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.75, "pid": 3086, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/usr/bin/ps", "kind": "exec", "argv": "/bin/sh -c ps -o ppid=,command= -p 412"}
+{"t": 1797916397.85, "pid": 3087, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916397.85, "pid": 3087, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916397.85, "pid": 3087, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797916397.89, "pid": 3032, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.gemini/tmp/proj/chats/session-2026-12-22T05-13-81911219.jsonl", "kind": "read"}
+{"t": 1797916398.25, "pid": 3088, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916398.25, "pid": 3088, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916398.25, "pid": 3088, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/local/lib/node_modules/npm/bin/npm-cli.js", "kind": "exec", "argv": "/usr/bin/env node /usr/local/bin/npm install -g @google/gemini-cli@0.74.1"}
+{"t": 1797916398.25, "pid": 3088, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/bin/env", "kind": "exec", "argv": "/usr/bin/env node /usr/local/bin/npm install -g @google/gemini-cli@0.74.1"}
+{"t": 1797916398.25, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797916398.3, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm", "path": "/tmp/node-compile-cache/v22.24.0-x64-9ac5647c-1000/a57eba5c", "kind": "read"}
+{"t": 1797916400.09, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty-linux-x64/pty.node", "kind": "open"}
+{"t": 1797916400.11, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-5GFFXCCV.js", "kind": "open"}
+{"t": 1797916400.11, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/node-addon-api/tools/check-napi.js", "kind": "open"}
+{"t": 1797916400.11, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/node-addon-api/tools/clang-format.js", "kind": "open"}
+{"t": 1797916400.11, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/node-addon-api/tools/conversion.js", "kind": "open"}
+{"t": 1797916400.12, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/node-addon-api/index.js", "kind": "open"}
+{"t": 1797916400.12, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-7Y6NVNJM.js", "kind": "open"}
+{"t": 1797916400.12, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/shared/conout.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/worker/conoutSocketWorker.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/conpty_console_list_agent.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-ALQ434IH.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/eventEmitter2.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-ANXYQBD4.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/index.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/interfaces.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/requireBinary.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/terminal.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/types.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/unixTerminal.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/utils.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/windowsConoutConnection.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/windowsPtyAgent.js", "kind": "open"}
+{"t": 1797916400.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/windowsTerminal.js", "kind": "open"}
+{"t": 1797916400.19, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-B3L77JJN.js", "kind": "open"}
+{"t": 1797916400.22, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/script/cibuild", "kind": "open"}
+{"t": 1797916400.22, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-DITU2RPV.js", "kind": "open"}
+{"t": 1797916400.22, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-HD4S6JOM.js", "kind": "open"}
+{"t": 1797916400.22, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-IHYBRXLY.js", "kind": "open"}
+{"t": 1797916400.22, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-IJ74EWR4.js", "kind": "open"}
+{"t": 1797916400.23, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/script/install.js", "kind": "open"}
+{"t": 1797916400.23, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/lib/keytar.js", "kind": "open"}
+{"t": 1797916400.23, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/darwin-arm64/keytar.node", "kind": "open"}
+{"t": 1797916400.24, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/darwin-x64/keytar.node", "kind": "open"}
+{"t": 1797916400.26, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-IPKOPTGV.js", "kind": "open"}
+{"t": 1797916400.26, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-K2KW3T26.js", "kind": "open"}
+{"t": 1797916400.27, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-LOFLLW6F.js", "kind": "open"}
+{"t": 1797916400.27, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/linux-arm/keytar.node", "kind": "open"}
+{"t": 1797916400.27, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-NBIDF42C.js", "kind": "open"}
+{"t": 1797916400.28, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/linux-arm64/keytar.node", "kind": "open"}
+{"t": 1797916400.3, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/linux-armv7l/keytar.node", "kind": "open"}
+{"t": 1797916400.31, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/linux-ia32/keytar.node", "kind": "open"}
+{"t": 1797916400.32, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-NQ46L2PQ.js", "kind": "open"}
+{"t": 1797916400.32, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PG6NRKGF.js", "kind": "open"}
+{"t": 1797916400.33, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/linux-x64/keytar.node", "kind": "open"}
+{"t": 1797916400.37, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/linuxmusl-arm/keytar.node", "kind": "open"}
+{"t": 1797916400.47, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/linuxmusl-arm64/keytar.node", "kind": "open"}
+{"t": 1797916400.5, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/linuxmusl-x64/keytar.node", "kind": "open"}
+{"t": 1797916400.51, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/win32-arm64/keytar.node", "kind": "open"}
+{"t": 1797916400.68, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/win32-ia32/keytar.node", "kind": "open"}
+{"t": 1797916400.71, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/win32-x64/keytar.node", "kind": "open"}
+{"t": 1797916400.96, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PL6D6JMD.js", "kind": "open"}
+{"t": 1797916400.96, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PM2SVDC3.js", "kind": "open"}
+{"t": 1797916400.96, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PUVFVWF3.js", "kind": "open"}
+{"t": 1797916401.77, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PXCE2GZQ.js", "kind": "open"}
+{"t": 1797916401.77, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-QBGHLCTZ.js", "kind": "open"}
+{"t": 1797916401.86, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-QL224LSD.js", "kind": "open"}
+{"t": 1797916401.86, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SFH3GSBH.js", "kind": "open"}
+{"t": 1797916401.95, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SHMN2PZ5.js", "kind": "open"}
+{"t": 1797916401.95, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SLFHAV66.js", "kind": "open"}
+{"t": 1797916401.96, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SZSGX5B2.js", "kind": "open"}
+{"t": 1797916401.96, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-TDMIMMWI.js", "kind": "open"}
+{"t": 1797916402.04, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-TEL3WIF2.js", "kind": "open"}
+{"t": 1797916402.04, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-TL5AF5XZ.js", "kind": "open"}
+{"t": 1797916402.04, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-TRJGF6G6.js", "kind": "open"}
+{"t": 1797916402.13, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-TWQ4MYKR.js", "kind": "open"}
+{"t": 1797916402.73, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-VYRFVPWO.js", "kind": "open"}
+{"t": 1797916402.73, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-WDY55H66.js", "kind": "open"}
+{"t": 1797916402.74, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-XN7ST4AR.js", "kind": "open"}
+{"t": 1797916403.31, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-Y4CZEFFR.js", "kind": "open"}
+{"t": 1797916403.32, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-YISHHVA7.js", "kind": "open"}
+{"t": 1797916403.33, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-ZQDM42FK.js", "kind": "open"}
+{"t": 1797916403.41, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/cleanup-DE2PI3CS.js", "kind": "open"}
+{"t": 1797916403.41, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/cleanup-EBHAHOZZ.js", "kind": "open"}
+{"t": 1797916403.41, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/cleanup-PMLQNS7Y.js", "kind": "open"}
+{"t": 1797916403.41, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/cleanup-UFD4VJ27.js", "kind": "open"}
+{"t": 1797916403.41, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/core-YLKRWO4R.js", "kind": "open"}
+{"t": 1797916403.43, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/devtoolsService-3GKFJKLU.js", "kind": "open"}
+{"t": 1797916403.43, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/devtoolsService-7TU6T5OA.js", "kind": "open"}
+{"t": 1797916403.43, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/devtoolsService-BDPLXD4I.js", "kind": "open"}
+{"t": 1797916403.43, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/devtoolsService-J7PN5LE7.js", "kind": "open"}
+{"t": 1797916403.43, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/dist-THAA6YPM.js", "kind": "open"}
+{"t": 1797916403.43, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/dist-YCC4CCR6.js", "kind": "open"}
+{"t": 1797916403.43, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/dist-YZZY7U4G.js", "kind": "open"}
+{"t": 1797916403.43, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/formatError-CRW72G5R.js", "kind": "open"}
+{"t": 1797916403.43, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/formatError-FTPD4PFZ.js", "kind": "open"}
+{"t": 1797916403.43, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/formatError-UWHWPLRY.js", "kind": "open"}
+{"t": 1797916403.43, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/formatError-VXDFR4LU.js", "kind": "open"}
+{"t": 1797916403.43, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini-GJLCGG2Y.js", "kind": "open"}
+{"t": 1797916403.47, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini-LT6CMQD2.js", "kind": "open"}
+{"t": 1797916403.48, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini-MWEZKRBQ.js", "kind": "open"}
+{"t": 1797916403.79, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini-U6ZIXO3H.js", "kind": "open"}
+{"t": 1797916403.8, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "open"}
+{"t": 1797916403.98, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/interactiveCli-DVPLPHFV.js", "kind": "open"}
+{"t": 1797916403.99, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/interactiveCli-JLP5VG35.js", "kind": "open"}
+{"t": 1797916404.0, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/interactiveCli-K2ZVUJPI.js", "kind": "open"}
+{"t": 1797916404.02, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/interactiveCli-OTMDDA5V.js", "kind": "open"}
+{"t": 1797916404.03, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/liteRtServerManager-2KJS2C3U.js", "kind": "open"}
+{"t": 1797916404.03, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/liteRtServerManager-36ZPCAT5.js", "kind": "open"}
+{"t": 1797916404.03, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/liteRtServerManager-DVWEHXGW.js", "kind": "open"}
+{"t": 1797916404.03, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/liteRtServerManager-F7S5EL63.js", "kind": "open"}
+{"t": 1797916404.03, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/oauth2-provider-AIB6Q6GB.js", "kind": "open"}
+{"t": 1797916404.03, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/oauth2-provider-IPKH6DFH.js", "kind": "open"}
+{"t": 1797916404.03, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/oauth2-provider-PVNEZWVT.js", "kind": "open"}
+{"t": 1797916404.03, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/oauth2-provider-XQN7FIK5.js", "kind": "open"}
+{"t": 1797916404.04, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/start-3GW2TCCC.js", "kind": "open"}
+{"t": 1797916404.04, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/start-AXFFHU2F.js", "kind": "open"}
+{"t": 1797916404.04, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/start-DWMM4LKZ.js", "kind": "open"}
+{"t": 1797916404.04, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/start-MHEO7KKL.js", "kind": "open"}
+{"t": 1797916405.02, "pid": 3088, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm install @google/gemini-cli@0.74.1", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "read"}
+{"t": 1797916405.02, "pid": 3101, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916405.02, "pid": 3101, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916405.03, "pid": 3101, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916405.03, "pid": 3102, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797916405.03, "pid": 3102, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "node script/install.js"}
+{"t": 1797916405.03, "pid": 3103, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797916405.03, "pid": 3103, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916405.03, "pid": 3103, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/usr/local/lib/node_modules/npm/node_modules/@npmcli/run-script/lib/node-gyp-bin/node-gyp", "kind": "exec", "argv": ""}
+{"t": 1797916405.03, "pid": 3103, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/bin/env", "kind": "exec", "argv": "/usr/bin/env sh /usr/local/lib/node_modules/npm/node_modules/@npmcli/run-script/lib/node-gyp-bin/node-gyp rebuild"}
+{"t": 1797916405.03, "pid": 3104, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797916405.03, "pid": 3104, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "node /usr/local/lib/node_modules/npm/node_modules/node-gyp/bin/node-gyp.js rebuild"}
+{"t": 1797916405.07, "pid": 3102, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/script/install.js", "kind": "read"}
+{"t": 1797916405.07, "pid": 3102, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/script/install.js", "kind": "open"}
+{"t": 1797916405.08, "pid": 3102, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/linux-x64/keytar.node", "kind": "open"}
+{"t": 1797916405.08, "pid": 3102, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/build/Release/keytar.node", "kind": "open"}
+{"t": 1797916405.08, "pid": 3102, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@github/keytar/prebuilds/linux-x64/keytar.node", "kind": "read"}
+{"t": 1797916405.13, "pid": 3121, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "", "path": "/usr/bin/python3.14", "kind": "exec", "argv": ""}
+{"t": 1797916405.13, "pid": 3121, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "python3", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "python3 -c import sys; sys.stdout.buffer.write(sys.executable.encode('utf-8'));"}
+{"t": 1797916405.13, "pid": 3121, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "python3", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916405.15, "pid": 3122, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "", "path": "/usr/bin/python3.14", "kind": "exec", "argv": ""}
+{"t": 1797916405.15, "pid": 3122, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "/usr/bin/python3", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "/usr/bin/python3 -c import sys; print(\"%s.%s.%s\" % sys.version_info[:3]);"}
+{"t": 1797916405.15, "pid": 3122, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "/usr/bin/python3", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916409.33, "pid": 3124, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "", "path": "/usr/bin/python3.14", "kind": "exec", "argv": ""}
+{"t": 1797916409.33, "pid": 3124, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797916409.36, "pid": 3125, "uid": 1000, "exe": "/usr/bin/uname", "argv0": "", "path": "/usr/bin/uname", "kind": "exec", "argv": ""}
+{"t": 1797916409.36, "pid": 3125, "uid": 1000, "exe": "/usr/bin/uname", "argv0": "uname", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "uname"}
+{"t": 1797916409.36, "pid": 3125, "uid": 1000, "exe": "/usr/bin/uname", "argv0": "uname", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797916409.49, "pid": 3126, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/usr/bin/bash", "kind": "exec", "argv": "/bin/sh -c node -e \"require('nan')\""}
+{"t": 1797916409.49, "pid": 3126, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "/bin/sh -c node -e \"require('nan')\""}
+{"t": 1797916409.5, "pid": 3126, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/usr/local/bin/node", "kind": "exec", "argv": "/bin/sh -c node -e \"require('nan')\""}
+{"t": 1797916409.53, "pid": 3126, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/nan/include_dirs.js", "kind": "read"}
+{"t": 1797916409.53, "pid": 3126, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/nan/include_dirs.js", "kind": "open"}
+{"t": 1797916409.54, "pid": 3124, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "/usr/bin/python3", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/node-pty/build/binding.Makefile", "kind": "open"}
+{"t": 1797916409.56, "pid": 3104, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node-gyp", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/node-pty/build/config.gypi", "kind": "read"}
+{"t": 1797917174.65, "pid": 3338, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/usr/bin/bash", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 gemini --version; readlink -f $(command -v gemini)"}
+{"t": 1797917174.65, "pid": 3339, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/timeout", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 gemini --version; readlink -f $(command -v gemini)"}
+{"t": 1797917174.65, "pid": 3339, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917174.65, "pid": 3339, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917174.65, "pid": 3340, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "open"}
+{"t": 1797917174.65, "pid": 3340, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "exec", "argv": ""}
+{"t": 1797917174.65, "pid": 3340, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "read"}
+{"t": 1797917174.65, "pid": 3340, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/usr/bin/env", "kind": "exec", "argv": ""}
+{"t": 1797917174.65, "pid": 3340, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini --version"}
+{"t": 1797917174.65, "pid": 3340, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797917174.69, "pid": 3340, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SLFHAV66.js", "kind": "read"}
+{"t": 1797917174.69, "pid": 3340, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SLFHAV66.js", "kind": "open"}
+{"t": 1797917174.69, "pid": 3340, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PM2SVDC3.js", "kind": "read"}
+{"t": 1797917174.69, "pid": 3340, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PM2SVDC3.js", "kind": "open"}
+{"t": 1797917174.7, "pid": 3340, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-LOFLLW6F.js", "kind": "read"}
+{"t": 1797917174.7, "pid": 3340, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-LOFLLW6F.js", "kind": "open"}
+{"t": 1797917174.7, "pid": 3340, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PG6NRKGF.js", "kind": "open"}
+{"t": 1797917174.7, "pid": 3340, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PG6NRKGF.js", "kind": "read"}
+{"t": 1797917175.07, "pid": 3340, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/etc/nsswitch.conf", "kind": "open"}
+{"t": 1797917175.43, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797917175.43, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917175.47, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "read"}
+{"t": 1797917175.47, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "open"}
+{"t": 1797917175.47, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SLFHAV66.js", "kind": "read"}
+{"t": 1797917175.47, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SLFHAV66.js", "kind": "open"}
+{"t": 1797917175.47, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PM2SVDC3.js", "kind": "read"}
+{"t": 1797917175.47, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PM2SVDC3.js", "kind": "open"}
+{"t": 1797917175.47, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-LOFLLW6F.js", "kind": "read"}
+{"t": 1797917175.47, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-LOFLLW6F.js", "kind": "open"}
+{"t": 1797917175.47, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PG6NRKGF.js", "kind": "open"}
+{"t": 1797917175.48, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PG6NRKGF.js", "kind": "read"}
+{"t": 1797917176.2, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini-MWEZKRBQ.js", "kind": "open"}
+{"t": 1797917176.2, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini-MWEZKRBQ.js", "kind": "read"}
+{"t": 1797917176.22, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-7Y6NVNJM.js", "kind": "read"}
+{"t": 1797917176.22, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-7Y6NVNJM.js", "kind": "open"}
+{"t": 1797917176.22, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PL6D6JMD.js", "kind": "open"}
+{"t": 1797917176.22, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PL6D6JMD.js", "kind": "read"}
+{"t": 1797917176.22, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-TDMIMMWI.js", "kind": "open"}
+{"t": 1797917176.22, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-TDMIMMWI.js", "kind": "read"}
+{"t": 1797917176.26, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-YISHHVA7.js", "kind": "read"}
+{"t": 1797917176.26, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-YISHHVA7.js", "kind": "open"}
+{"t": 1797917176.26, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SFH3GSBH.js", "kind": "open"}
+{"t": 1797917176.26, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SFH3GSBH.js", "kind": "read"}
+{"t": 1797917176.44, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/dist-THAA6YPM.js", "kind": "read"}
+{"t": 1797917176.44, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/dist-THAA6YPM.js", "kind": "open"}
+{"t": 1797917176.45, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/cleanup-DE2PI3CS.js", "kind": "read"}
+{"t": 1797917176.45, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/cleanup-DE2PI3CS.js", "kind": "open"}
+{"t": 1797917176.45, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/formatError-VXDFR4LU.js", "kind": "read"}
+{"t": 1797917176.45, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/formatError-VXDFR4LU.js", "kind": "open"}
+{"t": 1797917176.52, "pid": 3348, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.gemini/projects.json", "kind": "read"}
+{"t": 1797917176.56, "pid": 3338, "uid": 1000, "exe": "/usr/bin/readlink", "argv0": "", "path": "/usr/bin/readlink", "kind": "exec", "argv": ""}
+{"t": 1797917176.56, "pid": 3367, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/usr/bin/bash", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 120 gemini' /dev/null"}
+{"t": 1797917176.57, "pid": 3368, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/script", "kind": "exec", "argv": ""}
+{"t": 1797917176.57, "pid": 3368, "uid": 1000, "exe": "/usr/bin/script", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917176.57, "pid": 3368, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917176.57, "pid": 3369, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/usr/bin/bash", "kind": "exec", "argv": "script -qc stty cols 120 rows 40; exec timeout --foreground -k 10 120 gemini /dev/null"}
+{"t": 1797917176.57, "pid": 3369, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917176.57, "pid": 3370, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "stty", "path": "/usr/bin/stty", "kind": "exec", "argv": "stty cols 120 rows 40"}
+{"t": 1797917176.57, "pid": 3370, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "stty", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "stty cols 120 rows 40"}
+{"t": 1797917176.57, "pid": 3370, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "stty", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917176.57, "pid": 3369, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797917176.57, "pid": 3371, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "open"}
+{"t": 1797917176.57, "pid": 3371, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797917176.57, "pid": 3371, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "read"}
+{"t": 1797917176.57, "pid": 3371, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/bin/env", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797917176.57, "pid": 3371, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797917176.57, "pid": 3371, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797917176.62, "pid": 3371, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SLFHAV66.js", "kind": "read"}
+{"t": 1797917176.62, "pid": 3371, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SLFHAV66.js", "kind": "open"}
+{"t": 1797917176.62, "pid": 3371, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PM2SVDC3.js", "kind": "read"}
+{"t": 1797917176.62, "pid": 3371, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PM2SVDC3.js", "kind": "open"}
+{"t": 1797917176.62, "pid": 3371, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-LOFLLW6F.js", "kind": "read"}
+{"t": 1797917176.62, "pid": 3371, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-LOFLLW6F.js", "kind": "open"}
+{"t": 1797917176.62, "pid": 3371, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PG6NRKGF.js", "kind": "open"}
+{"t": 1797917176.63, "pid": 3371, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PG6NRKGF.js", "kind": "read"}
+{"t": 1797917177.0, "pid": 3371, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/etc/nsswitch.conf", "kind": "open"}
+{"t": 1797917177.38, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797917177.38, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917177.41, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "read"}
+{"t": 1797917177.41, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "open"}
+{"t": 1797917177.42, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SLFHAV66.js", "kind": "read"}
+{"t": 1797917177.42, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SLFHAV66.js", "kind": "open"}
+{"t": 1797917177.42, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PM2SVDC3.js", "kind": "read"}
+{"t": 1797917177.42, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PM2SVDC3.js", "kind": "open"}
+{"t": 1797917177.42, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-LOFLLW6F.js", "kind": "open"}
+{"t": 1797917177.42, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-LOFLLW6F.js", "kind": "read"}
+{"t": 1797917177.42, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PG6NRKGF.js", "kind": "open"}
+{"t": 1797917177.42, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PG6NRKGF.js", "kind": "read"}
+{"t": 1797917178.13, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini-MWEZKRBQ.js", "kind": "open"}
+{"t": 1797917178.13, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini-MWEZKRBQ.js", "kind": "read"}
+{"t": 1797917178.15, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-7Y6NVNJM.js", "kind": "read"}
+{"t": 1797917178.15, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-7Y6NVNJM.js", "kind": "open"}
+{"t": 1797917178.16, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PL6D6JMD.js", "kind": "open"}
+{"t": 1797917178.16, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-PL6D6JMD.js", "kind": "read"}
+{"t": 1797917178.16, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-TDMIMMWI.js", "kind": "open"}
+{"t": 1797917178.16, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-TDMIMMWI.js", "kind": "read"}
+{"t": 1797917178.2, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-YISHHVA7.js", "kind": "open"}
+{"t": 1797917178.2, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-YISHHVA7.js", "kind": "read"}
+{"t": 1797917178.2, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SFH3GSBH.js", "kind": "open"}
+{"t": 1797917178.2, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/chunk-SFH3GSBH.js", "kind": "read"}
+{"t": 1797917178.37, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/dist-THAA6YPM.js", "kind": "read"}
+{"t": 1797917178.37, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/dist-THAA6YPM.js", "kind": "open"}
+{"t": 1797917178.38, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/cleanup-DE2PI3CS.js", "kind": "read"}
+{"t": 1797917178.38, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/cleanup-DE2PI3CS.js", "kind": "open"}
+{"t": 1797917178.38, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/formatError-VXDFR4LU.js", "kind": "open"}
+{"t": 1797917178.38, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/formatError-VXDFR4LU.js", "kind": "read"}
+{"t": 1797917178.51, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/index.js", "kind": "open"}
+{"t": 1797917178.51, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/index.js", "kind": "read"}
+{"t": 1797917178.51, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/unixTerminal.js", "kind": "read"}
+{"t": 1797917178.51, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/unixTerminal.js", "kind": "open"}
+{"t": 1797917178.51, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/terminal.js", "kind": "read"}
+{"t": 1797917178.51, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/terminal.js", "kind": "open"}
+{"t": 1797917178.51, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/eventEmitter2.js", "kind": "read"}
+{"t": 1797917178.51, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/eventEmitter2.js", "kind": "open"}
+{"t": 1797917178.51, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/utils.js", "kind": "read"}
+{"t": 1797917178.51, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/utils.js", "kind": "open"}
+{"t": 1797917178.51, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/requireBinary.js", "kind": "read"}
+{"t": 1797917178.51, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty/requireBinary.js", "kind": "open"}
+{"t": 1797917178.51, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty-linux-x64/pty.node", "kind": "read"}
+{"t": 1797917178.51, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty-linux-x64/pty.node", "kind": "open"}
+{"t": 1797917179.56, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/liteRtServerManager-DVWEHXGW.js", "kind": "read"}
+{"t": 1797917179.56, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/liteRtServerManager-DVWEHXGW.js", "kind": "open"}
+{"t": 1797917179.56, "pid": 3393, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.56, "pid": 3393, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.56, "pid": 3393, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.56, "pid": 3394, "uid": 1000, "exe": "/usr/bin/lspci", "argv0": "", "path": "/usr/bin/lspci", "kind": "exec", "argv": ""}
+{"t": 1797917179.56, "pid": 3394, "uid": 1000, "exe": "/usr/bin/lspci", "argv0": "lspci", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "lspci -vvv"}
+{"t": 1797917179.56, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/interactiveCli-DVPLPHFV.js", "kind": "open"}
+{"t": 1797917179.57, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/interactiveCli-DVPLPHFV.js", "kind": "read"}
+{"t": 1797917179.6, "pid": 3394, "uid": 1000, "exe": "/usr/bin/lspci", "argv0": "lspci", "path": "/etc/passwd", "kind": "open"}
+{"t": 1797917179.61, "pid": 3395, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.61, "pid": 3395, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.61, "pid": 3395, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.61, "pid": 3396, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.61, "pid": 3396, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.61, "pid": 3396, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.62, "pid": 3397, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.62, "pid": 3397, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.62, "pid": 3397, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.62, "pid": 3398, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.62, "pid": 3398, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.62, "pid": 3398, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.62, "pid": 3399, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.62, "pid": 3399, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.62, "pid": 3399, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.63, "pid": 3400, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.63, "pid": 3400, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.63, "pid": 3400, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.63, "pid": 3401, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.63, "pid": 3401, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.63, "pid": 3401, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.63, "pid": 3402, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.63, "pid": 3402, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.63, "pid": 3402, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.64, "pid": 3403, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.64, "pid": 3403, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.64, "pid": 3403, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.64, "pid": 3404, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.64, "pid": 3404, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.64, "pid": 3404, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.64, "pid": 3405, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.64, "pid": 3405, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.64, "pid": 3405, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.65, "pid": 3406, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.65, "pid": 3406, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.65, "pid": 3406, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.65, "pid": 3407, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.65, "pid": 3407, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.65, "pid": 3407, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.65, "pid": 3408, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.65, "pid": 3408, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.65, "pid": 3408, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.65, "pid": 3409, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.65, "pid": 3409, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.65, "pid": 3409, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.66, "pid": 3410, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.66, "pid": 3410, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.66, "pid": 3410, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.66, "pid": 3411, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.66, "pid": 3411, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.66, "pid": 3411, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.67, "pid": 3412, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.67, "pid": 3412, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.67, "pid": 3412, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.82, "pid": 3413, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.82, "pid": 3413, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.82, "pid": 3413, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797917179.82, "pid": 3414, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.82, "pid": 3414, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.82, "pid": 3414, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "ps", "path": "/usr/bin/ps", "kind": "exec", "argv": "ps -o ppid=,command= -p 3379"}
+{"t": 1797917179.87, "pid": 3417, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.87, "pid": 3417, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.88, "pid": 3417, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.88, "pid": 3419, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "", "path": "/usr/bin/grep", "kind": "exec", "argv": ""}
+{"t": 1797917179.88, "pid": 3419, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "grep Bus Address: "}
+{"t": 1797917179.88, "pid": 3419, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.88, "pid": 3421, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.88, "pid": 3421, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.88, "pid": 3421, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.92, "pid": 3422, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.92, "pid": 3422, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.92, "pid": 3422, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797917179.93, "pid": 3423, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.93, "pid": 3423, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.93, "pid": 3423, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.93, "pid": 3425, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/usr/bin/grep", "kind": "exec", "argv": "grep depth of root window"}
+{"t": 1797917179.93, "pid": 3425, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "grep depth of root window"}
+{"t": 1797917179.93, "pid": 3426, "uid": 1000, "exe": "/usr/bin/gawk", "argv0": "awk", "path": "/usr/bin/gawk", "kind": "exec", "argv": "awk { print $5 }"}
+{"t": 1797917179.93, "pid": 3426, "uid": 1000, "exe": "/usr/bin/gawk", "argv0": "awk", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "awk { print $5 }"}
+{"t": 1797917179.93, "pid": 3425, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.93, "pid": 3426, "uid": 1000, "exe": "/usr/bin/gawk", "argv0": "awk", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.93, "pid": 3427, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.93, "pid": 3427, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.93, "pid": 3427, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797917179.94, "pid": 3428, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.94, "pid": 3428, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.94, "pid": 3428, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797917179.94, "pid": 3430, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917179.94, "pid": 3430, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917179.94, "pid": 3430, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797917180.03, "pid": 3431, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/usr/bin/bash", "kind": "exec", "argv": "/usr/local/bin/node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797917180.03, "pid": 3431, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "/usr/local/bin/node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797917180.03, "pid": 3431, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/usr/bin/ps", "kind": "exec", "argv": "/bin/sh -c ps -o ppid=,command= -p 3367"}
+{"t": 1797917180.05, "pid": 3432, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917180.05, "pid": 3432, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917180.05, "pid": 3432, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797917180.06, "pid": 3433, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/usr/bin/bash", "kind": "exec", "argv": "/usr/local/bin/node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797917180.07, "pid": 3433, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917180.07, "pid": 3433, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797917180.19, "pid": 3434, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797917180.19, "pid": 3434, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797917180.2, "pid": 3434, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797917180.24, "pid": 3379, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.gemini/tmp/proj/chats/session-2026-12-22T05-26-07e3c5da.jsonl", "kind": "read"}

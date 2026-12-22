@@ -1,0 +1,4 @@
+{"t": 1797899665.47, "pid": 2993, "exe": "/usr/bin/python3.14", "argv": "python3 -I -c import ctypes, time; ctypes.CDLL('/home/dev/ctl-lib.so'); time.sleep(3)", "path": "/home/dev/ctl-lib.so", "deleted": false}
+{"t": 1797899678.47, "pid": 3134, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv": "claude", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "deleted": false}
+{"t": 1797900460.61, "pid": 3357, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv": "claude doctor", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "deleted": false}
+{"t": 1797900461.61, "pid": 3398, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv": "claude", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "deleted": false}

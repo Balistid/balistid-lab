@@ -1,0 +1,65 @@
+{"t": 1797888530.17, "pid": 2132, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/usr/bin/cat", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env cat /home/dev/ctl-read"}
+{"t": 1797888530.18, "pid": 2132, "uid": null, "exe": "gone", "argv0": "g", "path": "/home/dev/ctl-read", "kind": "read"}
+{"t": 1797888530.19, "pid": 2133, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/login.defs", "kind": "open"}
+{"t": 1797888530.2, "pid": 2133, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/home/dev/ctl-true", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env /home/dev/ctl-true"}
+{"t": 1797888530.2, "pid": 2133, "uid": 1000, "exe": "/home/dev/ctl-true", "argv0": "", "path": "/home/dev/ctl-true", "kind": "read"}
+{"t": 1797888530.21, "pid": 2134, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/login.defs", "kind": "open"}
+{"t": 1797888530.22, "pid": 2134, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "", "path": "/usr/bin/python3.14", "kind": "exec", "argv": ""}
+{"t": 1797888530.34, "pid": 2134, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "python3", "path": "/home/dev/ctl-lib.so", "kind": "read"}
+{"t": 1797888538.65, "pid": 2171, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797888538.66, "pid": 2172, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797888538.66, "pid": 2172, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c exec 3<>/dev/tcp/127.0.0.1/9"}
+{"t": 1797888538.66, "pid": 2172, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797888543.0, "pid": 2198, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/usr/bin/bash", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 claude --version; readlink -f $(command -v claude)"}
+{"t": 1797888543.02, "pid": 2199, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797888543.02, "pid": 2199, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "timeout 120 claude --version"}
+{"t": 1797888543.02, "pid": 2199, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797888543.02, "pid": 2200, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/home/dev/.local/share/claude/versions/2.1.352", "kind": "open"}
+{"t": 1797888543.02, "pid": 2200, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "", "path": "/home/dev/.local/share/claude/versions/2.1.352", "kind": "exec", "argv": ""}
+{"t": 1797888543.02, "pid": 2200, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "claude", "path": "/home/dev/.local/share/claude/versions/2.1.352", "kind": "read"}
+{"t": 1797888543.03, "pid": 2200, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "claude", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "claude --version"}
+{"t": 1797888543.03, "pid": 2200, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "claude", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797888543.11, "pid": 2198, "uid": 1000, "exe": "/usr/bin/readlink", "argv0": "", "path": "/usr/bin/readlink", "kind": "exec", "argv": ""}
+{"t": 1797888543.13, "pid": 2202, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/login.defs", "kind": "open"}
+{"t": 1797888543.14, "pid": 2202, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797888543.15, "pid": 2203, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/script", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && script -qc 'timeout 60 claude doctor' /dev/null"}
+{"t": 1797888543.15, "pid": 2203, "uid": 1000, "exe": "/usr/bin/script", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797888543.16, "pid": 2203, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797888543.17, "pid": 2204, "uid": 1000, "exe": "/usr/bin/script", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797888543.17, "pid": 2204, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c timeout 60 claude doctor"}
+{"t": 1797888543.17, "pid": 2204, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797888543.18, "pid": 2205, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "", "path": "/home/dev/.local/share/claude/versions/2.1.352", "kind": "open"}
+{"t": 1797888543.18, "pid": 2205, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "claude", "path": "/home/dev/.local/share/claude/versions/2.1.352", "kind": "exec", "argv": "claude doctor"}
+{"t": 1797888543.18, "pid": 2205, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "claude", "path": "/home/dev/.local/share/claude/versions/2.1.352", "kind": "read"}
+{"t": 1797888543.18, "pid": 2205, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "claude", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "claude doctor"}
+{"t": 1797888543.75, "pid": 2215, "uid": 1000, "exe": "/usr/bin/pacman", "argv0": "", "path": "/usr/bin/pacman", "kind": "exec", "argv": ""}
+{"t": 1797888543.75, "pid": 2215, "uid": 1000, "exe": "/usr/bin/pacman", "argv0": "/usr/bin/pacman", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "/usr/bin/pacman -Qo /home/dev/.local/share/claude/versions/2.1.352"}
+{"t": 1797888544.0, "pid": 2215, "uid": null, "exe": "gone", "argv0": "g", "path": "/var/lib/pacman/local/zstd-1.6.0-1/files", "kind": "open"}
+{"t": 1797888544.0, "pid": 2217, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/usr/local/lib/node_modules/npm/bin/npm-cli.js", "kind": "exec", "argv": "node /usr/local/bin/npm -g config get prefix"}
+{"t": 1797888544.0, "pid": 2217, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/usr/bin/env", "kind": "exec", "argv": "node /usr/local/bin/npm -g config get prefix"}
+{"t": 1797888544.0, "pid": 2217, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "node /usr/local/bin/npm -g config get prefix"}
+{"t": 1797888544.0, "pid": 2217, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/usr/local/bin/node", "kind": "exec", "argv": "node /usr/local/bin/npm -g config get prefix"}
+{"t": 1797888544.61, "pid": 2217, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm", "path": "/home/dev/.npmrc", "kind": "open"}
+{"t": 1797888544.78, "pid": 2217, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm config get prefix", "path": "/home/dev/.npm/_logs/2026-12-21T21_29_04_471Z-debug-0.log", "kind": "open"}
+{"t": 1797888545.03, "pid": 2228, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "", "path": "/home/dev/.local/share/claude/versions/2.1.352", "kind": "open"}
+{"t": 1797888545.04, "pid": 2228, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "rg", "path": "/home/dev/.local/share/claude/versions/2.1.352", "kind": "exec", "argv": "rg --no-config --version"}
+{"t": 1797888545.04, "pid": 2228, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "rg", "path": "/home/dev/.local/share/claude/versions/2.1.352", "kind": "read"}
+{"t": 1797888545.04, "pid": 2228, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "rg", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "rg --no-config --version"}
+{"t": 1797888545.04, "pid": 2228, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "rg", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797888545.4, "pid": 2205, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "claude", "path": "/home/dev/.claude/telemetry/1p_failed_events.78abcbcb-8933-4c4c-a759-a3f42d6d6632.5d5ec8c2-1024-4b72-a19a-d8e2421b11be.json", "kind": "open"}
+{"t": 1797888545.58, "pid": 2236, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/login.defs", "kind": "open"}
+{"t": 1797888545.59, "pid": 2236, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/usr/bin/bash", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude' /dev/null"}
+{"t": 1797888545.6, "pid": 2237, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/script", "kind": "exec", "argv": ""}
+{"t": 1797888545.6, "pid": 2237, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "script -qc stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude /dev/null"}
+{"t": 1797888545.6, "pid": 2237, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797888545.6, "pid": 2238, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797888545.6, "pid": 2238, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"}
+{"t": 1797888545.61, "pid": 2239, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/stty", "kind": "exec", "argv": "bash -c stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"}
+{"t": 1797888545.62, "pid": 2239, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797888545.62, "pid": 2239, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "stty", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797888545.62, "pid": 2238, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797888545.63, "pid": 2240, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/home/dev/.local/share/claude/versions/2.1.352", "kind": "open"}
+{"t": 1797888545.63, "pid": 2240, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "", "path": "/home/dev/.local/share/claude/versions/2.1.352", "kind": "exec", "argv": ""}
+{"t": 1797888545.63, "pid": 2240, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "claude", "path": "/home/dev/.local/share/claude/versions/2.1.352", "kind": "read"}
+{"t": 1797888545.63, "pid": 2240, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "claude", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "claude"}
+{"t": 1797888546.98, "pid": 2240, "uid": 1000, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv0": "claude", "path": "/home/dev/.claude/sessions/2240.854411ce31477ffe561ca5e9b509ddc724bfa6178f8edfbf46920cc9bdbe6b93.key.tmp.d143d61f", "kind": "open"}

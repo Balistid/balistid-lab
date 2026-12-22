@@ -1,0 +1,8 @@
+1797899672
+bash: connect: Connection refused
+bash: line 1: /dev/tcp/127.0.0.1/9: Connection refused
+127.0.0.1 9 1
+bash: connect: Connection refused
+bash: line 1: /dev/tcp/192.0.2.1/443: Connection refused
+192.0.2.1 443 1
+2001:db8::1 443 1

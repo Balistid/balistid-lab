@@ -1,0 +1,4 @@
+# af-opencode-latest
+  npm tarballs from registry.npmjs.org: 27, sha512 as the registry lists: 27
+  not checkable (other host): pacote:tarball:file:/run/gwb/opencode-ai-1.19.6.tgz
+  not checkable (other host): pacote:tarball:file:../../../../run/gwb/opencode-ai-1.19.6.tgz

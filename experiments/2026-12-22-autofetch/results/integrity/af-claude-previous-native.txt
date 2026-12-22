@@ -1,0 +1,6 @@
+# af-claude-previous-native
+  npm: npm-index is missing (the tool or layout has no npm cache): not verified
+  manifest 2.1.352: linux-x64 8bc94a846d365351..., signature GOOD, primary key 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE (as in the vendor's docs)
+  manifest 2.1.353: linux-x64 6c8bbf41f69362e8..., signature GOOD, primary key 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE (as in the vendor's docs)
+  manifest 2.1.354: linux-x64 90de4f327e39b750..., signature GOOD, primary key 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE (as in the vendor's docs)
+  no new ELF of 50 MB or more: no downloaded Claude Code binary to check

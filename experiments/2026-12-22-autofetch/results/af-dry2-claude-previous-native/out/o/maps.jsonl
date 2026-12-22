@@ -1,0 +1,3 @@
+{"t": 1797888530.8, "pid": 2134, "exe": "/usr/bin/python3.14", "argv": "python3 -I -c import ctypes, time; ctypes.CDLL('/home/dev/ctl-lib.so'); time.sleep(3)", "path": "/home/dev/ctl-lib.so", "deleted": false}
+{"t": 1797888543.8, "pid": 2205, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv": "claude doctor", "path": "/home/dev/.local/share/claude/versions/2.1.352", "deleted": false}
+{"t": 1797888545.8, "pid": 2240, "exe": "/home/dev/.local/share/claude/versions/2.1.352", "argv": "claude", "path": "/home/dev/.local/share/claude/versions/2.1.352", "deleted": false}

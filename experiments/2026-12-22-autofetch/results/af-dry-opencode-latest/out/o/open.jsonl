@@ -1,0 +1,120 @@
+{"t": 1797884569.66, "pid": 2140, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/login.defs", "kind": "open"}
+{"t": 1797884569.66, "pid": 2140, "uid": 1000, "exe": "/usr/bin/cat", "argv0": "", "path": "/usr/bin/cat", "kind": "exec", "argv": ""}
+{"t": 1797884569.67, "pid": 2140, "uid": null, "exe": "gone", "argv0": "g", "path": "/home/dev/ctl-read", "kind": "read"}
+{"t": 1797884569.68, "pid": 2141, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/login.defs", "kind": "read"}
+{"t": 1797884569.69, "pid": 2141, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/home/dev/ctl-true", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env /home/dev/ctl-true"}
+{"t": 1797884569.69, "pid": 2141, "uid": 1000, "exe": "/home/dev/ctl-true", "argv0": "", "path": "/home/dev/ctl-true", "kind": "read"}
+{"t": 1797884569.71, "pid": 2142, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/login.defs", "kind": "open"}
+{"t": 1797884569.71, "pid": 2142, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "", "path": "/usr/bin/python3.14", "kind": "exec", "argv": ""}
+{"t": 1797884569.84, "pid": 2142, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "python3", "path": "/home/dev/ctl-lib.so", "kind": "read"}
+{"t": 1797884577.97, "pid": 2179, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/login.defs", "kind": "open"}
+{"t": 1797884577.97, "pid": 2179, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797884577.98, "pid": 2180, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797884577.98, "pid": 2180, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c exec 3<>/dev/tcp/127.0.0.1/9"}
+{"t": 1797884577.98, "pid": 2180, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884582.84, "pid": 2190, "uid": null, "exe": "gone", "argv0": "g", "path": "/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/9680544a", "kind": "open"}
+{"t": 1797884583.03, "pid": 2190, "uid": null, "exe": "gone", "argv0": "g", "path": "/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/ffa931aa", "kind": "open"}
+{"t": 1797884583.03, "pid": 2201, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/bin/date", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884583.03, "pid": 2201, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884583.03, "pid": 2201, "uid": null, "exe": "gone", "argv0": "g", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884583.03, "pid": 2203, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/bin/wc", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884583.03, "pid": 2203, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884583.03, "pid": 2203, "uid": null, "exe": "gone", "argv0": "g", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884583.03, "pid": 2204, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/bin/date", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884583.03, "pid": 2204, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884583.03, "pid": 2204, "uid": null, "exe": "gone", "argv0": "g", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884583.04, "pid": 2205, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/bin/date", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884583.04, "pid": 2205, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884583.04, "pid": 2205, "uid": null, "exe": "gone", "argv0": "g", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884583.04, "pid": 2206, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/setpriv", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 opencode --version; readlink -f $(command -v opencode)"}
+{"t": 1797884583.04, "pid": 2206, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 opencode --version; readlink -f $(command -v opencode)"}
+{"t": 1797884583.05, "pid": 2206, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/bash", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 opencode --version; readlink -f $(command -v opencode)"}
+{"t": 1797884583.05, "pid": 2207, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/usr/bin/timeout", "kind": "exec", "argv": "timeout 120 opencode --version"}
+{"t": 1797884583.05, "pid": 2207, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "timeout 120 opencode --version"}
+{"t": 1797884583.05, "pid": 2207, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884583.05, "pid": 2208, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "kind": "read"}
+{"t": 1797884583.05, "pid": 2208, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "kind": "exec", "argv": "opencode --version"}
+{"t": 1797884583.05, "pid": 2208, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "opencode --version"}
+{"t": 1797884583.05, "pid": 2208, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884588.01, "pid": 2206, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/readlink", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 opencode --version; readlink -f $(command -v opencode)"}
+{"t": 1797884588.3, "pid": 2230, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/login.defs", "kind": "open"}
+{"t": 1797884588.31, "pid": 2230, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797884588.32, "pid": 2231, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/script", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 opencode' /dev/null"}
+{"t": 1797884588.33, "pid": 2231, "uid": 1000, "exe": "/usr/bin/script", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797884588.33, "pid": 2231, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884588.34, "pid": 2232, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/usr/bin/bash", "kind": "exec", "argv": "script -qc stty cols 120 rows 40; exec timeout --foreground -k 10 180 opencode /dev/null"}
+{"t": 1797884588.35, "pid": 2232, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797884588.53, "pid": 2233, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/stty", "kind": "exec", "argv": "bash -c stty cols 120 rows 40; exec timeout --foreground -k 10 180 opencode"}
+{"t": 1797884588.53, "pid": 2233, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797884588.53, "pid": 2233, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "stty", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884588.54, "pid": 2232, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797884588.54, "pid": 2234, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "kind": "open"}
+{"t": 1797884588.54, "pid": 2234, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "kind": "exec", "argv": "opencode"}
+{"t": 1797884588.55, "pid": 2234, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "opencode"}
+{"t": 1797884593.6, "pid": 2234, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/tmp/.bun-1000-73b412e2ff3bc470.so", "kind": "read"}
+{"t": 1797884593.6, "pid": 2234, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/tmp/.bun-1000-73b412e2ff3bc470.so", "kind": "open"}
+{"t": 1797884604.21, "pid": 2250, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/usr/local/lib/node_modules/npm/bin/npm-cli.js", "kind": "exec", "argv": ""}
+{"t": 1797884604.22, "pid": 2250, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/bin/env", "kind": "exec", "argv": "/usr/bin/env node /usr/local/bin/npm list -g --depth=0"}
+{"t": 1797884604.22, "pid": 2250, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "/usr/bin/env node /usr/local/bin/npm list -g --depth=0"}
+{"t": 1797884604.22, "pid": 2250, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797884604.42, "pid": 2250, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm", "path": "/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/a57eba5c", "kind": "read"}
+{"t": 1797884607.1, "pid": 2250, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm list", "path": "/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/10b07ce3", "kind": "open"}
+{"t": 1797884618.98, "pid": 2234, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/tmp/.bun-1000-89812e6e6a68aaeb.so", "kind": "open"}
+{"t": 1797884618.98, "pid": 2234, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/tmp/.bun-1000-89812e6e6a68aaeb.so", "kind": "read"}
+{"t": 1797884619.36, "pid": 2234, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/tmp/.bun-1000-71b650bef1b3e52c.node", "kind": "read"}
+{"t": 1797884619.36, "pid": 2234, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/tmp/.bun-1000-71b650bef1b3e52c.node", "kind": "open"}
+{"t": 1797884689.25, "pid": 2234, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/home/dev/.local/state/opencode/locks/e5a1fac29cef064d12b780f7e11ef922fa78f592.lock/meta.json", "kind": "read"}
+{"t": 1797884894.74, "pid": 2384, "uid": null, "exe": "gone", "argv0": "g", "path": "/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/95ccee05", "kind": "read"}
+{"t": 1797884894.93, "pid": 2384, "uid": null, "exe": "gone", "argv0": "g", "path": "/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/ffa931aa", "kind": "open"}
+{"t": 1797884894.93, "pid": 2385, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/bin/date", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884894.93, "pid": 2385, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884894.93, "pid": 2385, "uid": null, "exe": "gone", "argv0": "g", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884894.93, "pid": 2387, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/bin/wc", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884894.93, "pid": 2387, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884894.93, "pid": 2387, "uid": null, "exe": "gone", "argv0": "g", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884894.93, "pid": 2388, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/bin/date", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884894.94, "pid": 2388, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884894.94, "pid": 2388, "uid": null, "exe": "gone", "argv0": "g", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884894.94, "pid": 2389, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/bin/date", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884894.94, "pid": 2389, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "g o n e"}
+{"t": 1797884894.94, "pid": 2389, "uid": null, "exe": "gone", "argv0": "g", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884894.94, "pid": 2390, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/setpriv", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 opencode --version; readlink -f $(command -v opencode)"}
+{"t": 1797884894.94, "pid": 2390, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 opencode --version; readlink -f $(command -v opencode)"}
+{"t": 1797884894.95, "pid": 2390, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/bash", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 opencode --version; readlink -f $(command -v opencode)"}
+{"t": 1797884894.96, "pid": 2391, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/usr/bin/timeout", "kind": "exec", "argv": "timeout 120 opencode --version"}
+{"t": 1797884894.96, "pid": 2391, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "timeout 120 opencode --version"}
+{"t": 1797884894.96, "pid": 2391, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884894.96, "pid": 2392, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "kind": "read"}
+{"t": 1797884894.96, "pid": 2392, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "kind": "exec", "argv": "opencode --version"}
+{"t": 1797884894.96, "pid": 2392, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "opencode --version"}
+{"t": 1797884894.96, "pid": 2392, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884902.4, "pid": 2390, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/readlink", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 opencode --version; readlink -f $(command -v opencode)"}
+{"t": 1797884902.46, "pid": 2408, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/login.defs", "kind": "read"}
+{"t": 1797884902.46, "pid": 2408, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797884902.48, "pid": 2409, "uid": 1000, "exe": "/usr/bin/script", "argv0": "", "path": "/usr/bin/script", "kind": "exec", "argv": ""}
+{"t": 1797884902.48, "pid": 2409, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "script -qc stty cols 120 rows 40; exec timeout --foreground -k 10 120 opencode /dev/null"}
+{"t": 1797884902.48, "pid": 2409, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884902.49, "pid": 2410, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797884902.49, "pid": 2410, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797884902.5, "pid": 2411, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "", "path": "/usr/bin/stty", "kind": "exec", "argv": ""}
+{"t": 1797884902.5, "pid": 2411, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "stty", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "stty cols 120 rows 40"}
+{"t": 1797884902.5, "pid": 2411, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "stty", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797884902.51, "pid": 2410, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797884902.52, "pid": 2412, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "kind": "open"}
+{"t": 1797884902.52, "pid": 2412, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "kind": "exec", "argv": ""}
+{"t": 1797884902.52, "pid": 2412, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "opencode"}
+{"t": 1797884908.14, "pid": 2412, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/tmp/.bun-1000-73b412e2ff3bc470.so", "kind": "read"}
+{"t": 1797884908.14, "pid": 2412, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/tmp/.bun-1000-73b412e2ff3bc470.so", "kind": "open"}
+{"t": 1797884918.22, "pid": 2427, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "", "path": "/usr/local/lib/node_modules/npm/bin/npm-cli.js", "kind": "exec", "argv": ""}
+{"t": 1797884918.22, "pid": 2427, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/bin/env", "kind": "exec", "argv": "/usr/bin/env node /usr/local/bin/npm list -g --depth=0"}
+{"t": 1797884918.23, "pid": 2427, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "/usr/bin/env node /usr/local/bin/npm list -g --depth=0"}
+{"t": 1797884918.23, "pid": 2427, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797884918.8, "pid": 2427, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm", "path": "/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/a57eba5c", "kind": "open"}
+{"t": 1797884922.1, "pid": 2427, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm list", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/node_modules/opencode-linux-x64/package.json", "kind": "read"}
+{"t": 1797884932.55, "pid": 2412, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/tmp/.bun-1000-89812e6e6a68aaeb.so", "kind": "read"}
+{"t": 1797884932.56, "pid": 2412, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/tmp/.bun-1000-89812e6e6a68aaeb.so", "kind": "open"}
+{"t": 1797884932.76, "pid": 2412, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/tmp/.bun-1000-71b650bef1b3e52c.node", "kind": "read"}
+{"t": 1797884932.76, "pid": 2412, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/tmp/.bun-1000-71b650bef1b3e52c.node", "kind": "open"}
+{"t": 1797885005.33, "pid": 2412, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv0": "opencode", "path": "/home/dev/.local/state/opencode/locks/e5a1fac29cef064d12b780f7e11ef922fa78f592.lock/meta.json", "kind": "read"}
+{"t": 1797885057.93, "pid": 2501, "uid": null, "exe": "gone", "argv0": "g", "path": "/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/7e191753", "kind": "open"}
+{"t": 1797885058.13, "pid": 2501, "uid": null, "exe": "gone", "argv0": "g", "path": "/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/cbbed571", "kind": "open"}
