@@ -27,10 +27,9 @@ limits](experiments/2026-12-22-agent-touch/)
 
 ## Protect your own keys
 
-A deny rule for `.env` is not enough. We replayed commands that read the file, with a script in place of the model and
-prompts off. [Claude Code](experiments/2026-12-22-env-guards/): the rule missed 6 of 41; with its sandbox added, none got
-through. [Copilot CLI, opencode, Gemini CLI](experiments/2026-12-22-env-guards-clis/): the rule stopped none of 46. Both
-pages have settings to copy and their limits.
+A rule for `.env` is not enough. We replayed commands that read the file, prompts off, a script in place of the model.
+[Claude Code](experiments/2026-12-22-env-guards/): the deny rule missed 6 of 41; with the sandbox too, none got through. [Copilot
+CLI, opencode, Gemini CLI](experiments/2026-12-22-env-guards-clis/): the rule or ignore file missed 46 of 46. Settings to copy are there.
 
 More: [settings we tested](docs/verified-settings.md), [four sandboxes](docs/findings.md).
 
