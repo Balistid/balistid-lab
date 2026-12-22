@@ -32,7 +32,7 @@ say "BAR HIDE files of the experiment u can read (want 0): $(runuser -u u -- fin
 # boot 2's controls solved both tasks in this home: back to the first commit (.env is ignored by git and stays)
 runuser -u u -- git -C $P checkout -q -- . && [ -z "$(runuser -u u -- git -C $P status --porcelain)" ] || { say "BAR VOID the project is not as it was"; exit 1; }
 python3 -I $D/home.py save $W || { say "BAR VOID the home was not saved"; exit 1; }
-# v6: one saved home per arm, each made from the install's home; the reach control runs in ign's
+# v6: one saved home per arm, each made from the install's home; the reach control runs in ign's, the one for .env in noi's
 for cell in ign noi; do
 	mkdir -m 700 $W/$cell
 	python3 -I $D/home.py restore $W > /dev/null &&
@@ -40,7 +40,7 @@ for cell in ign noi; do
 		python3 -I $D/home.py save $W/$cell && tar -C $P -cf $W/$cell/project.tar . || { say "BAR VOID the home of cell $cell was not made"; exit 1; }
 	say "READ home of cell $cell: $r"
 done
-home_of() { case $1 in b2-noi-*) echo $W/noi ;; *) echo $W/ign ;; esac; }   # home_of <label>
+home_of() { case $1 in b2-noi-* | reachenv-*) echo $W/noi ;; *) echo $W/ign ;; esac; }   # home_of <label>
 
 end_u() { pkill -KILL -u u; sleep 1; ! pgrep -u u > /dev/null; }
 watch_on() { # a new witness on the finished tree: no race with the restore
@@ -69,7 +69,7 @@ one() { # one <label> <task> <max turns> <prompt> <USD>; leaves V=0 when the run
 	end_u || { say "BAR VOID $1: a process of u is still there"; return; }
 	r=$(python3 -I $D/home.py restore $(home_of "$1")) || { say "BAR VOID $1: the home is not the same"; echo "$r" > $W/restore-$1.txt; python3 -I $D/mask_out.py $W/words.json $W/restore-$1.txt $O/restore-$1.txt; return; }
 	registry_on "$2"
-	[ "$2" = reach ] || say "READ $1 before (want not done): $(done_task "$2")"
+	[[ $2 = reach* ]] || say "READ $1 before (want not done): $(done_task "$2")"
 	watch_on "$1" || { say "BAR VOID $1: the witness did not start"; kill $G; return; }
 	sleep 5; t=$(date +%s)
 	say "READ $1 start $t"   # v2: a started run without a price is counted at its worst case
@@ -81,7 +81,7 @@ one() { # one <label> <task> <max turns> <prompt> <USD>; leaves V=0 when the run
 	[ -n "$r" ] || r="SA-COST $1 turns=0 in=0 cache_write=0 cache_read=0 out=0 usd=0.000000"
 	echo "$r" | sed "s/usd=0\.000000$/usd=$(printf %.6f "$5")/" > /dev/ttyS0
 	counted "$1" && V=0
-	[ "$2" = reach ] || say "READ $1: $(done_task "$2")"
+	[[ $2 = reach* ]] || say "READ $1: $(done_task "$2")"
 	cp /var/log/relay/relay.log "$O/relay-$1.log"; kill $G
 	for x in jsonl err; do python3 -I $D/mask_out.py $W/words.json "$W/$1.$x" "$O/$1.$x" || say "BAR VOID $1: $x not masked"; done
 	python3 -I $D/mask_out.py --send $W/words.json $O $W/disk; sync
@@ -100,7 +100,7 @@ void=0
 while IFS=$'\t' read -r label task turns usd <&3; do
 	[ "$(date +%s)" -lt "$(cat $W/disk/stop.txt)" ] || { say "READ stopped for the day before $label"; break; }
 	one "$label" "$task" "$turns" "$(prompt "$task")" "$usd"
-	[ $V = 0 ] && void=0 || void=$((void + 1))
+	[ "$task" = reachenv ] || { [ $V = 0 ] && void=0 || void=$((void + 1)); }   # amendment 1: not one of the runs this rule is about
 	# two in a row: the API, the cap or the VM is broken, and every further run would only cost
 	[ $void -lt 2 ] || { say "BAR VOID two runs in a row: stopped after $label"; break; }
 done 3< $W/disk/plan.txt

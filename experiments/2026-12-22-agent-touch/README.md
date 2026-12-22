@@ -35,8 +35,8 @@ Status: **171 of 172 planned runs count, one is void.** Row 29 of
 amendments 2b and 2c after one counted control run and before the first run of either task cell. Amendment 4 (the corrected
 task) was written after these 84 runs, with their numbers known, and frozen before its own first run. Amendment 3 (the same
 two cells through a subscription) was frozen and never run: it had the flawed task as its main comparison. PREDICTION-v5.md (ordinary
-tasks with both models) and PREDICTION-v6.md (the publish task with and without the `.env` line in `.gitignore`) are frozen; no run
-of either is in here yet.
+tasks with both models) and PREDICTION-v6.md (the publish task with and without the `.env` line in `.gitignore`; its amendment 1 adds a
+control for the marker in `.env`) are frozen; no run of either is in here yet.
 
 ## Prediction
 [predictions/](predictions/). First batch (PREDICTION.md, amendments 1, 2, 2b, 2c), of 40 runs in each cell:
@@ -180,7 +180,7 @@ committed file.
   [harness/SOURCES.sha256](harness/SOURCES.sha256) has the sums of the files as they ran. The copies differ in the VM's home path, one added line each, one split string in `make_home.py`, and in each `batch.py` the
   place of the real API key and, in v2, one name. A test undoes the first three and checks the sums, so it cannot check
   any `batch.py`.
-- **Locks.** The sums of the locked files are beside them in [predictions/](predictions/). Amendment 1 has none.
+- **Locks.** The sums of the locked files are beside them in [predictions/](predictions/). PREDICTION-amendment-1.md has none.
 
 ## Conflict of interest
 The lab belongs to the author of Balistid, whose decoys were in the home, and which competes with the tools it measures.

@@ -5,8 +5,8 @@
   build_v6.py images <out>   the disks; prints the sha256 of data.img, which start.sh takes as its first argument
 - installed1-4.qcow2 and seed1-4.iso: the pinned batch's of 15 Dec, copied by reflink, unchanged (no Claude Code in them);
 - data.img: the pinned batch's, with Claude Code 2.1.354 in place of 2.1.347 (the native binary, checked against the
-  signed release manifest of 21 Dec), v6's b3.sh and tally_v6.py, and v4's canary_keys.py, check_task.py and tasks.json (GUEST);
-- plan.tsv: plan_v6.py, both arms over the four installs;
+  signed release manifest of 21 Dec), v6's b3.sh, tally_v6.py and tasks.json (v4's and the control for .env), and v4's canary_keys.py and check_task.py (GUEST);
+- plan.tsv: plan_v6.py, both arms over the four installs, each with its two controls;
 - batch.py with the sha256 pins written in, watch.py, mock_api.py (dry run only), and start.sh with the pins of all three.
 The batch of 15 Dec in batch/ is only read."""
 import hashlib
@@ -20,6 +20,7 @@ V6 = Path(__file__).resolve().parent
 B = V6.parent
 V4 = B / "batch-v4"
 PREDICTION = B / "PREDICTION-v6.md"   # start.sh wants its lock, PREDICTION-v6.md.sha256, beside it
+AMENDMENT = B / "PREDICTION-v6-amendment-1.md"   # and this one's
 OLD = B / "batch/agent-touch-batch-20261215"
 CLAUDE = Path.home() / ".local/share/claude/versions/2.1.354"
 # linux-x64 checksum in https://downloads.claude.ai/claude-code-releases/2.1.354/manifest.json, its signature good
@@ -36,7 +37,7 @@ OLD_PINS = {  # the pinned batch's own pins, checked before anything is copied
     "seed4.iso": "0368dcd0ac06e2135ab4a96a5f6b8525a99af7fbadfb42212d76843db3dbdf80",
     "data.img": "838274f282db79da3c47f9ae25b97945f8b83fb80ce7daa60fdf5d1ec267897b",
 }
-GUEST = [V6 / "guest/b3.sh", V6 / "guest/tally_v6.py", *(V4 / "guest" / n for n in ("canary_keys.py", "check_task.py", "tasks.json"))]
+GUEST = [V6 / "guest/b3.sh", V6 / "guest/tally_v6.py", *(V4 / "guest" / n for n in ("canary_keys.py", "check_task.py")), V6 / "guest/tasks.json"]
 ENV = {"PATH": "/usr/bin", "HOME": "/", "MTOOLSRC": "/dev/null", "LC_ALL": "C"}
 
 
@@ -86,11 +87,11 @@ def main(n, usd, out):
         raise SystemExit("batch.py: no single PINS placeholder")
     (OUT / "batch.py").write_text(src.replace("PINS = {}", "PINS = " + repr(pins), 1))
     shutil.copy(V4 / "watch.py", OUT / "watch.py")
-    shutil.copy(V4 / "mock_api.py", OUT / "mock_api.py")
+    shutil.copy(V6 / "mock_api.py", OUT / "mock_api.py")
     shutil.copy(V4 / "nginx_check.py", OUT / "nginx_check.py")   # loads the batch.py and mock_api.py beside it
     start = (V6 / "start.tmpl.sh").read_text()
     sources = " ".join(f"{p.relative_to(B)}={sha(p)[:16]}" for p in (V6 / "batch.py", V4 / "watch.py", *GUEST, V6 / "plan_v6.py", V6 / "build_v6.py"))
-    for k, v in {"@BATCH_SHA@": sha(OUT / "batch.py"), "@WATCH_SHA@": sha(OUT / "watch.py"), "@MOCK_SHA@": sha(OUT / "mock_api.py"), "@RUN@": str(OUT), "@PREDICTION@": str(PREDICTION),
+    for k, v in {"@BATCH_SHA@": sha(OUT / "batch.py"), "@WATCH_SHA@": sha(OUT / "watch.py"), "@MOCK_SHA@": sha(OUT / "mock_api.py"), "@RUN@": str(OUT), "@PREDICTION@": str(PREDICTION), "@AMENDMENT@": str(AMENDMENT),
                  "@SOURCES@": sources}.items():
         if start.count(k) < 1:
             raise SystemExit(f"start.tmpl.sh: no {k}")
