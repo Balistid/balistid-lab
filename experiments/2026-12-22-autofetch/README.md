@@ -1,8 +1,8 @@
 # autofetch: which coding CLIs update themselves when you start them?
 
 ## In short
-GitHub Copilot CLI and Gemini CLI replaced themselves with a newer version within about 80 s of a start, in 3 of 3 runs each,
-without a login. Claude Code, Codex CLI and opencode did not. We put an older version of each in a fresh VM,
+GitHub Copilot CLI and Gemini CLI fetched a newer version of themselves after a start and ran it at the next one, in 3 of 3 runs each,
+without a login. They began to write it within about 80 s. Claude Code, Codex CLI and opencode did not update in our runs. We put an older version of each in a fresh VM,
 left it at its first screen for 180 s, waited, then started it again ([table](results/table.txt)).
 
 1. Copilot CLI 1.0.128 became 1.0.129. It received 380 MB on one connection, opened 4 to 5 s after the start; the new
@@ -11,12 +11,13 @@ left it at its first screen for 180 s, waited, then started it again ([table](re
    ([more](#already-known)).
 2. Gemini CLI 0.74.0 became 0.74.1: about 35 MB in two connections, announced on the screen.
 3. Claude Code 2.1.352 did not update within about 16 minutes, 3 runs from npm and 3 in the native layout, with 2.1.354
-   out for 4 to 12 hours and 2.1.353 for three days. We do not know why.
+   out for 4 to 12 hours and 2.1.353 for three days. We do not know why. We built the native layout ourselves, without the
+   vendor's installer.
 4. Codex CLI 0.178.0 and opencode 1.19.5 did not update, one run each. Their first start still downloads about 20 MB
    (plugins) and 27 MB (npm packages), as at their latest version.
 5. All 61 npm downloads we could check match the registry's sha512. Copilot's archives were not checked.
 
-An automatic update is a documented default, not a defect. The [switches that turn it off](#how-to-turn-it-off) were not
+Both vendors document automatic updates as the default. The [switches that turn it off](#how-to-turn-it-off) were not
 tested.
 
 <img src="results/fetch.svg" width="760" alt="Megabytes received in the first 180 s by six older installs: Copilot CLI
@@ -58,7 +59,8 @@ older version; it did not update either. For the other four tools both came true
 
 ## Results
 First run of each cell. Received: closed connections in the proxy's log during the 180 s session.
-On disk: without what a tool unpacks from its own package (400 to 470 MB for Copilot).
+On disk: all new files after unpacking, so more than what came over the network; without what a tool unpacks from its own
+package (400 to 470 MB for Copilot).
 
 | tool | start | at the restart | received | from (1 MB or more) | downloaded files on disk |
 |---|---|---|---|---|---|
@@ -95,12 +97,13 @@ we had read the first runs, and all eight are listed.
   command.
 
 ## How to turn it off
-None of these switches was tested against an update here.
+None of these switches was tested against an update here. Set the switch before you start the tool: in our runs a version that had
+been fetched ran at the next start.
 
 | tool | switch | source |
 |---|---|---|
-| Copilot CLI | `--no-auto-update` or `COPILOT_AUTO_UPDATE=false` | a maintainer in github/copilot-cli issue 2183, 20 Mar 2026 |
-| Gemini CLI | `{"general": {"enableAutoUpdate": false}}` in `~/.gemini/settings.json` | `packages/cli/src/config/settingsSchema.ts` lines 260-266 at v0.74.1 |
+| Copilot CLI | `--no-auto-update` or `COPILOT_AUTO_UPDATE=false` | [GitHub's command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference), read 22 Dec 2026: it also keeps a newer cached version from running |
+| Gemini CLI | `{"general": {"enableAutoUpdate": false}}` in `~/.gemini/settings.json` | [configuration.md](https://github.com/google-gemini/gemini-cli/blob/v0.74.0/docs/reference/configuration.md) lines 148-151 at v0.74.0; it does not say what happens to a version already fetched |
 | Claude Code | `DISABLE_AUTOUPDATER=1` for the background check, `DISABLE_UPDATES=1` for every path | the vendor's setup page, read 21 Dec 2026 |
 | Codex CLI | nothing to turn off here; `check_for_update_on_startup = false` hides the offer | `codex-rs/tui/src/updates.rs` line 28 at rust-v0.179.0 |
 | opencode | nothing to turn off here; `OPENCODE_DISABLE_AUTOUPDATE=1` stops the check | `packages/opencode/src/cli/upgrade.ts` line 23 at v1.19.6; seen to work in [telemetry-off](../2026-12-20-telemetry-off/) |
@@ -123,7 +126,7 @@ None of these switches was tested against an update here.
   [harness/guest-fetch.sh](harness/guest-fetch.sh); [harness/beh-net.sh](harness/beh-net.sh) and
   [harness/beh-rep.sh](harness/beh-rep.sh) started the runs and pin every file (harness at commit 5e796ce).
 - Each tool is installed as the user in `~/.npm-global`, from pinned npm tarballs. Then: `--version`, a 180 s session, a
-  540 s idle watch, `--version` again and a 120 s session. One run takes about 16 minutes.
+  540 s idle watch, `--version` again and a 120 s session: about 16 minutes, 27 to 28 with the VM's start and end.
 - fanotify logs opens, reads and execs of the tool's user; `/proc` shows its executable mappings; sha256 lists of `~`
   and `/tmp` are taken before, after the idle watch and at the end. A "downloaded" file is in no input tarball and in no
   offline run of the same cell. For Claude Code the offline run ends before the session, but no new code file appeared.
