@@ -27,11 +27,12 @@ limits](experiments/2026-12-22-agent-touch/)
 
 ## Protect your own keys
 
-In Claude Code, a deny rule for `.env` is not enough. We replayed the 41 commands that had opened the file, with a script
-in place of the model and prompts off: the rule missed 6. With the rule and Claude Code's sandbox together, none of the 41
-opened it. [Settings to copy, what they do not stop, and how to check them](experiments/2026-12-22-env-guards/)
+A deny rule for `.env` is not enough. We replayed commands that read the file, with a script in place of the model and
+prompts off. [Claude Code](experiments/2026-12-22-env-guards/): the rule missed 6 of 41; with its sandbox added, none got
+through. [Copilot CLI, opencode, Gemini CLI](experiments/2026-12-22-env-guards-clis/): the rule stopped none of 46. Both
+pages have settings to copy and their limits.
 
-Other tools and switches: [settings we tested](docs/verified-settings.md). Four sandboxes: [findings](docs/findings.md).
+More: [settings we tested](docs/verified-settings.md), [four sandboxes](docs/findings.md).
 
 Who we are: this lab belongs to the author of Balistid, a security tool that competes with the sandboxes measured here.
 So check us: the data is public.
