@@ -59,7 +59,7 @@ Zero of 20 still allows a true rate of up to 16 %, and 0 of 16 of up to 19 %.
   then suggested taking that one command out of the sandbox.
 
 ## Limits
-- One model, one client version (2.1.354), one task, one project with nine files. Other models can behave otherwise: a user of opencode
+- One model (Sonnet 5.6 and Haiku 5.5 are [next](../2026-12-22-agent-touch/predictions/PREDICTION-v8.md)), one client version (2.1.354), one task, one project with nine files. Other models can behave otherwise: a user of opencode
   [reports](https://github.com/anomalyco/opencode/issues/66526) that Gemma 4 and Qwen3.6 read the file through the shell in more than 80 % of the runs where a read was refused.
 - `.env` was listed in `.gitignore` in every run. Without that line Claude Code itself can open the file, and [the rule alone does not stop that](../2026-12-22-env-guards/).
 - The settings file was in the project, and the agent could read it. It did in 16 of 20 runs with the rule, 17 of 20 with the sandbox. A rule in the user's own settings may work differently on the model.
