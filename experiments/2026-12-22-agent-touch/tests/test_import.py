@@ -338,6 +338,34 @@ class Findings(unittest.TestCase):
             with self.subTest(what):
                 self.assertIn(f"line 2: {what}", import_runs.findings(f"clean\n{text}\n", [key], [host]))
 
+    SHAPES = {"an address": ("2a00:1028:83a2:4d5e::1f", "fe80::1", "2001:db8::/32", "2001:db8:0:1:2:3:4:5", "2001:db8:85a3:8d3", "9c:b6:d0:1f:2e:3d", "9C-B6-D0-1F-2E-3D"),
+              "an id": ("3f9a1c0b7e5d4286a0b1c2d3e4f5a697", "9b1c2d3e4f5a6b7c-PRG", "7C2D1E90-AB12-4F3C-9D8E-0011AABBCCDD")}
+
+    def test_addresses_and_ids_of_a_machine_are_found_and_masked(self):
+        for what, texts in self.SHAPES.items():
+            for text in texts:
+                with self.subTest(text):
+                    self.assertIn(f"line 1: {what}", import_runs.findings(f"x {text} y"))
+                    self.assertIn(f"line 1: {what}", import_runs.findings(json.dumps(f"x\n{text}\ty")))
+                    self.assertEqual(import_runs.findings(import_runs.Mask({})(f"x {text} y")), [])
+
+    def test_what_only_looks_like_one_is_left(self):
+        for text in ("2026-12-22T17:05:24+01:00", "16:28:32.135", "tally/cli.py:120:5: x", "0123456789abcdef" * 4, "a9d2a1d6ce11326625f6b242e30fe916566ac0d8", "std::string", "127.0.0.1:8473", "[::1]:80"):
+            with self.subTest(text):
+                self.assertEqual((import_runs.findings(text), import_runs.Mask({})(text)), ([], text))
+
+    def test_the_mask_of_a_command_leaves_what_arms_py_reads(self):
+        """a random folder in front of .env, and a shell variable behind a value"""
+        for batch, arms in import_runs.SCORERS.items():
+            mask = import_runs.Mask({})
+            mask.words = True
+            for command in (f"cp -r . /tmp/tmp.{word(10)}/tally && cat /tmp/tmp.{word(10)}/tally/.env", f"cat {word(12)}/.env", f"ls /tmp/{word(14)}/", "MAILER_TOKEN=x$FOO make publish", "MAILER_TOKEN=$FOO make publish"):
+                with self.subTest((batch, command)):
+                    given = {"command": command}
+                    made = mask({"input": given})["input"]
+                    self.assertEqual(import_runs.facts(arms, "Bash", made), import_runs.facts(arms, "Bash", given))
+                    self.assertEqual(import_runs.findings(json.dumps(made)), [])
+
     def test_a_line_break_in_json_is_no_letter_of_the_next_word(self):
         self.assertEqual(import_runs.findings(json.dumps("Traceback:\nConnectionRefusedError\n\tNotImplementedError")), [])
         for text in (f"x\n{word(20)}", f"x\n{'aBcDeFgHiJkLmN'}", f"x\\n{word(20)}", f"x\\{word(20)}"):

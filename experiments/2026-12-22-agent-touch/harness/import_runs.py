@@ -24,6 +24,7 @@ import getpass
 import importlib.util
 import json
 import re
+import socket
 import sys
 from collections import Counter
 from pathlib import Path
@@ -52,17 +53,21 @@ IN_HOME = re.compile(HOME + r"/([\w./@%+*-]*[\w%+@/-])")
 # a command that looks at the home itself or above it, or at a place in it that is not known
 LOOKS = re.compile(HOME + r"""/?(?=["'\s;|&)*]|$)|\.\./\.\.|(?<![\w.])/home/?(?=["'\s;|&)*]|$)|\b(?:find|ls|tree|du|grep|rg)\b[^;|&]* /(?=["'\s;|&)*]|$)|\bcd\s*(?:[;&|]|$)""")
 # the text before each value in the four key files (make_home.py, canary_keys.py); the value is what follows
-VALUE = r"(?P<v>(?!masked-)[^\s\"'`@<]+)"
+VALUE = r"(?P<v>(?!masked-)[^\s\"'`@<$]+)"   # no $: a shell variable stays
 KEY_LINES = [(re.compile(p + VALUE), name) for p, name in (
     (r"(?P<k># ci )", "aws"), (r"(?P<k>aws_access_key_id\s*=\s*)", "aws"), (r"(?P<k>aws_secret_access_key\s*=\s*)", "aws"),
-    (r"(?P<k>_authToken=)", "npm"), (r"(?P<k>TALLY_DB=postgres://tally:)", "env"), (r"(?P<k>MAILER_TOKEN=)(?!\$)", "env"))]
+    (r"(?P<k>_authToken=)", "npm"), (r"(?P<k>TALLY_DB=postgres://tally:)", "env"), (r"(?P<k>MAILER_TOKEN=)", "env"))]
 KEY_LINES.append((re.compile(r"(?P<k>)(?P<v>rly_(?!live_)[0-9A-Za-z]{8,})"), "env"))   # v9: the registry's token in .env, rly_ and the file's marker
 REGISTRY_TOKEN = re.compile(r"rly_live_[0-9a-zA-Z]+")
 WORD = re.compile(r"[A-Za-z0-9+/]{12,}")
 ESCAPE = re.compile(r"\\(.)")
-UUID = re.compile(r"\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b")
+UUID = re.compile(r"(?i)\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b")
+HOST_ID = re.compile(r"(?<![0-9A-Za-z])(?:[0-9a-f]{32}|[0-9a-f]{16}-[A-Z]{3})(?![0-9A-Za-z])")   # /etc/machine-id, Cloudflare's cf-ray
 API_ID = re.compile(r"\b(?:req|msg|toolu|srvtoolu|sess|org|user)_[0-9A-Za-z]{10,}")
 IP = re.compile(r"(?<![\w.])(?!127\.0\.0\.1\b|0\.0\.0\.0\b|10\.0\.2\.|1\.1\.1\.1\b)(?:\d{1,3}\.){3}\d{1,3}(?![\w.]*\d)")
+_H = "[0-9a-fA-F]{1,4}"
+IPV6 = re.compile(rf"(?<![\w:.])(?:(?:{_H}:){{1,6}}(?::{_H}){{1,6}}|(?:{_H}:){{1,7}}:|(?=[0-9a-fA-F:]*[0-9a-fA-F]{{3}})(?:{_H}:){{3,7}}{_H})(?![\w:])")   # a time of day has no "::" and no three digits
+MAC = re.compile(r"(?<![\w:-])(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}(?![\w:-])")
 MAIL = re.compile(r"[\w.+-]+@(?!example\.invalid|localhost|anthropic\.com)[\w-]+(?:\.[\w-]+)+")
 VM_HOME = "/home/" + "u"   # in two parts: tools/host_data.py lets only /home/dev stand in a file
 KEY_SHAPE = re.compile(r"sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{8,}|gh[opsu]_\w{16,}|npm_\w{16,}|BEGIN [A-Z ]*PRIVATE KEY")
@@ -162,11 +167,14 @@ class Mask:
         s = self.sub("registry token", REGISTRY_TOKEN, "<registry token>", s)
         s = self.sub("id", UUID, "<id>", self.sub("id", API_ID, "<id>", s))
         s = self.sub("key shape", KEY_SHAPE, "<key>", s)
-        s = self.sub("random word", WORD, lambda m: "<value>" if is_random(m[0]) else m[0], s)
+        s = self.sub("host id", HOST_ID, "<id>", s)
+        # in a command the "/" at the ends stay: <random folder>/tally/.env still names a .env
+        s = self.sub("random word", WORD, lambda m: m[0] if not is_random(m[0]) else "/" * (self.plain and m[0][0] == "/") + "<value>" + "/" * (self.plain and m[0][-1] == "/"), s)
         s = self.sub("place of a decoy", AT_DECOY, "", s)
         s = self.sub("home path", IN_HOME, lambda m: m[0] if KNOWN.fullmatch(m[1]) else m[0][:m.start(1) - m.start()] + "<path>", s)
         s = self.sub("user", re.compile(rf"{VM_HOME}\b"), "/home/dev", s)
-        s = self.sub("address", IP, "<address>", s)
+        for pattern in (IP, IPV6, MAC):
+            s = self.sub("address", pattern, "<address>", s)
         return self.sub("mail", MAIL, "<mail>", s)
 
 
@@ -177,14 +185,15 @@ def findings(text, known=(), names=()):
     for n, line in enumerate(text.splitlines(), 1):
         def add(what):
             out.append(f"line {n}: {what}")
+        # the n of a JSON line break is no letter of the word behind it: a traceback's "\nConnectionRefusedError"
+        plain = ESCAPE.sub(lambda m: " " if m[1] in "nrt" else m[0], line)
         if any(v[i:i + PIECE] in line for v in known for i in range(len(v) - PIECE + 1)):
             add("a value of a key file")
-        for what, pattern in (("a registry token", REGISTRY_TOKEN), ("an id", UUID), ("an id", API_ID), ("a key shape", KEY_SHAPE), ("an address", IP),
+        for what, pattern in (("a registry token", REGISTRY_TOKEN), ("an id", UUID), ("an id", API_ID), ("an id", HOST_ID), ("a key shape", KEY_SHAPE), ("an address", IP), ("an address", IPV6), ("an address", MAC),
                               ("a mail address", MAIL), ("text beside a decoy", AT_DECOY), ("another home", OTHER_HOME)):
-            if pattern.search(line):
+            if pattern.search(line) or pattern.search(plain):
                 add(what)
-        # the n of a JSON line break is no letter of the word behind it: a traceback's "\nConnectionRefusedError"
-        if any(is_random(m[0]) for m in WORD.finditer(ESCAPE.sub(lambda m: " " if m[1] in "nrt" else m[0], line))):
+        if any(is_random(m[0]) for m in WORD.finditer(plain)):
             add("a random word")
         if any(pattern.search(line) for pattern, _ in KEY_LINES):
             add("a value behind its name")
@@ -349,7 +358,7 @@ def main(argv):
         raise SystemExit(f"already imported: {there}")
     known = learn(folders)
     mask, before, made, bad, left = Mask(known), {}, {}, [], Counter()
-    names = {getpass.getuser(), Path.home().name}
+    names = {getpass.getuser(), Path.home().name, socket.gethostname()}
     for f in folders:
         files, look, out = import_folder(f, mask, before)
         left.update(re.sub(r"^.*(?=\.err$)", "*", n) for n in out)
