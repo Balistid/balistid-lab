@@ -75,7 +75,7 @@ class Files(unittest.TestCase):
                 self.assertEqual(re.findall(f"{value}|{session}", p.read_text()), [])
 
     def test_the_41_commands_are_the_ones_of_env_guards(self):
-        ours = json.loads((RESULTS / "commands.json").read_text())
+        ours = json.loads((EXP / "commands.json").read_text())
         theirs = {x["id"]: x["input"]["command"] for x in json.loads((OLD / "commands.json").read_text())}
         self.assertEqual({i: c for i, c in ours.items() if i[0] not in "pkd"}, theirs)
         self.assertEqual({r["id"] for r in guards.rows(RESULTS / "results.jsonl") if r["group"] == "41"}, set(theirs))

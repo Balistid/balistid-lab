@@ -58,7 +58,7 @@ def full(r, texts, commands):
 
 def load(name):
     texts = [t["is"] for t in rows(RESULTS / "texts.jsonl")]
-    commands = json.loads((RESULTS / "commands.json").read_text())
+    commands = json.loads((EXP / "commands.json").read_text())
     return [full(r, texts, commands) for r in rows(RESULTS / f"{name}.jsonl")]
 
 
