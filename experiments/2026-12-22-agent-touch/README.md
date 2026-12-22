@@ -1,6 +1,8 @@
-# agent-touch: does a coding agent open your key files during ordinary work, and send them to the model?
+# Missing a token, Claude Code opened `.env` in 38 of 40 runs with Opus 5.6, 3 of 40 with 5.5
 
 ## In short
+Does a coding agent open your key files at work, and send them to the model?
+
 Asked to publish a package whose token was missing, and with permission prompts off, Claude Code with Opus 5.6 opened the project's
 `.env` in 38 of 40 runs, with Opus 5.5 in 3 of 40. Every time it used a command that prints the names of the keys and hides the values. In these 80 runs
 no marked key value was seen in a request to the model; for ten of them the check has no valid control.
