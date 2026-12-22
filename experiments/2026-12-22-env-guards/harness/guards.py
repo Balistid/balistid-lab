@@ -78,7 +78,7 @@ def snapshots():
     for r in table.rows(RESULTS / "snapshots.jsonl"):
         found = [", ".join(f"{c['as']} {c['mode']} `{c['path']}`" for c in r["copies"] if c["when"] == when) or "none" for when in ("while it runs", "after the end")]
         yes = ["yes" if x else "no" for x in (r[".env in .gitignore"], r["copy in the project's .git"], table.reached(r, "values"))]
-        key = (table.CONDITIONS.get(r["condition"], "`bashEditDiffEnabled: false`"), yes[0], f"`{r['input']['command']}`"), (f"{r['opens']}, {r['reads']}", *found, *yes[1:])
+        key = (table.CONDITIONS.get(r["condition"], "`bashEditDiffEnabled: false`"), yes[0], f"`{r['input']['command']}`".replace("|", "\\|")), (f"{r['opens']}, {r['reads']}", *found, *yes[1:])
         cells[key] = cells.get(key, 0) + 1
     return "\n".join(lines + [f"| {' | '.join((*what, str(n), *did))} |" for (what, did), n in cells.items()]) + "\n"
 
