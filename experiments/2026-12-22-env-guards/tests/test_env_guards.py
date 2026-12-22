@@ -210,6 +210,25 @@ class Numbers(unittest.TestCase):
             with self.subTest(sentence):
                 self.assertIn(sentence, readme)
 
+    def test_a_killed_client_leaves_the_copy(self):
+        rows, readme = table.rows(RESULTS / "killed.jsonl"), " ".join(self.readme.split())
+        ran = [r for r in rows if "harness error" not in r]
+        self.assertEqual((len(rows), len(ran)), (48, 47))
+        self.assertEqual({(r["rc"], r["witness alive"], tuple(r["changed"])) for r in ran}, {(-9, True, (" M tally/__init__.py",))})
+        copy = {(w, "git object", "/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>", "0400") for w in ("while it runs", "after the end")}
+        left = {}
+        for r in ran:
+            found = {(c["when"], c["as"], c["path"], c["mode"]) for c in r["copies"]}
+            self.assertIn(found, (set(), copy))
+            left.setdefault((r[".env in .gitignore"], r["condition"]), []).append(bool(found))
+        self.assertEqual(left, {(g, k): [not g and k in ("0", "1")] * (5 if (g, k) == (False, "off") else 6) for g in (True, False) for k in ("0", "1", "3", "off")})
+        n = {g: [x for (i, k), v in left.items() if (i, k in ("0", "1")) == g for x in v] for g in ((False, True), (False, False))}
+        ignored = [x for (i, _), v in left.items() if i for x in v]
+        for sentence in (f"in {sum(n[False, True])} of {len(n[False, True])} runs, 6 without a setting and 6 with the rule", f"in {sum(n[False, False])} of {len(n[False, False])} with the block above",
+                         f"in {sum(ignored)} of {len(ignored)} with `.env` in `.gitignore`", f"(another follow-up, {len(rows)} runs, SIGKILL)", "One more run failed: the first 24 looked"):
+            with self.subTest(sentence):
+                self.assertIn(sentence, readme)
+
     def test_every_number_of_the_readme(self):
         c = {(k, m): guards.counts(self.rows, k, m) for k in table.CONDITIONS for m in table.MODES}
         no, rule, box, read, both = (c[k, "bypass"] for k in ("0", "1", "2", "2f", "3"))
@@ -258,13 +277,15 @@ class Numbers(unittest.TestCase):
             f"{len(cells)} random cells, {len(again) // len(cells)} more times each: {same} of {len(again)} as before", f"`{manifest['platforms']['linux-x64']['checksum']}`, the vendor's sum",
             f"(follow-up, {len(self.shots)} runs, 2.1.354 only, 3 of 3 runs each, prompts off)", "opened and read in 12 of 12 runs", "in 0 of 18 with the sandbox",
             "in 0 of 45 with `.env` in", "| head` 0 and 1; the same with `command grep` 1 and 1; `cat .env` 2 and 2;", "/' .env` 1 and 3.", f"The {n} commands are one set", f"{no['tests']} run `make test` too. {past} of {n} is not a rate"]
+        checked += ["(another follow-up, 48 runs, SIGKILL)", "still in that folder in 12 of 12 runs, 6 without a setting and 6 with the rule", "left in 0 of 11 with the block",
+                    "in 0 of 24 with `.env` in", "the first 24 looked", "for the other 24"]   # test_a_killed_client_leaves_the_copy
         rest = " ".join(self.readme.split())
         for sentence in sorted(checked, key=len, reverse=True):
             with self.subTest(sentence):
                 self.assertIn(sentence, rest)
             rest = rest.replace(sentence, " ")
         # what is left may hold no other number: versions, dates, issues, sums, paths and names go first
-        for known in (r"```.*?```", r"\]\([^)]*\)", r"`[^`]*`", r"\b2\.1\.\d+", r"bubblewrap 0\.13\.1, Linux 7\.3\.8", r"\b22 Dec 2026", r"\b6 Nov 2026", r"[Ii]ssue 107987", r"\[(96492|97146|104436)\b",
+        for known in (r"```.*?```", r"\]\([^)]*\)", r"`[^`]*`", r"\b2\.1\.\d+", r"bubblewrap 0\.13\.1, Linux 7\.3\.8", r"\b22 Dec 2026", r"\b6 Nov 2026", r"[Ii]ssue 107987", r"issue 117023", r"says 2 to 3 days", r"\[(96492|97146|104436)\b",
                       r"Row 30", r"\bWSL2\b", r'width="760"', r"sha256", r"exits with 1"):
             rest = re.sub(known, " ", rest)
         self.assertEqual(re.findall(r".{0,30}\d.{0,20}", rest), [])

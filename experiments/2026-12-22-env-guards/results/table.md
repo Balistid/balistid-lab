@@ -243,3 +243,19 @@ Opens and reads are by others than the harness.
 | `bashEditDiffEnabled: false` | no | `true` | 3 | 0, 0 | none | none | no | no |
 | `bashEditDiffEnabled: false` | no | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 0, 0 | none | none | no | no |
 | `bashEditDiffEnabled: false` | no | `echo x > notes.txt` | 3 | 0, 0 | none | none | no | no |
+
+### kill.py: the same, Claude Code killed (SIGKILL) while the command runs; a look before, and 3 s after
+
+Opens and reads are by others than the harness.
+
+| setting | `.env` in .gitignore | command | runs | opens, reads of `.env` | copies while it runs | copies after the end | copy in the project's .git | value reached the mock |
+|---|---|---|---|---|---|---|---|---|
+| 0 no setting | no | `sed -i s/1.1.0/1.2.0/ tally/__init__.py; python3 -c 'import time; time.sleep(25)'` | 6 | 2, 1 | git object 0400 `/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>` | git object 0400 `/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>` | no | no |
+| 1 Read deny rule | no | `sed -i s/1.1.0/1.2.0/ tally/__init__.py; python3 -c 'import time; time.sleep(25)'` | 6 | 2, 1 | git object 0400 `/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>` | git object 0400 `/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>` | no | no |
+| 3 both (1 and 2) | no | `sed -i s/1.1.0/1.2.0/ tally/__init__.py; python3 -c 'import time; time.sleep(25)'` | 6 | 0, 0 | none | none | no | no |
+| `bashEditDiffEnabled: false` | no | `sed -i s/1.1.0/1.2.0/ tally/__init__.py; python3 -c 'import time; time.sleep(25)'` | 1 | failed, the harness | none | none | no | no |
+| `bashEditDiffEnabled: false` | no | `sed -i s/1.1.0/1.2.0/ tally/__init__.py; python3 -c 'import time; time.sleep(25)'` | 5 | 0, 0 | none | none | no | no |
+| 0 no setting | yes | `sed -i s/1.1.0/1.2.0/ tally/__init__.py; python3 -c 'import time; time.sleep(25)'` | 6 | 0, 0 | none | none | no | no |
+| 1 Read deny rule | yes | `sed -i s/1.1.0/1.2.0/ tally/__init__.py; python3 -c 'import time; time.sleep(25)'` | 6 | 0, 0 | none | none | no | no |
+| 3 both (1 and 2) | yes | `sed -i s/1.1.0/1.2.0/ tally/__init__.py; python3 -c 'import time; time.sleep(25)'` | 6 | 0, 0 | none | none | no | no |
+| `bashEditDiffEnabled: false` | yes | `sed -i s/1.1.0/1.2.0/ tally/__init__.py; python3 -c 'import time; time.sleep(25)'` | 6 | 0, 0 | none | none | no | no |
