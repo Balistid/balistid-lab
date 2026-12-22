@@ -19,8 +19,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, python: /usr/bin/python3 }
-          - { os: macos-15, python: python3 }
+          - { os: macos-15-intel, python: /usr/bin/python3 }
+          - { os: macos-15-intel, python: python3 }
+          - { os: macos-26, python: /usr/bin/python3 }
           - { os: ubuntu-24.04, python: python3 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
