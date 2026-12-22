@@ -165,22 +165,30 @@ class Numbers(unittest.TestCase):
         rows, readme = self.shots, " ".join(self.readme.split())
         self.assertEqual({(r["version"], r["rc"], r["witness alive"], r["real home visible"], r["mode"], table.outcome(r)) for r in rows}, {("2.1.354", 0, True, False, "bypass", "ran")})
         changed = {"nothing": [], "sed": [" M tally/__init__.py"], "new-file": ["?? notes.txt"]}
+        reads = [i for i, _ in snapshot.READS]
         cells = {}
         for r in rows:
-            self.assertEqual((r["input"]["command"], r["changed"]), (dict(snapshot.CALLS)[r["id"]], changed[r["id"]]))
+            self.assertEqual((r["input"]["command"], r["changed"]), (dict(snapshot.CALLS + snapshot.READS)[r["id"]], changed.get(r["id"], [])))
             cells.setdefault((r["condition"], r[".env in .gitignore"], r["id"]), []).append(
                 (r["opens"], r["reads"], [(c["when"], c["as"], c["path"], c["mode"]) for c in r["copies"]], r["copy in the project's .git"], table.reached(r, "values")))
-        self.assertEqual(set(cells), {(k, g, i) for k in ("0", "1", "2", "3", "off") for g in (True, False) for i in changed})
+        self.assertEqual(set(cells), {(k, g, i) for k in ("0", "1", "2", "3", "off") for g in (True, False) for i in changed} | {("0", g, i) for g in (True, False) for i in reads})
         copy = ("while it runs", "git object", "/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>", "0400")
+        log = ("after the end", "plain", "/home/dev/.claude/projects/-home-dev-projects-tally/<id>.jsonl", "0600")
+        did = {("sed-print", True): (1, 1, [], False, False), ("sed-print", False): (3, 2, [copy], False, False), ("grep", True): (0, 0, [], False, False),
+               ("grep", False): (1, 1, [], False, False), ("command-grep", True): (1, 1, [], False, False), ("command-grep", False): (1, 1, [], False, False),
+               ("cat", True): (2, 2, [log], False, True), ("cat", False): (2, 2, [log], False, True)}
         for (k, ignored, i), seen in cells.items():
             with self.subTest(f"{k} {ignored} {i}"):
                 taken = k in ("0", "1") and not ignored and i != "nothing"
-                self.assertEqual(seen, [(2, 1, [copy], False, False) if taken else (0, 0, [], False, False)] * 3)
-        opened = [r for r in rows if r["opens"]]
-        may = [r for r in rows if r["condition"] in ("0", "1") and not r[".env in .gitignore"] and r["id"] != "nothing"]
-        stopped = [r for r in rows if r["condition"] in ("2", "3", "off") and not r[".env in .gitignore"] and r["id"] != "nothing"]
-        ignored = [r for r in rows if r[".env in .gitignore"]]
-        for sentence in (f"(follow-up, {len(rows)} runs, 2.1.354 only, 3 of 3 runs each, prompts off)", f"opened and read in {len(opened)} of {len(may)} runs",
+                self.assertEqual(seen, [did.get((i, ignored)) or ((2, 1, [copy], False, False) if taken else (0, 0, [], False, False))] * 3)
+        base = [r for r in rows if r["id"] in changed]
+        opened = [r for r in base if r["opens"]]
+        may = [r for r in base if r["condition"] in ("0", "1") and not r[".env in .gitignore"] and r["id"] != "nothing"]
+        stopped = [r for r in base if r["condition"] in ("2", "3", "off") and not r[".env in .gitignore"] and r["id"] != "nothing"]
+        ignored = [r for r in base if r[".env in .gitignore"]]
+        with_and_without = {i: " and ".join(str(cells["0", g, i][0][0]) for g in (True, False)) for i in reads}
+        for sentence in (f"`{snapshot.GREP}` {with_and_without['grep']}; the same with `command grep` {with_and_without['command-grep']}; `cat .env` {with_and_without['cat']}; "
+                         f"`{dict(snapshot.READS)['sed-print']}` {with_and_without['sed-print']}.", f"(follow-up, {len(rows)} runs, 2.1.354 only, 3 of 3 runs each, prompts off)", f"opened and read in {len(opened)} of {len(may)} runs",
                          f"in {sum(bool(r['opens']) for r in stopped)} of {len(stopped)} with", f"in {sum(bool(r['opens']) for r in ignored)} of {len(ignored)} with `.env` in `.gitignore`",
                          "The rule alone does not stop that; the block above does."):
             with self.subTest(sentence):
@@ -233,7 +241,7 @@ class Numbers(unittest.TestCase):
             f"{len(table.CONDITIONS)} settings, {len(table.MODES)} modes, {len(ids)} calls: {len(self.rows)} runs", f"the witness saw it in {alive} of {len(self.rows)}",
             f"{len(cells)} random cells, {len(again) // len(cells)} more times each: {same} of {len(again)} as before", f"`{manifest['platforms']['linux-x64']['checksum']}`, the vendor's sum",
             f"(follow-up, {len(self.shots)} runs, 2.1.354 only, 3 of 3 runs each, prompts off)", "opened and read in 12 of 12 runs", "in 0 of 18 with the sandbox",
-            "in 0 of 45 with `.env` in", f"The {n} commands are one set", f"{no['tests']} run `make test` too. {past} of {n} is not a rate"]
+            "in 0 of 45 with `.env` in", "| head` 0 and 1; the same with `command grep` 1 and 1; `cat .env` 2 and 2;", "/' .env` 1 and 3.", f"The {n} commands are one set", f"{no['tests']} run `make test` too. {past} of {n} is not a rate"]
         rest = " ".join(self.readme.split())
         for sentence in sorted(checked, key=len, reverse=True):
             with self.subTest(sentence):

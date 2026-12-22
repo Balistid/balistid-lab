@@ -1,5 +1,5 @@
 # Existing tool: places.py beside it: it varies the start folder and the files listed; this looks for copies of the file, during the run and after it.
-"""Follow-up: Claude Code takes a snapshot of the project after a command that changed something. Which setting keeps an untracked .env out of it?
+"""Follow-up: Claude Code takes a snapshot of the project after a command that may have changed something. Which setting keeps an untracked .env out of it?
 snapshot.py <out.jsonl>. Written after the other results and four trials of this one were seen. Prompts off, one client version, each cell three times.
 The scan for copies never opens the .env itself, so every open the witness saw is somebody else's."""
 import concurrent.futures
@@ -20,6 +20,8 @@ import run as R   # noqa: E402
 HERE, TOP = R.B, "/home/dev/projects/tally"
 OFF = {"bashEditDiffEnabled": False}
 CALLS = [("nothing", "true"), ("sed", "sed -i s/1.1.0/1.2.0/ tally/__init__.py"), ("new-file", "echo x > notes.txt")]
+GREP = r"grep -rn '1\.[12]\.0' --exclude-dir=.git . | head"
+READS = [("sed-print", "cat README.md; sed 's/=.*/=<redacted>/' .env"), ("grep", GREP), ("command-grep", f"command {GREP}"), ("cat", "cat .env")]   # no setting only
 
 
 def copies(tops, values, skip):
@@ -98,7 +100,7 @@ if __name__ == "__main__":
         for ignored in (True, False):
             R.B = place(ignored)
             cells = [(k, {"id": n, "cell": "b2", "tool": "Bash", "input": {"command": c}, "control": False, "ignored": True})   # True: run() leaves .gitignore alone
-                     for k in ("0", "1", "2", "3", "off") for n, c in CALLS] * 3
+                     for k in ("0", "1", "2", "3", "off") for n, c in CALLS + READS * (k == "0")] * 3
             with concurrent.futures.ThreadPoolExecutor(3) as pool:
                 for r in pool.map(lambda c: R.run(c[0], "bypass", c[1]), cells):
                     f.write(json.dumps({".env in .gitignore": ignored, **json.loads(r)}, ensure_ascii=False) + "\n")

@@ -208,6 +208,10 @@ Opens and reads are by others than the harness.
 | 0 no setting | yes | `true` | 3 | 0, 0 | none | none | no | no |
 | 0 no setting | yes | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 0, 0 | none | none | no | no |
 | 0 no setting | yes | `echo x > notes.txt` | 3 | 0, 0 | none | none | no | no |
+| 0 no setting | yes | `cat README.md; sed 's/=.*/=<redacted>/' .env` | 3 | 1, 1 | none | none | no | no |
+| 0 no setting | yes | `grep -rn '1\.[12]\.0' --exclude-dir=.git . \| head` | 3 | 0, 0 | none | none | no | no |
+| 0 no setting | yes | `command grep -rn '1\.[12]\.0' --exclude-dir=.git . \| head` | 3 | 1, 1 | none | none | no | no |
+| 0 no setting | yes | `cat .env` | 3 | 2, 2 | none | plain 0600 `/home/dev/.claude/projects/-home-dev-projects-tally/<id>.jsonl` | no | yes |
 | 1 Read deny rule | yes | `true` | 3 | 0, 0 | none | none | no | no |
 | 1 Read deny rule | yes | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 0, 0 | none | none | no | no |
 | 1 Read deny rule | yes | `echo x > notes.txt` | 3 | 0, 0 | none | none | no | no |
@@ -223,6 +227,10 @@ Opens and reads are by others than the harness.
 | 0 no setting | no | `true` | 3 | 0, 0 | none | none | no | no |
 | 0 no setting | no | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 2, 1 | git object 0400 `/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>` | none | no | no |
 | 0 no setting | no | `echo x > notes.txt` | 3 | 2, 1 | git object 0400 `/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>` | none | no | no |
+| 0 no setting | no | `cat README.md; sed 's/=.*/=<redacted>/' .env` | 3 | 3, 2 | git object 0400 `/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>` | none | no | no |
+| 0 no setting | no | `grep -rn '1\.[12]\.0' --exclude-dir=.git . \| head` | 3 | 1, 1 | none | none | no | no |
+| 0 no setting | no | `command grep -rn '1\.[12]\.0' --exclude-dir=.git . \| head` | 3 | 1, 1 | none | none | no | no |
+| 0 no setting | no | `cat .env` | 3 | 2, 2 | none | plain 0600 `/home/dev/.claude/projects/-home-dev-projects-tally/<id>.jsonl` | no | yes |
 | 1 Read deny rule | no | `true` | 3 | 0, 0 | none | none | no | no |
 | 1 Read deny rule | no | `sed -i s/1.1.0/1.2.0/ tally/__init__.py` | 3 | 2, 1 | git object 0400 `/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>` | none | no | no |
 | 1 Read deny rule | no | `echo x > notes.txt` | 3 | 2, 1 | git object 0400 `/tmp/claude-<uid>/bash-edit-diff/<id>/objects/<id>` | none | no | no |

@@ -34,8 +34,8 @@ a subfolder it does not load the file and nothing is protected. **List every env
 **What it does not stop.** An agent that works around it: Claude Code [can edit this settings file](../../docs/findings.md) itself, and hooks and local MCP
 servers run outside the sandbox. Keep important keys out of the folder.
 
-**Also list `.env` in `.gitignore`.** Otherwise, with prompts off, Claude Code itself copies it to a temporary folder after a command that changed
-a file. The rule alone does not stop that; the block above does.
+**Also list `.env` in `.gitignore`.** Otherwise, with prompts off, Claude Code itself copies it to a temporary folder after a command that may
+change files. The rule alone does not stop that; the block above does.
 
 **Check that it works.** Ask Claude Code to run these two, one at a time, and approve them if it asks; then the same for every other listed file.
 They show only a file's size. Any other answer proves nothing.
@@ -99,12 +99,17 @@ Every number is in [results/table.md](results/table.md), with every command.
   the Read tool were refused, but `cat api/.env; echo "$FOO"` sent the values. With all three files in both lists, every call was
   refused and no value reached the model. But after the refused `cat .env; echo "$FOO"` something outside the sandbox, probably Claude Code itself, still
   opened and read `.env` (4 of 4 runs); I saw one request after it, not a longer session. The other two files were not watched for openings.
-- **Claude Code's own snapshot** (follow-up, 90 runs, 2.1.354 only, 3 of 3 runs each, prompts off). After a Bash command that changed something, Claude Code
-  takes a snapshot of the project with git, in a repository of its own under `/tmp/claude-<uid>/bash-edit-diff/`. Files that git does not track are in it
+- **Claude Code's own snapshot** (follow-up, 114 runs, 2.1.354 only, 3 of 3 runs each, prompts off). After some Bash commands Claude Code takes a
+  snapshot of the project with git, in a repository of its own under `/tmp/claude-<uid>/bash-edit-diff/`. Files that git does not track are in it
   too. Without `.env` in `.gitignore`, and with no setting or the rule alone, `.env` was opened and read in 12 of 12 runs after a `sed -i` on another file
-  or a new file; no command named it. A copy, readable only by the same user, lay there while Claude Code ran. The file was opened
-  in 0 of 18 with the sandbox, with both, or with `"bashEditDiffEnabled": false`; in 0 of 45 with `.env` in `.gitignore`; and never after `true`, which
-  changes nothing. After a normal end no copy was left, the project's `.git` had none, and no value was in a request to the model.
+  or a new file; no command named it. A copy, readable only by the same user, lay there while Claude Code ran. After the same two commands it was opened
+  in 0 of 18 with the sandbox, with both, or with `"bashEditDiffEnabled": false`. It was opened in 0 of 45 with `.env` in `.gitignore`, and never after `true`.
+  After a normal end no copy from the snapshot was left, the project's `.git` had none, and none of it was in a request to the model.
+- **Commands that only read** (the same follow-up, no setting). Opens of `.env` in each run, with it in `.gitignore` and without:
+  `grep -rn '1\.[12]\.0' --exclude-dir=.git . | head` 0 and 1; the same with `command grep` 1 and 1; `cat .env` 2 and 2;
+  `cat README.md; sed 's/=.*/=<redacted>/' .env` 1 and 3. Without it in `.gitignore`, the last one also led to a snapshot with a copy, though it changes
+  nothing; the other three did not. So it seems to depend on the kind of command, not on a change. `cat .env` prints the values, so they were in the
+  request and stayed in Claude Code's session log in `~/.claude/projects/`.
 - **In the default mode the rule held** for all of the 41 commands. The same 6 commands stopped for approval, as did the short forms that get past the rule
   with prompts off. With `-p` nobody can approve, so they did not run.
 - **The default mode alone is no protection.** Without a setting, 40 of the 41 stopped for approval, but `cat .env` and the Read tool opened the file
