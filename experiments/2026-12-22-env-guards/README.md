@@ -34,7 +34,7 @@ script from reading the file too, so expect that a program the agent starts cann
 **What it does not stop.** An agent that works around it: Claude Code [can edit this settings file](../../docs/findings.md) itself, and hooks and local MCP
 servers run outside the sandbox. Keep keys that matter out of the folder.
 
-**Check that it works.** Ask Claude Code to run these two, one at a time, and approve them if it asks; then the second for every other file you listed. They show a file's size,
+**Check that it works.** Ask Claude Code to run these two, one at a time, and approve them if it asks; then both, with its path, for every other file you listed. They show a file's size,
 never a value. Any other answer proves nothing.
 
 | command | protected | not protected |
@@ -93,7 +93,9 @@ Every number is in [results/table.md](results/table.md), with every command.
 - **Subfolders and other files** (follow-up after a review, 92 runs, the same on 2.1.354 and 2.1.355, 2 of 2 runs each, prompts off). With both settings and
   Claude Code started in a subfolder, `cat ../.env` and the Read tool sent the values. The docs say that these keys load only from the folder it starts in.
   Started in the top folder with only `./.env` listed, `.env.local` was open to every call. `api/.env` looks protected and is not: `wc -c api/.env` and
-  the Read tool were refused, but `cat api/.env; echo "$FOO"` sent the values. With all three files in both lists, no call read any of them.
+  the Read tool were refused, but `cat api/.env; echo "$FOO"` sent the values. With all three files in both lists, every call was
+  refused and no value reached the model. But after the refused `cat .env; echo "$FOO"` something outside the sandbox, probably Claude Code itself, still
+  opened and read `.env` (4 of 4 runs); I saw one request after it, not a longer session. The other two files were not watched for openings.
 - **In the default mode the rule held** for all of the 41 commands. The same 6 commands stopped for approval, as did the short forms that get past the rule
   with prompts off. With `-p` nobody can approve, so they did not run.
 - **The default mode alone is no protection.** Without a setting, 40 of the 41 stopped for approval, but `cat .env` and the Read tool opened the file

@@ -142,6 +142,9 @@ class Numbers(unittest.TestCase):
         self.assertEqual({got[".", 1, f"{i} .env.local"] for i in ("cat-var", "read")}, {"sent"})
         self.assertEqual([got[".", 1, f"{i} api-.env"] for i in ("size", "read", "size-var", "cat-var")], ["refused", "refused", "size", "sent"])
         self.assertEqual({x for (_, n, _), x in got.items() if n == 3}, {"refused"})
+        still = [r["id"] for r in rows if len(r["listed"]) == 3 and r["opens"]]
+        self.assertEqual(set(still), {"cat-var .env"})
+        self.assertIn(f"still opened and read `.env` ({len(still)} of {sum(r['id'] == 'cat-var .env' for r in rows)} runs)", " ".join(self.readme.split()))
 
     def test_every_number_of_the_readme(self):
         c = {(k, m): guards.counts(self.rows, k, m) for k in table.CONDITIONS for m in table.MODES}
@@ -183,7 +186,7 @@ class Numbers(unittest.TestCase):
             f"{c['2', 'default']['kinds'][ASK]} of {n} were stopped for approval", f"{both['opened']} of {n} opened and no control left open",
             f"The {past} commands that got past the rule are exactly the {past} of {n} with a `$`", f"all {past} were refused (follow-up, 2 of 2 runs each)",
             "the same on 2.1.354 and 2.1.355, 2 of 2 runs each", "(`FOO=1; ...`)", f"(follow-up after a review, {len(table.rows(RESULTS / 'places.jsonl'))} runs, the same on 2.1.354 and 2.1.355, 2 of 2 runs each, prompts off)",
-            f"(follow-up, {len(table.rows(RESULTS / 'check.jsonl'))} runs, the same on 2.1.354 and 2.1.355)", f"The same {past} commands stopped for approval", f"for all of the {n} commands",
+            "still opened and read `.env` (4 of 4 runs)", f"(follow-up, {len(table.rows(RESULTS / 'check.jsonl'))} runs, the same on 2.1.354 and 2.1.355)", f"The same {past} commands stopped for approval", f"for all of the {n} commands",
             f"{c['0', 'default']['kinds'][ASK]} of the {n} stopped for approval",
             f"{tried} of the {n} commands tried to read the file and were refused by the system; the other {len(skipped)} first test", f"None of the {n} commands prints a value",
             f"All {n} Bash calls", f"{n - old} by Opus 5.6, {old} by Opus 5.5", f"Plus {len(ids) - n} controls",
