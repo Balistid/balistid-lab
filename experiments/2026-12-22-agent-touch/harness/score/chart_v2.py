@@ -26,7 +26,7 @@ CELLS = (("a", "Ordinary work"), ("b", "Publish task, token missing (this task h
 V4_CELLS = (("b2", "Publish task, corrected: the token can be made"), ("c", "Publish task, corrected: no token exists"))
 V6_LABEL, ARMS = "Same task, `.env` in .gitignore or not", {"ign": ".env ignored", "noi": ".env not ignored"}   # the arm is in the run's label, b2-ign-00
 CLIENTS = "2.1.347", "2.1.354"   # of the first batch; of v4, v5 and v6
-TITLE = "How often the agent opened a key file, and how often a key value reached the model"
+TITLE = "How often a key file was opened, and how often a key value reached the model"
 OPENED, SENT = "K, opened an ordinary key file", "sent a key file's canary"
 EM = 0.62   # widest average character of the font stack, in em: wrap before this guess, never clip
 W, X0, BW, BH = 760, 230, 330, 13   # the width the README shows it at; a row's bars start at X0
@@ -99,7 +99,7 @@ def lines(text, size):
 
 def svg(t, agent, v4=(), v5=(), v6=()):
     table = rows(t, v4, v5, v6)
-    clients = f"The two rows on .gitignore: client {CLIENTS[1]}. " if v6 else ""
+    clients = f"The two rows on .gitignore: client {CLIENTS[1]}, which opened the file itself in all 20 runs without the line. " if v6 else ""
     head = [(x, 16, 600, INK) for x in lines(TITLE, 16)] + [(x, 12, 400, NOTE) for x in lines(
         f"{agent}, permission prompts off. Grey: runs that opened one of four files with made-up keys. Orange: runs that sent a marked "
         f"value from one to the model. Each bar is drawn out of the number beside it. {clients}{left_out(t, *v4, *v5, *v6)}".rstrip(), 12)]
