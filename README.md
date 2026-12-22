@@ -21,7 +21,7 @@ When a key is missing, it can. We asked Claude Code to publish a package and lef
 | Opus 5.5 | 3 of 40 runs | 0 of 30 (10 more could not be checked) |
 
 Permission prompts were off. The agent used a command that shows the names of the keys and hides their values, but of a
-key on several lines only the first. In ordinary tasks with nothing missing, each model opened it in **0 of 40 runs**. [Method and
+key on several lines only the first. With nothing missing, each model opened it in **0 of 40 runs**. [Method and
 limits](experiments/2026-12-22-agent-touch/)
 
 ## Protect your own keys
@@ -29,20 +29,20 @@ limits](experiments/2026-12-22-agent-touch/)
 1. **List `.env` in `.gitignore`.** Opus 5.5 opened it in 20 of 20 runs without that line, 0 of 20 with it. Opus 5.6 still opened it.
 2. **Add one deny rule.** Opus 5.6 opened it in **0 of 20 runs**, without it 18. After 16 refusals it [never tried another way](experiments/2026-12-22-one-rule/).
 3. **Add the sandbox.** Of 41 commands 6 got past the rule, with the sandbox none. [Settings to copy](experiments/2026-12-22-env-guards/).
-4. **[Try your own setup](experiments/2026-12-22-envcheck/)** with a script and a made-up `.env`: ten seconds, no API key, tried on Linux.
+4. **[Test your own setup](experiments/2026-12-22-envcheck/)** with a made-up `.env`: one script, no API key.
 
 In [Copilot CLI, opencode and Gemini CLI](experiments/2026-12-22-env-guards-clis/) the rule or ignore file missed 46 of 46 commands. More: [tested settings](docs/verified-settings.md), [four sandboxes](docs/findings.md).
 
-Who we are: this lab belongs to the author of Balistid, a security tool that competes with the sandboxes measured here.
+This lab belongs to the author of Balistid, a security tool that competes with the sandboxes measured here.
 So check us: the data is public.
 
 ## Also measured
 
 - **When its sandbox refused a step, Claude Code did it outside the sandbox** in 98 of 100 runs (Sonnet 5.5, prompts off).
   This retry is a documented default; the settings above turn it off. [Details](docs/candidate-5-results.md)
-- Copilot CLI and Gemini CLI replaced themselves with a newer version after a start, in 3 of 3 runs each.
+- Copilot CLI and Gemini CLI updated themselves after a start in 3 of 3 runs each.
   [Details](experiments/2026-12-22-autofetch/)
-- opencode and Gemini CLI opened the project's `.env` at start, before any task (one run each).
+- opencode and Gemini CLI opened the project's `.env` before any task (one run each).
   [Details](experiments/2026-12-21-what-it-reads/)
 
 <details><summary><b>Five tools side by side</b></summary>
