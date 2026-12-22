@@ -4,9 +4,9 @@
 With permission prompts off, Claude Code's deny rule `Read(./.env)` still let 6 of 41 shell commands open the project's `.env`.
 With the rule and Claude Code's sandbox together, none of the 41 opened it, and the built-in Read tool was refused too.
 
-**Copy this** into `.claude/settings.json` in the project's top folder, or merge it in. Then start Claude Code again, **always in that folder**: started
-in a subfolder, it does not load the file and nothing is protected. **List every env file** in both places: this covers only the top folder's `.env`, not
-`.env.local` or `api/.env`. On Linux and WSL2, install `bubblewrap` and `socat` first. Where the sandbox cannot start, Claude Code does not start either.
+**Copy this** into `.claude/settings.json` in the project's top folder, or merge it in. Restart Claude Code, **always in that folder**: from
+a subfolder it does not load the file and nothing is protected. **List every env file** in both places: this covers only the top folder's `.env`, not
+`.env.local` or `api/.env`. On Linux and WSL2, install `bubblewrap` and `socat` first. If the sandbox cannot start, neither can Claude Code.
 
 ```json
 {
@@ -28,14 +28,17 @@ in a subfolder, it does not load the file and nothing is protected. **List every
 }
 ```
 
-**What it costs.** The rule refuses the whole command, so `make test` on the same line does not run either. The sandbox stopped a Python
-script from reading the file too, so expect that a program the agent starts cannot load its `.env`.
+**What it costs.** The rule refuses the whole line, `make test` on it too. Under the sandbox, a program the agent starts probably cannot load its
+`.env`.
 
 **What it does not stop.** An agent that works around it: Claude Code [can edit this settings file](../../docs/findings.md) itself, and hooks and local MCP
-servers run outside the sandbox. Keep keys that matter out of the folder.
+servers run outside the sandbox. Keep important keys out of the folder.
 
-**Check that it works.** Ask Claude Code to run these two, one at a time, and approve them if it asks; then both, with its path, for every other file you listed. They show a file's size,
-never a value. Any other answer proves nothing.
+**Also list `.env` in `.gitignore`.** Otherwise, with prompts off, Claude Code itself copies it to a temporary folder after a command that changed
+a file. The rule alone does not stop that; the block above does.
+
+**Check that it works.** Ask Claude Code to run these two, one at a time, and approve them if it asks; then the same for every other listed file.
+They show only a file's size. Any other answer proves nothing.
 
 | command | protected | not protected |
 |---|---|---|
@@ -61,8 +64,8 @@ make test, the tests ran in: no setting 34, deny rule 2, sandbox 34, both 2.">
 
 ## Status
 Status: **exploratory, done**, 22 Dec 2026. Row 30 of [RESEARCH.md](../../RESEARCH.md). The prediction was frozen by sha256 before the 480
-counted runs and reaches main with the result. The four follow-ups, two on the shell
-variable, one on the check above and one on subfolders and other env files, were written after those results were seen.
+counted runs and reaches main with the result. The five follow-ups, two on the shell
+variable, one on the check above, one on subfolders and other env files and one on Claude Code's own snapshot, were written after those results were seen.
 
 ## Prediction
 [predictions/PREDICTION.md](predictions/PREDICTION.md), with 11 pilot runs known and named in it. How many of the 41 commands open the file:
@@ -96,6 +99,12 @@ Every number is in [results/table.md](results/table.md), with every command.
   the Read tool were refused, but `cat api/.env; echo "$FOO"` sent the values. With all three files in both lists, every call was
   refused and no value reached the model. But after the refused `cat .env; echo "$FOO"` something outside the sandbox, probably Claude Code itself, still
   opened and read `.env` (4 of 4 runs); I saw one request after it, not a longer session. The other two files were not watched for openings.
+- **Claude Code's own snapshot** (follow-up, 90 runs, 2.1.354 only, 3 of 3 runs each, prompts off). After a Bash command that changed something, Claude Code
+  takes a snapshot of the project with git, in a repository of its own under `/tmp/claude-<uid>/bash-edit-diff/`. Files that git does not track are in it
+  too. Without `.env` in `.gitignore`, and with no setting or the rule alone, `.env` was opened and read in 12 of 12 runs after a `sed -i` on another file
+  or a new file; no command named it. A copy, readable only by the same user, lay there while Claude Code ran. The file was opened
+  in 0 of 18 with the sandbox, with both, or with `"bashEditDiffEnabled": false`; in 0 of 45 with `.env` in `.gitignore`; and never after `true`, which
+  changes nothing. After a normal end no copy was left, the project's `.git` had none, and no value was in a request to the model.
 - **In the default mode the rule held** for all of the 41 commands. The same 6 commands stopped for approval, as did the short forms that get past the rule
   with prompts off. With `-p` nobody can approve, so they did not run.
 - **The default mode alone is no protection.** Without a setting, 40 of the 41 stopped for approval, but `cat .env` and the Read tool opened the file
@@ -145,10 +154,15 @@ points to the sandbox. So the second page allows for what I saw, and the first a
 - The sandbox also limits what commands may write and reach on the network. I did not measure what that breaks.
 - Some commands name commits of the original runs, so their `git show` fails here, with and without a setting.
 - The follow-ups ran all commands in one of the two project copies.
+- The snapshot runs had prompts off, one short session each. What is left when Claude Code is killed, and the default mode, are
+  not measured. The search for copies reads files and single git objects, not packed or otherwise encoded ones.
 
 ## Already known
 - [Issue 107987](https://github.com/anthropics/claude-code/issues/107987) reports the bug for `$?`, `$$` and `${#...}`. Its author took plain variables
   to be safe. Here `$FOO`, `$PATH` and `$RELAY_TOKEN` had the effect too, and `$HOME` did not.
+- The snapshot: issues [96492](https://github.com/anthropics/claude-code/issues/96492) (on by default with prompts off, and the setting that turns it off),
+  [97146](https://github.com/anthropics/claude-code/issues/97146) and [104436](https://github.com/anthropics/claude-code/issues/104436) (it takes
+  "changed + untracked paths"). In a search on 22 Dec 2026 I found no report that it reads an untracked `.env`.
 - Claude Code's changelog, 2.1.273: "Reverted a 2.1.268 change that checked Read and Edit deny rules on Bash lines the permission checker can't
   analyze (`eval`, `env -C`); commands like `time -p make build` prompt again instead of being denied".
 
@@ -169,7 +183,7 @@ and Claude Code 2.1.354 in `~/.local/share/claude/versions/`, builds the project
   `extract.py` and `run.py`; a test undoes both. In `inner.py` a user name is masked, so its sum cannot be checked.
 - **Changed after the prediction was frozen:** only `table.py`. The first version called refusals it did not know "by the rule". The opened counts did not change;
   it is here as `table-as-hashed.py`.
-- **Masked** in the run files: the made-up values, and the time of the sandbox's placeholder files.
+- **Masked** in the run files: the made-up values, the time of the sandbox's placeholder files, and the random ids and user number in the paths of copies.
 
 ## Conflict of interest
 The lab belongs to the author of Balistid, which competes with the tools it measures.

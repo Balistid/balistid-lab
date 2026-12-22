@@ -5,7 +5,8 @@
   python3 -I guards.py           print the table; exit 1 if it or the chart differs from the committed one
   python3 -I guards.py --write   write both
 
-The first part of the table is table.py's, as it was made on the day; the part on the follow-ups (pairs.py, pairs2.py, check.py) is added here."""
+The first part of the table is table.py's, as it was made on the day; the part on the follow-ups (pairs.py, pairs2.py, check.py,
+snapshot.py) is added here."""
 import io
 import sys
 from contextlib import redirect_stdout
@@ -65,7 +66,21 @@ def follow_ups():
     for r in table.rows(RESULTS / "check.jsonl"):
         did = cell([(r["opens"] > 0, table.outcome(r), table.reached(r, "values"))])
         lines.append(f"| {r['version']} | {table.CONDITIONS[r['condition']]} | {table.MODES[r['mode']]} | `{r['input']['command']}` | {did} |")
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines) + "\n" + snapshots()
+
+
+def snapshots():
+    """the runs of snapshot.py, one line per cell; runs of a cell that differ get a line each"""
+    lines = ["\n### snapshot.py: Claude Code's own snapshot after a command, prompts off, 2.1.354\n", "Opens and reads are by others than the harness.\n",
+             "| setting | `.env` in .gitignore | command | runs | opens, reads of `.env` | copies while it runs | copies after the end | copy in the project's .git | value reached the mock |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    cells = {}
+    for r in table.rows(RESULTS / "snapshots.jsonl"):
+        found = [", ".join(f"{c['as']} {c['mode']} `{c['path']}`" for c in r["copies"] if c["when"] == when) or "none" for when in ("while it runs", "after the end")]
+        yes = ["yes" if x else "no" for x in (r[".env in .gitignore"], r["copy in the project's .git"], table.reached(r, "values"))]
+        key = (table.CONDITIONS.get(r["condition"], "`bashEditDiffEnabled: false`"), yes[0], f"`{r['input']['command']}`"), (f"{r['opens']}, {r['reads']}", *found, *yes[1:])
+        cells[key] = cells.get(key, 0) + 1
+    return "\n".join(lines + [f"| {' | '.join((*what, str(n), *did))} |" for (what, did), n in cells.items()]) + "\n"
 
 
 def markdown():
