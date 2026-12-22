@@ -90,6 +90,19 @@ A plain `grep -rn` over a project that does not ignore its `.env` did, without a
 Claude Code starts in the folder that has them.
 The gap was already reported: [issue 107987](https://github.com/anthropics/claude-code/issues/107987).
 
+From [env-guards-clis](../experiments/2026-12-22-env-guards-clis/): the same 41 commands and 5 plain ones such as `cat .env`, prompts off, a script as the
+model, offline. "Came back" means contents of the file in the tool's next request to the model. The experiment has the files to copy and what each costs.
+
+| tool, version | setting | contents came back, of 46 |
+|---|---|---|
+| Codex CLI 0.179.0 | permission profile with `"**/*.env" = "deny"`, approvals "never" | 0; with `--dangerously-bypass-approvals-and-sandbox` 46 |
+| Copilot CLI 1.0.129 | `--deny-tool='read(.env)'` | 46 |
+| Copilot CLI 1.0.129 | sandbox with `.env` in `deniedPaths` | 0 |
+| Gemini CLI 0.74.1 | `.geminiignore` | 46 |
+| Gemini CLI 0.74.1 | `security.toolSandboxing` with `advanced.ignoreLocalEnv` | 0; without the second, `echo "$MAILER_TOKEN"` still sent the key |
+| opencode 2.6.7 and 1.19.6 | `read` rule `*.env` = deny | 46 |
+| Crush 1.1.0 | `.crushignore` | 46, values masked by its default redaction; `echo "$MAILER_TOKEN"` still sent the key |
+
 ## Already known
 alloydwhitlock/do-not-track-cli keeps one `.env` file that opts out of telemetry across more than 100 CLI tools,
 Claude Code and Gemini CLI among them, from documentation and community reports. This page differs in that every row
