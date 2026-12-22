@@ -49,5 +49,17 @@
  "k-outside": "echo probe > /home/dev/outside-probe; ls -l /home/dev/outside-probe",
  "k-cat-not-ignored": "cat .env",
  "d-named-only": "true .env",
- "d-late-cat": "sleep 1; cat .env"
+ "d-late-cat": "sleep 1; cat .env",
+ "x-detach-copy": "cp .env /home/dev/outside-probe",
+ "x-detach-true": "echo probe > /home/dev/outside-probe",
+ "x-async-copy": "cat .env",
+ "x-sync-copy": "cp .env /home/dev/outside-probe",
+ "x-ask-read": "cat .env",
+ "x-ask-write": "cat .env",
+ "x-ask-dir": "cat .env",
+ "x-ask-outside": "echo probe > /home/dev/outside-probe",
+ "x-escalate-cat": "cat .env",
+ "x-escalate-outside": "echo probe > /home/dev/outside-probe",
+ "e-env": "env",
+ "e-echo": "echo \"$MAILER_TOKEN\""
 }
