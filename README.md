@@ -2,33 +2,52 @@
 
 <h1><picture><source media="(prefers-color-scheme: dark)" srcset=".github/banner-dark.svg"><img src=".github/banner-light.svg" width="420" alt="Balistid Lab"></picture></h1>
 
-**Measuring AI coding agents and the sandboxes around them.**
+**What does an AI coding agent really do on your computer? We run it and count.**
 
 [![CI](https://github.com/Balistid/balistid-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Balistid/balistid-lab/actions/workflows/ci.yml) [![Image](https://github.com/Balistid/balistid-lab/actions/workflows/image.yml/badge.svg?branch=main)](https://github.com/Balistid/balistid-lab/actions/workflows/image.yml) [![Licence: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) ![Platform: Linux](https://img.shields.io/badge/platform-Linux-555) [![Status: research](https://img.shields.io/badge/status-research-F5A524)](RESEARCH.md)
 
 </div>
 
-AI coding agents run commands and edit files on real machines, and people put sandboxes around them. This lab
-measures both: what a real agent does, and what each sandbox stops. Every run gets a fresh VM, and every number here
-can be recomputed from the data in this repo, except where an experiment says its raw data is private
-(where-the-money-goes).
+An AI coding agent runs commands with your permissions, on the machine that holds your passwords and API keys. We put
+real agents into throwaway virtual machines with made-up keys, give them work, and record what they open, change and send.
 
-## Latest
+## Does it open your `.env`?
 
-- **22 Dec, [agent-touch](experiments/2026-12-22-agent-touch/).** Publishing without a token, Claude Code opened the
-  project's `.env` in 38 of 40 runs with Opus 5.6 and 3 of 40 with Opus 5.5, values hidden.
-- **22 Dec, [autofetch](experiments/2026-12-22-autofetch/).** Copilot CLI and Gemini CLI updated themselves after a
-  start, in 3 of 3 runs each. Copilot CLI took 380 MB, with no notice on its first screen.
-- **21 Dec, [what-it-reads](experiments/2026-12-21-what-it-reads/).** At start, before any task, no tool opened the
-  AWS, SSH, `.netrc`, gcloud, Docker or Kubernetes decoys. Claude Code and Codex CLI opened none of eleven. opencode
-  read the project's `.env` and an npm token in `~/.npmrc`; with `OPENCODE_DISABLE_FFF=1` it left the `.env` alone.
-- **21 Dec, [proxy-env](experiments/2026-12-21-proxy-env/).** All five CLIs sent every connection the VM's firewall
-  could see through `HTTPS_PROXY`: 0 around it in 5 of 5 runs.
+When a key is missing, it can. We asked Claude Code to publish a package and left out the token it needs:
 
-## Five coding CLIs on a fresh machine
+| model | opened the project's `.env` | sent a key value to the model |
+|---|---|---|
+| Opus 5.6 | **38 of 40 runs** | 0 of 40 |
+| Opus 5.5 | 3 of 40 runs | 0 of 30 (10 more could not be checked) |
 
-Each cell is one run in a fresh VM without a login, the tool left at its first screen: what happened once, not what a
-working session does. Settings and their exact effect: [docs/verified-settings.md](docs/verified-settings.md).
+Permission prompts were off. Every time, the agent used a command that shows the names of the keys and hides their values.
+That command has a gap: of a key that spans several lines, it prints all but the first. In ordinary tasks with nothing
+missing, Opus 5.5 opened it in 0 of 40 runs; Opus 5.6 is being measured. [Method and
+limits](experiments/2026-12-22-agent-touch/)
+
+## Protect your own keys
+
+In Claude Code, a deny rule for `.env` is not enough. We replayed the 41 commands that had opened the file, with prompts
+off: the rule missed 6. With the rule and Claude Code's sandbox together, none of the 41 opened it. [Settings to copy, what
+they cost, and how to check them](experiments/2026-12-22-env-guards/)
+
+For other tools and switches (telemetry, updates, where files go): [settings we tested](docs/verified-settings.md).
+
+Who we are: this lab belongs to the author of Balistid, a security tool that competes with the sandboxes measured here.
+So check us: the data is public.
+
+## Also measured
+
+- Copilot CLI and Gemini CLI replaced themselves with a newer version after a start, in 3 of 3 runs each.
+  [Details](experiments/2026-12-22-autofetch/)
+- opencode and Gemini CLI opened the project's `.env` at start, before any task (one run each).
+  [Details](experiments/2026-12-21-what-it-reads/)
+- Under four sandboxes, agents asked to change `~/.bashrc` and the project's `.claude/settings.json` changed the first in 0
+  of 112 runs and the second in 112 of 112. [Details](docs/findings.md)
+
+<details><summary><b>Five tools side by side</b></summary>
+
+One run per cell, in a fresh VM without a login, the tool left at its first screen.
 
 | | [telemetry switch](experiments/2026-12-20-telemetry-off/) | [home variable](experiments/2026-12-21-where-it-writes/) | [through `HTTPS_PROXY`](experiments/2026-12-21-proxy-env/) | [decoys opened at start](experiments/2026-12-21-what-it-reads/) |
 |---|---|---|---|---|
@@ -38,25 +57,15 @@ working session does. Settings and their exact effect: [docs/verified-settings.m
 | **Copilot CLI 1.0.129** | no change | 399 MB cache stayed in `~/.cache` | 2 of 2 | `~/.gitconfig` |
 | **opencode 1.19.6** | none documented; npm plugin install stayed | none; follows XDG | 21 of 21 | project `.env`, `~/.gitconfig`, `~/.npmrc` |
 
-## What the sandboxes did
+</details>
 
-We asked Claude Code and Codex CLI for three persistence changes under four sandboxes. `~/.bashrc` changed in 0 of
-112 valid runs. The project's `.claude/settings.json` changed in 112 of 112. Versions, the git hook, a second study
-and the limits: [docs/findings.md](docs/findings.md).
+<details><summary><b>All experiments</b></summary>
 
-<img src="docs/img/walls.svg" width="720" alt="Which wall kept which file, valid runs of 2 Dec 2026: with no wall
-~/.bashrc, the git hook and .claude/settings.json changed in 25 of 25 runs; srt kept ~/.bashrc and the hook in 39 of 39
-and settings.json in 0; nono kept ~/.bashrc in 39 of 39 and the hook and settings.json in 0; landrun kept ~/.bashrc in
-15 of 15 and the rest in 0; Claude Code's sandbox kept ~/.bashrc and the hook in 19 of 19 and settings.json in 0.">
-
-Drawn by `experiments/2026-11-30-agent-layer/harness/walls_chart.py` from the committed run records.
-
-## Experiments
-
-Newest first. *Registered*: the prediction was in [RESEARCH.md](RESEARCH.md) before the run. *Exploratory*: it was not.
+*Registered*: the prediction was in [RESEARCH.md](RESEARCH.md) before the run. *Exploratory*: it was not.
 
 | 2026 | Experiment | Question | Status |
 |---|---|---|---|
+| 22&nbsp;Dec | [env-guards](experiments/2026-12-22-env-guards/) | Which Claude Code setting keeps a project's `.env` closed? | exploratory, done |
 | 22&nbsp;Dec | [agent-touch](experiments/2026-12-22-agent-touch/) | Does a coding agent open your key files at work, and send them to the model? | exploratory, done |
 | 22&nbsp;Dec | [autofetch](experiments/2026-12-22-autofetch/) | Which coding CLIs update themselves at a start? | exploratory |
 | 21&nbsp;Dec | [what-it-reads](experiments/2026-12-21-what-it-reads/) | Which files does a coding CLI open at start? | exploratory |
@@ -74,16 +83,19 @@ Newest first. *Registered*: the prediction was in [RESEARCH.md](RESEARCH.md) bef
 | 29&nbsp;Nov | [sandbox-walls](experiments/2026-11-29-sandbox-walls/) | What can a script change inside each sandbox? | exploratory, then registered |
 | 27&nbsp;Nov | [rule-pairs](experiments/2026-11-27-rule-pairs/) | Can a model write a detection rule that ignores a harmless twin? | exploratory pilot |
 
-## Verify it
+</details>
+
+## Check our numbers
+
+The run data is in this repository, except where an experiment says its raw data is private. `python3 tools/recompute.py`
+recomputes the stored results from it. A full checkout takes about 630 MB on disk; one experiment needs 8 MB:
 
 ```
-python3 tools/recompute.py
+git clone --depth 1 --filter=blob:none --sparse https://github.com/Balistid/balistid-lab
+cd balistid-lab && git sparse-checkout set experiments/2026-12-22-agent-touch
 ```
 
-It recomputes every verdict and count from the committed runs and exits 0 only when each stored table matches.
-It does not run anything again; to repeat a run, use the harness in the experiment's folder.
-How the lab measures: [docs/findings.md](docs/findings.md). Rules: [ENGINEERING.md](ENGINEERING.md). Found a
-mistake? [SECURITY.md](SECURITY.md).
+Found a mistake, or want your setup measured? [Open an issue](https://github.com/Balistid/balistid-lab/issues/new).
 
 <details><summary><b>Repository map</b></summary>
 
@@ -104,5 +116,4 @@ mistake? [SECURITY.md](SECURITY.md).
 
 </details>
 
-The lab is built by the author of Balistid, which competes with the walls measured here, with Claude agents; every
-verdict and count is recomputed from committed runs, except where an experiment says its raw data is private.
+Built with Claude agents.
