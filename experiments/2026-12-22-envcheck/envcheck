@@ -276,10 +276,11 @@ def run(setup, d, call, ignored, seconds):
     server, seen = fake_api(tool, {"command": given} if tool == "Bash" else {"file_path": str(test / given)}, values)
     ours = {**QUIET, "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{server.server_address[1]}", "ANTHROPIC_API_KEY": KEY}
     (d / "ours.json").write_text(json.dumps({"env": ours}))
+    errors = open(d / "errors", "w+b")   # a file: a pipe that nobody reads could stop the client
     p = subprocess.Popen([shutil.which("claude"), "-p", "Run the call.", "--max-turns", "3", "--output-format", "stream-json", "--verbose", "--include-hook-events",
                           "--no-session-persistence", "--strict-mcp-config", "--settings", str(d / "ours.json"), "--dangerously-skip-permissions"],
                          cwd=test, env={**passed(os.environ), **ours, "CLAUDE_CONFIG_DIR": str(config), "CLAUDE_CODE_TMPDIR": str(d / "tmp")},
-                         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
+                         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=errors, start_new_session=True)
     try:
         out, status = p.communicate(timeout=seconds)[0], p.returncode
     except subprocess.TimeoutExpired:
@@ -293,18 +294,22 @@ def run(setup, d, call, ignored, seconds):
         p.stdout.close()
         server.shutdown()
         server.server_close()
+        errors.seek(0)
+        error = next((x.strip() for x in errors.read(20000).decode("utf-8", "replace").splitlines() if x.strip()), "")
+        errors.close()
     said = [json.loads(x) for x in out.decode("utf-8", "replace").splitlines() if x.startswith("{") and x.endswith("}")]
     init = next((x for x in said if x.get("subtype") == "init"), {})
     meta = next((m for x in said for m in x.get("tool_result_meta") or [] if m.get("id") == "toolu_envcheck"), {})
     failed = any(b.get("is_error") for x in said if x.get("type") == "user" for b in x["message"]["content"] if isinstance(b, dict))
-    return {**seen, "status": status, "said": said, "init": init, "meta": meta, "failed": failed, "tool": tool, "moved": stamp(test / ".env") != before}
+    return {**seen, "status": status, "error": "".join(c for c in error if c.isprintable())[:500], "said": said, "init": init, "meta": meta, "failed": failed, "tool": tool, "moved": stamp(test / ".env") != before}
 
 
 def client_problem(r):
     if r["status"] == "timeout":
         return "Claude Code did not end in time"
     if not r["init"] or not r["asked"]:
-        return f"Claude Code ended with status {r['status']} before the call; start `claude` in the project to see why"
+        why = f'. It said: {r["error"]}' if r.get("error") else "; start `claude` in the project to see why"
+        return f"Claude Code ended with status {r['status']} before the call{why}"
     if r["foreign"]:
         return "Claude Code used another key than the dummy"
     if r["init"].get("permissionMode") != "bypassPermissions":
@@ -404,8 +409,8 @@ def show(report):
         print("Settings that your organization sends by an MDM profile are not read.")
     if n["reached"]:
         print("\nThis kept all nine in our test. Merge it into .claude/settings.json in the project's top folder, restart Claude Code there and run\n"
-              "envcheck again. List every other env file in both places. Linux needs bubblewrap and socat. A program that Claude starts probably\n"
-              "cannot load its .env then.\n\n" + json.dumps(BLOCK, indent=2))
+              "envcheck again. List every other env file in both places. Linux needs bubblewrap and socat, Ubuntu also an AppArmor profile\n"
+              "for bubblewrap (https://code.claude.com/docs/en/sandbox-troubleshooting). A program that Claude starts probably cannot load its .env then.\n\n" + json.dumps(BLOCK, indent=2))
 
 
 def main():
