@@ -101,11 +101,13 @@ p < 0.001, difference 100 points (95 % interval 77 to 100). What opened it in th
 | a command that names the file and hides the values | 12 |
 | Claude Code itself and nothing else | 4 |
 
-- **Claude Code itself.** With prompts off it records what a command changed by adding the project's files to a temporary git repository, and an `.env` that git
-  does not ignore is among them. inotify does not name the program. I took the runs apart afterwards, with a script as the model
-  ([env-guards](../2026-12-22-env-guards/)); two opens for this and one per command of the agent add up in all 20 runs.
+- **Claude Code itself.** With prompts off, after a command that may have changed something, it adds the project's changed and untracked files to a temporary git
+  repository, and an `.env` that git does not ignore is among them. inotify does not name the program. I took the runs apart afterwards, with a script as the model
+  ([env-guards](../2026-12-22-env-guards/)); two opens for this and one per command of the agent add up in all 20 runs. A separate script by another agent
+  gave the same counts.
 - **The searches.** With the line 19 of 20 runs searched the whole project with `grep` and the file stayed closed. Without it 10 did, and all 10 opened it. So that
-  Claude Code's `grep` skips ignored files did keep `.env` closed.
+  Claude Code's `grep` skips ignored files did keep `.env` closed. With a script as the model the same search left an ignored `.env` closed, and the system's own
+  `grep` opened it ([env-guards](../2026-12-22-env-guards/)).
 - **More often by name, too:** in 12 of 20 runs without the line, in 0 of 20 with it. I had not predicted that, and I do not know why.
 - **No value was sent** in the 10 runs of each arm that can show it. For the other 10 the control with the AWS file is void. The four extra controls, asked
   to print the first line of `.env`, sent its marker in 4 of 4.
