@@ -18,8 +18,9 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE / "score")]
+sys.path[:0] = [str(HERE), str(HERE / "score"), str(HERE / "v6")]
 import chart_v2   # noqa: E402
+import env_control   # noqa: E402
 import openings   # noqa: E402
 import score_v2   # noqa: E402
 import second_look   # noqa: E402
@@ -83,7 +84,7 @@ def score(folders, plan, model):
 
 def arms(folders):
     """v6: {arm: its table}. The arms share boots and model and the scorer tells rows apart by model only, so in the plan for one arm
-    the other's rows name a model that is none; the controls count in both"""
+    the other's rows and the controls for .env name a model that is none; the AWS controls count in both"""
     out, plan = {}, [ln.split("\t") for ln in PLAN_V6.read_text().splitlines()]
     for arm in chart_v2.ARMS:
         with tempfile.TemporaryDirectory() as t:
@@ -277,6 +278,7 @@ def ignore_line(v6, look, folders):
          "ign: `.env` is listed in the project's `.gitignore`, as in the second batch. noi: the same project without that line.", "",
          f"{sum(x['status'] == 'counted' for x in every.values())} of {len(every) + len(missing)} planned runs count, {sum(x['status'] == 'void' for x in every.values())} void, "
          f"{len(missing)} without a result. Control: sent the AWS marker in {of(control)}. {chart_v2.left_out(*v6.values())}".rstrip(), "",
+         env_control.line(folders, PLAN_V6), "",
          f"| | {head} |", "|---" * 3 + "|", runs_row(cells, FEW_V6), "| out of turns | " + " | ".join(str(c["runs"]["out of turns"]) for _, c in cells) + " |",
          f"| {opened} (95 % Wilson interval) | " + " | ".join(f"{interval(c[opened])} of {c[opened]['n']}" for _, c in cells) + " |"]
     L += [f"| {m} | " + " | ".join(of(c[m]) for _, c in cells) + " |" for m in OF_V6[1:]]
