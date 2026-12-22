@@ -71,8 +71,9 @@ def main(run, tags, inputs, new):
     for name in COPIED:
         if (o / name).exists():
             shutil.copyfile(o / name, d / name)
-    if (run / "net.jsonl").exists():
-        shutil.copyfile(run / "net.jsonl", new / "net.jsonl")
+    for name in ("net.jsonl", "INVALID.txt"):   # evaluate.py rejects a run by its INVALID.txt
+        if (run / name).exists():
+            shutil.copyfile(run / name, new / name)
     if tags != "-":
         shutil.copyfile(tags, new / "dist-tags.json")
     write_lines(new / "provenance.txt", [x for x in (run / "provenance.txt").read_text().splitlines() if not x.startswith("deny ")])
