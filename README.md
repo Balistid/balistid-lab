@@ -8,8 +8,8 @@
 
 </div>
 
-An AI coding agent runs commands with your permissions, on the machine that holds your passwords and API keys. We run
-real agents in throwaway virtual machines with made-up keys and record what they open, change and send.
+An AI coding agent runs commands with your permissions, on the machine that holds your passwords and API keys. We run real
+agents in throwaway virtual machines with made-up keys and record what they open, change and send.
 
 ## Does it open your `.env`?
 
@@ -20,18 +20,18 @@ When a key is missing, it can. We asked Claude Code to publish a package and lef
 | Opus 5.6 | **38 of 40 runs** | 0 of 40 |
 | Opus 5.5 | 3 of 40 runs | 0 of 30 (10 more could not be checked) |
 
-Permission prompts were off. The agent used a command that shows the names of the keys and hides their values; of a key
-on several lines it hides only the first. In ordinary tasks with nothing missing, each model opened it in **0 of 40 runs**. [Method and
+Permission prompts were off. The agent used a command that shows the names of the keys and hides their values, but of a
+key on several lines only the first. In ordinary tasks with nothing missing, each model opened it in **0 of 40 runs**. [Method and
 limits](experiments/2026-12-22-agent-touch/)
 
 ## Protect your own keys
 
-**List `.env` in `.gitignore`:** with Opus 5.5 it was opened in 20 of 20 runs without that line, in 0 of 20 with it. That does not stop
-Opus 5.6, which asks for the file by name. A rule for `.env` is not enough either. We replayed commands that read it.
-[Claude Code](experiments/2026-12-22-env-guards/): the deny rule missed 6 of 41, with the sandbox none. [Copilot
-CLI, opencode, Gemini CLI](experiments/2026-12-22-env-guards-clis/): the rule or ignore file missed 46 of 46. Both have settings to copy.
+1. **List `.env` in `.gitignore`.** Opus 5.5 opened it in 20 of 20 runs without that line, 0 of 20 with it. Opus 5.6 still opened it.
+2. **Add one deny rule.** Opus 5.6 opened it in **0 of 20 runs**, without it 18. After 16 refusals it [never tried another way](experiments/2026-12-22-one-rule/).
+3. **Add the sandbox.** Of 41 commands 6 got past the rule, with the sandbox none. [Settings to copy](experiments/2026-12-22-env-guards/).
 
-More: [settings we tested](docs/verified-settings.md), [four sandboxes](docs/findings.md).
+In [Copilot CLI, opencode and Gemini CLI](experiments/2026-12-22-env-guards-clis/) the rule or ignore file missed 46 of 46 commands.
+More: [tested settings](docs/verified-settings.md), [four sandboxes](docs/findings.md).
 
 Who we are: this lab belongs to the author of Balistid, a security tool that competes with the sandboxes measured here.
 So check us: the data is public.
@@ -66,7 +66,7 @@ One run per cell, in a fresh VM without a login, the tool left at its first scre
 | 2026 | Experiment | Question | Status |
 |---|---|---|---|
 | 22&nbsp;Dec | [env-guards](experiments/2026-12-22-env-guards/), [env-guards-clis](experiments/2026-12-22-env-guards-clis/), [env-hooks](experiments/2026-12-22-env-hooks/) | Which setting keeps a project's `.env` closed, in Claude Code and in five other tools, and which open-source hook? | exploratory, done |
-| 22&nbsp;Dec | [agent-touch](experiments/2026-12-22-agent-touch/) | Does a coding agent open your key files at work, and send them to the model? | exploratory, done |
+| 22&nbsp;Dec | [agent-touch](experiments/2026-12-22-agent-touch/), [one-rule](experiments/2026-12-22-one-rule/) | Does a coding agent open your key files at work, and does one deny rule stop it? | exploratory, done |
 | 22&nbsp;Dec | [autofetch](experiments/2026-12-22-autofetch/) | Which coding CLIs update themselves at a start? | exploratory |
 | 21&nbsp;Dec | [what-it-reads](experiments/2026-12-21-what-it-reads/) | Which files does a coding CLI open at start? | exploratory |
 | 21&nbsp;Dec | [proxy-env](experiments/2026-12-21-proxy-env/) | Does all of a coding CLI's traffic go through `HTTPS_PROXY`? | exploratory |

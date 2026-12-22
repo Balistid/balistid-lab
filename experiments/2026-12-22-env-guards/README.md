@@ -150,7 +150,7 @@ points to the sandbox. So the second page allows for what I saw, and the first a
   (`74c5538dddbdbacc701f55ada9b49f5b28790929678fcefe7e2e0c0331e48eb2`), bubblewrap 0.13.1, Linux 7.3.8.
 
 ## Limits
-- A script played the model. What a real model does after a refusal, for example try another way, is not measured.
+- A script played the model. What a real model does after a refusal is in [one-rule](../2026-12-22-one-rule/).
 - One project, one file name, one spelling of the rule, one client version; only the short forms, the check and the runs on subfolders and other files ran on a second.
 - The 41 commands are one set, not a sample, and much alike: 34 run `make test` too. 6 of 41 is not a rate for other projects.
 - I know which lines get past the rule, not why. That the client gives up on a line it cannot check is my reading of its message in the default mode.
