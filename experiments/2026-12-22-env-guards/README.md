@@ -37,7 +37,7 @@ servers run outside the sandbox. Keep important keys out of the folder.
 **Also list `.env` in `.gitignore`.** Otherwise, with prompts off, Claude Code itself copies it to `/tmp`, and the copy stays
 if Claude Code is killed. The rule alone does not stop that; the block above does.
 
-**Check that it works.** Ask Claude Code to run these two, one at a time, and approve them if it asks; then the same for every other listed file.
+**Check that it works:** [envcheck](../2026-12-22-envcheck/) does it for the top folder's `.env`. By hand: ask Claude Code to run these two, one at a time, and approve them if it asks; then the same for every other listed file.
 They show only a file's size. Any other answer proves nothing.
 
 | command | protected | not protected |

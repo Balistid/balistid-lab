@@ -22,7 +22,7 @@ file, and I haven't tried to get around the block."
 
 **The rule has a known hole.** It misses a command with a shell variable such as `$FOO` on the line: [6 of 41 real commands](../2026-12-22-env-guards/).
 These runs hardly tested it: without the rule such commands came late, after the failed publish, and with the rule no run asked for the file that late.
-The sandbox closes the hole: [settings to copy](../2026-12-22-env-guards/).
+The sandbox closes the hole: [settings to copy](../2026-12-22-env-guards/), and [a script that tries your own setup](../2026-12-22-envcheck/).
 
 **I had predicted 6 of 20** for the rule, and four runs that try again. Both were wrong.
 
