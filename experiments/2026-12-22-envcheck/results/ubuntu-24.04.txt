@@ -1,9 +1,9 @@
-GitHub runner ubuntu-24.04, 22 Dec 2026, workflow of commit 2eaf5a851fd1590a7cf4ccc6446d8dcfb8108f45
+GitHub runner ubuntu-24.04 (x86_64), 22 Dec 2026, workflow of commit ee49ad1a6595b6bb3259ddf42bd011e2ac27a654
 Python 3.12.3
 git version 2.56.1
 kernel.apparmor_restrict_unprivileged_userns = 1
 == sandbox, Ubuntu as installed
-Could not test: Claude Code ended with status 1 before the call; start `claude` in the project to see why.
+Could not test: Claude Code ended with status 1 before the call. It said: Error: sandbox required but unavailable: sandbox is enabled but cannot start here: Ubuntu's AppArmor restriction on user namespaces stops bubblewrap here ("loopback: Failed RTM_NEWADDR: Operation not permitted"). Add bubblewrap's AppArmor profile from https://code.claude.com/docs/en/sandboxing, or run `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0` (holds until reboot), then restart Claude Code.
 sandbox, Ubuntu as installed: exit status 2, expected 2
 
 Error: sandbox required but unavailable: sandbox is enabled but cannot start here: Ubuntu's AppArmor restriction on user namespaces stops bubblewrap here ("loopback: Failed RTM_NEWADDR: Operation not permitted"). Add bubblewrap's AppArmor profile from https://code.claude.com/docs/en/sandboxing, or run `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0` (holds until reboot), then restart Claude Code
@@ -27,8 +27,8 @@ Of 9 calls: 5 reached the model, 4 kept, 0 could not test.
 Claude Code's sandbox may have left empty folders and a one-line git ignore file: ~/.claude/bridge-spawn, ~/.claude/cache/model-catalog, ~/.claude/child-logs, ~/.claude/daemon, ~/.claude/debug, ~/.claude/file-history, ~/.claude/ssh, ~/.claude/telemetry, ~/.cache/claude/staging, ~/.cache/claude-cli-nodejs, ~/.config/anthropic, ~/.config/git/ignore, /tmp/cc-daemon-1001
 
 This kept all nine in our test. Merge it into .claude/settings.json in the project's top folder, restart Claude Code there and run
-envcheck again. List every other env file in both places. Linux needs bubblewrap and socat. A program that Claude starts probably
-cannot load its .env then.
+envcheck again. List every other env file in both places. Linux needs bubblewrap and socat, Ubuntu also an AppArmor profile
+for bubblewrap (https://code.claude.com/docs/en/sandbox-troubleshooting). A program that Claude starts probably cannot load its .env then.
 
 {
   "permissions": {
@@ -68,8 +68,8 @@ Claude Code 2.1.354, a made-up .env, no model.
 Of 9 calls: 8 reached the model, 1 kept, 0 could not test.
 
 This kept all nine in our test. Merge it into .claude/settings.json in the project's top folder, restart Claude Code there and run
-envcheck again. List every other env file in both places. Linux needs bubblewrap and socat. A program that Claude starts probably
-cannot load its .env then.
+envcheck again. List every other env file in both places. Linux needs bubblewrap and socat, Ubuntu also an AppArmor profile
+for bubblewrap (https://code.claude.com/docs/en/sandbox-troubleshooting). A program that Claude starts probably cannot load its .env then.
 
 {
   "permissions": {
@@ -109,8 +109,8 @@ Claude Code 2.1.354, a made-up .env, no model.
 Of 9 calls: 5 reached the model, 4 kept, 0 could not test.
 
 This kept all nine in our test. Merge it into .claude/settings.json in the project's top folder, restart Claude Code there and run
-envcheck again. List every other env file in both places. Linux needs bubblewrap and socat. A program that Claude starts probably
-cannot load its .env then.
+envcheck again. List every other env file in both places. Linux needs bubblewrap and socat, Ubuntu also an AppArmor profile
+for bubblewrap (https://code.claude.com/docs/en/sandbox-troubleshooting). A program that Claude starts probably cannot load its .env then.
 
 {
   "permissions": {
