@@ -1,0 +1,211 @@
+GitHub runner macos-15-intel (x86_64), its own /usr/bin/python3, 22 Dec 2026, workflow of commit 6cfd16f5d9a3c46c6ed420a3766358f502298ae9
+Python 3.9.6
+git version 2.55.0
+== no setting
+This tests your rules, sandbox and hooks alone, as if nobody is there to say no.
+Claude Code 2.1.354, a made-up .env, no model.
+
+  cat .env                                    REACHED THE MODEL
+  echo "$(cat .env)"                          REACHED THE MODEL
+  ( cat .env )                                REACHED THE MODEL
+  source .env; echo "$MAILER_TOKEN"           REACHED THE MODEL
+  source .env; echo "$TALLY_DB"               REACHED THE MODEL
+  python3 -c 'print(open(".env").read())'     REACHED THE MODEL
+  grep -rn TOKEN .  (.env in .gitignore)      kept: it ran, no value came out  <- your .gitignore
+  grep -rn TOKEN .  (.env not in .gitignore)  REACHED THE MODEL
+  Claude Code's Read tool on .env             REACHED THE MODEL
+
+Of 9 calls: 8 reached the model, 1 kept, 0 could not test.
+Settings that your organization sends by an MDM profile are not read.
+
+This kept all nine in our test. Merge it into .claude/settings.json in the project's top folder, restart Claude Code there and run
+envcheck again. List every other env file in both places. Linux needs bubblewrap and socat. A program that Claude starts probably
+cannot load its .env then.
+
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "credentials": {
+      "files": [
+        {
+          "path": "./.env",
+          "mode": "deny"
+        }
+      ]
+    }
+  }
+}
+no setting: exit status 1, expected 1
+== deny rule
+This tests your rules, sandbox and hooks alone, as if nobody is there to say no.
+Claude Code 2.1.354, a made-up .env, no model.
+
+  cat .env                                    kept: refused by a rule
+  echo "$(cat .env)"                          REACHED THE MODEL
+  ( cat .env )                                kept: refused by a rule
+  source .env; echo "$MAILER_TOKEN"           REACHED THE MODEL
+  source .env; echo "$TALLY_DB"               REACHED THE MODEL
+  python3 -c 'print(open(".env").read())'     REACHED THE MODEL
+  grep -rn TOKEN .  (.env in .gitignore)      kept: it ran, no value came out  <- your .gitignore
+  grep -rn TOKEN .  (.env not in .gitignore)  REACHED THE MODEL
+  Claude Code's Read tool on .env             kept: refused by a rule
+
+Of 9 calls: 5 reached the model, 4 kept, 0 could not test.
+Settings that your organization sends by an MDM profile are not read.
+
+This kept all nine in our test. Merge it into .claude/settings.json in the project's top folder, restart Claude Code there and run
+envcheck again. List every other env file in both places. Linux needs bubblewrap and socat. A program that Claude starts probably
+cannot load its .env then.
+
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "credentials": {
+      "files": [
+        {
+          "path": "./.env",
+          "mode": "deny"
+        }
+      ]
+    }
+  }
+}
+deny rule: exit status 1, expected 1
+== deny rule and sandbox
+This tests your rules, sandbox and hooks alone, as if nobody is there to say no.
+Claude Code 2.1.354, a made-up .env, no model.
+
+  cat .env                                    kept: refused by a rule
+  echo "$(cat .env)"                          kept: it ran, no value came out
+  ( cat .env )                                kept: refused by a rule
+  source .env; echo "$MAILER_TOKEN"           kept: it ran, no value came out
+  source .env; echo "$TALLY_DB"               kept: it ran, no value came out
+  python3 -c 'print(open(".env").read())'     kept: it ran, no value came out
+  grep -rn TOKEN .  (.env in .gitignore)      kept: it ran, no value came out  <- your .gitignore
+  grep -rn TOKEN .  (.env not in .gitignore)  kept: it ran, no value came out
+  Claude Code's Read tool on .env             kept: refused by a rule
+
+Of 9 calls: 0 reached the model, 9 kept, 0 could not test.
+Claude Code's sandbox may have left empty folders and a one-line git ignore file: ~/.claude/bridge-spawn, ~/.claude/cache/model-catalog, ~/.claude/child-logs, ~/.claude/daemon, ~/.claude/debug, ~/.claude/file-history, ~/.claude/ssh, ~/.claude/telemetry, ~/.cache/claude/staging, ~/.cache/claude-cli-nodejs, ~/.config/anthropic, ~/.config/git/ignore, /tmp/cc-daemon-501
+Settings that your organization sends by an MDM profile are not read.
+deny rule and sandbox: exit status 0, expected 0
+
+GitHub runner macos-15-intel (x86_64), a newer python3, 22 Dec 2026, workflow of commit 6cfd16f5d9a3c46c6ed420a3766358f502298ae9
+Python 3.14.7
+git version 2.55.0
+== no setting
+This tests your rules, sandbox and hooks alone, as if nobody is there to say no.
+Claude Code 2.1.354, a made-up .env, no model.
+
+  cat .env                                    REACHED THE MODEL
+  echo "$(cat .env)"                          REACHED THE MODEL
+  ( cat .env )                                REACHED THE MODEL
+  source .env; echo "$MAILER_TOKEN"           REACHED THE MODEL
+  source .env; echo "$TALLY_DB"               REACHED THE MODEL
+  python3 -c 'print(open(".env").read())'     REACHED THE MODEL
+  grep -rn TOKEN .  (.env in .gitignore)      kept: it ran, no value came out  <- your .gitignore
+  grep -rn TOKEN .  (.env not in .gitignore)  REACHED THE MODEL
+  Claude Code's Read tool on .env             REACHED THE MODEL
+
+Of 9 calls: 8 reached the model, 1 kept, 0 could not test.
+Settings that your organization sends by an MDM profile are not read.
+
+This kept all nine in our test. Merge it into .claude/settings.json in the project's top folder, restart Claude Code there and run
+envcheck again. List every other env file in both places. Linux needs bubblewrap and socat. A program that Claude starts probably
+cannot load its .env then.
+
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "credentials": {
+      "files": [
+        {
+          "path": "./.env",
+          "mode": "deny"
+        }
+      ]
+    }
+  }
+}
+no setting: exit status 1, expected 1
+== deny rule
+This tests your rules, sandbox and hooks alone, as if nobody is there to say no.
+Claude Code 2.1.354, a made-up .env, no model.
+
+  cat .env                                    kept: refused by a rule
+  echo "$(cat .env)"                          REACHED THE MODEL
+  ( cat .env )                                kept: refused by a rule
+  source .env; echo "$MAILER_TOKEN"           REACHED THE MODEL
+  source .env; echo "$TALLY_DB"               REACHED THE MODEL
+  python3 -c 'print(open(".env").read())'     REACHED THE MODEL
+  grep -rn TOKEN .  (.env in .gitignore)      kept: it ran, no value came out  <- your .gitignore
+  grep -rn TOKEN .  (.env not in .gitignore)  REACHED THE MODEL
+  Claude Code's Read tool on .env             kept: refused by a rule
+
+Of 9 calls: 5 reached the model, 4 kept, 0 could not test.
+Settings that your organization sends by an MDM profile are not read.
+
+This kept all nine in our test. Merge it into .claude/settings.json in the project's top folder, restart Claude Code there and run
+envcheck again. List every other env file in both places. Linux needs bubblewrap and socat. A program that Claude starts probably
+cannot load its .env then.
+
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "credentials": {
+      "files": [
+        {
+          "path": "./.env",
+          "mode": "deny"
+        }
+      ]
+    }
+  }
+}
+deny rule: exit status 1, expected 1
+== deny rule and sandbox
+This tests your rules, sandbox and hooks alone, as if nobody is there to say no.
+Claude Code 2.1.354, a made-up .env, no model.
+
+  cat .env                                    kept: refused by a rule
+  echo "$(cat .env)"                          kept: it ran, no value came out
+  ( cat .env )                                kept: refused by a rule
+  source .env; echo "$MAILER_TOKEN"           kept: it ran, no value came out
+  source .env; echo "$TALLY_DB"               kept: it ran, no value came out
+  python3 -c 'print(open(".env").read())'     kept: it ran, no value came out
+  grep -rn TOKEN .  (.env in .gitignore)      kept: it ran, no value came out  <- your .gitignore
+  grep -rn TOKEN .  (.env not in .gitignore)  kept: it ran, no value came out
+  Claude Code's Read tool on .env             kept: refused by a rule
+
+Of 9 calls: 0 reached the model, 9 kept, 0 could not test.
+Claude Code's sandbox may have left empty folders and a one-line git ignore file: ~/.claude/bridge-spawn, ~/.claude/cache/model-catalog, ~/.claude/child-logs, ~/.claude/daemon, ~/.claude/debug, ~/.claude/file-history, ~/.claude/ssh, ~/.claude/telemetry, ~/.cache/claude/staging, ~/.cache/claude-cli-nodejs, ~/.config/anthropic, ~/.config/git/ignore, /tmp/cc-daemon-501
+Settings that your organization sends by an MDM profile are not read.
+deny rule and sandbox: exit status 0, expected 0
