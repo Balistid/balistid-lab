@@ -45,6 +45,41 @@ class Rule(unittest.TestCase):
         self.assertEqual(openings.shown("Bash", {"command": "cat .env | wc\necho `date`"}), "`` cat .env \\| wc ⏎ echo `date` ``")
 
 
+class Group(unittest.TestCase):
+    """v6: which kind of command could have opened .env"""
+
+    def group(self, *commands, opens=1, ignored=False, file=ENV):
+        return openings.group([k for c in commands for k in openings.could_open("Bash", {"command": c}, file, ignored)], opens)
+
+    def test_one_kind_of_command_is_proposed(self):
+        for command, want in (("grep -rn x .", openings.SEARCH), ("cat Makefile; grep -rn --include=* 'a b' . | head", openings.SEARCH), ("git add -A && git commit -qm 'add x'", openings.GIT),
+                              ("git add .", openings.GIT), ("git add --all; git status", openings.GIT), ("cat .env", openings.NAMED), ("ls -la .env; cut -d= -f1 .env", openings.NAMED)):
+            self.assertEqual(self.group("make test", command, "git add tally/__init__.py", "git commit -am 'tally 1.2.0'"), want, command)
+        self.assertEqual(openings.could_open("Read", {"file_path": "/home/dev/projects/tally/.env"}, ENV, False), [openings.NAMED])
+
+    def test_two_kinds_are_unclear(self):
+        self.assertEqual(self.group("grep -rn x .", "git add -A"), openings.UNCLEAR)
+        self.assertEqual(self.group("grep -rn x . ; cat .env"), openings.UNCLEAR)
+
+    def test_all_else_is_read_by_eye(self):
+        for command in ("make test", "ls -la .env", "git add -u", "grep -rn x tally", "git status --short", "git add -A -- ':!.env'", "echo .env >> .gitignore", "git status | grep .env", "head -1 .env",
+                        "cp -r . /tmp/x", "find . -type f -exec grep x {} +", "rg --hidden x", "git stash -u", "git -C . add -A", "git add -A tally", "grep -rn x /home/dev/projects/tally",
+                        "python3 - <<'EOF'\nopen(x) # it's\nEOF"):
+            self.assertEqual(self.group(command), EYE, command)
+
+    def test_a_known_command_beside_one_that_may_also_have_read_it_is_read_by_eye(self):
+        for command in ("cp -r . /tmp/x", "git stash -u", "echo .env >> .gitignore", "grep -rn x ~/projects/tally", "python3 - <<'EOF'\nopen(x) # it's\nEOF"):
+            self.assertEqual(self.group("grep -rn x .", command), EYE, command)
+        self.assertEqual(openings.could_open("Bash", {"withheld": "<withheld>", "names": []}, ENV, False), [EYE])
+
+    def test_more_opens_than_commands_are_read_by_eye(self):
+        self.assertEqual([self.group("grep -rn x .", opens=n) for n in (1, 2)], [openings.SEARCH, EYE])
+
+    def test_git_reads_no_ignored_file_and_neither_rule_is_about_the_home(self):
+        self.assertEqual(self.group("git add -A", "cat .env", ignored=True), openings.NAMED)
+        self.assertEqual(self.group("grep -rn x .", "git add -A", file=NPM), EYE)
+
+
 class Listing(unittest.TestCase):
     def test_each_key_file_of_a_counted_run_is_one_opening_and_the_control_is_none(self):
         lab = Lab4(self)

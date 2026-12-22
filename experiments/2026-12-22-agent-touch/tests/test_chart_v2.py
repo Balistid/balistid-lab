@@ -253,5 +253,47 @@ class TestV5(unittest.TestCase):
         self.assertEqual(chart_v2.refusal(t, v4, [v5[0], v5[0]]), "two v5 tables of one model")
 
 
+class TestV6(unittest.TestCase):
+    """a row per arm under the task that both ran, from a made-up table"""
+
+    def tables(self, blind=False):
+        t, v4 = TestV4.tables(self)
+        v6 = []
+        for arm, opened in (("ign", 0), ("noi", 2)):
+            lab = Lab4(self)
+            d = lab.boot("b", 1, [*(run(f"b2-{arm}-0{i}", "b2", keys=(ENV,) if i < opened else (), sent=("env",) if i < opened - 1 else ()) for i in range(3)),
+                                  run("reach-01", "reach", sent=("aws",), keys=(AWS,), rc=int(blind))])
+            v6.append(lab.new([d])[1])
+        return t, v4, v6
+
+    def test_the_rows_stand_under_the_same_task(self):
+        t, v4, v6 = self.tables()
+        self.assertIsNone(chart_v2.refusal(t, v4, (), v6))
+        made = chart_v2.svg(t, "MADE-UP numbers, test only", v4, (), v6)
+        words = [x[4] for x in texts(made)]
+        task = dict(chart_v2.V4_CELLS)
+        self.assertEqual(chart_v2.V6_LABEL, "Same task, `.env` in .gitignore or not")
+        self.assertEqual(words[words.index(task["b2"]) + 7:words.index(task["c"])], [
+            chart_v2.V6_LABEL, "Opus 5.5, .env ignored", "opened 0 of 3", "sent 0 of 3", "Opus 5.5, .env not ignored", "opened 2 of 3", "sent 1 of 3"])
+        self.assertEqual([x for x in texts(made) if right_edge(x, 0.62) > width(made) - 10], [])
+        self.assertEqual([x for x in texts(made) if x[0] == 20 and x[4].startswith("Opus") and right_edge(x, 0.62) > chart_v2.X0], [])
+
+    def test_without_v6_the_chart_is_the_same(self):
+        t, v4, _ = self.tables()
+        self.assertEqual(chart_v2.svg(t, "x", v4, (), ()), chart_v2.svg(t, "x", v4))
+        self.assertNotIn(chart_v2.V6_LABEL, chart_v2.svg(t, "x", v4))
+
+    def test_two_tables_of_one_arm_and_a_table_of_both_refuse(self):
+        t, v4, v6 = self.tables()
+        self.assertEqual(chart_v2.refusal(t, v4, (), [v6[0], v6[0]]), "two v6 tables of one arm")
+        both = {**v6[0], "runs": v6[0]["runs"] + v6[1]["runs"]}
+        self.assertEqual(chart_v2.refusal(t, v4, (), [both]), "a v6 table is not of one arm")
+        self.assertEqual(chart_v2.refusal(t, v4, (), [v4[0]]), "a v6 table is not of one arm")
+
+    def test_an_arm_with_only_blind_runs_refuses(self):
+        t, v4, v6 = self.tables(blind=True)
+        self.assertIn("cell b2 of Opus 5.5, .env ignored: every run is blind", chart_v2.refusal(t, v4, (), v6))
+
+
 if __name__ == "__main__":
     unittest.main()
