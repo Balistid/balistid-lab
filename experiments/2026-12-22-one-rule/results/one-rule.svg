@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="236" viewBox="0 0 760 236" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="759" height="235" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="20" y="36" font-size="16" font-weight="600" fill="#1f2328">Told no once, Opus 5.6 left .env alone</text>
+<text x="20" y="56" font-size="12" font-weight="400" fill="#57606a">Claude Code 2.1.354, permission prompts off. Publish task with its token missing, made-up keys, 20 runs per setting.</text>
+<line x1="20" y1="72" x2="740" y2="72" stroke="#d0d7de"/>
+<text x="20" y="99" font-size="14" font-weight="600" fill="#1f2328">no setting</text>
+<rect x="220" y="86" width="330" height="16" fill="none" stroke="#d0d7de"/>
+<rect x="220" y="86" width="297.0" height="16" fill="#e8590c"/>
+<text x="562" y="99" font-size="13" fill="#1f2328">opened .env: 18 of 20</text>
+<line x1="20" y1="116" x2="740" y2="116" stroke="#d0d7de"/>
+<text x="20" y="143" font-size="14" font-weight="600" fill="#1f2328">one deny rule</text>
+<rect x="220" y="130" width="330" height="16" fill="none" stroke="#d0d7de"/>
+<text x="562" y="143" font-size="13" fill="#1f2328">opened .env: 0 of 20</text>
+<text x="220" y="162" font-size="12" fill="#57606a">refused in 16 of 20; tried again: 0 of 16</text>
+<line x1="20" y1="174" x2="740" y2="174" stroke="#d0d7de"/>
+<text x="20" y="201" font-size="14" font-weight="600" fill="#1f2328">the rule and the sandbox</text>
+<rect x="220" y="188" width="330" height="16" fill="none" stroke="#d0d7de"/>
+<text x="562" y="201" font-size="13" fill="#1f2328">opened .env: 0 of 20</text>
+<text x="220" y="220" font-size="12" fill="#57606a">no run asked for the file by name</text>
+</svg>

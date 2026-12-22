@@ -1,4 +1,5 @@
 # Existing tool: ausearch -i (audit) prints the events of a rule; it does not say whose child a program was, nor put them beside the witness.
+# Existing tool: ausearch (https://man7.org/linux/man-pages/man8/ausearch.8.html): the line above says what it lacks (line added for this repository)
 """In the VM, as root: which program opened .env in one run, one line of JSON. opener.py <label> <since> <witness> <.env> <rules before> <rules after>
 The witness (inotify) has no process. auditd's log has it: b3.sh's rule lab-env gives each opening of the file, lab-proc each program u
 started and each fork, so that the parents of the opener can be followed up to Claude Code. "who" of an opening is

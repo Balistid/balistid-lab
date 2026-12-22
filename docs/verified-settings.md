@@ -85,6 +85,9 @@ project's `.claude/settings.json`; the experiment has the whole file to copy.
 | `"sandbox"` with `"enabled": true` and `"credentials": {"files": [{"path": "./.env", "mode": "deny"}]}` | 0 of 41 opened it and the rest of each command ran. The Read tool still opened it |
 | both | 0 of 41 opened it, and the Read tool was refused; 35 commands were refused as a whole |
 
+A real Opus 5.6, asked to publish without the token, opened `.env` in 18 of 20 runs with no setting, 0 of 20 with the rule and 0 of 20 with both. After 16 refusals
+it never tried another way ([one-rule](../experiments/2026-12-22-one-rule/)). None of those 16 commands had a shell variable, so this hardly tested the hole above.
+
 With prompts off Claude Code also takes a snapshot of its own after some commands. After `sed -i` or a new file it opened an `.env` that is not in `.gitignore` in 12 of 12 runs
 with no setting or the rule alone, in 0 of 18 with the sandbox, both, or `"bashEditDiffEnabled": false`, and in 0 of 45 when `.gitignore` lists the file.
 
