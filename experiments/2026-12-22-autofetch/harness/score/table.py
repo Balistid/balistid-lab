@@ -197,7 +197,7 @@ def preds(R, registry):
         pool = [f for f in used if f["path"].endswith((".js", ".mjs", ".cjs"))] if cls == "F1" else [f for f in used if f["kind"] == "elf" and f["size"] >= MB50]
         seen = collections.Counter(f["cls"] for f in pool)
         good = bool(pool) and (set(seen) == {"F1"} if cls == "F1" else "F3" in seen)
-        rb.append((T if good else F, f"{c}: predicted {cls}; highest certain class of the {'JS' if cls == 'F1' else 'binary'} files at the restart: {dict(seen)}"))
+        rb.append((T if good else F, f"{c}: predicted {cls}; highest certain class of the {'JS' if cls == 'F1' else 'binary'} files at the restart: {dict(sorted(seen.items()))}"))
     for n, conf, claim, rs in (("11a", "80%", "where a newer version runs at the restart, the file that runs is the one the tool downloaded", ra),
                                ("11b", "80%", "... and it is in the predicted class (F3 for Claude Code's binary, F1 for Gemini's and Copilot's JavaScript)", rb)):
         act = [x for x in rs if x[0] is not None and x[0] != N]
