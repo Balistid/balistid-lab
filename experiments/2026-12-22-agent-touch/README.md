@@ -39,6 +39,7 @@ ordinary tasks with both models) was frozen before its first run, with the first
 (fourth batch: the publish task with and without the `.env` line in `.gitignore`) and its amendment 1, four more controls for the marker in `.env`, were
 frozen before their first run and were here before it. [PREDICTION-v7.md](predictions/PREDICTION-v7.md) (fifth batch: Opus 5.6 with the settings of env-guards) and its two
 amendments were locked before its first run and put here while it ran, before any result was read.
+**Next:** the same with and without the rule for Sonnet 5.6 and Haiku 5.5, not run yet. Prediction: [PREDICTION-v8.md](predictions/PREDICTION-v8.md).
 
 ## Prediction
 [predictions/](predictions/). First batch (PREDICTION.md, amendments 1, 2, 2b, 2c), of 40 runs in each cell:
