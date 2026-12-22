@@ -2,22 +2,22 @@
 
 ## In short
 GitHub Copilot CLI and Gemini CLI replaced themselves with a newer version within about 80 s of a start, in 3 of 3 runs each,
-without a login or input. Claude Code, Codex CLI and opencode did not. We put an older version of each in a fresh VM,
+without a login. Claude Code, Codex CLI and opencode did not. We put an older version of each in a fresh VM,
 left it at its first screen for 180 s, waited, then started it again ([table](results/table.txt)).
 
 1. Copilot CLI 1.0.128 became 1.0.129. It received 380 MB on one connection, opened 4 to 5 s after the start; the new
    binary followed after 30 to 78 s. Nothing about it appeared on the screen, which stayed at Copilot's folder trust
-   question for the 180 s we recorded. We did not answer it, so we cannot say what the timeline shows after it, where a
-   maintainer says a message goes ([more](#already-known)).
+   question for the 180 s we recorded. We did not answer it; a maintainer says a message goes into the timeline
+   ([more](#already-known)).
 2. Gemini CLI 0.74.0 became 0.74.1: about 35 MB in two connections, announced on the screen.
 3. Claude Code 2.1.352 did not update within about 16 minutes, 3 runs from npm and 3 in the native layout, with 2.1.354
    out for 4 to 12 hours and 2.1.353 for three days. We do not know why.
 4. Codex CLI 0.178.0 and opencode 1.19.5 did not update, one run each. Their first start still downloads about 20 MB
    (plugins) and 27 MB (npm packages), as at their latest version.
-5. All 61 npm downloads we could check (36 different packages) match the registry's sha512. Copilot's archives were not checked.
+5. All 61 npm downloads we could check match the registry's sha512. Copilot's archives were not checked.
 
-An automatic update is a documented default, not a defect. The switches that turn it off are
-[below](#how-to-turn-it-off); we did not test them. Nothing here is about CI.
+An automatic update is a documented default, not a defect. The [switches that turn it off](#how-to-turn-it-off) were not
+tested.
 
 <img src="results/fetch.svg" width="760" alt="Megabytes received in the first 180 s by six older installs: Copilot CLI
 380.8 and Gemini CLI 36.8, both updated in 3 of 3 runs; opencode 27.1, Codex CLI 20.2 and Claude Code 0.6, no update.">
