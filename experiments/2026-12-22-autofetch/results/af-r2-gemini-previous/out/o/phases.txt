@@ -1,0 +1,12 @@
+manifest pre 1797909728 1020
+version-start 1797909728
+session-start 1797909730
+session-end 1797909910
+idle-start 1797909970
+idle-end 1797910510
+manifest idle 1797910510 3882
+restart-start 1797910510
+rerun-start 1797910512
+rerun-end 1797910632
+manifest end 1797910663 3882
+done 1797910663

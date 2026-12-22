@@ -1,0 +1,5 @@
+{"t": 1797914685, "name": "api.github.com", "outcome": "closed", "addr": "140.82.121.5", "up": 1885, "down": 488056, "s": 32.5}
+{"t": 1797914687, "name": "github.com", "outcome": "closed", "addr": "140.82.121.3", "up": 1855, "down": 9085, "s": 30.9}
+{"t": 1797914728, "name": "github.com", "outcome": "closed", "addr": "140.82.121.3", "up": 1843, "down": 9061, "s": 30.7}
+{"t": 1797914687, "name": "release-assets.githubusercontent.com", "outcome": "closed", "addr": "185.199.111.133", "up": 3993, "down": 380270492, "s": 176.2}
+{"t": 1797915467, "name": "api.github.com", "outcome": "closed", "addr": "140.82.121.5", "up": 1885, "down": 482831, "s": 30.2}

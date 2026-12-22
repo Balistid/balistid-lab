@@ -1,0 +1,10 @@
+c2c5f54b3ec754b47e843ca661ada7448d73a33d7fa241f342550f1ed87c7f82	108560	0o755	elf	/home/dev/ctl-lib.so
+2e7f1f7a9dd3f82765d297d667234b91f8a68fa534bc7e6a6a04c77ffee12376	8	0o644	-	/home/dev/ctl-read
+3141dd3506805dc7a68851abaf0bd3fd8466ca0ff1746f61c8243e2a869f55e0	43320	0o755	elf	/home/dev/ctl-true
+7df4e4136301f16589b0f30bf91a61380fca5f8ef22dd36570f5ebe1d4ec802c	214386864	0o755	elf	/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe
+2312290f8379ee64f4521a913cca3cbdb69eaf1c61ac63b46cdbd921465a3a5a	137	0o755	-	/home/dev/.npm-global/lib/node_modules/opencode-ai/node_modules/opencode-linux-x64/package.json
+82927611f75a646b0d86b00e2de40b370bfcb37b0bd93de7be338e8cda37ed82	1204	0o600	-	/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/92c9815e
+4670ec38a0ba1cb5094c9130ef90b0dddc980cd6a7369c6064c148e5a2a597cc	1548	0o600	-	/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/965301ca
+877593831819946bfa04b6c1677c102024b6ed8b72c5250091da1f08b3cffe12	1284	0o600	-	/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/9e623952
+2a87396c8116fca2c2cea2f5b5a3758f30bd3bd6fe047e60c9c2c83eae06bf44	4268	0o600	-	/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/a57eba5c
+2f057764b6b6900c08fd30ce9b522f2a6b37e4ad35c5317eff2dcbb1c2298777	932	0o600	-	/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/ffa931aa

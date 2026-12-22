@@ -1,0 +1,6 @@
+== pre 1797899677
+2.1.353 (Claude Code)
+/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe
+== restart 1797900459
+2.1.353 (Claude Code)
+/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe

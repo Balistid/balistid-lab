@@ -1,0 +1,2 @@
+# af-copilot-previous
+  npm: npm-index is missing (the tool or layout has no npm cache): not verified

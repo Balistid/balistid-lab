@@ -1,0 +1,4 @@
+{"t": 1797903113, "name": "play.googleapis.com", "outcome": "closed", "addr": "172.217.113.4", "up": 15847, "down": 8546, "s": 4.3}
+{"t": 1797903113, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.3.34", "up": 1978, "down": 194658, "s": 4.6}
+{"t": 1797903895, "name": "play.googleapis.com", "outcome": "closed", "addr": "172.217.112.4", "up": 14835, "down": 8567, "s": 4.3}
+{"t": 1797903895, "name": "registry.npmjs.org", "outcome": "closed", "addr": "104.16.2.34", "up": 1978, "down": 194617, "s": 4.5}

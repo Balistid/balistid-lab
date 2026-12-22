@@ -1,0 +1,6 @@
+== pre 1797898069
+1.19.5
+/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe
+== restart 1797898850
+1.19.5
+/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe

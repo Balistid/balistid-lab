@@ -1,0 +1,83 @@
+{"t": 1797877776.81, "pid": 1967, "uid": 1000, "exe": "/usr/bin/cat", "argv0": "", "path": "/usr/bin/cat", "kind": "exec", "argv": ""}
+{"t": 1797877776.81, "pid": 1967, "uid": null, "exe": "gone", "argv0": "g", "path": "/home/dev/ctl-read", "kind": "read"}
+{"t": 1797877776.83, "pid": 1968, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/login.defs", "kind": "open"}
+{"t": 1797877776.84, "pid": 1968, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/home/dev/ctl-true", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env /home/dev/ctl-true"}
+{"t": 1797877776.84, "pid": 1968, "uid": 1000, "exe": "/home/dev/ctl-true", "argv0": "", "path": "/home/dev/ctl-true", "kind": "read"}
+{"t": 1797877776.87, "pid": 1969, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "", "path": "/usr/bin/python3.14", "kind": "exec", "argv": ""}
+{"t": 1797877777.04, "pid": 1969, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "python3", "path": "/home/dev/ctl-lib.so", "kind": "read"}
+{"t": 1797877785.55, "pid": 2006, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/login.defs", "kind": "read"}
+{"t": 1797877785.56, "pid": 2006, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797877785.57, "pid": 2007, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797877785.57, "pid": 2007, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c exec 3<>/dev/tcp/127.0.0.1/9"}
+{"t": 1797877785.57, "pid": 2007, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797877794.39, "pid": 2017, "uid": null, "exe": "gone", "argv0": "g", "path": "/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/9ffe40de", "kind": "open"}
+{"t": 1797877794.64, "pid": 2017, "uid": null, "exe": "gone", "argv0": "g", "path": "/tmp/node-compile-cache/v22.24.0-x64-9de703df-1000/ffa931aa", "kind": "open"}
+{"t": 1797877794.64, "pid": 2030, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/bin/date", "kind": "exec", "argv": "g o n e"}
+{"t": 1797877794.64, "pid": 2030, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "g o n e"}
+{"t": 1797877794.64, "pid": 2030, "uid": null, "exe": "gone", "argv0": "g", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797877794.64, "pid": 2032, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/bin/wc", "kind": "exec", "argv": "g o n e"}
+{"t": 1797877794.64, "pid": 2032, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "g o n e"}
+{"t": 1797877794.64, "pid": 2032, "uid": null, "exe": "gone", "argv0": "g", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797877794.65, "pid": 2033, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/bin/date", "kind": "exec", "argv": "g o n e"}
+{"t": 1797877794.65, "pid": 2033, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "g o n e"}
+{"t": 1797877794.65, "pid": 2033, "uid": null, "exe": "gone", "argv0": "g", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797877794.65, "pid": 2034, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/bin/date", "kind": "exec", "argv": "g o n e"}
+{"t": 1797877794.65, "pid": 2034, "uid": null, "exe": "gone", "argv0": "g", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "g o n e"}
+{"t": 1797877794.65, "pid": 2034, "uid": null, "exe": "gone", "argv0": "g", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797877794.65, "pid": 2035, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/setpriv", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 claude --version; readlink -f $(command -v claude)"}
+{"t": 1797877794.65, "pid": 2035, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 claude --version; readlink -f $(command -v claude)"}
+{"t": 1797877794.67, "pid": 2035, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/bash", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 claude --version; readlink -f $(command -v claude)"}
+{"t": 1797877794.68, "pid": 2036, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/usr/bin/timeout", "kind": "exec", "argv": "timeout 120 claude --version"}
+{"t": 1797877794.68, "pid": 2036, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "timeout 120 claude --version"}
+{"t": 1797877794.68, "pid": 2036, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797877794.68, "pid": 2037, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "claude", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "kind": "read"}
+{"t": 1797877794.69, "pid": 2037, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "claude", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "kind": "open"}
+{"t": 1797877794.69, "pid": 2037, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "claude", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "kind": "exec", "argv": "claude --version"}
+{"t": 1797877794.69, "pid": 2037, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "claude", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "claude --version"}
+{"t": 1797877794.69, "pid": 2037, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "claude", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797877795.14, "pid": 2035, "uid": 1000, "exe": "/usr/bin/readlink", "argv0": "", "path": "/usr/bin/readlink", "kind": "exec", "argv": ""}
+{"t": 1797877795.17, "pid": 2039, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797877795.19, "pid": 2040, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/script", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && script -qc 'timeout 60 claude doctor' /dev/null"}
+{"t": 1797877795.2, "pid": 2040, "uid": 1000, "exe": "/usr/bin/script", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797877795.2, "pid": 2040, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797877795.21, "pid": 2041, "uid": 1000, "exe": "/usr/bin/script", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797877795.21, "pid": 2041, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c timeout 60 claude doctor"}
+{"t": 1797877795.22, "pid": 2041, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/timeout", "kind": "exec", "argv": "bash -c timeout 60 claude doctor"}
+{"t": 1797877795.23, "pid": 2042, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "kind": "open"}
+{"t": 1797877795.23, "pid": 2042, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "claude", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "kind": "exec", "argv": "claude doctor"}
+{"t": 1797877795.23, "pid": 2042, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "claude", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "kind": "read"}
+{"t": 1797877795.23, "pid": 2042, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "claude", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "claude doctor"}
+{"t": 1797877799.16, "pid": 2054, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/usr/local/lib/node_modules/npm/bin/npm-cli.js", "kind": "exec", "argv": ""}
+{"t": 1797877799.16, "pid": 2054, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/bin/env", "kind": "exec", "argv": "/usr/bin/env node /usr/local/bin/npm -g config get prefix"}
+{"t": 1797877799.16, "pid": 2054, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797877799.16, "pid": 2054, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/usr/local/bin/node", "kind": "exec", "argv": "node /usr/local/bin/npm -g config get prefix"}
+{"t": 1797877799.92, "pid": 2054, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm", "path": "/home/dev/.npmrc", "kind": "open"}
+{"t": 1797877800.11, "pid": 2054, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm config get prefix", "path": "/home/dev/.npm/_logs/2026-12-21T18_29_59_769Z-debug-0.log", "kind": "open"}
+{"t": 1797877800.43, "pid": 2065, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "", "path": "/usr/local/lib/node_modules/npm/bin/npm-cli.js", "kind": "exec", "argv": ""}
+{"t": 1797877800.43, "pid": 2065, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/bin/env", "kind": "exec", "argv": "/usr/bin/env node /usr/local/bin/npm -g config get prefix"}
+{"t": 1797877800.43, "pid": 2065, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "/usr/bin/env node /usr/local/bin/npm -g config get prefix"}
+{"t": 1797877800.44, "pid": 2065, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797877801.32, "pid": 2065, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm", "path": "/home/dev/.npmrc", "kind": "open"}
+{"t": 1797877801.55, "pid": 2065, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "npm config get prefix", "path": "/home/dev/.npm/_logs/2026-12-21T18_30_01_144Z-debug-0.log", "kind": "open"}
+{"t": 1797877801.93, "pid": 2076, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "kind": "open"}
+{"t": 1797877801.93, "pid": 2076, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "rg", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "kind": "exec", "argv": "rg --no-config --version"}
+{"t": 1797877801.93, "pid": 2076, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "rg", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "kind": "read"}
+{"t": 1797877801.94, "pid": 2076, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "rg", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "rg --no-config --version"}
+{"t": 1797877801.94, "pid": 2076, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "rg", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797877802.27, "pid": 2042, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "claude", "path": "/home/dev/.claude/telemetry/1p_failed_events.a5f1190e-d668-416c-a9a3-23f9d473826f.52a9efbf-d834-45f5-adcd-8c67dffd0967.json", "kind": "open"}
+{"t": 1797877802.53, "pid": 2084, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/login.defs", "kind": "read"}
+{"t": 1797877802.54, "pid": 2084, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797877802.56, "pid": 2085, "uid": 1000, "exe": "/usr/bin/script", "argv0": "", "path": "/usr/bin/script", "kind": "exec", "argv": ""}
+{"t": 1797877802.56, "pid": 2085, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "script -qc stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude /dev/null"}
+{"t": 1797877802.56, "pid": 2085, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797877802.57, "pid": 2086, "uid": 1000, "exe": "/usr/bin/script", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797877802.57, "pid": 2086, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"}
+{"t": 1797877802.58, "pid": 2087, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/stty", "kind": "exec", "argv": "bash -c stty cols 120 rows 40; exec timeout --foreground -k 10 180 claude"}
+{"t": 1797877802.58, "pid": 2087, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797877802.58, "pid": 2087, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "stty", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797877802.59, "pid": 2086, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797877802.6, "pid": 2088, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "kind": "open"}
+{"t": 1797877802.61, "pid": 2088, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "claude", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "kind": "exec", "argv": "claude"}
+{"t": 1797877802.61, "pid": 2088, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "claude", "path": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "kind": "read"}
+{"t": 1797877802.61, "pid": 2088, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "claude", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "claude"}
+{"t": 1797877804.71, "pid": 2088, "uid": 1000, "exe": "/home/dev/.npm-global/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe", "argv0": "claude", "path": "/home/dev/.claude/sessions/2088.43533bdedc33c4f7faaffff8728d5d6393c8beea4ae6fc498a06c2a7674e07fc.key.tmp.7913a044", "kind": "open"}

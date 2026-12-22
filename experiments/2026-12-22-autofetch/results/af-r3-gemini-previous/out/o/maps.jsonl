@@ -1,0 +1,2 @@
+{"t": 1797916379.86, "pid": 2902, "exe": "/usr/bin/python3.14", "argv": "python3 -I -c import ctypes, time; ctypes.CDLL('/home/dev/ctl-lib.so'); time.sleep(3)", "path": "/home/dev/ctl-lib.so", "deleted": false}
+{"t": 1797917179.03, "pid": 3379, "exe": "/usr/local/bin/node", "argv": "/usr/local/bin/node /home/dev/.npm-global/bin/gemini", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/node_modules/@lydell/node-pty-linux-x64/pty.node", "deleted": false}

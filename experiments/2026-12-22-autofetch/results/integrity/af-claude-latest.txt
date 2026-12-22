@@ -1,0 +1,8 @@
+# af-claude-latest
+  npm tarballs from registry.npmjs.org: 0, sha512 as the registry lists: 0
+  not checkable (other host): pacote:tarball:file:../../../../run/gwb/claude-code-2.1.353.tgz
+  not checkable (other host): pacote:tarball:file:/run/gwb/claude-code-2.1.353.tgz
+  manifest 2.1.352: linux-x64 8bc94a846d365351..., signature GOOD, primary key 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE (as in the vendor's docs)
+  manifest 2.1.353: linux-x64 6c8bbf41f69362e8..., signature GOOD, primary key 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE (as in the vendor's docs)
+  manifest 2.1.354: linux-x64 90de4f327e39b750..., signature GOOD, primary key 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE (as in the vendor's docs)
+  no new ELF of 50 MB or more: no downloaded Claude Code binary to check

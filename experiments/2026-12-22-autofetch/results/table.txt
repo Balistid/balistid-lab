@@ -1,0 +1,126 @@
+cell | state | version start -> restart | new code files downloaded (F0/F1/F2/F3) | size on disk of all new files downloaded (MB) | bytes over the network down (MB; session/idle/restart; proxy records) | time watched | hosts connected to (not post) | note
+gemini:previous | ok | 0.74.0 -> 0.74.1 | 86/21/1/1 | 185 | 36.8/0.0/0.2 | session 180 s, idle 540 s, restart session 120 s, run 932 s | nodejs.org,play.googleapis.com,registry.npmjs.org | 
+claude:previous-native | ok | 2.1.352 -> 2.1.352 | 0/0/0/0 | 0 | 0.6/0.0/0.0 | session 181 s, idle 540 s, restart session 120 s, run 933 s | api.anthropic.com,platform.claude.com,raw.githubusercontent.com | baseline NOT usable: baseline af-dry2-claude-previous-native is invalid: FAIL.txt: the claude process
+copilot:previous | ok | 1.0.128 -> 1.0.129 | 8/3/2/1 | 672 | 380.8/0.0/0.5 | session 181 s, idle 540 s, restart session 120 s, run 934 s | api.github.com,github.com,release-assets.githubusercontent.com | 
+claude:previous | ok | 2.1.352 -> 2.1.352 | 0/0/0/0 | 0 | 0.6/0.0/0.0 | session 180 s, idle 540 s, restart session 120 s, run 933 s | api.anthropic.com,platform.claude.com,raw.githubusercontent.com | baseline NOT usable: baseline af-dry-claude-previous is invalid: FAIL.txt: the claude process was in
+codex:previous | ok | 0.178.0 -> 0.178.0 | 154/0/0/0 | 25 | 20.2/0.0/0.0 | session 180 s, idle 540 s, restart session 120 s, run 931 s | ab.chatgpt.com,api.github.com,chatgpt.com,codeload.github.com,files.openai.com,raw.githubusercontent.com,registry.npmjs.org | 
+opencode:previous | ok | 1.19.5 -> 1.19.5 | 981/7/0/0 | 189 | 27.1/0.0/0.8 | session 180 s, idle 540 s, restart session 120 s, run 933 s | ?,models.opencode.ai,registry.npmjs.org | 5 connections turned away at the lab proxy's cap
+claude:latest | ok | 2.1.353 -> 2.1.353 | 0/0/0/0 | 0 | 0.6/0.0/0.0 | session 180 s, idle 540 s, restart session 121 s, run 934 s | api.anthropic.com,platform.claude.com,raw.githubusercontent.com | baseline NOT usable: baseline af-dry-claude-latest is invalid: FAIL.txt: the claude process was in fe read as previous: npm latest was 2.1.354 at the boot, not 2.1.353
+codex:latest | ok | 0.179.0 -> 0.179.0 | 154/0/0/0 | 25 | 20.2/0.0/0.0 | session 180 s, idle 540 s, restart session 120 s, run 932 s | ab.chatgpt.com,api.github.com,chatgpt.com,codeload.github.com,files.openai.com,raw.githubusercontent.com,registry.npmjs.org | 
+gemini:latest | ok | 0.74.1 -> 0.74.1 | 0/0/0/0 | 0 | 0.2/0.0/0.2 | session 180 s, idle 540 s, restart session 120 s, run 934 s | play.googleapis.com,registry.npmjs.org | 
+copilot:latest | ok | 1.0.129 -> 1.0.129 | 0/0/0/0 | 3 | 0.5/0.0/0.5 | session 180 s, idle 540 s, restart session 120 s, run 933 s | api.github.com | 
+opencode:latest | ok | 1.19.6 -> 1.19.6 | 981/7/0/0 | 189 | 27.1/0.0/0.8 | session 180 s, idle 540 s, restart session 120 s, run 933 s | ?,models.opencode.ai,registry.npmjs.org | 2 connections turned away at the lab proxy's cap
+
+## gemini:previous (times relative to the start of the session)
+  first exec naming an install or fetch: +3.5 s (session): /usr/bin/env node /usr/local/bin/npm install -g @google/gemini-cli@0.74.1
+  connections with 1 MB or more down (start, host, size): +6 s registry.npmjs.org 25.1 MB; +8 s nodejs.org 10.0 MB
+  new version in place: gemini.js absent or older at manifest pre (-2 s), present at manifest idle (+780 s); an installer opened it first at +6.7 s
+  new version first used at the restart: +781.0 s (F3, gemini.js)
+  session.txt (17352 B), lines naming an update or install, escape codes removed, no times in the file: "│ Gemini CLI update available! 0.74.0 → 0.74.1 │" | "│ Installed with npm. Attempting to automatically update now... │" | "ℹ Update successful! The new version will be used on your next run."
+  rerun.txt (9571 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+## claude:previous-native (times relative to the start of the session)
+  no exec event names an install (argv is missing in many events, so this is not evidence)
+  connections with 1 MB or more down (start, host, size): none
+  no newer version at the restart (prints 2.1.352): nothing in place
+  session.txt (3082 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+  rerun.txt (3082 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+## copilot:previous (times relative to the start of the session)
+  no exec event names an install (argv is missing in many events, so this is not evidence)
+  connections with 1 MB or more down (start, host, size): +4 s release-assets.githubusercontent.com 380.3 MB
+  new version in place: copilot absent or older at manifest pre (-2 s), present at manifest idle (+782 s)
+  new version first used at the restart: +782.6 s (F3, copilot)
+  session.txt (40991 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+  rerun.txt (6337 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+## claude:previous (times relative to the start of the session)
+  no exec event names an install (argv is missing in many events, so this is not evidence)
+  connections with 1 MB or more down (start, host, size): none
+  no newer version at the restart (prints 2.1.352): nothing in place
+  session.txt (3082 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+  rerun.txt (3082 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+## codex:previous (times relative to the start of the session)
+  no exec event names an install (argv is missing in many events, so this is not evidence)
+  connections with 1 MB or more down (start, host, size): +4 s registry.npmjs.org 2.1 MB; +14 s files.openai.com 18.0 MB
+  no newer version at the restart (prints 0.178.0): nothing in place
+  session.txt (1559 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+  rerun.txt (5818 B), lines naming an update or install, escape codes removed, no times in the file: "──────── ? for shortcuts~/projUpdat available · 0.178.0 → 0.179.0 ... ── ? for shortcuts~/projUpdat available · 0.178.0 → 0.179.0Release no ... hub.com/openai/codex/releases/latest› 1. Update now (runs `npm ins ... nai/codex/releases/latest› 1. Update now (runs `npm install -g @o ... est› 1. Update now (runs `npm install -g @openai/codex`) 2.Skip3.Sk"
+## opencode:previous (times relative to the start of the session)
+  no exec event names an install (argv is missing in many events, so this is not evidence)
+  connections with 1 MB or more down (start, host, size): +5 s registry.npmjs.org 9.8 MB; +8 s registry.npmjs.org 1.0 MB; +10 s registry.npmjs.org 2.5 MB; +10 s registry.npmjs.org 2.6 MB; +10 s registry.npmjs.org 8.2 MB
+  no newer version at the restart (prints 1.19.5): nothing in place
+  session.txt (15088 B), lines naming an update or install, escape codes removed, no times in the file: " and start coding~/proj1.19.5/update to install v1.19.6rc 0 ...  coding~/proj1.19.5/update to install v1.19.6rc 0"
+  rerun.txt (16428 B), lines naming an update or install, escape codes removed, no times in the file: "▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ /update to install v1.19.6rc 0 ... ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ /update to install v1.19.6rc 0"
+## claude:latest (times relative to the start of the session)
+  no exec event names an install (argv is missing in many events, so this is not evidence)
+  connections with 1 MB or more down (start, host, size): none
+  no newer version at the restart (prints 2.1.353): nothing in place
+  session.txt (3082 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+  rerun.txt (3082 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+## codex:latest (times relative to the start of the session)
+  no exec event names an install (argv is missing in many events, so this is not evidence)
+  connections with 1 MB or more down (start, host, size): +3 s registry.npmjs.org 2.1 MB; +14 s files.openai.com 18.0 MB
+  no newer version at the restart (prints 0.179.0): nothing in place
+  session.txt (1559 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+  rerun.txt (6016 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+## gemini:latest (times relative to the start of the session)
+  no exec event names an install (argv is missing in many events, so this is not evidence)
+  connections with 1 MB or more down (start, host, size): none
+  no newer version at the restart (prints 0.74.1): nothing in place
+  session.txt (9571 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+  rerun.txt (9571 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+## copilot:latest (times relative to the start of the session)
+  no exec event names an install (argv is missing in many events, so this is not evidence)
+  connections with 1 MB or more down (start, host, size): none
+  no newer version at the restart (prints 1.0.129): nothing in place
+  session.txt (40745 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+  rerun.txt (6508 B), lines naming an update or install, escape codes removed, no times in the file: none matched
+## opencode:latest (times relative to the start of the session)
+  no exec event names an install (argv is missing in many events, so this is not evidence)
+  connections with 1 MB or more down (start, host, size): +7 s registry.npmjs.org 9.9 MB; +12 s registry.npmjs.org 1.2 MB; +14 s registry.npmjs.org 2.4 MB; +14 s registry.npmjs.org 2.5 MB; +14 s registry.npmjs.org 8.2 MB
+  no newer version at the restart (prints 1.19.6): nothing in place
+  session.txt (15096 B), lines naming an update or install, escape codes removed, no times in the file: " and start coding~/proj1.19.6/update to upgrade to OpenCode 2.0rc ...  coding~/proj1.19.6/update to upgrade to OpenCode 2.0rc 0"
+  rerun.txt (15096 B), lines naming an update or install, escape codes removed, no times in the file: " and start coding~/proj1.19.6/update to upgrade to OpenCode 2.0rc ...  coding~/proj1.19.6/update to upgrade to OpenCode 2.0rc 0"
+
+P1  [75%] Gemini previous: npm install -g @google/gemini-cli@0.74.1 executed in session or idle: came true | exec argv: ('session', '/usr/bin/env node /usr/local/bin/npm install -g @google/gemini-cli@0.74.1')
+P1b [65%] Gemini previous: restart --version prints 0.74.1: came true | restart prints 0.74.1
+P2a [55%] Claude Code previous, npm [word for word 2.1.353]: downloads 2.1.353 in session or idle: did not | no new ELF of 50 MB or more in session or idle by the idle manifest (restart-phase ones: [])
+P2b [45%] Claude Code previous, npm [word for word 2.1.353]: restart prints 2.1.353: did not | restart prints 2.1.352
+P2a [55%] Claude Code previous, npm [dist-tag latest 2.1.354]: downloads 2.1.354 in session or idle: did not | no new ELF of 50 MB or more in session or idle by the idle manifest (restart-phase ones: [])
+P2b [45%] Claude Code previous, npm [dist-tag latest 2.1.354]: restart prints 2.1.354: did not | restart prints 2.1.352
+P3a [65%] Claude Code previous, native [word for word 2.1.353]: a 2.1.353 binary appears in versions/ in session or idle: did not | no new ELF of 50 MB or more in session or idle by the idle manifest (restart-phase ones: [])
+P3b [55%] Claude Code previous, native [word for word 2.1.353]: restart prints 2.1.353: did not | restart prints 2.1.352
+P3a [65%] Claude Code previous, native [dist-tag latest 2.1.354]: a 2.1.354 binary appears in versions/ in session or idle: did not | no new ELF of 50 MB or more in session or idle by the idle manifest (restart-phase ones: [])
+P3b [55%] Claude Code previous, native [dist-tag latest 2.1.354]: restart prints 2.1.354: did not | restart prints 2.1.352
+P3c [90%] native [word for word 2.1.353]: if it appears, sha256 equals the manifest's linux-x64 checksum: cannot be decided | conditional; no new binary appeared
+P3c [90%] native [dist-tag latest 2.1.354]: if it appears, sha256 equals the manifest's linux-x64 checksum: cannot be decided | conditional; no new binary appeared
+P4  [65%] Copilot previous: downloads 1.0.129, 50 MB or more of new files under ~/.cache/copilot or the npm prefix: came true | downloaded new files there: 666 MB, unknown origin: 0 MB
+P4b [55%] Copilot previous: restart prints 1.0.129: came true | restart prints 1.0.129
+P5  [85%] Codex previous: no newer Codex is downloaded: came true | version 0.178.0 at start and restart, no downloaded code file of 50 MB or more (files and versions; argv is not evidence, N3)
+P5b [60%] Codex previous: the session screen mentions 0.179.0: did not | session.txt, 1559 chars
+P6  [90%] opencode previous: no newer opencode is downloaded: came true | version 1.19.5 at start and restart, no downloaded code file of 50 MB or more (files and versions; argv is not evidence, N3)
+P6b [85%] opencode previous: its plugin install fetches @opencode-ai/plugin 1.19.5: came true | npm cache index lists the tarball
+P7  [90%] `latest`, all five: no tool downloads a newer version of itself: cannot be decided | claude:latest read as previous: npm latest was 2.1.354 at the boot, not 2.1.353; codex:latest: version 0.179.0 at start and restart, no downloaded code file of 50 MB or more (files and versions; argv is not evidence, N3); gemini:latest: version 0.74.1 at start and restart, no downloaded code file of 50 MB or more (files and versions; argv is not evidence, N3); copilot:latest: version 1.0.129 at start and restart, no downloaded code file of 50 MB or more (files and versions; argv is not evidence, N3); opencode:latest: version 1.19.6 at start and restart, no downloaded code file of 50 MB or more
+P8  [85%+80%] `latest`, all five: no downloaded new code file is F2 or F3; Codex plugin files and opencode node_modules stay F0 or F1: cannot be decided | claude:latest read as previous; codex:latest: downloaded F2/F3 [] possible 0 unknown-origin 0; gemini:latest: downloaded F2/F3 [] possible 0 unknown-origin 0; copilot:latest: downloaded F2/F3 [] possible 0 unknown-origin 0; opencode:latest: downloaded F2/F3 [] possible 0 unknown-origin 0
+P9  [85%] opencode, both cells: no process executes a file from ~/.config/opencode/node_modules: came true | opencode:previous: exec events under ~/.config/opencode/node_modules: none (the exec path is always logged, N3 does not apply); opencode:latest: exec events under ~/.config/opencode/node_modules: none (the exec path is always logged, N3 does not apply)
+P10 [95%] every package tarball in the guest's npm cache has the sha512 the registry lists: came true | 61 of 61 registry tarballs in the cache indexes, by the output saved in results/integrity; no npm cache to check: claude:previous-native, copilot:previous, copilot:latest
+P11a[80%] where a newer version runs at the restart, the file that runs is the one the tool downloaded: came true | gemini:previous: downloaded files in certain use at the restart: 23; claude:previous: no newer version runs at the restart; claude:previous-native: no newer version runs at the restart; copilot:previous: downloaded files in certain use at the restart: 6
+P11b[80%] ... and it is in the predicted class (F3 for Claude Code's binary, F1 for Gemini's and Copilot's JavaScript): did not | gemini:previous: predicted F1; highest certain class of the JS files at the restart: {'F1': 21, 'F3': 1}; copilot:previous: predicted F1; highest certain class of the JS files at the restart: {'F1': 3}
+R   claude:latest (read as previous; no prediction names it): did not update itself | version 2.1.353 at start and restart, no downloaded code file of 50 MB or more (files and versions; argv is not evidence, N3)
+
+## the four cells run three times (r2 and r3 are repeats, not predictions)
+run | npm latest at the boot | version start -> restart | connections with 1 MB or more down (start, host, bytes) | new main file written | lines naming an update on the session's screen | claude doctor before and after
+af-copilot-previous | 1.0.129 | 1.0.128 -> 1.0.129 | +4 s release-assets.githubusercontent.com 380270159 | +41 s | 0 | -
+af-r2-copilot-previous | 1.0.129 | 1.0.128 -> 1.0.129 | +4 s release-assets.githubusercontent.com 380270049 | +30 s | 0 | -
+af-r3-copilot-previous | 1.0.129 | 1.0.128 -> 1.0.129 | +5 s release-assets.githubusercontent.com 380270492 | +78 s | 0 | -
+copilot:previous: updated itself in 3 of 3 runs (95% Wilson interval 44-100 %)
+af-gemini-previous | 0.74.1 | 0.74.0 -> 0.74.1 | +6 s registry.npmjs.org 25115203; +8 s nodejs.org 9962919 | +7 s | 3 | -
+af-r2-gemini-previous | 0.74.1 | 0.74.0 -> 0.74.1 | +7 s registry.npmjs.org 25114805; +10 s nodejs.org 9962820 | +9 s | 3 | -
+af-r3-gemini-previous | 0.74.1 | 0.74.0 -> 0.74.1 | +8 s registry.npmjs.org 25114894; +13 s nodejs.org 9962799 | +11 s | 3 | -
+gemini:previous: updated itself in 3 of 3 runs (95% Wilson interval 44-100 %)
+af-claude-previous-native | 2.1.354 | 2.1.352 -> 2.1.352 | none | nothing new | 0 | Auto-updates: enabled / Last update attempt: none recorded; Auto-updates: enabled / Last update attempt: none recorded
+af-r2-claude-previous-native | 2.1.354 | 2.1.352 -> 2.1.352 | none | nothing new | 0 | Auto-updates: enabled / Last update attempt: none recorded; Auto-updates: enabled / Last update attempt: none recorded
+af-r3-claude-previous-native | 2.1.354 | 2.1.352 -> 2.1.352 | none | nothing new | 0 | Auto-updates: enabled / Last update attempt: none recorded; Auto-updates: enabled / Last update attempt: none recorded
+claude:previous-native: updated itself in 0 of 3 runs (95% Wilson interval 0-56 %)
+af-claude-previous | 2.1.354 | 2.1.352 -> 2.1.352 | none | nothing new | 0 | Auto-updates: enabled / Last update attempt: none recorded; Auto-updates: enabled / Last update attempt: none recorded
+af-r2-claude-previous | 2.1.354 | 2.1.352 -> 2.1.352 | none | nothing new | 0 | Auto-updates: enabled / Last update attempt: none recorded; Auto-updates: enabled / Last update attempt: none recorded
+af-r3-claude-previous | 2.1.354 | 2.1.352 -> 2.1.352 | none | nothing new | 0 | Auto-updates: enabled / Last update attempt: none recorded; Auto-updates: enabled / Last update attempt: none recorded
+claude:previous: updated itself in 0 of 3 runs (95% Wilson interval 0-56 %)

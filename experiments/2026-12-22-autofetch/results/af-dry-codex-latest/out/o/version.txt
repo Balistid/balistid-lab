@@ -1,0 +1,6 @@
+== pre 1797881951
+codex-cli 0.179.0
+/home/dev/.npm-global/lib/node_modules/@openai/codex/bin/codex.js
+== restart 1797882256
+codex-cli 0.179.0
+/home/dev/.npm-global/lib/node_modules/@openai/codex/bin/codex.js

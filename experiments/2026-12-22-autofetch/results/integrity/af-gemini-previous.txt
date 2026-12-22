@@ -1,0 +1,4 @@
+# af-gemini-previous
+  npm tarballs from registry.npmjs.org: 7, sha512 as the registry lists: 7
+  not checkable (other host): pacote:tarball:file:/run/gwb/gemini-cli-0.74.0.tgz
+  not checkable (other host): pacote:tarball:file:../../../../run/gwb/gemini-cli-0.74.0.tgz

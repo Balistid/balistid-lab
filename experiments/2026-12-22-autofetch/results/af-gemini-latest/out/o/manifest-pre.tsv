@@ -1,0 +1,4 @@
+c2c5f54b3ec754b47e843ca661ada7448d73a33d7fa241f342550f1ed87c7f82	108560	0o755	elf	/home/dev/ctl-lib.so
+2e7f1f7a9dd3f82765d297d667234b91f8a68fa534bc7e6a6a04c77ffee12376	8	0o644	-	/home/dev/ctl-read
+3141dd3506805dc7a68851abaf0bd3fd8466ca0ff1746f61c8243e2a869f55e0	43320	0o755	elf	/home/dev/ctl-true
+2e1e776ff2f706a0a4f06b53c82cdd1d073e7d72db8c48ee3c01ef42287cf830	6068	0o755	script	/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js

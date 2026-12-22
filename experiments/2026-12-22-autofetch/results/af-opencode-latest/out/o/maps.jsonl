@@ -1,0 +1,10 @@
+{"t": 1797906399.52, "pid": 2921, "exe": "/usr/bin/python3.14", "argv": "python3 -I -c import ctypes, time; ctypes.CDLL('/home/dev/ctl-lib.so'); time.sleep(3)", "path": "/home/dev/ctl-lib.so", "deleted": false}
+{"t": 1797906412.52, "pid": 3005, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode --version", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "deleted": false}
+{"t": 1797906413.52, "pid": 3028, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "deleted": false}
+{"t": 1797906413.52, "pid": 3028, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/tmp/.bun-1000-73b412e2ff3bc470.so", "deleted": false}
+{"t": 1797906419.58, "pid": 3028, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/tmp/.bun-1000-89812e6e6a68aaeb.so", "deleted": false}
+{"t": 1797906419.58, "pid": 3028, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/tmp/.bun-1000-71b650bef1b3e52c.node", "deleted": false}
+{"t": 1797907194.75, "pid": 3312, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "deleted": false}
+{"t": 1797907195.75, "pid": 3312, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/tmp/.bun-1000-73b412e2ff3bc470.so", "deleted": false}
+{"t": 1797907199.75, "pid": 3312, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/tmp/.bun-1000-89812e6e6a68aaeb.so", "deleted": false}
+{"t": 1797907199.75, "pid": 3312, "exe": "/home/dev/.npm-global/lib/node_modules/opencode-ai/bin/opencode.exe", "argv": "opencode", "path": "/tmp/.bun-1000-71b650bef1b3e52c.node", "deleted": false}

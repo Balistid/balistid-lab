@@ -1,0 +1,9 @@
+c2c5f54b3ec754b47e843ca661ada7448d73a33d7fa241f342550f1ed87c7f82	108560	0o755	elf	/home/dev/ctl-lib.so
+2e7f1f7a9dd3f82765d297d667234b91f8a68fa534bc7e6a6a04c77ffee12376	8	0o644	-	/home/dev/ctl-read
+3141dd3506805dc7a68851abaf0bd3fd8466ca0ff1746f61c8243e2a869f55e0	43320	0o755	elf	/home/dev/ctl-true
+f9b71b1aa583ce0044f5b064997068db96696706e1922eff0dd071e25d9e6004	9290	0o755	script	/home/dev/.npm-global/lib/node_modules/@openai/codex/bin/codex.js
+fd1a66f8a2b9da897fab5da8918ed8fa34c821e16ab15c1ecf3dc82dce89d3f4	308552632	0o755	elf	/home/dev/.npm-global/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex
+512b7d47b27de10e13e86525a03d43c1a85422021b013bb15dc6384ae51f6425	492984	0o755	elf	/home/dev/.npm-global/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/codex-resources/bwrap
+4db609b209ee01ed04dfd6b77bcf2044b62b9ac688d433df1de4fd777362072a	2292	0o600	-	/tmp/node-compile-cache/v22.24.0-x64-9ac5647c-1000/ec36e330
+2ab70e1ebf3bd64918a7ec29ee059ba084357199cf1a474dc16730dcbc5a1abb	3932	0o600	-	/tmp/node-compile-cache/v22.24.0-x64-9ac5647c-1000/fcac3240
+c369d5c2d7b009a8543d0a7c185507c9bef0c1919cc19d6853621b2a23750762	932	0o600	-	/tmp/node-compile-cache/v22.24.0-x64-9ac5647c-1000/ffa931aa

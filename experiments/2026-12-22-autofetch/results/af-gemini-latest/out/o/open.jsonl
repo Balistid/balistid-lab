@@ -1,0 +1,303 @@
+{"t": 1797903094.04, "pid": 2898, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/group", "kind": "open"}
+{"t": 1797903094.04, "pid": 2898, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "", "path": "/usr/bin/cat", "kind": "exec", "argv": ""}
+{"t": 1797903094.04, "pid": 2898, "uid": null, "exe": "gone", "argv0": "g", "path": "/home/dev/ctl-read", "kind": "open"}
+{"t": 1797903094.04, "pid": 2899, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/home/dev/ctl-true", "kind": "open"}
+{"t": 1797903094.04, "pid": 2899, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/home/dev/ctl-true", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env /home/dev/ctl-true"}
+{"t": 1797903094.05, "pid": 2899, "uid": 1000, "exe": "/home/dev/ctl-true", "argv0": "", "path": "/home/dev/ctl-true", "kind": "read"}
+{"t": 1797903094.05, "pid": 2900, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "", "path": "/usr/bin/python3.14", "kind": "exec", "argv": ""}
+{"t": 1797903094.07, "pid": 2900, "uid": 1000, "exe": "/usr/bin/python3.14", "argv0": "python3", "path": "/home/dev/ctl-lib.so", "kind": "read"}
+{"t": 1797903101.32, "pid": 2943, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/usr/bin/timeout", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env timeout 2 bash -c exec 3<>/dev/tcp/127.0.0.1/9"}
+{"t": 1797903101.32, "pid": 2944, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/usr/bin/bash", "kind": "exec", "argv": "timeout 2 bash -c exec 3<>/dev/tcp/127.0.0.1/9"}
+{"t": 1797903101.32, "pid": 2944, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903101.32, "pid": 2944, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903102.33, "pid": 2949, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797903102.33, "pid": 2950, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903102.33, "pid": 2950, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903102.34, "pid": 2950, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903103.35, "pid": 2955, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/etc/group", "kind": "open"}
+{"t": 1797903103.35, "pid": 2955, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797903103.35, "pid": 2956, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903103.35, "pid": 2956, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c exec 3<>/dev/tcp/2001:db8::1/443"}
+{"t": 1797903103.35, "pid": 2956, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903106.66, "pid": 2983, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/usr/bin/bash", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 gemini --version; readlink -f $(command -v gemini)"}
+{"t": 1797903106.66, "pid": 2984, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/usr/bin/timeout", "kind": "exec", "argv": "timeout 120 gemini --version"}
+{"t": 1797903106.66, "pid": 2984, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "timeout 120 gemini --version"}
+{"t": 1797903106.66, "pid": 2984, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903106.66, "pid": 2985, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "open"}
+{"t": 1797903106.67, "pid": 2985, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini --version"}
+{"t": 1797903106.67, "pid": 2985, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/bin/env", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini --version"}
+{"t": 1797903106.67, "pid": 2985, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903106.67, "pid": 2985, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/usr/local/bin/node", "kind": "exec", "argv": "node /home/dev/.npm-global/bin/gemini --version"}
+{"t": 1797903107.08, "pid": 2985, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/etc/nsswitch.conf", "kind": "open"}
+{"t": 1797903107.46, "pid": 2993, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797903107.46, "pid": 2993, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903108.7, "pid": 2993, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.gemini/projects.json.319af9af-4ba4-43a4-b55d-ccb5460afe40.tmp", "kind": "open"}
+{"t": 1797903108.74, "pid": 2983, "uid": 1000, "exe": "/usr/bin/readlink", "argv0": "readlink", "path": "/usr/bin/readlink", "kind": "exec", "argv": "readlink -f /home/dev/.npm-global/bin/gemini"}
+{"t": 1797903108.76, "pid": 3017, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903108.76, "pid": 3018, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/script", "kind": "exec", "argv": "bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 180 gemini' /dev/null"}
+{"t": 1797903108.77, "pid": 3018, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "script -qc stty cols 120 rows 40; exec timeout --foreground -k 10 180 gemini /dev/null"}
+{"t": 1797903108.77, "pid": 3018, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903108.77, "pid": 3019, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/bash", "kind": "exec", "argv": "bash -c stty cols 120 rows 40; exec timeout --foreground -k 10 180 gemini"}
+{"t": 1797903108.77, "pid": 3019, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "bash -c stty cols 120 rows 40; exec timeout --foreground -k 10 180 gemini"}
+{"t": 1797903108.77, "pid": 3020, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/stty", "kind": "exec", "argv": "bash -c stty cols 120 rows 40; exec timeout --foreground -k 10 180 gemini"}
+{"t": 1797903108.77, "pid": 3020, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903108.77, "pid": 3020, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "stty", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903108.77, "pid": 3019, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797903108.77, "pid": 3021, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "open"}
+{"t": 1797903108.77, "pid": 3021, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797903108.77, "pid": 3021, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/bin/env", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797903108.77, "pid": 3021, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797903108.77, "pid": 3021, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797903109.27, "pid": 3021, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/etc/nsswitch.conf", "kind": "open"}
+{"t": 1797903109.65, "pid": 3029, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797903109.65, "pid": 3029, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.15, "pid": 3043, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.15, "pid": 3043, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.15, "pid": 3043, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.15, "pid": 3044, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/usr/bin/lspci", "kind": "exec", "argv": "/bin/sh -c lspci -vvv  2>/dev/null"}
+{"t": 1797903112.16, "pid": 3044, "uid": 1000, "exe": "/usr/bin/lspci", "argv0": "lspci", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "lspci -vvv"}
+{"t": 1797903112.19, "pid": 3044, "uid": 1000, "exe": "/usr/bin/lspci", "argv0": "lspci", "path": "/etc/passwd", "kind": "open"}
+{"t": 1797903112.2, "pid": 3045, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.2, "pid": 3045, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.2, "pid": 3045, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.2, "pid": 3046, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.2, "pid": 3046, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.2, "pid": 3046, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.21, "pid": 3047, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.21, "pid": 3047, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.21, "pid": 3047, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.21, "pid": 3048, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.21, "pid": 3048, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.21, "pid": 3048, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.21, "pid": 3049, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.21, "pid": 3049, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.21, "pid": 3049, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.22, "pid": 3050, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.22, "pid": 3050, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.22, "pid": 3050, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.22, "pid": 3051, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.22, "pid": 3051, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.22, "pid": 3051, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.22, "pid": 3052, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.22, "pid": 3052, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.22, "pid": 3052, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.23, "pid": 3053, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.23, "pid": 3053, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.23, "pid": 3053, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.23, "pid": 3054, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.23, "pid": 3054, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.23, "pid": 3054, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.23, "pid": 3055, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.23, "pid": 3055, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.23, "pid": 3055, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.24, "pid": 3056, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.24, "pid": 3056, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.24, "pid": 3056, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.24, "pid": 3057, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.24, "pid": 3057, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.24, "pid": 3057, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.24, "pid": 3058, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.25, "pid": 3058, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.25, "pid": 3058, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.25, "pid": 3059, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.25, "pid": 3059, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.25, "pid": 3059, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.25, "pid": 3060, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.25, "pid": 3060, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.25, "pid": 3060, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.26, "pid": 3061, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.26, "pid": 3061, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.26, "pid": 3061, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.26, "pid": 3062, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.26, "pid": 3062, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.26, "pid": 3062, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.28, "pid": 3063, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.28, "pid": 3063, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.28, "pid": 3063, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.28, "pid": 3065, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/usr/bin/grep", "kind": "exec", "argv": "grep Bus Address: "}
+{"t": 1797903112.28, "pid": 3065, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "grep Bus Address: "}
+{"t": 1797903112.28, "pid": 3065, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.29, "pid": 3067, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.29, "pid": 3067, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.29, "pid": 3067, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.45, "pid": 3068, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.45, "pid": 3068, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.45, "pid": 3068, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "ps", "path": "/usr/bin/ps", "kind": "exec", "argv": "ps -o comm= -p 3029"}
+{"t": 1797903112.45, "pid": 3069, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.45, "pid": 3069, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.45, "pid": 3069, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "ps", "path": "/usr/bin/ps", "kind": "exec", "argv": "ps -o ppid=,command= -p 3029"}
+{"t": 1797903112.52, "pid": 3072, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.52, "pid": 3072, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.52, "pid": 3072, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "ps", "path": "/usr/bin/ps", "kind": "exec", "argv": "ps -o ppid=,command= -p 3021"}
+{"t": 1797903112.52, "pid": 3073, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.52, "pid": 3073, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.52, "pid": 3073, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.52, "pid": 3075, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/usr/bin/grep", "kind": "exec", "argv": "/bin/sh -c xdpyinfo 2>/dev/null | grep 'depth of root window' | awk '{ print $5 }'"}
+{"t": 1797903112.52, "pid": 3076, "uid": 1000, "exe": "/usr/bin/gawk", "argv0": "awk", "path": "/usr/bin/gawk", "kind": "exec", "argv": "awk { print $5 }"}
+{"t": 1797903112.52, "pid": 3076, "uid": 1000, "exe": "/usr/bin/gawk", "argv0": "awk", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "awk { print $5 }"}
+{"t": 1797903112.52, "pid": 3076, "uid": 1000, "exe": "/usr/bin/gawk", "argv0": "awk", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.52, "pid": 3075, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "grep depth of root window"}
+{"t": 1797903112.52, "pid": 3075, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.53, "pid": 3077, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.53, "pid": 3077, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.53, "pid": 3077, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797903112.53, "pid": 3078, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.53, "pid": 3078, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.53, "pid": 3078, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903112.53, "pid": 3080, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.53, "pid": 3080, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.54, "pid": 3080, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "ps", "path": "/usr/bin/ps", "kind": "exec", "argv": "ps -o ppid=,command= -p 3018"}
+{"t": 1797903112.64, "pid": 3081, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/usr/bin/bash", "kind": "exec", "argv": "/usr/local/bin/node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797903112.65, "pid": 3081, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.65, "pid": 3081, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797903112.68, "pid": 3082, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/usr/bin/bash", "kind": "exec", "argv": "/usr/local/bin/node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797903112.68, "pid": 3082, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.69, "pid": 3082, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/usr/bin/ps", "kind": "exec", "argv": "/bin/sh -c ps -o ppid=,command= -p 415"}
+{"t": 1797903112.71, "pid": 3083, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.71, "pid": 3083, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.71, "pid": 3083, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797903112.86, "pid": 3084, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903112.86, "pid": 3084, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903112.86, "pid": 3084, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "ps", "path": "/usr/bin/ps", "kind": "exec", "argv": "ps -o comm= -p 3029"}
+{"t": 1797903112.91, "pid": 3029, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.gemini/tmp/proj/chats/session-2026-12-22T01-31-c92c8349.jsonl", "kind": "read"}
+{"t": 1797903889.33, "pid": 3288, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/usr/bin/bash", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd / && timeout 120 gemini --version; readlink -f $(command -v gemini)"}
+{"t": 1797903889.33, "pid": 3289, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/usr/bin/timeout", "kind": "exec", "argv": ""}
+{"t": 1797903889.33, "pid": 3289, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903889.33, "pid": 3289, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "timeout", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903889.33, "pid": 3290, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "read"}
+{"t": 1797903889.33, "pid": 3290, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini --version"}
+{"t": 1797903889.33, "pid": 3290, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/bin/env", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini --version"}
+{"t": 1797903889.33, "pid": 3290, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini --version"}
+{"t": 1797903889.33, "pid": 3290, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/local/bin/node", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini --version"}
+{"t": 1797903889.8, "pid": 3290, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/etc/nsswitch.conf", "kind": "read"}
+{"t": 1797903890.24, "pid": 3298, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797903890.24, "pid": 3298, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903891.46, "pid": 3298, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.gemini/projects.json", "kind": "read"}
+{"t": 1797903891.51, "pid": 3288, "uid": 1000, "exe": "/usr/bin/readlink", "argv0": "", "path": "/usr/bin/readlink", "kind": "exec", "argv": ""}
+{"t": 1797903891.52, "pid": 3317, "uid": 1000, "exe": "/usr/bin/setpriv", "argv0": "setpriv", "path": "/usr/bin/bash", "kind": "exec", "argv": "setpriv --reuid 1000 --regid 1000 --init-groups --reset-env bash -c export HOME=/home/dev PATH=/home/dev/.npm-global/bin:/home/dev/.local/bin:/usr/local/bin:/usr/bin TERM=xterm-256color; cd ~/proj && script -qc 'stty cols 120 rows 40; exec timeout --foreground -k 10 120 gemini' /dev/null"}
+{"t": 1797903891.52, "pid": 3318, "uid": 1000, "exe": "/usr/bin/script", "argv0": "", "path": "/usr/bin/script", "kind": "exec", "argv": ""}
+{"t": 1797903891.52, "pid": 3318, "uid": 1000, "exe": "/usr/bin/script", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903891.52, "pid": 3318, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903891.52, "pid": 3319, "uid": 1000, "exe": "/usr/bin/script", "argv0": "script", "path": "/usr/bin/bash", "kind": "exec", "argv": "script -qc stty cols 120 rows 40; exec timeout --foreground -k 10 120 gemini /dev/null"}
+{"t": 1797903891.52, "pid": 3319, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903891.52, "pid": 3320, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "", "path": "/usr/bin/stty", "kind": "exec", "argv": ""}
+{"t": 1797903891.52, "pid": 3320, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "stty", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "stty cols 120 rows 40"}
+{"t": 1797903891.52, "pid": 3320, "uid": 1000, "exe": "/usr/bin/stty", "argv0": "stty", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903891.52, "pid": 3319, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "bash", "path": "/usr/bin/timeout", "kind": "exec", "argv": "bash -c stty cols 120 rows 40; exec timeout --foreground -k 10 120 gemini"}
+{"t": 1797903891.52, "pid": 3321, "uid": 1000, "exe": "/usr/bin/timeout", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "open"}
+{"t": 1797903891.52, "pid": 3321, "uid": 1000, "exe": "/usr/bin/env", "argv0": "", "path": "/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js", "kind": "exec", "argv": ""}
+{"t": 1797903891.52, "pid": 3321, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/bin/env", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797903891.52, "pid": 3321, "uid": 1000, "exe": "/usr/bin/env", "argv0": "/usr/bin/env", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "/usr/bin/env node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797903891.52, "pid": 3321, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797903891.95, "pid": 3321, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "node", "path": "/etc/nsswitch.conf", "kind": "open"}
+{"t": 1797903892.34, "pid": 3329, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/local/bin/node", "kind": "exec", "argv": ""}
+{"t": 1797903892.34, "pid": 3329, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.63, "pid": 3343, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.63, "pid": 3343, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.63, "pid": 3343, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.63, "pid": 3344, "uid": 1000, "exe": "/usr/bin/lspci", "argv0": "", "path": "/usr/bin/lspci", "kind": "exec", "argv": ""}
+{"t": 1797903894.63, "pid": 3344, "uid": 1000, "exe": "/usr/bin/lspci", "argv0": "lspci", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "lspci -vvv"}
+{"t": 1797903894.65, "pid": 3344, "uid": 1000, "exe": "/usr/bin/lspci", "argv0": "lspci", "path": "/etc/passwd", "kind": "open"}
+{"t": 1797903894.68, "pid": 3345, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.68, "pid": 3345, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.68, "pid": 3345, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.68, "pid": 3346, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.68, "pid": 3346, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.69, "pid": 3346, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.69, "pid": 3347, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.69, "pid": 3347, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.69, "pid": 3347, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.69, "pid": 3348, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.69, "pid": 3348, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.69, "pid": 3348, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.7, "pid": 3349, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.7, "pid": 3349, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.7, "pid": 3349, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.7, "pid": 3350, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.7, "pid": 3350, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.7, "pid": 3350, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.7, "pid": 3351, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.7, "pid": 3351, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.7, "pid": 3351, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.71, "pid": 3352, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.71, "pid": 3352, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.71, "pid": 3352, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.71, "pid": 3353, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.71, "pid": 3353, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.71, "pid": 3353, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.72, "pid": 3354, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/usr/bin/bash", "kind": "exec", "argv": "/usr/local/bin/node /home/dev/.npm-global/bin/gemini"}
+{"t": 1797903894.72, "pid": 3354, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.72, "pid": 3354, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.72, "pid": 3355, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.72, "pid": 3355, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.72, "pid": 3355, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.72, "pid": 3356, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.72, "pid": 3356, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.72, "pid": 3356, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.73, "pid": 3357, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.73, "pid": 3357, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.73, "pid": 3357, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.73, "pid": 3358, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.73, "pid": 3358, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.73, "pid": 3358, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.73, "pid": 3359, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.73, "pid": 3359, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.73, "pid": 3359, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.74, "pid": 3360, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.74, "pid": 3360, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.74, "pid": 3360, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.74, "pid": 3361, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.74, "pid": 3361, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.74, "pid": 3361, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.74, "pid": 3362, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.74, "pid": 3362, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.75, "pid": 3362, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.9, "pid": 3363, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.9, "pid": 3363, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.9, "pid": 3363, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "ps", "path": "/usr/bin/ps", "kind": "exec", "argv": "ps -o comm= -p 3329"}
+{"t": 1797903894.91, "pid": 3364, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.91, "pid": 3364, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.91, "pid": 3364, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797903894.98, "pid": 3367, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.98, "pid": 3367, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.98, "pid": 3367, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.98, "pid": 3369, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "", "path": "/usr/bin/grep", "kind": "exec", "argv": ""}
+{"t": 1797903894.98, "pid": 3369, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "grep Bus Address: "}
+{"t": 1797903894.98, "pid": 3369, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903894.99, "pid": 3371, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903894.99, "pid": 3371, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903894.99, "pid": 3371, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903895.03, "pid": 3372, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903895.03, "pid": 3372, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903895.03, "pid": 3372, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/usr/bin/ps", "kind": "exec", "argv": "/bin/sh -c ps -o ppid=,command= -p 3321"}
+{"t": 1797903895.03, "pid": 3373, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903895.03, "pid": 3373, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903895.03, "pid": 3373, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903895.04, "pid": 3375, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/usr/bin/grep", "kind": "exec", "argv": "grep depth of root window"}
+{"t": 1797903895.04, "pid": 3375, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "grep depth of root window"}
+{"t": 1797903895.04, "pid": 3375, "uid": 1000, "exe": "/usr/bin/grep", "argv0": "grep", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903895.04, "pid": 3376, "uid": 1000, "exe": "/usr/bin/gawk", "argv0": "awk", "path": "/usr/bin/gawk", "kind": "exec", "argv": "awk { print $5 }"}
+{"t": 1797903895.04, "pid": 3376, "uid": 1000, "exe": "/usr/bin/gawk", "argv0": "awk", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": "awk { print $5 }"}
+{"t": 1797903895.04, "pid": 3376, "uid": 1000, "exe": "/usr/bin/gawk", "argv0": "awk", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903895.04, "pid": 3377, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903895.04, "pid": 3377, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903895.04, "pid": 3377, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797903895.04, "pid": 3378, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903895.04, "pid": 3378, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903895.04, "pid": 3378, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "/bin/sh", "path": "/etc/ld.so.cache", "kind": "open"}
+{"t": 1797903895.1, "pid": 3380, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903895.1, "pid": 3380, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903895.11, "pid": 3380, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797903895.14, "pid": 3381, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903895.14, "pid": 3381, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903895.14, "pid": 3381, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797903895.15, "pid": 3382, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903895.15, "pid": 3382, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903895.15, "pid": 3382, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797903895.16, "pid": 3383, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903895.16, "pid": 3383, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903895.16, "pid": 3383, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "", "path": "/usr/bin/ps", "kind": "exec", "argv": ""}
+{"t": 1797903895.29, "pid": 3384, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/bin/bash", "kind": "exec", "argv": ""}
+{"t": 1797903895.29, "pid": 3384, "uid": 1000, "exe": "/usr/bin/bash", "argv0": "", "path": "/usr/lib/ld-linux-x86-64.so.2", "kind": "exec", "argv": ""}
+{"t": 1797903895.3, "pid": 3384, "uid": 1000, "exe": "/usr/bin/ps", "argv0": "ps", "path": "/usr/bin/ps", "kind": "exec", "argv": "ps -o comm= -p 3329"}
+{"t": 1797903895.33, "pid": 3329, "uid": 1000, "exe": "/usr/local/bin/node", "argv0": "/usr/local/bin/node", "path": "/home/dev/.gemini/tmp/proj/chats/session-2026-12-22T01-44-891d93d5.jsonl", "kind": "read"}

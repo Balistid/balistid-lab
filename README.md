@@ -56,6 +56,7 @@ Newest first. *Registered*: the prediction was in [RESEARCH.md](RESEARCH.md) bef
 
 | 2026 | Experiment | Question | Status |
 |---|---|---|---|
+| 12-22 | [autofetch](experiments/2026-12-22-autofetch/) | Which coding CLIs update themselves at a start? | exploratory |
 | 12-21 | [what-it-reads](experiments/2026-12-21-what-it-reads/) | Which files does a coding CLI open at start? | exploratory |
 | 12-21 | [proxy-env](experiments/2026-12-21-proxy-env/) | Does all of a coding CLI's traffic go through `HTTPS_PROXY`? | exploratory |
 | 12-21 | [where-it-writes](experiments/2026-12-21-where-it-writes/) | Does a coding CLI's home variable move everything it writes? | exploratory |

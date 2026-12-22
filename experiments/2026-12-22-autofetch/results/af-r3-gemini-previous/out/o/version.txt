@@ -1,0 +1,6 @@
+== pre 1797916391
+0.74.0
+/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js
+== restart 1797917174
+0.74.1
+/home/dev/.npm-global/lib/node_modules/@google/gemini-cli/bundle/gemini.js

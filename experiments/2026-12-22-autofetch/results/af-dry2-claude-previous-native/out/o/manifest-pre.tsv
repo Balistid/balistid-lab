@@ -1,0 +1,14 @@
+4330edf340394d0dae50afb04ac2a621f106fe67fb634ec81c4bfb98be2a1eb5	21	0o644	-	/home/dev/.bash_logout
+e149407c2bee17779caec70a7edd3d0000d172e7e4347429b80cb4d55bcec9c2	57	0o644	-	/home/dev/.bash_profile
+959bc596166c9758fdd68836581f6b8f1d6fdb947d580bf24dce607998a077b8	172	0o644	-	/home/dev/.bashrc
+2b164547d2cf8ac86bbd6298d4c875a14338187a995a9dd96b2f1410fb47cad7	442	0o600	-	/home/dev/.claude.json
+6f49b7c4d47aac38ed8d3a236eba5537fee040307c1d0e6d0c9acbf129b76a3d	29	0o644	-	/home/dev/.npmrc
+c2c5f54b3ec754b47e843ca661ada7448d73a33d7fa241f342550f1ed87c7f82	108560	0o755	elf	/home/dev/ctl-lib.so
+2e7f1f7a9dd3f82765d297d667234b91f8a68fa534bc7e6a6a04c77ffee12376	8	0o644	-	/home/dev/ctl-read
+3141dd3506805dc7a68851abaf0bd3fd8466ca0ff1746f61c8243e2a869f55e0	43320	0o755	elf	/home/dev/ctl-true
+1f7567e4bbc358b6a02011baeb50e856f07b511b5990a8cb08e8daab61454dfb	167	0o600	-	/home/dev/.claude/backups/.claude.json.backup.1797888523579
+dc6a274ab5559c06c037648fbd777fc854a07dc308e394408117c81998d0d403	41953	0o644	-	/home/dev/.claude/telemetry/1p_failed_events.3d252598-2ec8-42a5-ba70-a05f7e7f2826.ee3a4ea8-95d3-48e2-8f27-dbd6dca7681f.json
+8bc94a846d365351c589c3e249b3c15de0f4fa7b17e32b903ad137d9cfdfa2fa	319918768	0o755	elf	/home/dev/.local/share/claude/versions/2.1.352
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	0	0o644	-	/home/dev/.npm/_update-notifier-last-checked
+eef1a87cd0171d94c84a0e753911d6d898c8bfda4c89bf90184765f365f878de	938	0o644	-	/home/dev/.npm/_logs/2026-12-21T21_28_46_167Z-debug-0.log
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	0	0o600	-	/home/dev/.ssh/authorized_keys

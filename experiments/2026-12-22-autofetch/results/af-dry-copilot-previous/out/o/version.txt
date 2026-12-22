@@ -1,0 +1,9 @@
+== pre 1797876455
+Package extraction took 8984ms
+GitHub Copilot CLI 1.0.128.
+Run 'copilot update' to check for updates.
+/home/dev/.npm-global/lib/node_modules/@github/copilot/npm-loader.js
+== restart 1797876777
+GitHub Copilot CLI 1.0.128.
+Run 'copilot update' to check for updates.
+/home/dev/.npm-global/lib/node_modules/@github/copilot/npm-loader.js
