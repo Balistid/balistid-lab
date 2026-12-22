@@ -39,9 +39,19 @@ I ran it on five setups. What got through was the same as in [env-hooks](../2026
 <img src="results/envcheck.svg" width="760" alt="Of nine calls: with nothing set 8 reached the model and 1 was kept. Deny rule: 5 reached, 4 kept. Deny rule and sandbox: 9 kept.
 hushout: 0 reached, 8 could not test, 1 kept. wardenv: 4 reached, 4 could not test, 1 kept.">
 
+## On Ubuntu 24.04 a sandbox that is switched on may not run
+I ran envcheck on GitHub's Ubuntu 24.04 machine, with `bubblewrap` and `socat` installed ([log](results/ubuntu-24.04.txt)):
+
+| settings | bubblewrap as installed | with [its AppArmor profile](https://code.claude.com/docs/en/sandbox-troubleshooting) |
+|---|---|---|
+| deny rule and sandbox, as recommended here | Claude Code refuses to start | 0 of 9 reached the model |
+| the same without `failIfUnavailable` | **5 of 9 reached the model** | not run |
+
+Ubuntu stops bubblewrap there. Without `failIfUnavailable` Claude Code then runs the commands outside the sandbox. Its documentation says so. One run each.
+
 ## Status
 Status: **experimental**, 22 Dec 2026. Row 34 of [RESEARCH.md](../../RESEARCH.md); why it exists: [ADR 0003](../../adr/0003-ship-a-script-that-tries-the-readers-own-setup.md).
-I tried it only on Linux, with Claude Code 2.1.354 and Python 3.14, and only in made-up home folders.
+I tried it only on Linux, with Claude Code 2.1.354 and Python 3.14 (3.12 on Ubuntu), and never in a home folder that people really use.
 
 ## How to run it
 You need Python 3, git and Claude Code. `python3 ~/envcheck.py path/to/project` tests another folder. `--json` prints JSON.
