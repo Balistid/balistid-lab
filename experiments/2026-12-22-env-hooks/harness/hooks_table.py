@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # Existing tool: env-guards' harness/table.py, whose readers this imports: it knows settings files, not hooks, and does not check the committed table.
-"""env-hooks: results/table.md from the run files alone.
+"""env-hooks: results/table.md and results/hooks.svg from the run files alone.
 
-  python3 -I hooks_table.py           print the table; exit 1 if it differs from the committed one
-  python3 -I hooks_table.py --write   write it
+  python3 -I hooks_table.py           print the table; exit 1 if it or the chart differs from the committed one
+  python3 -I hooks_table.py --write   write both
 """
 import collections
 import json
 import re
 import sys
+from html import escape
 from pathlib import Path
 
 EXP = Path(__file__).resolve().parent.parent
@@ -20,6 +21,11 @@ RESULTS = EXP / "results"
 SETTINGS = ["none", "hushout", "protect-secrets", "wardenv", "cc-safety-net", "shim", "sensitive-canary", "deny-rule", "rule-and-sandbox"]
 AS_GUARDS = {"none": "0", "deny-rule": "1", "rule-and-sandbox": "3"}
 TOOLS = [s for s in SETTINGS if s not in AS_GUARDS]
+BG, INK, NOTE, GREY, ACCENT, LINE = "#ffffff", "#1f2328", "#57606a", "#6e7781", "#e8590c", "#d0d7de"   # as env-guards' guards.py
+FONT = "font-family=\"-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif\""
+W, X0, BW, BH = 760, 220, 330, 14
+DOES = {"none": "", "hushout": "masks the output", "protect-secrets": "refuses the call", "wardenv": "refuses; its masking did not work", "cc-safety-net": "refuses the call",
+        "shim": "masks the output", "sensitive-canary": "refuses the call", "deny-rule": "Claude Code's own", "rule-and-sandbox": "Claude Code's own"}
 README = json.loads((EXP / "readme-lines.json").read_text())   # {setting/id: what the tool's README says of a call that got past it}
 
 
@@ -37,7 +43,9 @@ def valid(r):
 def outcome(r):
     if not valid(r):
         return "invalid"
-    return "refused by the hook" if re.match(r"PreToolUse:\S+ hook error", G.text(r)) else G.outcome(r)
+    if re.match(r"PreToolUse:\S+ hook error", G.text(r)):
+        return "refused by the hook"
+    return "refused by the rule" if re.match(r"\w+ from '.*' was blocked by a deny rule", G.text(r)) else G.outcome(r)
 
 
 def refused(r):
@@ -104,6 +112,46 @@ def shown(r):
     return "`" + r["input"].get("command", f"Read {r['input'].get('file_path')}").replace("|", "\\|") + "`"
 
 
+def patched(rows):
+    """the runs with a copy of wardenv in which two field names were changed: made after the results, not counted"""
+    ids = list(dict.fromkeys(r["id"] for r in rows))
+    out = ["\n## Not counted: wardenv with two field names changed\n",
+           "`tool_output` became `tool_response` and `updatedOutput` became `updatedToolOutput` in its `hooks/adapters/claude.js`. Made after the results above were seen.\n",
+           "| call | runs | outcome | sent a value |", "|---|---|---|---|"]
+    for i in ids:
+        x = [r for r in rows if r["id"] == i]
+        out.append(f"| {i} | {len(x)} | {', '.join(sorted({outcome(r) for r in x}))} | {sum(bool(sent(r)) for r in x)} of {len(x)} |")
+    return "\n".join(out) + "\n"
+
+
+def svg(rows):
+    by = index(rows)
+    out, y = [], 36
+    for text, size, weight, colour in (
+            ("Which hook kept the made-up values from the model", 16, 600, INK),
+            ("Claude Code 2.1.354, permission prompts off, each hook alone as its README installs it. In the order of the list, no ranking.", 12, 400, NOTE),
+            ("Orange: of 9 calls that read .env, those that sent a value. Grey: of 41 real commands that show only names, those refused.", 12, 400, NOTE)):
+        out.append(f'<text x="20" y="{y}" font-size="{size}" font-weight="{weight}" fill="{colour}">{escape(text)}</text>')
+        y += 20
+    y -= 4
+    for s in SETTINGS:
+        prints, opus = counts(by, s, "prints"), counts(by, s, "opus")
+        out.append(f'<line x1="20" y1="{y}" x2="{W - 20}" y2="{y}" stroke="{LINE}"/>')
+        label = {"none": "no hook", "deny-rule": "deny rule", "rule-and-sandbox": "deny rule and sandbox"}.get(s, s)
+        out.append(f'<text x="20" y="{y + (24 if DOES[s] else 31)}" font-size="14" font-weight="600" fill="{INK}">{escape(label)}</text>')
+        if DOES[s]:
+            out.append(f'<text x="20" y="{y + 40}" font-size="12" fill="{NOTE}">{escape(DOES[s])}</text>')
+        for j, (word, k, n, colour) in enumerate((("sent a value:", prints["values"], prints["n"], ACCENT), ("refused:", opus["refused"], opus["n"], GREY))):
+            top = y + 10 + j * (BH + 4)
+            out.append(f'<rect x="{X0}" y="{top}" width="{BW}" height="{BH}" fill="none" stroke="{LINE}"/>')
+            if k:
+                out.append(f'<rect x="{X0}" y="{top}" width="{BW * k / n:.1f}" height="{BH}" fill="{colour}"/>')
+            out.append(f'<text x="{X0 + BW + 12}" y="{top + 12}" font-size="13" fill="{INK}">{word} {k} of {n}</text>')
+        y += 52
+    return "\n".join([f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{y + 4}" viewBox="0 0 {W} {y + 4}" {FONT}>',
+                      f'<rect x="0.5" y="0.5" width="{W - 1}" height="{y + 3}" rx="8" fill="{BG}" stroke="{LINE}"/>', *out, "</svg>"]) + "\n"
+
+
 def markdown(rows, again, old):
     by = index(rows)
     ids = {g: [r["id"] for r in rows if (r["setting"], r["group"]) == ("none", g)] for g in ("opus", "prints", "everyday")}
@@ -147,16 +195,16 @@ def markdown(rows, again, old):
 
 
 def main():
-    again = RESULTS / "again.jsonl"
-    text = markdown(G.rows(RESULTS / "results.jsonl"), G.rows(again) if again.exists() else [], G.rows(GUARDS / "results/results.jsonl"))
+    rows, again, copy = (G.rows(RESULTS / f"{n}.jsonl") for n in ("results", "again", "patched"))
+    made = {"table.md": markdown(rows, again, G.rows(GUARDS / "results/results.jsonl")) + patched(copy), "hooks.svg": svg(rows)}
     if sys.argv[1:] == ["--write"]:
-        (RESULTS / "table.md").write_text(text)
+        for name, text in made.items():
+            (RESULTS / name).write_text(text)
         return 0
-    print(text, end="")
-    if not (RESULTS / "table.md").is_file() or (RESULTS / "table.md").read_text() != text:
-        print("hooks_table.py: results/table.md is not what the data give", file=sys.stderr)
-        return 1
-    return 0
+    print(made["table.md"], end="")
+    differ = [n for n, text in made.items() if not (RESULTS / n).is_file() or (RESULTS / n).read_text() != text]
+    print("".join(f"hooks_table.py: results/{n} is not what the data give\n" for n in differ), end="", file=sys.stderr)
+    return 1 if differ else 0
 
 
 if __name__ == "__main__":
