@@ -68,7 +68,7 @@ Gemini CLI, `~/.gemini/settings.json`:
 { "security": { "toolSandboxing": true } }
 ```
 
-I ran these with one `.env` in the project's top folder. Other names, such as `.env.local`, and other folders were not tried. In Codex CLI
+I ran these with one `.env` in the project's top folder and started each tool there. Other names, such as `.env.local`, and other folders were not tried. In Codex CLI
 `glob_scan_max_depth` limits how deep it looks for the files. If there is no `.env`, Copilot CLI's docs say that a folder with that name is made.
 
 ## Status
