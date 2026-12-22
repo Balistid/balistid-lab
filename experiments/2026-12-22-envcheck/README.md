@@ -46,13 +46,17 @@ macOS 26 on [Apple silicon](results/macos-26-arm64.txt) and macOS 15 on [Intel](
 ## On Ubuntu the sandbox needs more
 I ran envcheck on GitHub's Ubuntu machines, with `bubblewrap` and `socat` installed. One run each.
 
-| settings | [24.04](results/ubuntu-24.04.txt) | 24.04 with [bubblewrap's AppArmor profile](https://code.claude.com/docs/en/sandbox-troubleshooting) | [26.04](results/ubuntu-26.04.txt), with and without that profile |
-|---|---|---|---|
-| deny rule and sandbox, as recommended here | Claude Code refuses to start | 0 of 9 reached the model | shell commands fail, also harmless ones |
-| the same without `failIfUnavailable` | **5 of 9 reached the model** | not run | shell commands fail (without the profile) |
+| settings | as installed | with bubblewrap's own AppArmor profile |
+|---|---|---|
+| **24.04:** deny rule and sandbox, as recommended here | Claude Code [refuses to start](results/ubuntu-24.04.txt) | 0 of 9 reached the model |
+| **24.04:** the same without `failIfUnavailable` | **5 of 9 reached the model** | not run |
+| **26.04:** deny rule and sandbox, as recommended here | shell commands [fail](results/ubuntu-26.04.txt), also harmless ones | [0 of 9](results/ubuntu-26.04-own-profile.txt) reached the model |
 
-- **24.04:** Ubuntu stops bubblewrap. Without `failIfUnavailable`, Claude Code runs the commands outside the sandbox and [says so when it starts](results/ubuntu-24.04-warning.txt).
-- **26.04:** probably the bug that its users report as issue 43454 in Claude Code's repository. Workarounds are there; I tried none.
+- **24.04:** add the profile from [Claude Code's documentation](https://code.claude.com/docs/en/sandbox-troubleshooting). Without it and without `failIfUnavailable`, Claude Code runs the commands
+  outside the sandbox and [says so when it starts](results/ubuntu-24.04-warning.txt).
+- **26.04:** adding the profile is not enough; Ubuntu's own profile for bubblewrap must also be switched off. A user [wrote down how, and how to undo it](https://github.com/anthropics/claude-code/issues/43454#issuecomment-7546575532).
+  It is a bug of Claude Code that is still open there.
+- **The price, on both:** every program on the machine can then use bubblewrap to get around Ubuntu's limit on user namespaces.
 
 An earlier version of this page did not mention that warning.
 
