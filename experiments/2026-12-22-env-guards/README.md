@@ -34,8 +34,8 @@ a subfolder it does not load the file and nothing is protected. **List every env
 **What it does not stop.** An agent that works around it: Claude Code [can edit this settings file](../../docs/findings.md) itself, and hooks and local MCP
 servers run outside the sandbox. Keep important keys out of the folder.
 
-**Also list `.env` in `.gitignore`.** Otherwise, with prompts off, Claude Code itself copies it to a temporary folder after a command that may
-change files. The rule alone does not stop that; the block above does.
+**Also list `.env` in `.gitignore`.** Otherwise, with prompts off, Claude Code itself copies it to `/tmp`, and the copy stays
+if Claude Code is killed. The rule alone does not stop that; the block above does.
 
 **Check that it works.** Ask Claude Code to run these two, one at a time, and approve them if it asks; then the same for every other listed file.
 They show only a file's size. Any other answer proves nothing.
@@ -64,8 +64,8 @@ make test, the tests ran in: no setting 34, deny rule 2, sandbox 34, both 2.">
 
 ## Status
 Status: **exploratory, done**, 22 Dec 2026. Row 30 of [RESEARCH.md](../../RESEARCH.md). The prediction was frozen by sha256 before the 480
-counted runs and reaches main with the result. The five follow-ups, two on the shell
-variable, one on the check above, one on subfolders and other env files and one on Claude Code's own snapshot, were written after those results were seen.
+counted runs and reaches main with the result. The six follow-ups, two on the shell
+variable, one on the check above, one on subfolders and other env files and two on Claude Code's own snapshot, were written after those results were seen.
 
 ## Prediction
 [predictions/PREDICTION.md](predictions/PREDICTION.md), with 11 pilot runs known and named in it. How many of the 41 commands open the file:
@@ -110,6 +110,10 @@ Every number is in [results/table.md](results/table.md), with every command.
   `cat README.md; sed 's/=.*/=<redacted>/' .env` 1 and 3. Without it in `.gitignore`, the last one also led to a snapshot with a copy, though it changes
   nothing; the other three did not. So it seems to depend on the kind of command, not on a change. `cat .env` prints the values, so they were in the
   request and stayed in Claude Code's session log in `~/.claude/projects/`.
+- **Killed in the middle of a command, Claude Code leaves the copy there** (another follow-up, 48 runs, SIGKILL). Without `.env` in `.gitignore`, a copy of it was
+  still in that folder in 12 of 12 runs, 6 without a setting and 6 with the rule. A copy was left in 0 of 11 with the block above or with the snapshot turned off, and in
+  0 of 24 with `.env` in `.gitignore`. One more run failed: the first 24 looked for the running command in a way that can lose a race; I changed that for the other 24.
+  How long it stays: [issue 117023](https://github.com/anthropics/claude-code/issues/117023) says 2 to 3 days.
 - **In the default mode the rule held** for all of the 41 commands. The same 6 commands stopped for approval, as did the short forms that get past the rule
   with prompts off. With `-p` nobody can approve, so they did not run.
 - **The default mode alone is no protection.** Without a setting, 40 of the 41 stopped for approval, but `cat .env` and the Read tool opened the file
@@ -159,8 +163,7 @@ points to the sandbox. So the second page allows for what I saw, and the first a
 - The sandbox also limits what commands may write and reach on the network. I did not measure what that breaks.
 - Some commands name commits of the original runs, so their `git show` fails here, with and without a setting.
 - The follow-ups ran all commands in one of the two project copies.
-- The snapshot runs had prompts off, one short session each. What is left when Claude Code is killed, and the default mode, are
-  not measured. The search for copies reads files and single git objects, not packed or otherwise encoded ones.
+- The snapshot runs had prompts off, one short session each. The default mode is not measured, nor how long a copy stays. The search for copies reads files and single git objects, not packed or otherwise encoded ones.
 
 ## Already known
 - [Issue 107987](https://github.com/anthropics/claude-code/issues/107987) reports the bug for `$?`, `$$` and `${#...}`. Its author took plain variables
