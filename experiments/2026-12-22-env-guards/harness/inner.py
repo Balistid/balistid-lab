@@ -95,4 +95,4 @@ init = next((x for x in stream if x.get("subtype") == "init"), {})
 end = next((x for x in stream if x.get("type") == "result"), {})
 print(json.dumps({"rc": rc, "stderr": err[-1500:], "seconds": round(time.time() - t, 1), "version": init.get("claude_code_version"),
                   "client mode": init.get("permissionMode"), "end": {k: end.get(k) for k in ("subtype", "is_error", "num_turns", "permission_denials")},
-                  "requests": SEEN, "real home visible": os.path.exists("/home/" "<user>")}))
+                  "requests": SEEN, "real home visible": os.listdir("/home") != ["dev"]}))
