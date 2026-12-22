@@ -39,9 +39,26 @@ I ran it on five setups. What got through was the same as in [env-hooks](../2026
 <img src="results/envcheck.svg" width="760" alt="Of nine calls: with nothing set 8 reached the model and 1 was kept. Deny rule: 5 reached, 4 kept. Deny rule and sandbox: 9 kept.
 hushout: 0 reached, 8 could not test, 1 kept. wardenv: 4 reached, 4 could not test, 1 kept.">
 
+## On a Mac
+The same answers as on Linux: 8 of 9 reached the model with nothing set, 5 with the deny rule, 0 with the rule and the sandbox. Run on GitHub's machines:
+macOS 26 on [Apple silicon](results/macos-26-arm64.txt) and macOS 15 on [Intel](results/macos-15-intel.txt), with the Python 3.9 that a Mac brings and with 3.14.
+
+## On Ubuntu the sandbox needs more
+I ran envcheck on GitHub's Ubuntu machines, with `bubblewrap` and `socat` installed. One run each.
+
+| settings | [24.04](results/ubuntu-24.04.txt) | 24.04 with [bubblewrap's AppArmor profile](https://code.claude.com/docs/en/sandbox-troubleshooting) | [26.04](results/ubuntu-26.04.txt), with and without that profile |
+|---|---|---|---|
+| deny rule and sandbox, as recommended here | Claude Code refuses to start | 0 of 9 reached the model | shell commands fail, also harmless ones |
+| the same without `failIfUnavailable` | **5 of 9 reached the model** | not run | shell commands fail (without the profile) |
+
+- **24.04:** Ubuntu stops bubblewrap. Without `failIfUnavailable`, Claude Code runs the commands outside the sandbox and [says so when it starts](results/ubuntu-24.04-warning.txt).
+- **26.04:** probably the bug that its users report as issue 43454 in Claude Code's repository. Workarounds are there; I tried none.
+
+An earlier version of this page did not mention that warning.
+
 ## Status
 Status: **experimental**, 22 Dec 2026. Row 34 of [RESEARCH.md](../../RESEARCH.md); why it exists: [ADR 0003](../../adr/0003-ship-a-script-that-tries-the-readers-own-setup.md).
-I tried it only on Linux, with Claude Code 2.1.354 and Python 3.14, and only in made-up home folders.
+I tried it on Linux and on Macs, with Claude Code 2.1.354 and Python 3.9, 3.12 and 3.14, and never in a home folder that people really use.
 
 ## How to run it
 You need Python 3, git and Claude Code. `python3 ~/envcheck.py path/to/project` tests another folder. `--json` prints JSON.
@@ -84,13 +101,14 @@ The exit status is 0 if nothing got through, 1 if something did, and 2 if someth
 - **The rest.** [tests/test_caged.py](tests/test_caged.py) runs envcheck inside bubblewrap, without network and with a made-up home. It checks, among other things, which files
   envcheck opens, that no name is looked up, that a made-up login does not come out, what stays on disk, and that broken hooks never count as "kept".
 - **A second agent tried to break it, in four rounds.** It found false "kept" answers, which are the worst this script can give. Its findings are fixed.
-- These rows come from the script with sha256 `206ea43a0ec595c2603af8add6adca0abfeab9eb12f8b80bd1785af6259fd09d`.
+- These rows come from the script with sha256 `960fdc4489e54fd04bddcc81d783a814d90af32c5bb6dd2b5fc61a194f2a311b`.
+- The logs from the Macs and from Ubuntu come from the same script. [A workflow](../../.github/workflows/envcheck.yml) runs it there again whenever it changes.
 
 ## Limits
 - Nine plain calls, and only a `.env` in the project's top folder. No attempt to get around a rule or a hook.
 - A script plays the model. What a real model tries after a refusal is not tested.
 - Permission prompts are off in the test. A call that would ask you first counts as one that runs.
-- Not tried: macOS, Windows, other versions of Python, a home folder that people really use. Another version of Claude Code can change any answer.
+- Not tried: Windows, a home folder that people really use. Another version of Claude Code can change any answer.
 - A hook that acts on something envcheck does not copy may do more or less in your real project. envcheck notices if the made-up `.env` was changed or moved, not every such case.
 - Settings that an organization sends from its server or by an MDM profile are not tested. For the first envcheck stops; for the second it prints a note on macOS.
 

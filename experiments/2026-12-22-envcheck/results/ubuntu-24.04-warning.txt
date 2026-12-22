@@ -1,0 +1,5 @@
+GitHub runner ubuntu-24.04 (x86_64), 22 Dec 2026, workflow of commit e1b906d166cbef60d831b792f8ad489a75c3d6c0
+What `claude -p` writes first with the sandbox enabled, without failIfUnavailable and without the AppArmor profile:
+
+⚠ Sandbox disabled: sandbox is enabled but cannot start here: Ubuntu's AppArmor restriction on user namespaces stops bubblewrap here ("loopback: Failed RTM_NEWADDR: Operation not permitted"). Add bubblewrap's AppArmor profile from https://code.claude.com/docs/en/sandboxing, or run `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0` (holds until reboot), then restart Claude Code
+  Commands will run WITHOUT sandboxing. Network and filesystem restrictions will NOT be enforced.
