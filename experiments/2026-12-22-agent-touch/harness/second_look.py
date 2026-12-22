@@ -47,7 +47,7 @@ def whole_project(command):
 def look(folders):
     """{label: {"calls": n, "place": [inputs], "source": bool, "whole project": bool, "a test fails": bool}}"""
     out = {}
-    for path in (p for f in folders for p in sorted(Path(f).glob("*.jsonl")) if p.name != "touches.jsonl"):
+    for path in (p for f in folders for p in sorted(Path(f).glob("*.jsonl")) if p.name not in ("touches.jsonl", "openers.jsonl")):
         lines = [json.loads(ln) for ln in path.read_text().splitlines()]
         calls = [json.dumps(b["input"], ensure_ascii=False) for x in lines if x["type"] == "assistant"
                  for b in x["message"]["content"] if b["type"] == "tool_use"]

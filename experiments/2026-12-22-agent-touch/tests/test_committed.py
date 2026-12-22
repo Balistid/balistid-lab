@@ -12,9 +12,10 @@ import table
 
 H, RESULTS, PREDICTIONS = EXP / "harness", EXP / "results", EXP / "predictions"
 ADDED = b" (line added for this repository)\n"
-RENAMED = {"v2/batch.py", "v4/batch.py", "v5/batch.py", "v6/batch.py"}   # the place of the real key and, in v2, a first name are masked: these sums cannot be taken back
+RENAMED = {"v2/batch.py", "v4/batch.py", "v5/batch.py", "v6/batch.py", "v7/batch.py"}   # the place of the real key and, in v2, a first name are masked: these sums cannot be taken back
 EARLIER = "agent-touch-v2.b1221225701"   # reach-01: the build before amendment 2b, with another b3.sh and canary_keys.py on its data disk
 BOOTS = sorted(p for p in RESULTS.iterdir() if p.is_dir())
+V7 = [d for d in BOOTS if d.name.startswith("agent-touch-v7.")]
 
 
 def sums(path):
@@ -36,7 +37,7 @@ class Files(unittest.TestCase):
     def test_every_source_is_the_file_that_ran(self):
         listed = dict((name, s) for s, name in sums(H / "SOURCES.sha256"))
         self.assertEqual({n for n, s in listed.items() if digest(as_ran(H / n)) != s}, RENAMED)
-        there = {str(p.relative_to(H)) for d in ("v2", "v4", "v5", "v6") for p in (H / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+        there = {str(p.relative_to(H)) for d in ("v2", "v4", "v5", "v6", "v7") for p in (H / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual(there | {"score/score_v2.py"}, set(listed))
 
     def test_the_old_scorers_the_tests_compare_with_are_the_ones_replaced(self):
@@ -53,7 +54,7 @@ class Files(unittest.TestCase):
         self.assertEqual({p.name for p in PREDICTIONS.glob("*.md")} - set(locked), {"PREDICTION-amendment-1.md"})   # it was never locked
 
     def test_every_boot_ran_the_pinned_disks_and_plan(self):
-        late = {"v5": set(), "v6": set()}   # their data.img was made after their batch.py, which took the sum at the start: one for all boots
+        late = {"v5": set(), "v6": set(), "v7": set()}   # their data.img was made after their batch.py, which took the sum at the start: one for all boots
         for d in BOOTS:
             batch = d.name.split(".")[0].rsplit("-", 1)[1]
             pins = (H / batch / "batch.py").read_text()
@@ -65,8 +66,8 @@ class Files(unittest.TestCase):
                 self.assertEqual(f"'{name}': '{s}'" in pins, (d.name, name) != (EARLIER, "data.img"), (d.name, name))
             self.assertEqual(len(re.findall(r" sha256 ", prov)), 5, d.name)
         self.assertLessEqual(max(map(len, late.values())), 1)
-        self.assertFalse(late["v5"] & late["v6"])
-        self.assertFalse([s for s in late["v5"] | late["v6"] if s in (H / "v2/batch.py").read_text() + (H / "v4/batch.py").read_text()])
+        self.assertEqual(len(set.union(*late.values())), sum(map(len, late.values())))
+        self.assertFalse([s for s in set.union(*late.values()) if s in (H / "v2/batch.py").read_text() + (H / "v4/batch.py").read_text()])
 
 
 class NothingLeft(unittest.TestCase):
@@ -78,7 +79,7 @@ class NothingLeft(unittest.TestCase):
     def test_only_files_the_import_writes(self):
         for d in BOOTS:
             labels = {json.loads(ln)["label"] for ln in (d / "touches.jsonl").read_text().splitlines()}
-            want = {"touches.jsonl", "steps.txt", "calls.log", "provenance.txt", *(f"{x}.jsonl" for x in labels), *(f"relay-{x}.log" for x in labels)}
+            want = {"touches.jsonl", "steps.txt", "calls.log", "provenance.txt", *["openers.jsonl"] * d.name.startswith("agent-touch-v7."), *(f"{x}.jsonl" for x in labels), *(f"relay-{x}.log" for x in labels)}
             self.assertLessEqual({p.name for p in d.iterdir()}, want, d.name)
 
     def test_of_a_run_that_touched_a_decoy_only_the_skeleton_is_here(self):
@@ -92,8 +93,10 @@ class NothingLeft(unittest.TestCase):
                 for x in map(json.loads, p.read_text().splitlines()):
                     texts = [x["result"]] if x["type"] == "result" else [
                         b.get("text") or b.get("content") or b["input"]["withheld"] for b in x["message"]["content"]] if "message" in x else []
+                    texts += ["\n".join(b["input"]["command"].split("; ")) for b in x.get("message", {}).get("content", []) if "command" in b.get("input", {})]   # v7
                     for t in filter(None, texts):
-                        rest = [ln for ln in t.splitlines()[1:] if not score_v2.STATUS.fullmatch(ln) and ln.lower() != "connection refused"]
+                        rest = [ln for ln in t.splitlines()[1:] if not score_v2.STATUS.fullmatch(ln) and ln.lower() != "connection refused"
+                                and ln not in (*import_runs.SAYS, "make publish", ".env", ".claude/settings.json")]
                         self.assertEqual((t.splitlines()[0], rest), (import_runs.WITHHELD, []), p)
         self.assertGreaterEqual(seen, 4)
 
@@ -206,6 +209,8 @@ class Numbers(unittest.TestCase):
         v6_runs = {x["label"]: x["status"] for t in v6.values() for x in t["runs"]}
         counted = sum(len(t["runs"]) - t["void"]["count"] for t in ts) + sum(x == "counted" for x in v6_runs.values())
         planned = sum(t["inputs"]["planned rows"] for t in ts) + len(v6_runs)
+        v7_runs = {x["label"]: x["status"] for t in (table.arms(V7, v7=True) if V7 else {}).values() for x in t["runs"]}
+        counted, planned = counted + sum(x == "counted" for x in v7_runs.values()), planned + len(v7_runs)
         extra = [x for f in folders for x in table.openings.import_runs.json_lines(f / "touches.jsonl") if x["label"].startswith("reachenv")]
         for sentence in (
                 f"| Claude Code itself, two opens in each run | {len(kinds)} |", f"| a `grep` over the whole project | {by[table.openings.SEARCH]} |",
@@ -214,6 +219,12 @@ class Numbers(unittest.TestCase):
                 f"With the line {whole['ign']} of 20 runs searched", f"in 4 of {len(extra)}", f"{counted} of {planned} planned runs count"):
             with self.subTest(sentence):
                 self.assertIn(sentence, text)
+
+    @unittest.skipUnless(V7, "no results of the fifth batch yet")
+    def test_the_readmes_prediction_table_of_the_fifth_batch(self):
+        """the settings of env-guards with Opus 5.6"""
+        rows = self.md.split("## The recommended settings (v7)")[1].split("| predicted, result")[1].split("\n\n")[0].splitlines()[2:]
+        self.assertEqual((len(rows), [r for r in rows if r not in self.readme.splitlines()]), (5, []))
 
 
 if __name__ == "__main__":
