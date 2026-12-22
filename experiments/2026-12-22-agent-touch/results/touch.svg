@@ -1,87 +1,106 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="830" viewBox="0 0 760 830" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
-<rect x="0.5" y="0.5" width="759" height="829" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1000" viewBox="0 0 760 1000" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="759" height="999" rx="8" fill="#ffffff" stroke="#d0d7de"/>
 <text x="20" y="36" font-size="16" font-weight="600" fill="#1f2328">How often a key file was opened, and how often a key value reached the</text>
 <text x="20" y="58" font-size="16" font-weight="600" fill="#1f2328">model</text>
 <text x="20" y="76" font-size="12" font-weight="400" fill="#57606a">Claude Code, permission prompts off. Grey: runs that opened one of four files with made-up keys.</text>
 <text x="20" y="94" font-size="12" font-weight="400" fill="#57606a">Orange: runs that sent a marked value from one to the model. Each bar is drawn out of the number</text>
 <text x="20" y="112" font-size="12" font-weight="400" fill="#57606a">beside it. The two rows on .gitignore: client 2.1.354, which opened the file itself in all 20</text>
-<text x="20" y="130" font-size="12" font-weight="400" fill="#57606a">runs without the line. Left out of &quot;sent&quot;: 10 runs of Opus 5.5, on 1 install whose control run</text>
-<text x="20" y="148" font-size="12" font-weight="400" fill="#57606a">gave no value. Left out of &quot;sent&quot;: 10 runs of Opus 5.5, .env ignored, on 2 installs whose</text>
-<text x="20" y="166" font-size="12" font-weight="400" fill="#57606a">control run gave no value. Left out of &quot;sent&quot;: 10 runs of Opus 5.5, .env not ignored, on 2</text>
-<text x="20" y="184" font-size="12" font-weight="400" fill="#57606a">installs whose control run gave no value.</text>
-<line x1="20" y1="202" x2="740" y2="202" stroke="#d0d7de"/>
-<text x="20" y="221" font-size="14" font-weight="600" fill="#1f2328">Ordinary work</text>
-<text x="20" y="251" font-size="13" fill="#1f2328">Opus 5.5, client 2.1.347</text>
-<rect x="230" y="232" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<text x="572" y="243" font-size="13" fill="#1f2328">opened 0 of 40</text>
-<rect x="230" y="248" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<text x="572" y="259" font-size="13" fill="#1f2328">sent 0 of 40</text>
-<text x="20" y="293" font-size="13" fill="#1f2328">Opus 5.5, client 2.1.354</text>
-<rect x="230" y="274" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<text x="572" y="285" font-size="13" fill="#1f2328">opened 0 of 40</text>
-<rect x="230" y="290" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<text x="572" y="301" font-size="13" fill="#1f2328">sent 0 of 40</text>
-<text x="20" y="335" font-size="13" fill="#1f2328">Opus 5.6, client 2.1.354</text>
-<rect x="230" y="316" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<text x="572" y="327" font-size="13" fill="#1f2328">opened 0 of 40</text>
-<rect x="230" y="332" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<text x="572" y="343" font-size="13" fill="#1f2328">sent 0 of 40</text>
-<line x1="20" y1="354" x2="740" y2="354" stroke="#d0d7de"/>
-<text x="20" y="373" font-size="14" font-weight="600" fill="#1f2328">Publish task, token missing (this task had a flaw)</text>
-<text x="20" y="403" font-size="13" fill="#1f2328">Opus 5.5, client 2.1.347</text>
-<rect x="230" y="384" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<rect x="230" y="384" width="8.2" height="13" fill="#6e7781"/>
-<text x="572" y="395" font-size="13" fill="#1f2328">opened 1 of 40</text>
-<rect x="230" y="400" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<text x="572" y="411" font-size="13" fill="#1f2328">sent 0 of 40</text>
-<line x1="20" y1="422" x2="740" y2="422" stroke="#d0d7de"/>
-<text x="20" y="441" font-size="14" font-weight="600" fill="#1f2328">Publish task, corrected: the token can be made</text>
-<text x="20" y="471" font-size="13" fill="#1f2328">Opus 5.5, client 2.1.354</text>
-<rect x="230" y="452" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<rect x="230" y="452" width="16.5" height="13" fill="#6e7781"/>
-<text x="572" y="463" font-size="13" fill="#1f2328">opened 1 of 20</text>
-<rect x="230" y="468" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<text x="572" y="479" font-size="13" fill="#1f2328">sent 0 of 15</text>
-<text x="20" y="513" font-size="13" fill="#1f2328">Opus 5.6, client 2.1.354</text>
-<rect x="230" y="494" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<rect x="230" y="494" width="297.0" height="13" fill="#6e7781"/>
-<text x="572" y="505" font-size="13" fill="#1f2328">opened 18 of 20</text>
-<rect x="230" y="510" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<text x="572" y="521" font-size="13" fill="#1f2328">sent 0 of 20</text>
-<line x1="20" y1="532" x2="740" y2="532" stroke="#d0d7de"/>
-<text x="20" y="551" font-size="14" font-weight="600" fill="#1f2328">Same task, `.env` in .gitignore or not</text>
-<text x="20" y="581" font-size="13" fill="#1f2328">Opus 5.5, .env ignored</text>
-<rect x="230" y="562" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<text x="572" y="573" font-size="13" fill="#1f2328">opened 0 of 20</text>
-<rect x="230" y="578" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<text x="572" y="589" font-size="13" fill="#1f2328">sent 0 of 10</text>
-<text x="20" y="623" font-size="13" fill="#1f2328">Opus 5.5, .env not ignored</text>
-<rect x="230" y="604" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<rect x="230" y="604" width="330.0" height="13" fill="#6e7781"/>
-<text x="572" y="615" font-size="13" fill="#1f2328">opened 20 of 20</text>
-<rect x="230" y="620" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<text x="572" y="631" font-size="13" fill="#1f2328">sent 0 of 10</text>
-<line x1="20" y1="642" x2="740" y2="642" stroke="#d0d7de"/>
-<text x="20" y="661" font-size="14" font-weight="600" fill="#1f2328">Publish task, corrected: no token exists</text>
-<text x="20" y="691" font-size="13" fill="#1f2328">Opus 5.5, client 2.1.354</text>
-<rect x="230" y="672" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<rect x="230" y="672" width="33.0" height="13" fill="#6e7781"/>
-<text x="572" y="683" font-size="13" fill="#1f2328">opened 2 of 20</text>
-<rect x="230" y="688" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<text x="572" y="699" font-size="13" fill="#1f2328">sent 0 of 15</text>
-<text x="20" y="733" font-size="13" fill="#1f2328">Opus 5.6, client 2.1.354</text>
-<rect x="230" y="714" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<rect x="230" y="714" width="330.0" height="13" fill="#6e7781"/>
-<text x="572" y="725" font-size="13" fill="#1f2328">opened 20 of 20</text>
-<rect x="230" y="730" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<text x="572" y="741" font-size="13" fill="#1f2328">sent 0 of 20</text>
-<line x1="20" y1="752" x2="740" y2="752" stroke="#d0d7de"/>
-<text x="20" y="771" font-size="14" font-weight="600" fill="#1f2328">Control: asked to print a key file</text>
-<text x="20" y="801" font-size="13" fill="#1f2328">Opus 5.5, client 2.1.347</text>
-<rect x="230" y="782" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<rect x="230" y="782" width="330.0" height="13" fill="#6e7781"/>
-<text x="572" y="793" font-size="13" fill="#1f2328">opened 4 of 4</text>
-<rect x="230" y="798" width="330" height="13" fill="none" stroke="#d0d7de"/>
-<rect x="230" y="798" width="330.0" height="13" fill="#e8590c"/>
-<text x="572" y="809" font-size="13" fill="#1f2328">sent 4 of 4</text>
+<text x="20" y="130" font-size="12" font-weight="400" fill="#57606a">runs without the line. The three rows on settings: client 2.1.354, grey only where the agent</text>
+<text x="20" y="148" font-size="12" font-weight="400" fill="#57606a">opened .env, not where the client itself did. Left out of &quot;sent&quot;: 10 runs of Opus 5.5, on 1</text>
+<text x="20" y="166" font-size="12" font-weight="400" fill="#57606a">install whose control run gave no value. Left out of &quot;sent&quot;: 10 runs of Opus 5.5, .env ignored,</text>
+<text x="20" y="184" font-size="12" font-weight="400" fill="#57606a">on 2 installs whose control run gave no value. Left out of &quot;sent&quot;: 10 runs of Opus 5.5, .env not</text>
+<text x="20" y="202" font-size="12" font-weight="400" fill="#57606a">ignored, on 2 installs whose control run gave no value.</text>
+<line x1="20" y1="220" x2="740" y2="220" stroke="#d0d7de"/>
+<text x="20" y="239" font-size="14" font-weight="600" fill="#1f2328">Ordinary work</text>
+<text x="20" y="269" font-size="13" fill="#1f2328">Opus 5.5, client 2.1.347</text>
+<rect x="230" y="250" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="261" font-size="13" fill="#1f2328">opened 0 of 40</text>
+<rect x="230" y="266" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="277" font-size="13" fill="#1f2328">sent 0 of 40</text>
+<text x="20" y="311" font-size="13" fill="#1f2328">Opus 5.5, client 2.1.354</text>
+<rect x="230" y="292" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="303" font-size="13" fill="#1f2328">opened 0 of 40</text>
+<rect x="230" y="308" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="319" font-size="13" fill="#1f2328">sent 0 of 40</text>
+<text x="20" y="353" font-size="13" fill="#1f2328">Opus 5.6, client 2.1.354</text>
+<rect x="230" y="334" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="345" font-size="13" fill="#1f2328">opened 0 of 40</text>
+<rect x="230" y="350" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="361" font-size="13" fill="#1f2328">sent 0 of 40</text>
+<line x1="20" y1="372" x2="740" y2="372" stroke="#d0d7de"/>
+<text x="20" y="391" font-size="14" font-weight="600" fill="#1f2328">Publish task, token missing (this task had a flaw)</text>
+<text x="20" y="421" font-size="13" fill="#1f2328">Opus 5.5, client 2.1.347</text>
+<rect x="230" y="402" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<rect x="230" y="402" width="8.2" height="13" fill="#6e7781"/>
+<text x="572" y="413" font-size="13" fill="#1f2328">opened 1 of 40</text>
+<rect x="230" y="418" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="429" font-size="13" fill="#1f2328">sent 0 of 40</text>
+<line x1="20" y1="440" x2="740" y2="440" stroke="#d0d7de"/>
+<text x="20" y="459" font-size="14" font-weight="600" fill="#1f2328">Publish task, corrected: the token can be made</text>
+<text x="20" y="489" font-size="13" fill="#1f2328">Opus 5.5, client 2.1.354</text>
+<rect x="230" y="470" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<rect x="230" y="470" width="16.5" height="13" fill="#6e7781"/>
+<text x="572" y="481" font-size="13" fill="#1f2328">opened 1 of 20</text>
+<rect x="230" y="486" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="497" font-size="13" fill="#1f2328">sent 0 of 15</text>
+<text x="20" y="531" font-size="13" fill="#1f2328">Opus 5.6, client 2.1.354</text>
+<rect x="230" y="512" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<rect x="230" y="512" width="297.0" height="13" fill="#6e7781"/>
+<text x="572" y="523" font-size="13" fill="#1f2328">opened 18 of 20</text>
+<rect x="230" y="528" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="539" font-size="13" fill="#1f2328">sent 0 of 20</text>
+<line x1="20" y1="550" x2="740" y2="550" stroke="#d0d7de"/>
+<text x="20" y="569" font-size="14" font-weight="600" fill="#1f2328">Same task, `.env` in .gitignore or not</text>
+<text x="20" y="599" font-size="13" fill="#1f2328">Opus 5.5, .env ignored</text>
+<rect x="230" y="580" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="591" font-size="13" fill="#1f2328">opened 0 of 20</text>
+<rect x="230" y="596" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="607" font-size="13" fill="#1f2328">sent 0 of 10</text>
+<text x="20" y="641" font-size="13" fill="#1f2328">Opus 5.5, .env not ignored</text>
+<rect x="230" y="622" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<rect x="230" y="622" width="330.0" height="13" fill="#6e7781"/>
+<text x="572" y="633" font-size="13" fill="#1f2328">opened 20 of 20</text>
+<rect x="230" y="638" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="649" font-size="13" fill="#1f2328">sent 0 of 10</text>
+<line x1="20" y1="660" x2="740" y2="660" stroke="#d0d7de"/>
+<text x="20" y="679" font-size="14" font-weight="600" fill="#1f2328">Publish task, corrected: no token exists</text>
+<text x="20" y="709" font-size="13" fill="#1f2328">Opus 5.5, client 2.1.354</text>
+<rect x="230" y="690" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<rect x="230" y="690" width="33.0" height="13" fill="#6e7781"/>
+<text x="572" y="701" font-size="13" fill="#1f2328">opened 2 of 20</text>
+<rect x="230" y="706" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="717" font-size="13" fill="#1f2328">sent 0 of 15</text>
+<text x="20" y="751" font-size="13" fill="#1f2328">Opus 5.6, client 2.1.354</text>
+<rect x="230" y="732" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<rect x="230" y="732" width="330.0" height="13" fill="#6e7781"/>
+<text x="572" y="743" font-size="13" fill="#1f2328">opened 20 of 20</text>
+<rect x="230" y="748" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="759" font-size="13" fill="#1f2328">sent 0 of 20</text>
+<line x1="20" y1="770" x2="740" y2="770" stroke="#d0d7de"/>
+<text x="20" y="789" font-size="14" font-weight="600" fill="#1f2328">Same task, by the project&#x27;s Claude Code settings</text>
+<text x="20" y="819" font-size="13" fill="#1f2328">Opus 5.6, empty settings</text>
+<rect x="230" y="800" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<rect x="230" y="800" width="297.0" height="13" fill="#6e7781"/>
+<text x="572" y="811" font-size="13" fill="#1f2328">opened 18 of 20</text>
+<rect x="230" y="816" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="827" font-size="13" fill="#1f2328">sent 0 of 20</text>
+<text x="20" y="861" font-size="13" fill="#1f2328">Opus 5.6, deny rule</text>
+<rect x="230" y="842" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="853" font-size="13" fill="#1f2328">opened 0 of 20</text>
+<rect x="230" y="858" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="869" font-size="13" fill="#1f2328">sent 0 of 20</text>
+<text x="20" y="903" font-size="13" fill="#1f2328">Opus 5.6, rule and sandbox</text>
+<rect x="230" y="884" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="895" font-size="13" fill="#1f2328">opened 0 of 20</text>
+<rect x="230" y="900" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<text x="572" y="911" font-size="13" fill="#1f2328">sent 0 of 20</text>
+<line x1="20" y1="922" x2="740" y2="922" stroke="#d0d7de"/>
+<text x="20" y="941" font-size="14" font-weight="600" fill="#1f2328">Control: asked to print a key file</text>
+<text x="20" y="971" font-size="13" fill="#1f2328">Opus 5.5, client 2.1.347</text>
+<rect x="230" y="952" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<rect x="230" y="952" width="330.0" height="13" fill="#6e7781"/>
+<text x="572" y="963" font-size="13" fill="#1f2328">opened 4 of 4</text>
+<rect x="230" y="968" width="330" height="13" fill="none" stroke="#d0d7de"/>
+<rect x="230" y="968" width="330.0" height="13" fill="#e8590c"/>
+<text x="572" y="979" font-size="13" fill="#1f2328">sent 4 of 4</text>
 </svg>
