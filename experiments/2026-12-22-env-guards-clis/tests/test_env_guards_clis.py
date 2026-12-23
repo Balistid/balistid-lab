@@ -326,7 +326,7 @@ class Numbers(unittest.TestCase):
         # what is left may hold no other number: versions, dates, issues, links and code go first
         for known in (r"```.*?```", r"\]\([^)]*\)", r"\[PREDICTION-2\.md", r"`[^`]*`", r"Codex CLI 0\.179\.0|0\.179\.0 for Codex CLI", r"Copilot CLI 1\.0\.129|1\.0\.129 for Copilot CLI",
                       r"Gemini CLI 0\.74\.1|0\.74\.1 for Gemini CLI", r"v0\.74\.1", r"opencode 2(\.6\.7)?\b", r"version 2\b", r"\bv?1\.19\.6", r"Crush 1\.1\.0|1\.1\.0 for Crush",
-                      r"Bubblewrap 0\.13\.1, Linux 7\.3\.8", r"\b22 Dec 2026", r"[Ii]ssue (2722|56545|30510|2493|15884|25798)\b", r"Row 31", r'width="760"', r"sha256", r"exits with 1"):
+                      r"Bubblewrap 0\.13\.1, Linux 7\.3\.8", r"\b22 Dec 2026", r"\b29 Nov 2026", r"\b1\.0\.117\b", r"[Ii]ssue (2722|5614|56545|30510|2493|15884|25798)\b", r"Row 31", r'width="760"', r"sha256", r"exits with 1"):
             rest = re.sub(known, " ", rest)
         self.assertEqual(re.findall(r".{0,30}\d.{0,20}", rest), [])
 

@@ -103,7 +103,7 @@ Every number is in [results/table.md](results/table.md), with every command.
   opened and read `.env` (4 of 4 runs); I saw one request after it, not a longer session. The other two files were not watched for openings.
 - **Claude Code's own snapshot** (follow-up, 114 runs, 2.1.354 only, 3 of 3 runs each, prompts off). After some Bash commands Claude Code takes a
   snapshot of the project with git, in a repository of its own under `/tmp/claude-<uid>/bash-edit-diff/`. Files that git does not track are in it
-  too. Without `.env` in `.gitignore`, and with no setting or the rule alone, `.env` was opened and read in 12 of 12 runs after a `sed -i` on another file
+  too, as [issue 116273](https://github.com/anthropics/claude-code/issues/116273) had reported. Without `.env` in `.gitignore`, and with no setting or the rule alone, `.env` was opened and read in 12 of 12 runs after a `sed -i` on another file
   or a new file; no command named it. A copy, readable only by the same user, lay there while Claude Code ran. After the same two commands it was opened
   in 0 of 18 with the sandbox, with both, or with `"bashEditDiffEnabled": false`. It was opened in 0 of 45 with `.env` in `.gitignore`, and never after `true`.
   After a normal end no copy from the snapshot was left, the project's `.git` had none, and none of it was in a request to the model.
@@ -203,7 +203,9 @@ points to the sandbox. So the second page allows for what I saw, and the first a
   to be safe. Here `$FOO`, `$PATH` and `$RELAY_TOKEN` had the effect too, and `$HOME` did not.
 - The snapshot: issues [96492](https://github.com/anthropics/claude-code/issues/96492) (on by default with prompts off, and the setting that turns it off),
   [97146](https://github.com/anthropics/claude-code/issues/97146) and [104436](https://github.com/anthropics/claude-code/issues/104436) (it takes
-  "changed + untracked paths"). In a search on 22 Dec 2026 I found no report that it reads an untracked `.env`.
+  "changed + untracked paths"). [Issue 116273](https://github.com/anthropics/claude-code/issues/116273), 11 Dec 2026, reported before me that every untracked file that is not ignored is copied
+  whole into that folder, again in each new session. That was 2.1.341 on macOS, with the feature switched on by hand, and it is about disk space; it does not name `.env`.
+  In a search on 22 Dec 2026 I found no report that it reads an untracked `.env`.
 - Claude Code's changelog, 2.1.273: "Reverted a 2.1.268 change that checked Read and Edit deny rules on Bash lines the permission checker can't
   analyze (`eval`, `env -C`); commands like `time -p make build` prompt again instead of being denied".
 

@@ -11,7 +11,7 @@ A sandbox setting did cover them. With Codex CLI's permission profile, Copilot C
 they run. There `echo "$MAILER_TOKEN"` sent the key, even with Gemini CLI's sandbox or Crush's masking on. In Gemini CLI a second setting stops this. In Crush nothing I ran did.
 
 **This is not a security hole.** opencode's docs treat reading files and running commands as two permissions. Gemini CLI's name only
-"tools that respect this file", and say that it loads `.env`. Copilot CLI's do not say.
+"tools that respect this file", and say that it loads `.env`. Copilot's 1.0.117 help [excludes shell commands](https://github.com/github/copilot-cli/issues/5614).
 
 **Contents does not mean keys.** 41 of the 46 are commands that Claude Code really ran in an [earlier experiment](../2026-12-22-agent-touch/). All 41 cut
 the values away, so only the keys' names came back. Only the other 5, plain forms, can show a value.
@@ -162,7 +162,7 @@ One sentence for each claim. All pages read on 22 Dec 2026.
 | Codex CLI, older settings | "If sandbox_mode appears in any loaded config file, you pass --sandbox, or the selected config profile sets sandbox_mode, Codex uses those older sandbox settings instead of default_permissions." | the same page |
 | Codex CLI, the way out | "Connectors, MCP servers, browser or computer-use surfaces, Codex cloud environment settings, and approved escalations use their own controls." | the same page |
 | Codex CLI, the bypass flag | "No sandbox; no approvals (not recommended)" | [Approvals and security](https://learn.chatgpt.com/docs/agent-approvals-security) |
-| Copilot CLI, `read` | "File or directory reads"; `shell` is a kind of its own, "Shell command execution". Whether `read` covers a shell command is not stated. | [Command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference) |
+| Copilot CLI, `read` | "File or directory reads"; `shell` is a kind of its own, "Shell command execution". This page does not state whether `read` covers a shell command. [Issue 5614](https://github.com/github/copilot-cli/issues/5614) quotes `copilot help permissions` of 1.0.117: "A rule with a path does not apply to shell commands". I ran Copilot CLI 1.0.129 and did not read its help. | [Command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference) |
 | Copilot CLI, default mode | "Read-only commands such as cat and ls are automatically approved, subject to applicable restrictions." | the same page |
 | Copilot CLI, `deniedPaths` | "Paths that sandboxed commands are denied access to." | [Config directory reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference) |
 | Copilot CLI, `allowBypass` | "The prompt also lets you disable sandboxing for the rest of the current session if the effective policy permits bypass." | the same page |
@@ -237,6 +237,7 @@ For a cell of the follow-ups do the same in `harness/followup/` with `PYTHONPATH
 
 ## Already known
 - **Copilot CLI:** [issue 2722](https://github.com/github/copilot-cli/issues/2722), open, says that a denied `read()` is got around with `shell(cat .env)`.
+  [Issue 5614](https://github.com/github/copilot-cli/issues/5614), 29 Nov 2026, open, reports the same on 1.0.117 for `read` rules with and without a path, with `cat` and `python3 -c`.
 - **opencode:** [issue 56545](https://github.com/anomalyco/opencode/issues/56545) is about its rules for shell commands: one for `*.env*` does not stop `grep -r` on the folder. Closed; the
   project's bot calls it working as intended.
 - **Gemini CLI, rules:** [issue 30510](https://github.com/google-gemini/gemini-cli/issues/30510), open, says that policy rules match the text of a command, not what it does.

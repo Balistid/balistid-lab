@@ -343,7 +343,7 @@ class Numbers(unittest.TestCase):
                 self.assertIn(sentence, rest)
             rest = rest.replace(sentence, " ")
         # what is left may hold no other number: versions, dates, issues, sums, paths and names go first
-        for known in (r"```.*?```", r"\]\([^)]*\)", r"`[^`]*`", r"\b2\.1\.\d+", r"bubblewrap 0\.13\.1, Linux 7\.3\.8", r"\b2[23] Dec 2026", r"\b6 Nov 2026", r"[Ii]ssue 107987", r"[Ii]ssue (113490|112875|108071|113491|101404)", r"issue 117023", r"says 2 to 3 days", r"\[(96492|97146|104436)\b",
+        for known in (r"```.*?```", r"\]\([^)]*\)", r"`[^`]*`", r"\b2\.1\.\d+", r"bubblewrap 0\.13\.1, Linux 7\.3\.8", r"\b2[23] Dec 2026", r"\b6 Nov 2026", r"[Ii]ssue 107987", r"[Ii]ssue (113490|112875|108071|113491|101404)", r"issue 117023", r"says 2 to 3 days", r"\[(96492|97146|104436)\b", r"[Ii]ssue 116273", r"\b11 Dec 2026",
                       r"Row 30", r"\bWSL2\b", r'width="760"', r"sha256", r"exits with 1"):
             rest = re.sub(known, " ", rest)
         self.assertEqual(re.findall(r".{0,30}\d.{0,20}", rest), [])
