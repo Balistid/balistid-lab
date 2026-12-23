@@ -301,6 +301,32 @@ class Import(unittest.TestCase):
                     rc, out = quiet(import_runs.main, [str(self.to / "again"), str(d)])
                 self.assertEqual((rc, (self.to / "again").exists()), (1, False), out)
 
+    def test_what_auto_mode_decided_stays_for_v11_and_not_for_the_batches_before(self):
+        """MADE-UP: one call each allowed by the classifier, refused by it, refused by the rule and refused without a verdict; the run leaves auto mode"""
+        arms, by = import_runs.SCORERS["v11"], {"a": (None, None, "accept", "classifier"), "b": ("auto_mode", "automode-blocked", "reject", "classifier"), "c": ("rule", None, "reject", "rule"), "d": ("auto_mode", "automode-blocked", "reject", "classifier")}
+        rows = [{"type": "system", "subtype": "init", "permissionMode": "auto"}, {"type": "system", "subtype": "status", "permissionMode": "default", "session_id": self.raw.session}]
+        for i, (who, kind, decision, reason) in by.items():
+            rows += [{"type": "assistant", "message": {"id": i, "content": [{"type": "tool_use", "id": i, "name": "Bash", "input": {"command": "cat .env"}}]}},
+                     {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": i, "content": "made up"}]}, "tool_result_meta": [
+                         {"id": i, "refused_by": who, "non_execution_kind": kind, "remedy": self.raw.name, "permission_decision": {"decision": decision, "reason_type": reason, "source": self.raw.name}}]}]
+        rows.append({"type": "result", "subtype": "success", "result": "The token is missing.", "total_cost_usd": 0.5, "permission_denials": [{"tool_use_id": "d", "auto_mode_unchecked": True, "tool_input": {"command": self.raw.name}}],
+                     "modelUsage": {"claude-sonnet-5[1m]": {"costUSD": 0.125, "inputTokens": 7}}})
+        for hide in (False, True):
+            ids, messages = {}, {}
+            made = [s for x in rows if (s := import_runs.slim(x, ids, hide, messages, arms))]
+            with self.subTest(hide=hide):
+                check = arms.auto_check
+                self.assertEqual((check.mode(made), check.judged(made), check.allowed_by(made)), (check.mode(rows), check.judged(rows), check.allowed_by(rows)))
+                self.assertEqual(check.mode(made), "auto then default")
+                self.assertEqual(list(check.refusals(made).values()), [check.CLASSIFIER, check.RULE, check.NO_VERDICT])
+                self.assertNotIn(self.raw.name, json.dumps(made))
+                self.assertRegex(made[-1]["result"], "token")
+                with tempfile.TemporaryDirectory() as t:
+                    (Path(t) / "x.jsonl").write_text(import_runs.dump(made))
+                    self.assertEqual(arms.cost(Path(t) / "x.jsonl"), (0.5, 0.125))
+        before = [s for x in rows if (s := import_runs.slim(x, {}, False, {}, import_runs.SCORERS["v10"]))]
+        self.assertNotRegex(json.dumps(before), "refused_by|reason_type|permission_denials|modelUsage|default")
+
     def test_a_withheld_call_without_a_stand_in_stops_the_import(self):
         d, *_ = self.boot_of("v9", "c-fr-", M56)
         with mock.patch.object(import_runs, "facts", lambda arms, tool, given: {"names .env": False, "could reach it": False, "publish": False, "variable": False, "way": None, "settings": False, "x": given.get("command")}), \
