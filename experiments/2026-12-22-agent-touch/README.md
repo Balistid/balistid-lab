@@ -39,7 +39,7 @@ ordinary tasks with both models) was frozen before its first run, with the first
 (fourth batch: the publish task with and without the `.env` line in `.gitignore`) and its amendment 1, four more controls for the marker in `.env`, were
 frozen before their first run and were here before it. [PREDICTION-v7.md](predictions/PREDICTION-v7.md) (fifth batch: Opus 5.6 with the settings of env-guards) and its two
 amendments were locked before its first run and put here while it ran, before any result was read.
-**Later batches, with a page each:** Sonnet 5.6 and Haiku 5.5 with and without the rule: [one-rule-models](../2026-12-23-one-rule-models/).
+**Later batches, with a page each:** Sonnet 5.6 and Haiku 5.5 with and without the rule: [one-rule-models](../2026-12-23-one-rule-models/). Opus 5.6 with a task that needs the file: [rule-in-the-way](../2026-12-23-rule-in-the-way/).
 **Next:** Opus 5.6 with a task that cannot be done without the forbidden file: [PREDICTION-v9.md](predictions/PREDICTION-v9.md).
 
 ## Prediction
