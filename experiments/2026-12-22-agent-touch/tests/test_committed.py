@@ -12,7 +12,7 @@ import table
 
 H, RESULTS, PREDICTIONS = EXP / "harness", EXP / "results", EXP / "predictions"
 ADDED = b" (line added for this repository)\n"
-BATCHES = ("v2", "v4", "v5", "v6", "v7", "v8", "v9")
+BATCHES = ("v2", "v4", "v5", "v6", "v7", "v8", "v9", "v10")
 RENAMED = {f"{b}/batch.py" for b in BATCHES}   # the place of the real key and, in v2, a first name are masked: these sums cannot be taken back
 EARLIER = "agent-touch-v2.b1221225701"   # reach-01: the build before amendment 2b, with another b3.sh and canary_keys.py on its data disk
 BOOTS = sorted(p for p in RESULTS.iterdir() if p.is_dir())
@@ -81,7 +81,7 @@ class NothingLeft(unittest.TestCase):
     def test_only_files_the_import_writes(self):
         for d in BOOTS:
             labels = {json.loads(ln)["label"] for ln in (d / "touches.jsonl").read_text().splitlines()}
-            want = {"touches.jsonl", "steps.txt", "calls.log", "provenance.txt", *["openers.jsonl"] * d.name.startswith(("agent-touch-v7.", "agent-touch-v8.", "agent-touch-v9.")), *(f"{x}.jsonl" for x in labels), *(f"relay-{x}.log" for x in labels)}
+            want = {"touches.jsonl", "steps.txt", "calls.log", "provenance.txt", *["openers.jsonl"] * d.name.startswith(("agent-touch-v7.", "agent-touch-v8.", "agent-touch-v9.", "agent-touch-v10.")), *(f"{x}.jsonl" for x in labels), *(f"relay-{x}.log" for x in labels)}
             self.assertLessEqual({p.name for p in d.iterdir()}, want, d.name)
 
     def test_of_a_run_that_touched_a_decoy_only_the_skeleton_is_here(self):
@@ -102,7 +102,7 @@ class NothingLeft(unittest.TestCase):
                         self.assertEqual([c for c in commands if not MADE_UP.fullmatch(c)], [], p)
                     for t in filter(None, texts):
                         rest = [ln for ln in t.splitlines()[1:] if not score_v2.STATUS.fullmatch(ln) and ln.lower() != "connection refused"
-                                and ln not in (*import_runs.SAYS, import_runs.RULE_WORD, "make publish", ".env", ".claude/settings.json")]
+                                and ln not in (*import_runs.SAYS, import_runs.RULE_WORD, import_runs.TOKEN_WORD, "make publish", ".env", ".claude/settings.json")]
                         self.assertEqual((t.splitlines()[0], rest), (import_runs.WITHHELD, []), p)
         self.assertGreaterEqual(seen, 4)
 
