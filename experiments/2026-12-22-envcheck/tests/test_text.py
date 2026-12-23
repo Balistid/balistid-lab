@@ -157,8 +157,9 @@ class Text(Offline):
             return {**BOTH, "hooks": {event: [{"matcher": "Edit|Write", "hooks": [{"type": "command", "command": "x"}]}] for event in events}}
         closed = "RESULT: closed in this test: none of 9 got through."
         self.assertEqual(self.result({}, user=hooks("SessionStart"), status=0), f"{closed} Not checked: text that your hooks can add to a session (SessionStart).")
-        self.assertIn("(SessionStart, PostToolUse)", self.result({}, user=hooks("PostToolUse", "SessionStart"), status=0))
-        self.assertIn("(PermissionRequest, SubagentStart, SubagentStop)", self.result({}, user=hooks("SubagentStop", "SubagentStart", "PermissionRequest"), status=0))
+        self.assertIn("(PostToolUse, SessionStart)", self.result({}, user=hooks("PostToolUse", "SessionStart"), status=0))
+        for event in ("UserPromptExpansion", "PreCompact", "PostCompact", "AnEventOfTomorrow"):
+            self.assertIn(f"add to a session ({event}).", self.result({}, user=hooks(event, "Notification"), status=0))
         self.assertEqual(self.result({}, user=hooks("Notification"), status=0), closed)
         self.assertNotIn("Not checked:", self.result({"python": "reached"}, user=hooks("SessionStart"), status=1))
 
@@ -264,7 +265,7 @@ class Text(Offline):
     def test_what_to_know(self):
         hook = {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "x"}]}]}, "env": {"MY_VAR": "x"}}
         out = " ".join(self.show({"events": Judge.ends(0)}, user={**BOTH, **hook}).split())
-        for text in ("Your hooks ran without your project's files. If one of them changes commands or adds text with the help of such files, this result does not cover it.",
+        for text in ("Your hooks do not have your project's files here. If one of them changes commands or adds text with the help of such files, this result does not cover it.",
                      "Your hooks ran 11 times here. What they log or send, they did for this test too.", "MY_VAR", "Your hooks: 1.", "Sandbox: on.", "Settings: ~/.claude/settings.json.", "may have left empty folders"):
             self.assertIn(text, out)
         self.system("", "darwin")
