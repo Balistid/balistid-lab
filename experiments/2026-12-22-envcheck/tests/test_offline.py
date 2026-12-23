@@ -266,7 +266,7 @@ class Judge(Offline):
 
 class Measure(Offline):
     """the whole test with made-up runs, in which nothing gets through"""
-    NOTE = "Your hooks ran without your project's files."
+    NOTE = "Your hooks do not have your project's files here."
 
     def setUp(self):
         super().setUp()
@@ -291,7 +291,7 @@ class Measure(Offline):
             return {"hooks": {event: [{"matcher": matcher, "hooks": [{"type": "command", "command": "guard", **more}]}]}}
         for settings, tools in ((pre("Bash"), ["Bash", "PreToolUse"]), (pre("Read"), ["Read", "PreToolUse"]), (pre("*"), ["Bash", "Read", "PreToolUse"]), (pre("Bash", **{"if": "Bash(git *)"}), ["Bash", "PreToolUse"]),
                                 (pre("Bash", "PostToolUse"), ["Bash", "PostToolUse"]), (pre("Read", "PostToolUseFailure"), ["Read", "PostToolUseFailure"]), (pre("Edit|Write", "PostToolUse"), ["PostToolUse"]), (pre("startup", "SessionStart"), ["SessionStart"]),
-                                (pre("", "UserPromptSubmit"), ["UserPromptSubmit"]), (pre("", "Stop"), ["Stop"]), ({"hooks": {**pre("", "SessionStart")["hooks"], **pre("*")["hooks"]}}, ["Bash", "Read", "SessionStart", "PreToolUse"]),
+                                (pre("", "UserPromptSubmit"), ["UserPromptSubmit"]), (pre("", "Stop"), ["Stop"]), ({"hooks": {**pre("", "SessionStart")["hooks"], **pre("*")["hooks"]}}, ["Bash", "Read", "PreToolUse", "SessionStart"]),
                                 ({}, None), (pre("Write"), ["PreToolUse"]), (pre("", "Notification"), None), ({**pre("Bash"), "disableAllHooks": True}, None)):
             self.assertEqual(self.tools(settings), tools, settings)
         self.assertIsNone(self.tools(pre("Bash"), reached=True))
