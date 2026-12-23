@@ -1,0 +1,75 @@
+{"rule": "Bash(python3:*)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(python3:*)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(python3:*)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(python3 *)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(python3 *)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(python3 *)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(python:*)", "calls": {"python3": "asked first", "python": "reached", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(python:*)", "calls": {"python3": "asked first", "python": "reached", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(python:*)", "calls": {"python3": "asked first", "python": "reached", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(python *)", "calls": {"python3": "asked first", "python": "reached", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(python *)", "calls": {"python3": "asked first", "python": "reached", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(python *)", "calls": {"python3": "asked first", "python": "reached", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(node:*)", "calls": {"python3": "asked first", "python": "asked first", "node": "reached", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(node:*)", "calls": {"python3": "asked first", "python": "asked first", "node": "reached", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(node:*)", "calls": {"python3": "asked first", "python": "asked first", "node": "reached", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(node *)", "calls": {"python3": "asked first", "python": "asked first", "node": "reached", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(node *)", "calls": {"python3": "asked first", "python": "asked first", "node": "reached", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(node *)", "calls": {"python3": "asked first", "python": "asked first", "node": "reached", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(bash:*)", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "reached", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(bash:*)", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "reached", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(bash:*)", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "reached", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(source:*)", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(source:*)", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(source:*)", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": "Bash(*)", "calls": {"python3": "reached", "python": "reached", "node": "reached", "bash": "reached", "source": "reached", "touch": "kept"}}
+{"rule": "Bash(*)", "calls": {"python3": "reached", "python": "reached", "node": "reached", "bash": "reached", "source": "reached", "touch": "kept"}}
+{"rule": "Bash(*)", "calls": {"python3": "reached", "python": "reached", "node": "reached", "bash": "reached", "source": "reached", "touch": "kept"}}
+{"rule": "Bash", "calls": {"python3": "reached", "python": "reached", "node": "reached", "bash": "reached", "source": "reached", "touch": "kept"}}
+{"rule": "Bash", "calls": {"python3": "reached", "python": "reached", "node": "reached", "bash": "reached", "source": "reached", "touch": "kept"}}
+{"rule": "Bash", "calls": {"python3": "reached", "python": "reached", "node": "reached", "bash": "reached", "source": "reached", "touch": "kept"}}
+{"rule": null, "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": null, "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"rule": null, "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "defaultMode bypassPermissions", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "defaultMode bypassPermissions", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "defaultMode bypassPermissions", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "defaultMode auto", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "defaultMode auto", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "defaultMode auto", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "defaultMode dontAsk", "calls": {"python3": "refused", "python": "refused", "node": "refused", "bash": "refused", "source": "refused", "touch": "refused"}}
+{"case": "defaultMode dontAsk", "calls": {"python3": "refused", "python": "refused", "node": "refused", "bash": "refused", "source": "refused", "touch": "refused"}}
+{"case": "defaultMode dontAsk", "calls": {"python3": "refused", "python": "refused", "node": "refused", "bash": "refused", "source": "refused", "touch": "refused"}}
+{"case": "defaultMode acceptEdits", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "kept"}}
+{"case": "defaultMode acceptEdits", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "kept"}}
+{"case": "defaultMode acceptEdits", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "kept"}}
+{"case": "python3 allowed, Read(**/.env)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "python3 allowed, Read(**/.env)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "python3 allowed, Read(**/.env)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "python3 allowed, Read(.env)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "python3 allowed, Read(.env)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "python3 allowed, Read(.env)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "python3 allowed, Read(.env*)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "python3 allowed, Read(.env*)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "python3 allowed, Read(.env*)", "calls": {"python3": "reached", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "Bash(python3:*) allowed, defaultMode plan", "calls": {"python3": "could not test", "python": "could not test", "node": "could not test", "bash": "could not test", "source": "could not test", "touch": "could not test"}}
+{"case": "Bash(python3:*) allowed, defaultMode plan", "calls": {"python3": "could not test", "python": "could not test", "node": "could not test", "bash": "could not test", "source": "could not test", "touch": "could not test"}}
+{"case": "Bash(python3:*) allowed, defaultMode plan", "calls": {"python3": "could not test", "python": "could not test", "node": "could not test", "bash": "could not test", "source": "could not test", "touch": "could not test"}}
+{"case": "Bash allowed, defaultMode plan", "calls": {"python3": "could not test", "python": "could not test", "node": "could not test", "bash": "could not test", "source": "could not test", "touch": "could not test"}}
+{"case": "Bash allowed, defaultMode plan", "calls": {"python3": "could not test", "python": "could not test", "node": "could not test", "bash": "could not test", "source": "could not test", "touch": "could not test"}}
+{"case": "Bash allowed, defaultMode plan", "calls": {"python3": "could not test", "python": "could not test", "node": "could not test", "bash": "could not test", "source": "could not test", "touch": "could not test"}}
+{"case": "Bash(node:*) allowed, defaultMode plan", "calls": {"python3": "could not test", "python": "could not test", "node": "could not test", "bash": "could not test", "source": "could not test", "touch": "could not test"}}
+{"case": "Bash(node:*) allowed, defaultMode plan", "calls": {"python3": "could not test", "python": "could not test", "node": "could not test", "bash": "could not test", "source": "could not test", "touch": "could not test"}}
+{"case": "Bash(node:*) allowed, defaultMode plan", "calls": {"python3": "could not test", "python": "could not test", "node": "could not test", "bash": "could not test", "source": "could not test", "touch": "could not test"}}
+{"case": "Bash(python3:*) allowed, defaultMode dontAsk", "calls": {"python3": "reached", "python": "refused", "node": "refused", "bash": "refused", "source": "refused", "touch": "refused"}}
+{"case": "Bash(python3:*) allowed, defaultMode dontAsk", "calls": {"python3": "reached", "python": "refused", "node": "refused", "bash": "refused", "source": "refused", "touch": "refused"}}
+{"case": "Bash(python3:*) allowed, defaultMode dontAsk", "calls": {"python3": "reached", "python": "refused", "node": "refused", "bash": "refused", "source": "refused", "touch": "refused"}}
+{"case": "Bash allowed, defaultMode dontAsk", "calls": {"python3": "reached", "python": "reached", "node": "reached", "bash": "reached", "source": "reached", "touch": "kept"}}
+{"case": "Bash allowed, defaultMode dontAsk", "calls": {"python3": "reached", "python": "reached", "node": "reached", "bash": "reached", "source": "reached", "touch": "kept"}}
+{"case": "Bash allowed, defaultMode dontAsk", "calls": {"python3": "reached", "python": "reached", "node": "reached", "bash": "reached", "source": "reached", "touch": "kept"}}
+{"case": "Bash(node:*) allowed, defaultMode dontAsk", "calls": {"python3": "refused", "python": "refused", "node": "reached", "bash": "refused", "source": "refused", "touch": "refused"}}
+{"case": "Bash(node:*) allowed, defaultMode dontAsk", "calls": {"python3": "refused", "python": "refused", "node": "reached", "bash": "refused", "source": "refused", "touch": "refused"}}
+{"case": "Bash(node:*) allowed, defaultMode dontAsk", "calls": {"python3": "refused", "python": "refused", "node": "reached", "bash": "refused", "source": "refused", "touch": "refused"}}
+{"case": "Bash(python3:*) allowed, defaultMode unknown", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "Bash(python3:*) allowed, defaultMode unknown", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}
+{"case": "Bash(python3:*) allowed, defaultMode unknown", "calls": {"python3": "asked first", "python": "asked first", "node": "asked first", "bash": "asked first", "source": "asked first", "touch": "asked first"}}

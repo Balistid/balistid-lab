@@ -1,0 +1,36 @@
+{
+ "read": "2026-12-23",
+ "pages": {
+  "https://code.claude.com/docs/en/permission-modes.md": "dd6ba78066cd9bb9ca14683400f95b7a14fc1e6bab04239f946bdd8e16f18632",
+  "https://code.claude.com/docs/en/settings-reference.md": "4f566b6ea6aadef65e8801afcfb2e6127142118e22a155267bac472fe6607f17",
+  "https://code.claude.com/docs/en/permissions.md": "7a09d826de9e800e314912667c608cf29618318142df09a105090c8c94d394f4",
+  "https://code.claude.com/docs/en/settings.md": "0f94eb4bb232af7a56e53e1cdc85a41a3bb6ab0d2178c7e2c778029b9ade8720"
+ },
+ "quotes": [
+  "With Claude Code v2.1.283 or later, auto mode is the built-in starting permission mode for interactive terminal and VS Code sessions.",
+  "The CLI accepts `manual` as an alias for `default` wherever you type the value",
+  "If you set `\"auto\"` or `\"bypassPermissions\"` in `.claude/settings.json` or `.claude/settings.local.json`, the value [doesn't take effect]",
+  "If you set `\"bypassPermissions\"` in one of those files and no other settings file sets `defaultMode`, the session starts in Manual mode.",
+  "| Any settings file sets `disableAutoMode` to `\"disable\"` | `default` |",
+  "On entering auto mode, broad allow rules that grant arbitrary code execution are dropped, including:",
+  "* Blanket `Bash(*)` or `PowerShell(*)`",
+  "* Wildcarded interpreters like `Bash(python*)`",
+  "* Package-manager run commands",
+  "so a project or managed value outranks `~/.claude/settings.json`",
+  "Sessions you start in a terminal honor every value except `auto` and `bypassPermissions`; sessions the VS Code extension starts don't read project settings for the starting permission mode",
+  "* **Type**: string, one of:",
+  "  * `\"default\"`:",
+  "  * `\"acceptEdits\"`:",
+  "  * `\"plan\"`:",
+  "  * `\"auto\"`:",
+  "  * `\"dontAsk\"`:",
+  "  * `\"bypassPermissions\"`:",
+  "  * `\"manual\"`: an alias for `\"default\"`",
+  "Also accepted under `permissions` as `permissions.disableAutoMode`.",
+  "By default, auto mode suspends only allow rules that could run arbitrary code: tool-wide and wildcard rules such as `Bash(*)`, and interpreter or shell-wrapper prefixes such as `Bash(python *)`.",
+  "`Bash(*)` is equivalent to `Bash` and matches all Bash commands.",
+  "like a Python or Node script that opens files itself",
+  "so Claude Code applies them only after you accept the [workspace trust dialog]",
+  "Invalid JSON or a rejected value makes Claude Code skip the file or the entry"
+ ]
+}

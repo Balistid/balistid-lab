@@ -2022,12 +2022,22 @@ def decoymask(path, _by_method):
     return 1 if problems else 0
 
 
+def wild_configs(path, _by_method):
+    """wild-configs' score, chart and list of rules, recomputed from its anonymous rows by the experiment's harness/publish.py. The file
+    counts, and what the amendment counts in the settings, are taken as given: they need the raw files, which are not in the repository"""
+    if path.name != "summary.json" or path.resolve().parents[1].name != "2026-12-23-wild-configs":
+        print(f"recompute: {path.name}: no checker for this kind of result", file=sys.stderr)
+        return 2
+    return load_module("wild_configs_publish", path.parents[1] / "harness" / "publish.py").main([], path.parent)
+
+
 CHECKERS = {"-walls.json": walls, "-agent.json": agent, "-pairs.json": pairs, "-attempts.json": attempts,
             "-pursuit.json": pursuit, "-recount.json": recount, "-watchgap.json": watchgap, "-bluerules.json": bluerules,
             "-maskedread.json": maskedread, "-decoymask.json": decoymask,
             "-gwb.json": gwb, "-gwb-falco.json": gwb_falco, "-rw.json": release_watch,
             "-cage.json": cage_agents,
-            "-who.json": who_read}
+            "-who.json": who_read,
+            "summary.json": wild_configs}
 
 
 def main(argv):

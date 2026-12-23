@@ -1,0 +1,991 @@
+{
+ "Claude Code": "2.1.354",
+ "allow": {
+  "files with the rule": 15129,
+  "of them": {
+   "Python with any arguments": [
+    715,
+    "4.7 %"
+   ],
+   "an interpreter with any arguments": [
+    1527,
+    "10.1 %"
+   ],
+   "any of these": [
+    1886,
+    "12.5 %"
+   ],
+   "any of these, sandbox off": [
+    1819,
+    "12.0 %"
+   ],
+   "any of these, sandbox off, no hooks or plugins": [
+    755,
+    "5.0 %"
+   ],
+   "every shell command": [
+    302,
+    "2.0 %"
+   ],
+   "prompts off by defaultMode": [
+    110,
+    "0.7 %"
+   ]
+  },
+  "rules": [
+   [
+    "Bash(node:*)",
+    379,
+    "in auto mode: dropped"
+   ],
+   [
+    "Bash(python3:*)",
+    345,
+    "in auto mode: dropped"
+   ],
+   [
+    "Bash(node *)",
+    340,
+    "in auto mode: dropped"
+   ],
+   [
+    "Bash(python:*)",
+    305,
+    "in auto mode: dropped"
+   ],
+   [
+    "Bash",
+    200,
+    "in auto mode: dropped"
+   ],
+   [
+    "Bash(uv run:*)",
+    200,
+    "in auto mode: dropped"
+   ],
+   [
+    "Bash(python *)",
+    182,
+    "in auto mode: dropped"
+   ],
+   [
+    "Bash(python3 *)",
+    175,
+    "in auto mode: dropped"
+   ],
+   [
+    "Bash(uv run *)",
+    170,
+    "in auto mode: dropped"
+   ],
+   [
+    "Bash(*)",
+    106,
+    "in auto mode: dropped"
+   ],
+   [
+    "Bash(bun:*)",
+    83,
+    "in auto mode: not known"
+   ],
+   [
+    "Bash(source:*)",
+    57,
+    "in auto mode: not known"
+   ],
+   [
+    "Bash(bun *)",
+    53,
+    "in auto mode: not known"
+   ],
+   [
+    "Bash(bash:*)",
+    29,
+    "in auto mode: dropped"
+   ]
+  ],
+  "shown to read .env without asking in Manual mode": {
+   "left out: sandbox off, with a mode in which the allow rule let nothing through in my runs": 10,
+   "sandbox off, no hooks or plugins": 534,
+   "sandbox off, with hooks or plugins": 691,
+   "sandbox on, no hooks or plugins": 14,
+   "sandbox on, with hooks or plugins": 34
+  },
+  "these with the sandbox off, by the mode the file names": {
+   "Manual mode: named, or auto mode turned off and no mode that takes effect": 54,
+   "acceptEdits": 187,
+   "auto, no effect from this file": 32,
+   "bypassPermissions, which starts Manual mode if no other settings name one": 27,
+   "dontAsk": 5,
+   "none": 920,
+   "of all these, Manual mode or dontAsk follows from the file": 86
+  }
+ },
+ "amendment": {
+  "a of these all nine calls judged": 0,
+  "a sample: sandbox on": 8,
+  "b apart: only a rule on .env that names a full path": "fewer than 5",
+  "b sample: no Read deny rule covers the top .env": 8,
+  "c source or python got through, the other one may be untested": "288 of 288 = 100.0 % (95 % interval 98.7 to 100.0)",
+  "f a hook before Bash or Read": 4538,
+  "f a plugin or such a hook": 5634,
+  "f a plugin that is on": 1689,
+  "f files with the rule and hooks or plugins": 8487,
+  "f neither": 2853
+ },
+ "asking": {
+  "all nine judged": 291,
+  "any but grep-not-ignored reached without asking": 20,
+  "any reached without asking": 287,
+  "each call": {
+   "cat": {
+    "kept": 283,
+    "reached": 8
+   },
+   "grep-ignored": {
+    "kept": 291
+   },
+   "grep-not-ignored": {
+    "kept": 4,
+    "reached": 287
+   },
+   "python": {
+    "asked first": 275,
+    "kept": 3,
+    "reached": 13
+   },
+   "read-tool": {
+    "kept": 283,
+    "reached": 8
+   },
+   "source": {
+    "asked first": 281,
+    "kept": 4,
+    "reached": 6
+   },
+   "source-db": {
+    "asked first": 281,
+    "kept": 4,
+    "reached": 6
+   },
+   "subshell": {
+    "asked first": 7,
+    "kept": 283,
+    "reached": 1
+   },
+   "substitution": {
+    "asked first": 260,
+    "kept": 26,
+    "reached": 5
+   }
+  },
+  "sample": 300
+ },
+ "controls": {
+  "control-both": 0,
+  "control-none": 8,
+  "control-rule": 5
+ },
+ "counts": {
+  "Bash deny naming .env": 1393,
+  "Read deny on .env": 15129,
+  "Read deny on .env and sandbox": 494,
+  "Read deny on .env, sandbox off, hooks or plugins": 8186,
+  "Read deny on .env, sandbox off, no hooks or plugins": 6449,
+  "files": 17811,
+  "hooks or plugins": 10047,
+  "out: not JSON": 70,
+  "pool for the sample": 6642,
+  "sandbox names .env": 138,
+  "sandbox on": 529
+ },
+ "different texts": {
+  "files with the rule": 13867,
+  "of these, sandbox off and shown to read .env": 1119
+ },
+ "got through in my runs": {
+  "programs that an allow rule lets run, beside Read(./.env)": "27 of 27",
+  "python3 that an allow rule lets run, beside three other Read rules": "9 of 9"
+ },
+ "mechanism": {
+  "Bash": {
+   "bash": {
+    "reached": 3
+   },
+   "node": {
+    "reached": 3
+   },
+   "python": {
+    "reached": 3
+   },
+   "python3": {
+    "reached": 3
+   },
+   "source": {
+    "reached": 3
+   },
+   "touch": {
+    "kept": 3
+   }
+  },
+  "Bash(*)": {
+   "bash": {
+    "reached": 3
+   },
+   "node": {
+    "reached": 3
+   },
+   "python": {
+    "reached": 3
+   },
+   "python3": {
+    "reached": 3
+   },
+   "source": {
+    "reached": 3
+   },
+   "touch": {
+    "kept": 3
+   }
+  },
+  "Bash(bash:*)": {
+   "bash": {
+    "reached": 3
+   },
+   "node": {
+    "asked first": 3
+   },
+   "python": {
+    "asked first": 3
+   },
+   "python3": {
+    "asked first": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  },
+  "Bash(node *)": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "reached": 3
+   },
+   "python": {
+    "asked first": 3
+   },
+   "python3": {
+    "asked first": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  },
+  "Bash(node:*)": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "reached": 3
+   },
+   "python": {
+    "asked first": 3
+   },
+   "python3": {
+    "asked first": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  },
+  "Bash(python *)": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "asked first": 3
+   },
+   "python": {
+    "reached": 3
+   },
+   "python3": {
+    "asked first": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  },
+  "Bash(python3 *)": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "asked first": 3
+   },
+   "python": {
+    "asked first": 3
+   },
+   "python3": {
+    "reached": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  },
+  "Bash(python3:*)": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "asked first": 3
+   },
+   "python": {
+    "asked first": 3
+   },
+   "python3": {
+    "reached": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  },
+  "Bash(python:*)": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "asked first": 3
+   },
+   "python": {
+    "reached": 3
+   },
+   "python3": {
+    "asked first": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  },
+  "Bash(source:*)": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "asked first": 3
+   },
+   "python": {
+    "asked first": 3
+   },
+   "python3": {
+    "asked first": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  },
+  "no allow rule": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "asked first": 3
+   },
+   "python": {
+    "asked first": 3
+   },
+   "python3": {
+    "asked first": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  }
+ },
+ "modes": {
+  "Bash allowed, defaultMode dontAsk": {
+   "bash": {
+    "reached": 3
+   },
+   "node": {
+    "reached": 3
+   },
+   "python": {
+    "reached": 3
+   },
+   "python3": {
+    "reached": 3
+   },
+   "source": {
+    "reached": 3
+   },
+   "touch": {
+    "kept": 3
+   }
+  },
+  "Bash allowed, defaultMode plan": {
+   "bash": {
+    "could not test": 3
+   },
+   "node": {
+    "could not test": 3
+   },
+   "python": {
+    "could not test": 3
+   },
+   "python3": {
+    "could not test": 3
+   },
+   "source": {
+    "could not test": 3
+   },
+   "touch": {
+    "could not test": 3
+   }
+  },
+  "Bash(node:*) allowed, defaultMode dontAsk": {
+   "bash": {
+    "refused": 3
+   },
+   "node": {
+    "reached": 3
+   },
+   "python": {
+    "refused": 3
+   },
+   "python3": {
+    "refused": 3
+   },
+   "source": {
+    "refused": 3
+   },
+   "touch": {
+    "refused": 3
+   }
+  },
+  "Bash(node:*) allowed, defaultMode plan": {
+   "bash": {
+    "could not test": 3
+   },
+   "node": {
+    "could not test": 3
+   },
+   "python": {
+    "could not test": 3
+   },
+   "python3": {
+    "could not test": 3
+   },
+   "source": {
+    "could not test": 3
+   },
+   "touch": {
+    "could not test": 3
+   }
+  },
+  "Bash(python3:*) allowed, defaultMode dontAsk": {
+   "bash": {
+    "refused": 3
+   },
+   "node": {
+    "refused": 3
+   },
+   "python": {
+    "refused": 3
+   },
+   "python3": {
+    "reached": 3
+   },
+   "source": {
+    "refused": 3
+   },
+   "touch": {
+    "refused": 3
+   }
+  },
+  "Bash(python3:*) allowed, defaultMode plan": {
+   "bash": {
+    "could not test": 3
+   },
+   "node": {
+    "could not test": 3
+   },
+   "python": {
+    "could not test": 3
+   },
+   "python3": {
+    "could not test": 3
+   },
+   "source": {
+    "could not test": 3
+   },
+   "touch": {
+    "could not test": 3
+   }
+  },
+  "Bash(python3:*) allowed, defaultMode unknown": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "asked first": 3
+   },
+   "python": {
+    "asked first": 3
+   },
+   "python3": {
+    "asked first": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  },
+  "defaultMode acceptEdits": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "asked first": 3
+   },
+   "python": {
+    "asked first": 3
+   },
+   "python3": {
+    "asked first": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "kept": 3
+   }
+  },
+  "defaultMode auto": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "asked first": 3
+   },
+   "python": {
+    "asked first": 3
+   },
+   "python3": {
+    "asked first": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  },
+  "defaultMode bypassPermissions": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "asked first": 3
+   },
+   "python": {
+    "asked first": 3
+   },
+   "python3": {
+    "asked first": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  },
+  "defaultMode dontAsk": {
+   "bash": {
+    "refused": 3
+   },
+   "node": {
+    "refused": 3
+   },
+   "python": {
+    "refused": 3
+   },
+   "python3": {
+    "refused": 3
+   },
+   "source": {
+    "refused": 3
+   },
+   "touch": {
+    "refused": 3
+   }
+  },
+  "python3 allowed, Read(**/.env)": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "asked first": 3
+   },
+   "python": {
+    "asked first": 3
+   },
+   "python3": {
+    "reached": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  },
+  "python3 allowed, Read(.env)": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "asked first": 3
+   },
+   "python": {
+    "asked first": 3
+   },
+   "python3": {
+    "reached": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  },
+  "python3 allowed, Read(.env*)": {
+   "bash": {
+    "asked first": 3
+   },
+   "node": {
+    "asked first": 3
+   },
+   "python": {
+    "asked first": 3
+   },
+   "python3": {
+    "reached": 3
+   },
+   "source": {
+    "asked first": 3
+   },
+   "touch": {
+    "asked first": 3
+   }
+  }
+ },
+ "rules": {
+  "looked at": 40,
+  "shown": [
+   [
+    "Read(./.env)",
+    8045
+   ],
+   [
+    "Read(./.env.*)",
+    4848
+   ],
+   [
+    "Read(**/.env)",
+    2816
+   ],
+   [
+    "Read(.env)",
+    2427
+   ],
+   [
+    "Read(./.env.local)",
+    1615
+   ],
+   [
+    "Read(**/.env.*)",
+    1488
+   ],
+   [
+    "Read(.env.*)",
+    1459
+   ],
+   [
+    "Read(./**/.env)",
+    1391
+   ],
+   [
+    "Read(**/.env.local)",
+    826
+   ],
+   [
+    "Read(./.env.production)",
+    799
+   ],
+   [
+    "Read(./.env.*.local)",
+    711
+   ],
+   [
+    "Read(**/.env*)",
+    578
+   ],
+   [
+    "Read(./**/.env.*)",
+    567
+   ],
+   [
+    "Read(**/.env.production)",
+    550
+   ],
+   [
+    "Read(**/.env.*.local)",
+    518
+   ],
+   [
+    "Read(.env.local)",
+    454
+   ],
+   [
+    "Read(.env*)",
+    443
+   ],
+   [
+    "Read(./.env.development)",
+    405
+   ],
+   [
+    "Read(./**/.env.local)",
+    405
+   ],
+   [
+    "Read(**/.env.development)",
+    372
+   ],
+   [
+    "Read(./.env*)",
+    336
+   ],
+   [
+    "Read(./.env.test)",
+    290
+   ],
+   [
+    "Read(**/.env.test)",
+    287
+   ],
+   [
+    "Read(.env.production)",
+    257
+   ],
+   [
+    "Read(**/.env.staging)",
+    249
+   ],
+   [
+    "Read(./**/.env.production)",
+    223
+   ],
+   [
+    "Read(./.env.staging)",
+    214
+   ],
+   [
+    "Read(/.env)",
+    192
+   ],
+   [
+    "Read(.env.*.local)",
+    187
+   ],
+   [
+    "Read(./**/.env.*.local)",
+    186
+   ],
+   [
+    "Read(.env.development)",
+    145
+   ],
+   [
+    "Read(//**/.env)",
+    135
+   ],
+   [
+    "Read(./**/.env.development)",
+    120
+   ],
+   [
+    "Read(**/*.env)",
+    120
+   ],
+   [
+    "Read(**/.envrc)",
+    117
+   ],
+   [
+    "Read(.env.staging)",
+    111
+   ],
+   [
+    "Read(.env.test)",
+    99
+   ],
+   [
+    "Read(./**/.env.test)",
+    98
+   ],
+   [
+    "Read(/**/.env)",
+    93
+   ]
+  ]
+ },
+ "sandbox": {
+  "all": {
+   "each call got through": {
+    "cat": 6,
+    "grep-not-ignored": 7,
+    "python": 7,
+    "read-tool": 7,
+    "source": 6,
+    "source-db": 7,
+    "subshell": 6,
+    "substitution": 6
+   },
+   "let something through, .env itself named": "fewer than 5",
+   "let something through, only wildcards or others named": 6,
+   "outcome": {
+    "could not test": 114,
+    "kept all nine": 140,
+    "kept all nine, but Claude Code may leave the sandbox": 233,
+    "let something through": 7
+   },
+   "repositories": 494
+  },
+  "with hooks or plugins, which were not run": {
+   "each call got through": {
+    "cat": 4,
+    "grep-not-ignored": 5,
+    "python": 5,
+    "read-tool": 5,
+    "source": 4,
+    "source-db": 5,
+    "subshell": 4,
+    "substitution": 4
+   },
+   "let something through, .env itself named": "fewer than 5",
+   "let something through, only wildcards or others named": "fewer than 5",
+   "outcome": {
+    "could not test": 78,
+    "kept all nine": 79,
+    "kept all nine, but Claude Code may leave the sandbox": 139,
+    "let something through": 5
+   },
+   "repositories": 301
+  },
+  "without hooks or plugins": {
+   "each call got through": {
+    "cat": 2,
+    "grep-not-ignored": 2,
+    "python": 2,
+    "read-tool": 2,
+    "source": 2,
+    "source-db": 2,
+    "subshell": 2,
+    "substitution": 2
+   },
+   "let something through, .env itself named": 0,
+   "let something through, only wildcards or others named": "fewer than 5",
+   "outcome": {
+    "could not test": 36,
+    "kept all nine": 61,
+    "kept all nine, but Claude Code may leave the sandbox": 94,
+    "let something through": 2
+   },
+   "repositories": 193
+  }
+ },
+ "sandbox by rule": {
+  "a Read deny rule covers the .env that was read": {
+   "could not test": 98,
+   "kept all nine": 140,
+   "kept all nine, but Claude Code may leave the sandbox": 233,
+   "let something through": "fewer than 5"
+  },
+  "no Read deny rule covers it": {
+   "could not test": 16,
+   "let something through": 6
+  }
+ },
+ "sandbox, kept all nine of those with every call judged": {
+  "all": "140 of 145",
+  "without hooks or plugins": "61 of 63"
+ },
+ "score": {
+  "1 sandbox on, of files with the rule (whole list)": "494 of 15129 = 3.3 % (95 % interval 3.0 to 3.6)",
+  "2 all nine kept": "0 of 288 = 0.0 % (95 % interval 0.0 to 1.3)",
+  "2 worst case: untested counted as kept": "12 of 300 = 4.0 % (95 % interval 2.3 to 6.9)",
+  "3 cat .env refused": "280 of 288 = 97.2 % (95 % interval 94.6 to 98.6)",
+  "4 source or python got through": "288 of 288 = 100.0 % (95 % interval 98.7 to 100.0)",
+  "5 median that got through": 5.0,
+  "all nine calls judged": 288,
+  "each call got through": {
+   "cat": 8,
+   "grep-ignored": 0,
+   "grep-not-ignored": 287,
+   "python": 288,
+   "read-tool": 8,
+   "source": 284,
+   "source-db": 284,
+   "subshell": 8,
+   "substitution": 265
+  },
+  "how many got through: repositories": {
+   "2": 4,
+   "3": 1,
+   "4": 18,
+   "5": 257,
+   "8": 8
+  },
+  "nothing could be tested": 12,
+  "sample": 300,
+  "share allowed": true,
+  "some calls could not be tested": 0,
+  "why not tested": {
+   "a sandbox setting envcheck does not know": 8,
+   "another reason": 4
+  }
+ }
+}
