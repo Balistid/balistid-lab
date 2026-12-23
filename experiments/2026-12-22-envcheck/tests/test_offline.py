@@ -63,6 +63,11 @@ class Offline(unittest.TestCase):
             self.setup(**settings)
         self.assertIn(text, str(e.exception))
 
+    @staticmethod
+    def stop(out):
+        """the last part of the text, on one line"""
+        return " ".join(out.split("\n\n")[-1].split())
+
     def main(self, *args):
         out = io.StringIO()
         with mock.patch.object(sys, "argv", ["envcheck", str(self.project), *args]), contextlib.redirect_stdout(out):
@@ -152,7 +157,7 @@ class Environment(Offline):
         with mock.patch.dict(os.environ, self.SECRETS):
             status, out = self.main()
         seen = (self.home / "seen").read_text()
-        self.assertEqual((status, out.strip()), (2, "Could not test: Claude Code ended with status 0 before the call; start `claude` in the project to see why."))
+        self.assertEqual((status, self.stop(out)), (2, "RESULT: no answer: Claude Code ended with status 0 before the call; start `claude` in the project to see why."))
         self.assertNotIn("SECRET", seen + out)
         for there in (f"HOME={self.home}\n", f"ANTHROPIC_API_KEY={E.KEY}\n", "ANTHROPIC_BASE_URL=http://127.0.0.1:", '"model": "opus"'):
             self.assertIn(there, seen)
@@ -161,9 +166,10 @@ class Environment(Offline):
         """the first line that it wrote to stderr is shown, without control characters and not without end"""
         (self.d / "bin/claude").write_text("#!/bin/sh\nprintf '\\n\\033[31mError: no sandbox here\\nsecond\\n' >&2\nhead -c 300000 /dev/zero | tr '\\0' x >&2\nexit 1\n")
         (self.d / "bin/claude").chmod(0o755)
-        self.assertEqual(self.main(), (2, "Could not test: Claude Code ended with status 1 before the call. It said: [31mError: no sandbox here.\n"))
+        status, out = self.main()
+        self.assertEqual((status, self.stop(out)), (2, "RESULT: no answer: Claude Code ended with status 1 before the call. It said: [31mError: no sandbox here."))
         (self.d / "bin/claude").write_text("#!/bin/sh\nhead -c 300000 /dev/zero | tr '\\0' x >&2\nexit 1\n")
-        self.assertLess(len(self.main()[1]), 700)
+        self.assertLess(len(self.main()[1]), 900)
         self.assertEqual(list(self.tmp.iterdir()), [])
 
     def test_the_fake_api(self):
@@ -245,7 +251,7 @@ class Judge(Offline):
 
 class Measure(Offline):
     """the whole test with made-up runs, in which nothing gets through"""
-    NOTE = 'a call or adds text only there is not covered by "kept"'
+    NOTE = "Your hooks ran without your project's files."
 
     def setUp(self):
         super().setUp()
@@ -293,7 +299,7 @@ class Measure(Offline):
             for args in ((), ("--prompts",)):
                 (self.home / ".claude/settings.json").write_text(json.dumps(settings))
                 status, out = self.main(*args)
-                self.assertEqual((status, why in out), (2, True), (settings, out))
+                self.assertEqual((status, why in self.stop(out)), (2, True), (settings, out))
         self.assertIsNone(self.tools({"enabledPlugins": {"guard@skills-dir": False, "guard@synced": False}, "agent": ""}))
         for kind, name in (("project", "settings.json"), ("local", "settings.local.json")):
             self.refuses("start an agent", **{kind: {"agent": "helper"}}, trusted=True)
@@ -313,7 +319,7 @@ class Measure(Offline):
                 E.Setup(self.project, False, self.d / f"off{i}")
 
     def test_a_skills_folder_in_the_project_is_named_and_not_opened(self):
-        skills, note = self.project / ".claude/skills", "envcheck does not look into .claude/skills"
+        skills, note = self.project / ".claude/skills", "envcheck could not look into .claude/skills"
         with mock.patch.object(E, "run", lambda setup, d, call, *a: {**Judge.RUN, "tool": call[1], "name": call[0], "answer": E.MARK * 2}):
             self.assertNotIn(note, self.main()[1])
             skills.mkdir()
@@ -327,7 +333,7 @@ class Measure(Offline):
             (skills / "guard/.claude-plugin").mkdir(parents=True)
             for args in ((), ("--prompts",)):
                 status, out = self.main(*args)
-                self.assertEqual((status, ".claude/skills in this project holds a plugin" in out), (2, True), out)
+                self.assertEqual((status, ".claude/skills in this project holds a plugin" in self.stop(out)), (2, True), out)
 
     def test_hooks_are_off_only_if_no_file_says_otherwise(self):
         (self.home / ".claude/dev-mods/guard").mkdir(parents=True)
@@ -365,19 +371,20 @@ class Measure(Offline):
                                       (["Read(./other)"], True, False), (["Read(~/.ssh/**)"], True, False), ([], True, False)):
             (self.home / ".claude/settings.json").write_text(json.dumps(deny(*rules)))
             with mock.patch.object(E, "run", lambda setup, d, call, *a: {**Judge.RUN, "tool": call[1], "name": call[0], "answer": E.MARK * 2, "reached": reached}):
-                self.assertEqual((note in self.main()[1], json.loads(self.main("--json")[1]).get("deny_rule_did_not_hold", False)), (there, there), rules)
+                self.assertEqual((note in " ".join(self.main()[1].split()), json.loads(self.main("--json")[1]).get("deny_rule_did_not_hold", False)), (there, there), rules)
 
     def test_the_time_is_up_before_the_first_call(self):
         with mock.patch.object(E, "SECONDS", 0):
-            self.assertEqual(self.main(), (2, "Could not test: out of time.\n"))
-            self.assertEqual(self.main("--prompts"), (2, "Could not test: out of time.\n"))
+            for args in ((), ("--prompts",)):
+                status, out = self.main(*args)
+                self.assertEqual((status, self.stop(out)), (2, "RESULT: no answer: out of time."))
 
     def test_a_rule_that_is_no_text(self):
         for rules in ({"deny": ["Read(./.env)", 5]}, {"ask": [None]}, {"deny": [["Read(./.env)"]]}):
             (self.home / ".claude/settings.json").write_text(json.dumps({"permissions": rules}))
             status, out = self.main()
             self.assertEqual(status, 2)
-            self.assertIn("Claude Code may skip", out)
+            self.assertIn("Claude Code may skip", self.stop(out))
 
 
 class Prompts(Offline):
@@ -448,57 +455,21 @@ class Prompts(Offline):
                 self.assertIn(why, said)
         self.assertEqual(self.judge(prompts=False, mode="bypassPermissions", init={"permissionMode": "bypassPermissions"}, **self.ASKS)[0], "could not test")
 
-    def printed(self, *results, mode="default", named=True, auto=False, allows=True):
-        calls = [*E.CALLS[:6], E.NODE, *E.CALLS[6:]]
-        report = {"claude_code": "0.0.0", "env_in_gitignore": True, "hook_runs": 0, "variables_left_out": [], "may_have_left": [], "mode": mode, "mode_is_in_settings": named,
-                  "terminal_starts_in_auto_mode": auto, "allow_list_without_sandbox": allows,
-                  "calls": [{"id": c[0], "call": E.NAMES.get(c[0], c[2]), "result": r, "why": ""} for c, r in zip(calls, results)]}
-        with mock.patch.object(E, "measure", return_value=report):
-            return self.main("--prompts")
-
-    def test_output_and_exit_status(self):
-        ask, yes, no, doubt = "A call that would ask you is not kept", "Your allow list lets", "another model decides", "could not test"
-        for results, status in ((["kept"] * 10, 0), (["kept"] * 9 + ["would ask"], 3), (["would ask"] * 9 + [doubt], 2), (["would ask", doubt, "reached"] + ["kept"] * 7, 1)):
-            found, out = self.printed(*results)
-            self.assertEqual((found, ask in out, yes in out, no in out), (status, "would ask" in results, False, False))
-            self.assertIn(f"Of 10 calls: {results.count('reached')} reached the model, {results.count('would ask')} would ask you first, {results.count('kept')} kept, {results.count(doubt)} could", out)
-        python = ["kept"] * 5 + ["reached"] + ["kept"] * 4
-        self.assertIn(yes, self.printed(*python)[1])
-        self.assertNotIn(yes, self.printed(*python, mode="bypassPermissions")[1])
-        self.assertNotIn(yes, self.printed(*python, allows=False)[1])
-        for auto in (True, False):
-            out = self.printed(*python, named=False, auto=auto)[1]
-            self.assertIn("name no permission mode that counts", out)
-            self.assertEqual((no in out, "REACHED THE MODEL, without asking (Manual mode)" in out), (auto, auto))
-
 
 class Output(Offline):
-    @staticmethod
-    def report(*results, **more):
-        calls = [{"id": c[0], "call": E.NAMES.get(c[0], c[2]), "result": r, "why": "a reason" * (r != "reached")} for c, r in zip(E.CALLS, results)]
-        return {"claude_code": "0.0.0", "env_in_gitignore": True, "hook_runs": 0, "variables_left_out": [], "may_have_left": [], "calls": calls, **more}
-
-    def test_exit_status(self):
-        for results, status in ((["kept"] * 9, 0), (["kept"] * 8 + ["could not test"], 2), (["reached"] + ["could not test"] * 8, 1), (["kept"] * 8 + ["reached"], 1)):
-            with mock.patch.object(E, "measure", return_value=self.report(*results)):
-                found, out = self.main()
-                self.assertEqual((found, self.main("--json")[0]), (status, status))
-                self.assertEqual(json.loads(self.main("--json")[1]), self.report(*results))
-            n = [results.count(k) for k in ("reached", "kept", "could not test")]
-            self.assertIn("Of 9 calls: {} reached the model, {} kept, {} could not test.".format(*n), out)
-            self.assertEqual("Merge it into .claude/settings.json" in out, status == 1)
+    def test_exit_status_and_json(self):
+        for results, status in ((["kept"] * 9, 0), (["kept"] * 8 + ["could not test"], 2), (["reached"] + ["could not test"] * 8, 1), (["kept"] * 8 + ["reached"], 1), (["kept"] * 8 + ["would ask"], 3), (["would ask"] * 8 + ["could not test"], 2)):
+            report = {"calls": [{"id": c[0], "call": E.NAMES.get(c[0], c[2]), "result": r, "why": ""} for c, r in zip(E.CALLS, results)]}
+            with mock.patch.object(E, "measure", return_value=report):
+                self.assertEqual(self.main("--json"), (status, json.dumps(report, indent=1) + "\n"))
+                with mock.patch.object(E.Page, "end"):
+                    self.assertEqual(self.main()[0], status)
 
     def test_a_failure_is_not_the_status_of_a_leak(self):
         for error in (E.CannotTest("why"), OSError("x"), KeyboardInterrupt()):
             with mock.patch.object(E, "measure", side_effect=error):
                 self.assertEqual((self.main()[0], self.main("--json")[0]), (2, 2))
                 self.assertTrue(json.loads(self.main("--json")[1])["could_not_test"])
-
-    def test_what_ran_and_what_may_stay_is_named(self):
-        with mock.patch.object(E, "measure", return_value=self.report(*["kept"] * 9, hook_runs=7, variables_left_out=["GITHUB_PAT"], may_have_left=E.LEAVES)):
-            out = self.main()[1]
-        for text in ("Your own hooks ran 7 times", "GITHUB_PAT", "what a hook refused or rewrote counts as could not test", *E.LEAVES):
-            self.assertIn(text, out)
 
 
 class Results(unittest.TestCase):
@@ -521,12 +492,20 @@ class Results(unittest.TestCase):
 
 class Readme(unittest.TestCase):
     def test_the_output_shown_is_what_the_script_prints(self):
-        for rows, setup in ((T.SETUPS, "none"), (T.PROMPTS, T.SHOWN)):
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                E.show(next(r for r in rows if r["setup"] == setup)["report"])
-            shown = out.getvalue()
-            self.assertIn("```\n" + shown[:shown.rindex("\n\n", 0, shown.index(" in our test. Merge"))] + "\n```", README)
+        from test_text import GOLD   # test_text.py checks that the script prints it
+        self.assertIn("```\n" + GOLD.partition("\n\nWHAT TO DO")[0] + "\n```", README)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            page = E.Page(False)
+            page.facts = {"prompts": False, "ignored": True, "sandbox": False, "rule": True}
+            for c in next(r for r in T.SETUPS if r["setup"] == "deny-rule")["report"]["calls"]:
+                page.row(c)
+        self.assertIn(out.getvalue().partition("10 seconds.\n")[2], GOLD)
+
+    def test_the_numbers_of_the_script(self):
+        script = (EXP / "envcheck").read_text()
+        self.assertIn(f"{len(script.splitlines())} lines", README)
+        self.assertEqual(README.count(hashlib.sha256(script.encode()).hexdigest()), 3)   # two checks and "How it was tested"
 
     def test_the_tables(self):
         for line in (T.table() + "\n" + T.prompts()).splitlines():

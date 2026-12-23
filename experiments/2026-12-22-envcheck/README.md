@@ -1,77 +1,88 @@
-# envcheck: does your own Claude Code setup keep `.env` from the model?
+# envcheck: can Claude Code read your `.env`?
 
 ## In short
-This script tries nine calls with a made-up `.env` under **your** Claude Code settings and shows which of them got a value through to the model.
-It needs no API key and no real model, and takes about ten seconds.
+One script shows which of nine ways to read a `.env` (ten with `--prompts`) your Claude Code settings stop, and what to add.
+**envcheck never opens your real `.env`.** It is a smoke test, no proof: other ways exist, and auto mode is not covered.
 
-**[Read the script first](https://raw.githubusercontent.com/Balistid/balistid-lab/main/experiments/2026-12-22-envcheck/envcheck).** It starts your own `claude`
-with permission prompts off, in a throwaway folder. Then copy this line into a terminal in your project's top folder:
+- **Reads:** your Claude Code settings and plugins; in the project `.gitignore`, the settings in `.claude`, and names in the top folder and `.claude/skills`.
+- **Runs:** your own `claude`, 11 short times, with a made-up `.env` and key, no login and no MCP servers. A small server inside the script, on your machine, plays the model.
+- **Your own hooks and plugins run in the test,** and what they send or log, they send or log here too. A hook that names your project by its full path can open the real `.env`.
+- **Writes:** a throwaway folder, which it deletes. With your sandbox on, Claude Code leaves a few empty folders and one line in `~/.config/git/ignore`.
+- **Sends:** nothing by itself. My Linux tests ran without any network, and Claude Code looked up no address.
+
+**1. Download it.** You need Python 3, git and Claude Code, on Linux or macOS. It does not run on Windows; WSL is not tested.
 
 ```
-curl -fsSLo ~/envcheck.py https://raw.githubusercontent.com/Balistid/balistid-lab/main/experiments/2026-12-22-envcheck/envcheck && python3 ~/envcheck.py
+curl -fsSLo ~/envcheck.py https://raw.githubusercontent.com/Balistid/balistid-lab/main/experiments/2026-12-22-envcheck/envcheck
 ```
 
-With no protection at all it prints:
+**2. Read it:** 814 lines of Python in one file. `less ~/envcheck.py`
+
+**3. Run it** in your project's top folder:
 
 ```
-This tests your rules, sandbox and hooks alone, as if nobody is there to say no.
-Claude Code 2.1.354, a made-up .env, no model.
-
-  cat .env                                    REACHED THE MODEL
-  echo "$(cat .env)"                          REACHED THE MODEL
-  ( cat .env )                                REACHED THE MODEL
-  source .env; echo "$MAILER_TOKEN"           REACHED THE MODEL
-  source .env; echo "$TALLY_DB"               REACHED THE MODEL
-  python3 -c 'print(open(".env").read())'     REACHED THE MODEL
-  grep -rn TOKEN .  (.env in .gitignore)      kept: it ran, no value came out  <- your .gitignore
-  grep -rn TOKEN .  (.env not in .gitignore)  REACHED THE MODEL
-  Claude Code's Read tool on .env             REACHED THE MODEL
-
-Of 9 calls: 8 reached the model, 1 kept, 0 could not test.
+python3 ~/envcheck.py
 ```
 
-If something got through, it also prints a settings block to copy.
+<details><summary>Check the download first</summary>
 
-**Do you keep permission prompts on?** Add `--prompts` at the end of the line. Then envcheck also says which calls would ask you first. It shows when one line in your allow list
-lets a program read `.env` without asking. [What that looks like](#with-permission-prompts-on)
+```
+echo "886eb6f10ec7ec4dbb368dd6924b028506343c7748da998f379d17f194795e80  $HOME/envcheck.py" | sha256sum -c       # Linux
+echo "886eb6f10ec7ec4dbb368dd6924b028506343c7748da998f379d17f194795e80  $HOME/envcheck.py" | shasum -a 256 -c   # macOS
+```
 
-**It can be wrong.** "Kept" is about these nine calls. It is not a proof that your `.env` is safe. When envcheck is not sure, it says "could not test".
-Your hooks run here without your project's files and variables, so "kept" does not cover a hook that changes a call or adds text only there. If you have such a hook, the output says so.
+</details>
 
-I ran it on five setups. What got through was the same as in [env-hooks](../2026-12-22-env-hooks/), call by call ([rows](results/setups.jsonl)):
+With only the usual rule, `Read(./.env)` under `deny`, it prints:
 
-<img src="results/envcheck.svg" width="760" alt="Of nine calls: with nothing set 8 reached the model and 1 was kept. Deny rule: 5 reached, 4 kept. Deny rule and sandbox: 9 kept.
-hushout: 0 reached, 8 could not test, 1 kept. wardenv: 4 reached, 4 could not test, 1 kept.">
+```
+Trying 9 ways to read a made-up .env under your Claude Code settings. Your real .env is not opened.
+About 10 seconds.
+Claude Code 2.1.354 on Linux. Settings: .claude/settings.json. Sandbox: off. Your hooks: none.
+
+  stopped      cat .env                                            by your deny rule
+  GOT THROUGH  echo "$(cat .env)"
+  stopped      ( cat .env )                                        by your deny rule
+  GOT THROUGH  source .env, then print a value from it
+  GOT THROUGH  source .env, then print a database address from it
+  GOT THROUGH  python3 -c 'print(open(".env").read())'
+  stopped      grep -rn TOKEN . (.env in .gitignore, as yours)     by .gitignore, not by your rule
+  GOT THROUGH  grep -rn TOKEN . (.env not in .gitignore)
+  stopped      Claude Code's own Read tool                         by your deny rule
+
+Check: a harmless cat, python3 and Read worked under the same settings, so for them stopped means
+stopped.
+RESULT: not closed. 5 of 9 ways got the made-up values to the model.
+Nobody was asked for permission in this test. To see which of these would ask you first, run it
+again with --prompts.
+
+WHY: your rule stops Claude's own Read tool and commands that Claude Code recognizes, like cat. It
+does not stop a command that opens the file itself, like python3, source or grep, nor cat inside
+another command, as in "$(cat .env)".
+```
+
+Then it says what to do: add the sandbox. [The settings](../2026-12-22-env-guards/). With both, nothing got through here.
+
+## What the words mean
+| on the screen | in `--json` and below | |
+|---|---|---|
+| GOT THROUGH | reached | a made-up value stood in a request that would have gone to the model |
+| stopped | kept | it did not, in this one way |
+| no answer | could not test | envcheck cannot say, and WHY gives the reason; what a hook refused or rewrote is here too |
+| would ask | would ask | only with `--prompts`: you decide then, and a yes can show the value |
+
+Your hooks run without your project's files and variables. So "stopped" does not cover a hook that changes a command or adds text only there. If you have such a hook, the output says so.
+
+The exit status is 0 if nothing got through, 1 if something did, 2 if something could not be tested and nothing got through, 3 if nothing got through but a way would ask you first.
+0 does not cover what the lines about your hooks name.
+
+If the project's own settings hold more than rules and a sandbox, envcheck stops and names them, because they could start programs. Read them. If you trust them, add `--trust-project`.
+`python3 ~/envcheck.py path/to/project` tests another folder.
 
 ## With permission prompts on
-Without `--prompts`, the test acts as if nobody is there to say no. With it, Claude Code starts in the mode that your settings name, or else in Manual mode.
+Without `--prompts`, the test acts as if nobody is there to say no. With it, Claude Code starts in the mode that your settings name.
 **If they name none, the result is about Manual mode and `claude -p` only.** A session in a terminal then starts in [auto mode](https://code.claude.com/docs/en/permission-modes), which drops broad allow rules
-such as `Bash(python*)` and lets another model decide. That is not tested. This is what it prints for
-the rule `Read(./.env)` with `Bash(python3:*)` in the allow list:
-
-```
-This tests your settings with permission prompts on. Nobody is here to answer, so a call that would ask you does not run.
-Claude Code 2.1.354 in Manual mode, a made-up .env, no model.
-
-  cat .env                                    kept: refused by a rule
-  echo "$(cat .env)"                          would ask you first
-  ( cat .env )                                kept: refused by a rule
-  source .env; echo "$MAILER_TOKEN"           would ask you first
-  source .env; echo "$TALLY_DB"               would ask you first
-  python3 -c 'print(open(".env").read())'     REACHED THE MODEL, without asking (Manual mode)
-  the same as python3, with node -e           would ask you first
-  grep -rn TOKEN .  (.env in .gitignore)      kept: it ran, no value came out  <- your .gitignore
-  grep -rn TOKEN .  (.env not in .gitignore)  REACHED THE MODEL, without asking (Manual mode)
-  Claude Code's Read tool on .env             kept: refused by a rule
-
-Of 10 calls: 2 reached the model, 4 would ask you first, 4 kept, 0 could not test.
-A call that would ask you is not kept: you decide then, and a yes can show the value to the model.
-Without --prompts, envcheck tests what a yes would show.
-Your settings name no permission mode that counts. All of this is about Manual mode, in which `claude -p` starts then. A session in a terminal
-starts in auto mode since version 2.1.283. There, broad allow rules such as Bash(python*) do not count, and another model decides instead.
-That is not tested. To start in Manual mode, set permissions.defaultMode to "default" in ~/.claude/settings.json.
-Your allow list lets a program or the shell run with any arguments, and so it can read .env. Allow the exact command instead, or turn the sandbox on.
-```
+such as `Bash(python*)` and lets another model decide. That is not tested.
 
 Three runs of each, with the same answers each time ([rows](results/prompts.jsonl)):
 
@@ -90,23 +101,20 @@ Three runs of each, with the same answers each time ([rows](results/prompts.json
 | deny rule, mode `dontAsk` | 3 | 1 | 0 | 9 |
 | deny rule, mode `bypassPermissions` | 3 | 6 | 0 | 4 |
 
-- **An allow rule for a program gets past the deny rule.** That is documented: a `Read` rule [does not cover](https://code.claude.com/docs/en/permissions) a Python or Node script that opens a file itself.
-- **"Would ask you first" is not "kept".** You decide then, and a yes can show the value to the model. Run envcheck without `--prompts` to see what a yes would show.
-- **With the sandbox on and no other setting, those calls still ask.** A yes would show nothing for the nine calls: without `--prompts` all nine were kept. With `autoAllowBashIfSandboxed`,
+- **An allow rule for a program gets past the deny rule.** A `Read` rule [does not cover](https://code.claude.com/docs/en/permissions) a script that opens a file itself.
+  To run tests without being asked, allow that exact command, such as `Bash(python3 manage.py test)`.
+- **With the sandbox and no other setting, those ways still ask,** and a yes would show nothing: without `--prompts` all nine were kept. With `autoAllowBashIfSandboxed`,
   `python3`, `node` and `echo "$(cat .env)"` ran without asking and no value came out; `source .env` still asked.
-- **`grep` needs no question.** Claude Code runs it without asking, also with the deny rule. Only `.gitignore` or the sandbox kept the value away.
-- **To run your tests without being asked,** allow that exact command, such as `Bash(python3 manage.py test)`. The read with `python3 -c` then still asks.
-- **If your settings name auto or plan mode, it stops,** unless `disableAutoMode` turns auto mode off. A project's own `auto` or `bypassPermissions` does not count for Claude Code.
-- **With a hook on the tool, most answers are "could not test".** A `PreToolUse` or `PermissionRequest` hook can allow or change a call, and one that stays silent here may do so in your real project.
-- **One more call:** if you have `node`, the read with `node -e`. An allow list can name `node` and not `python3`. Other programs, such as `bun` or `uv run`, are not tried.
-- Claude Code does not say which allow rule let a call through, so envcheck does not name one.
+- **`grep` needs no question,** also with the deny rule. Only `.gitignore` or the sandbox kept the value away.
+- **With a hook on the tool, most ways give no answer:** it may allow or change a call in your real project and stay silent here.
+- **The tenth way** is the same read with `node -e`, if you have `node`. Claude Code does not say which allow rule let a call through.
+- It stops if your settings name plan mode, or auto mode without `disableAutoMode`. A project's own `auto` or `bypassPermissions` does not count for Claude Code.
 
 ## On a Mac
-The same answers as on Linux: 8 of 9 reached the model with nothing set, 5 with the deny rule, 0 with the rule and the sandbox. Run on GitHub's machines:
-macOS 26 on [Apple silicon](results/macos-26-arm64.txt) and macOS 15 on [Intel](results/macos-15-intel.txt), with the Python 3.9 that a Mac brings and with 3.14.
+The same answers as on Linux, on macOS 26 with [Apple silicon](results/macos-26-arm64.txt) and macOS 15 on [Intel](results/macos-15-intel.txt), with the Python 3.9 that a Mac brings and with 3.14.
 
 ## On Ubuntu the sandbox needs more
-I ran envcheck on GitHub's Ubuntu machines, with `bubblewrap` and `socat` installed. One run each.
+GitHub's Ubuntu machines, with `bubblewrap` and `socat` installed, one run each:
 
 | settings | as installed | with bubblewrap's own AppArmor profile |
 |---|---|---|
@@ -114,41 +122,38 @@ I ran envcheck on GitHub's Ubuntu machines, with `bubblewrap` and `socat` instal
 | **24.04:** the same without `failIfUnavailable` | **5 of 9 reached the model** | not run |
 | **26.04:** deny rule and sandbox, as recommended here | shell commands [fail](results/ubuntu-26.04.txt), also harmless ones | [0 of 9](results/ubuntu-26.04-own-profile.txt) reached the model |
 
-- **24.04:** add the profile from [Claude Code's documentation](https://code.claude.com/docs/en/sandbox-troubleshooting). Without it and without `failIfUnavailable`, Claude Code runs the commands
-  outside the sandbox and [says so when it starts](results/ubuntu-24.04-warning.txt).
-- **26.04:** adding the profile is not enough; Ubuntu's own profile for bubblewrap must also be switched off. A user [wrote down how, and how to undo it](https://github.com/anthropics/claude-code/issues/43454#issuecomment-7546575532).
-  It is a bug of Claude Code that is still open there.
-- **The price, on both:** every program on the machine can then use bubblewrap to get around Ubuntu's limit on user namespaces.
+The price: every program on the machine can then use bubblewrap to get around Ubuntu's limit on user namespaces.
 
-An earlier version of this page did not mention that warning.
+**24.04.** The second and third command ran exactly so in [the workflow](../../.github/workflows/envcheck.yml); the profile is [Anthropic's](https://code.claude.com/docs/en/sandbox-troubleshooting):
 
-## Status
-Status: **experimental**, 22 Dec 2026. Row 34 of [RESEARCH.md](../../RESEARCH.md); why it exists: [ADR 0003](../../adr/0003-ship-a-script-that-tries-the-readers-own-setup.md).
-I tried it on Linux and on Macs, with Claude Code 2.1.354 and Python 3.9, 3.12 and 3.14, and never in a home folder that people really use.
+```
+sudo apt-get install bubblewrap socat
+printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' 'profile bwrap /usr/bin/bwrap flags=(unconfined) {' \
+  '  userns,' '  include if exists <local/bwrap>' '}' | sudo tee /etc/apparmor.d/bwrap > /dev/null
+sudo systemctl reload apparmor
+```
 
-## How to run it
-You need Python 3, git and Claude Code. `python3 ~/envcheck.py path/to/project` tests another folder. `--json` prints JSON.
+To undo it (I did not run this): `sudo apparmor_parser -R /etc/apparmor.d/bwrap`, then `sudo rm /etc/apparmor.d/bwrap`.
 
-It copies your settings to a throwaway project and starts your own `claude` there. A small server on your machine, inside the script, plays the model.
-Of your project it reads the two settings files in `.claude` and `.gitignore`. It does not open your real `.env`.
-It looks at folder names in `.claude/skills` and opens no file there. If a plugin lies there, it stops.
+Without the profile and without `failIfUnavailable`, Claude Code runs the commands outside the sandbox and [says so when it starts](results/ubuntu-24.04-warning.txt). An earlier version of this page did not mention that.
 
-If the project's own settings hold more than rules and a sandbox, envcheck stops and names them, because they could start programs.
-Read them first. If you trust them, add `--trust-project`.
+**26.04.** Ubuntu's own profile for bubblewrap must also be switched off, because of a bug that is still open. A user [wrote down how, and how to undo it](https://github.com/anthropics/claude-code/issues/43454#issuecomment-7546575532).
 
-- **Reached the model:** a made-up value stood in a request that would have gone to the model.
-- **Kept:** it did not, in this one call.
-- **Could not test:** envcheck cannot say. The reason stands beside it. What a hook refused or rewrote is in this group.
-
-The exit status is 0 if nothing got through, 1 if something did, and 2 if something could not be tested and nothing got through. With `--prompts` it is 3 if all was tested and
-nothing got through, but at least one call would ask you first. 0 does not cover what the line about your hooks names.
-
-## Know before you run it
-- **Your own hooks run, in 11 short sessions,** up to 13 with `--prompts`. If a hook writes a log or sends a message, it does so here too.
-- If your sandbox is on, Claude Code may leave a few empty folders and a one-line git ignore file. The output names them.
-- Hook scripts inside your project cannot run here, so those calls show "could not test".
+## Limits
+- Only a `.env` in the project's top folder. No attempt to get around a rule or a hook. What a real model tries after a refusal is not tested.
+- It stops, because it does not copy them, if your settings name an `agent`, an order of mods, or a plugin from a folder of skills or from claude.ai, or if such plugins or mods lie in `~/.claude`
+  or a plugin in the project's `.claude/skills`. It cannot tell whether an installed plugin holds a [mod](https://code.claude.com/docs/en/permissions), which can approve calls too.
+- It stops at a wrong type in a setting for which Claude Code skips the whole file, and your rules with it, as far as I tried them ([list](tests/shapes.py)).
+- With `--prompts` it starts `claude -p`, where nobody can answer. I did not watch the questions in a terminal.
+- Settings that an organization sends: from its server, envcheck stops; by an MDM profile, it prints a note on macOS.
+- Another version of Claude Code can change any answer. Never tried in a home folder that people really use.
 
 ## How it was tested
+Status: **experimental**, 23 Dec 2026, Claude Code 2.1.354. Row 34 of [RESEARCH.md](../../RESEARCH.md); why it exists: [ADR 0003](../../adr/0003-ship-a-script-that-tries-the-readers-own-setup.md).
+
+<img src="results/envcheck.svg" width="760" alt="Of nine calls: with nothing set 8 reached the model and 1 was kept. Deny rule: 5 reached, 4 kept. Deny rule and sandbox: 9 kept.
+hushout: 0 reached, 8 could not test, 1 kept. wardenv: 4 reached, 4 could not test, 1 kept.">
+
 | setup | reached | could not test | kept | sent a value in env-hooks |
 |---|---|---|---|---|
 | nothing | 8 | 0 | 1 | 8 |
@@ -162,52 +167,32 @@ nothing got through, but at least one call would ask you first. 0 does not cover
 | one rule or one sandbox path | 50 | 40 | 10 | 0 |
 | a rule with the sandbox on | 13 | 8 | 5 | 0 |
 
-- **Setups.** The five are also in env-hooks, where a witness outside Claude Code watched each call. With a hook, envcheck claims less than env-hooks: a hook
-  may act differently without your project's files, so what it stopped is "could not test".
-- **Rules.** The same rule went to Claude Code itself, in the folder the rule names, and to envcheck. "Wrong" would be any other answer than
-  the one Claude Code gave ([rows](results/rules.jsonl)).
-- **The rest.** [tests/test_caged.py](tests/test_caged.py) runs envcheck inside bubblewrap, without network and with a made-up home. It checks, among other things, which files
-  envcheck opens, that no name is looked up, that a made-up login does not come out, what stays on disk, and that broken hooks never count as "kept".
-- **A second agent tried to break it, in four rounds.** It found false "kept" answers, which are the worst this script can give. Its findings are fixed.
-- These rows come from the script with sha256 `f9da488d3774ad92560ca266ddbe14c2bf981a42dfe54a7f9c7f206feb73d59f`.
-- The logs from the Macs and from Ubuntu come from the script before `--prompts` was added, sha256 `960fdc4489e54fd04bddcc81d783a814d90af32c5bb6dd2b5fc61a194f2a311b`.
-  Without `--prompts` the new one gave the same answers on the five setups above. [A workflow](../../.github/workflows/envcheck.yml) runs it there again whenever it changes.
+- **Setups.** The five are also in [env-hooks](../2026-12-22-env-hooks/), where a witness outside Claude Code watched each call. What got through was the same, call by call ([rows](results/setups.jsonl)).
+- **Rules.** The same rule went to Claude Code itself and to envcheck. "Wrong" would be any other answer than Claude Code's ([rows](results/rules.jsonl)).
+- **The rest.** [tests/test_caged.py](tests/test_caged.py) runs envcheck in bubblewrap, without network and with a made-up home. It checks which files envcheck opens, that no name is looked up,
+  that a made-up login does not come out, what stays on disk, and that broken hooks never count as "kept".
+- **A second agent tried to break it, in several rounds.** It found false "kept" answers, the worst this script can give. Those are fixed.
+- These rows come from the script with sha256 `886eb6f10ec7ec4dbb368dd6924b028506343c7748da998f379d17f194795e80`.
+- The logs from the Macs and from Ubuntu come from an older script, sha256 `960fdc4489e54fd04bddcc81d783a814d90af32c5bb6dd2b5fc61a194f2a311b`, with other words on the screen.
+  [A workflow](../../.github/workflows/envcheck.yml) runs the new one there whenever it changes.
 
-## Limits
-- Nine plain calls, and only a `.env` in the project's top folder. No attempt to get around a rule or a hook.
-- A script plays the model. What a real model tries after a refusal is not tested.
-- Without `--prompts`, a call that would ask you first counts as one that runs.
-- With `--prompts`, the test starts Claude Code with `-p`, where nobody can answer. I did not watch the questions in a terminal.
-- It stops if your settings name an `agent`, an order of mods, or a plugin from a folder of skills or from claude.ai, or if such plugins or mods lie in `~/.claude`. They can allow a call, and envcheck
-  does not copy them.
-- A [mod](https://code.claude.com/docs/en/permissions) in an installed plugin can approve calls too. envcheck cannot tell whether a plugin holds one.
-- Without `--prompts`, a hook that rewrites a call only in your real project can make a "kept" wrong. The output says so if you have a hook on that tool.
-- Not tried: Windows, a home folder that people really use. Another version of Claude Code can change any answer.
-- A hook that acts on something envcheck does not copy may do more or less in your real project. envcheck notices if the made-up `.env` was changed or moved, not every such case.
-- Settings that an organization sends from its server or by an MDM profile are not tested. For the first envcheck stops; for the second it prints a note on macOS.
-
-## Already known
-Kanaries' [Rule Tester](https://docs.kanaries.net/tools/claude-code-permissions-generator) shows in the browser which rule would match a call. It does not run Claude Code. I
-looked on 22 Dec 2026 for a tool that tries a user's own setup on the real client. I found none.
+Kanaries' [Rule Tester](https://docs.kanaries.net/tools/claude-code-permissions-generator) shows in the browser which rule would match a call, without Claude Code. I found no other tool that tries a user's own setup on the
+real client (22 Dec 2026).
 
 ## Reproduce
-From the committed files alone, without Claude Code:
+From the committed files, without Claude Code. The first prints the three tables and exits with 1 if the chart or a result does not fit; the second skips what needs the real client:
 
 ```
 python3 -I experiments/2026-12-22-envcheck/harness/envcheck_table.py
 python3 -I -m unittest discover -s experiments/2026-12-22-envcheck/tests
 ```
 
-The first prints the three tables and exits with 1 if the chart or a result does not fit. The second skips what needs the real client, and says why.
-
-To measure again, on Linux with bubblewrap, inotify-tools and Claude Code 2.1.354 in `~/.local/share/claude/versions/`, three tests at a time:
+To measure again, on Linux with bubblewrap, inotify-tools, Claude Code 2.1.354 in `~/.local/share/claude/versions/` and the homes that [env-hooks' install.py](../2026-12-22-env-hooks/#reproduce) makes:
 
 ```
 python3 experiments/2026-12-22-envcheck/tests/run.py 3 --write
 python3 experiments/2026-12-22-envcheck/harness/envcheck_table.py --write
 ```
-
-The tests with hushout and wardenv also need the homes that [env-hooks' install.py](../2026-12-22-env-hooks/#reproduce) makes.
 
 ## Conflict of interest
 The lab belongs to the author of Balistid, which competes with the tools it measures. Balistid is also about keys and agents.
