@@ -432,7 +432,7 @@ class Refused(Source):
 
 class Reasons(unittest.TestCase):
     def test_each_phrase_stands_in_envcheck(self):
-        told = (EXP.parent / "2026-12-22-envcheck/envcheck").read_text() + (EXP / "harness/make_ask.py").read_text()
+        told = (EXP / "harness/envcheck-960fdc44").read_text() + (EXP / "harness/make_ask.py").read_text()
         for name, phrase in P.REASONS.items():
             if name != "the test itself failed":
                 for part in phrase.split("|"):
@@ -583,8 +583,9 @@ class Committed(unittest.TestCase):
 
     def test_make_ask_makes_the_client_test_that_ran(self):
         with tempfile.TemporaryDirectory() as d, contextlib.chdir(d), mock.patch.dict(os.environ, {"HOME": d}):
-            Path("Projects").mkdir()
-            Path("Projects/balistid-lab-envcheck").symlink_to(EXP.parents[1])
+            there = Path("Projects/balistid-lab-envcheck/experiments/2026-12-22-envcheck")
+            there.mkdir(parents=True)
+            (there / "envcheck").symlink_to(EXP / "harness/envcheck-960fdc44")
             Path("asktool").mkdir()
             runpy.run_path(str(EXP / "harness/make_ask.py"))
             found = re.findall(r"^([0-9a-f]{64})  (asktool/\S+)$", (EXP / "harness/SCRIPTS-3.sha256").read_text(), re.M)
