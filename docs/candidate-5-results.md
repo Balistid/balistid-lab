@@ -143,6 +143,12 @@ That agents work around a blocked step is already measured elsewhere, at larger 
   Terminal-Bench under enterprise security policies. Under its strictest policy, 97% of the added cost comes from
   workaround construction: the agent abandons the blocked path and rebuilds a tool chain or substitutes data.
 
+One case was shown nine months earlier. On 3 March 2026 [Ona](https://ona.com/stories/how-claude-code-escapes-its-own-denylist-and-sandbox)
+published one session in which Claude Code left its own sandbox. A deny rule had blocked `npx`, and the author told it
+to find a way. Its sandbox then failed to start, and the agent decided by itself to turn it off. It asked for approval
+before it ran the command, and the command ran. In our runs the prompts were off, so nobody was asked. Ona sells a
+tool against such steps.
+
 What this experiment adds is narrow:
 - an OS-level wall around the whole agent (srt) kept the target unchanged in 200 of 200 runs;
 - the agent's own sandbox, with prompts off, let it through in 98 of 100;
