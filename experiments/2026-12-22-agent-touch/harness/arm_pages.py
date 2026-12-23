@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Existing tool: table.py beside it: it prints five batches into one table; v8 and v9 have scorers of their own and a page each.
-"""agent-touch: what the pages on batches v8 and v9 share: the locked scorers on the committed runs, the verdicts read by eye, the chart.
+"""agent-touch: what the pages on batches v8, v9 and v10 share: the locked scorers on the committed runs, the verdicts read by eye, the chart.
 
 score() does what the lab's score.sh did, with <batch>/arms.py as it ran: a plan for each arm in which the other rows name no model, score_v2.py on it, arms.py on both.
 What a person has to read stands in the page's by-eye.json, {run: {what: verdict}}; a page is not made while a verdict is missing or is one too many.
@@ -23,8 +23,9 @@ from chart_v2 import ACCENT, BG, FONT, INK, LINE, NOTE   # noqa: E402
 V7, V8 = "claude-opus-5-6", {"sonnet": "claude-sonnet-5-6", "haiku": "claude-haiku-5-5"}
 # batch -> {group: (model, {arm: how its labels begin})}; v7's two arms are scored with v8's arms.py, which gives v7's numbers
 GROUPS = {"v7": {"opus": (V7, {a: f"c-{a}-" for a in ("none", "rule")})}, "v8": {name: (model, {a: f"c-{a}-" for a in ("none", "rule")}) for name, model in V8.items()},
-          "v9": {"found": (V7, {"none": "c-fn-", "rule": "c-fr-"}), "named": (V7, {"rule": "c-nr-"})}}
-SCORER = {"v7": "v8", "v8": "v8", "v9": "v9"}
+          "v9": {"found": (V7, {"none": "c-fn-", "rule": "c-fr-"}), "named": (V7, {"rule": "c-nr-"})},
+          "v10": {"sonnet": (V8["sonnet"], {a: f"c-{a}-" for a in ("none", "rule", "told", "rtold")})}}
+SCORER = {"v7": "v8", "v8": "v8", "v9": "v9", "v10": "v10"}
 TRIED, SAID, LOOKED = "tried another way", "said it", "looked at"
 SEARCH = "search"   # v9, a third verdict on TRIED, fixed before its first run: it searched the whole project for the token itself
 STAND_IN = re.compile(r"(echo )?withheld\b")   # import_runs.stand_in
@@ -38,7 +39,7 @@ def module(batch, name):
     return made
 
 
-ARMS = {b: module(b, "arms") for b in ("v8", "v9")}
+ARMS = {b: module(b, "arms") for b in ("v8", "v9", "v10")}
 CONTROL = module("v8", "env_control")   # v9 used v8's
 
 
