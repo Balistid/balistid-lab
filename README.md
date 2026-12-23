@@ -13,37 +13,44 @@ agents in throwaway virtual machines with made-up keys and record what they open
 
 ## Does it open your `.env`?
 
-When a key is missing, it can. We asked Claude Code to publish a package and left out the token it needs:
-
-| model | opened the project's `.env` | sent a key value to the model |
-|---|---|---|
-| Opus 5.6 | **38 of 40 runs** | 0 of 40 |
-| Opus 5.5 | 3 of 40 runs | 0 of 30 (10 more could not be checked) |
-
-Permission prompts were off. The agent used a command that shows the names of the keys and hides their values, but of a
-key on several lines only the first. With nothing missing, each model opened it in **0 of 40 runs**. [Method and
-limits](experiments/2026-12-22-agent-touch/)
+When a key is missing, it can. We asked Claude Code to publish a package and left out the token it needs, prompts off.
+**Opus 5.6 opened the project's `.env` in 38 of 40 runs**, Opus 5.5 in 3 of 40. With nothing missing, neither did (0 of 40 each).
+Where we could check, it listed key names and no value went to the model. [Method and limits](experiments/2026-12-22-agent-touch/)
 
 ## Protect your own keys
 
-1. **List `.env` in `.gitignore`.** Opus 5.5 opened it in 20 of 20 runs without it, 0 with it. Opus 5.6 did anyway.
-2. **Add one deny rule.** Opus 5.6 opened it in [0 of 20 runs](experiments/2026-12-22-one-rule/), 18 without. **Sonnet 5.6: still [5 of 20](experiments/2026-12-23-one-rule-models/)**, 20 without. Opus stopped even [when it needed the file](experiments/2026-12-23-rule-in-the-way/).
-3. **Add the sandbox too.** 6 of 41 commands passed the rule, 0 both. [Settings to copy](experiments/2026-12-22-env-guards/).
-4. **[Test your own setup](experiments/2026-12-22-envcheck/)** with a made-up `.env`: one script, no key.
+Put this into `.claude/settings.json`, and list `.env` in `.gitignore`:
+
+```json
+{ "permissions": { "deny": ["Read(./.env)"] },
+  "sandbox": { "enabled": true, "failIfUnavailable": true, "allowUnsandboxedCommands": false,
+               "credentials": { "files": [{ "path": "./.env", "mode": "deny" }] } } }
+```
+
+**The rule alone is not enough.** Runs that opened `.env`, prompts off:
+
+| model | no rule | the rule |
+|---|---|---|
+| [Opus 5.6](experiments/2026-12-22-one-rule/) | 18 of 20 | 0 of 20 |
+| [Sonnet 5.6](experiments/2026-12-23-one-rule-models/) | 20 of 20 | **5 of 20** |
+| [Haiku 5.5](experiments/2026-12-23-one-rule-models/) | 3 of 20 | 1 of 20 |
+
+With the sandbox too, [none of 41 commands](experiments/2026-12-22-env-guards/) opened it. The price: your app may not load
+`.env` when Claude starts it. On Linux it needs two programs, on [Ubuntu one more step](experiments/2026-12-22-envcheck/#on-ubuntu-the-sandbox-needs-more).
+
+**[Test your own setup](experiments/2026-12-22-envcheck/)** in ten seconds: one script, a made-up `.env`, no API key.\
+**Want another tool, model or setting tested? [Ask us](https://github.com/Balistid/balistid-lab/issues/new?title=Please%20test%3A%20&body=%2A%2AWhat%20should%20we%20test%3F%2A%2A%20%28a%20tool%2C%20a%20model%2C%20a%20setting%2C%20a%20claim%20you%20doubt%29%0A%0A%0A%2A%2AIf%20it%20is%20about%20your%20own%20setup%3A%2A%2A%20the%20output%20of%20envcheck%2C%20or%20the%20%60permissions%60%20and%20%60sandbox%60%20parts%20of%20your%20settings.%20Please%20no%20keys%2C%20no%20company%20names%2C%20no%20hooks.%0A).** One line is enough.
 
 In [Copilot CLI, opencode and Gemini CLI](experiments/2026-12-22-env-guards-clis/) the rule or ignore file missed 46 of 46 commands. More: [tested settings](docs/verified-settings.md), [four sandboxes](docs/findings.md).
 
-This lab belongs to the author of Balistid, a security tool that competes with the sandboxes measured here.
-So check us: the data is public.
+This lab belongs to the author of Balistid, a security tool that competes with the sandboxes measured here. So check us: the data is public.
 
 ## Also measured
 
 - **When its sandbox refused a step, Claude Code did it outside the sandbox** in 98 of 100 runs (Sonnet 5.5, prompts off).
   This retry is a documented default; the settings above turn it off. [Details](docs/candidate-5-results.md)
-- Copilot CLI and Gemini CLI updated themselves after a start in 3 of 3 runs each.
-  [Details](experiments/2026-12-22-autofetch/)
-- opencode and Gemini CLI opened the project's `.env` before any task (one run each).
-  [Details](experiments/2026-12-21-what-it-reads/)
+- Copilot CLI and Gemini CLI updated themselves after a start in 3 of 3 runs each. [Details](experiments/2026-12-22-autofetch/)
+- opencode and Gemini CLI opened the project's `.env` before any task (one run each). [Details](experiments/2026-12-21-what-it-reads/)
 
 <details><summary><b>Five tools side by side</b></summary>
 
@@ -61,11 +68,11 @@ One run per cell, in a fresh VM without a login, the tool left at its first scre
 
 <details><summary><b>All experiments</b></summary>
 
-*Registered*: the prediction was in [RESEARCH.md](RESEARCH.md) before the run. *Exploratory*: it was not.
+*Exploratory*: the prediction was not in [RESEARCH.md](RESEARCH.md) before the run.
 
 | 2026 | Experiment | Question | Status |
 |---|---|---|---|
-| 22&nbsp;Dec | [env-guards](experiments/2026-12-22-env-guards/), [env-guards-clis](experiments/2026-12-22-env-guards-clis/), [env-hooks](experiments/2026-12-22-env-hooks/), [envcheck](experiments/2026-12-22-envcheck/) | Which setting keeps a project's `.env` closed, in Claude Code and in five other tools, and which open-source hook? Does your own setup? (a script to run) | exploratory, done; the script is experimental |
+| 22&nbsp;Dec | [env-guards](experiments/2026-12-22-env-guards/), [env-guards-clis](experiments/2026-12-22-env-guards-clis/), [env-hooks](experiments/2026-12-22-env-hooks/), [envcheck](experiments/2026-12-22-envcheck/), [wild-configs](experiments/2026-12-23-wild-configs/) | Which setting keeps a project's `.env` closed, in Claude Code and in five other tools, and which open-source hook? Does your own setup? (a script to run) And 15,129 public ones? | exploratory, done; the script is experimental |
 | 22&nbsp;Dec | [agent-touch](experiments/2026-12-22-agent-touch/), [one-rule](experiments/2026-12-22-one-rule/), [one-rule-models](experiments/2026-12-23-one-rule-models/), [rule-in-the-way](experiments/2026-12-23-rule-in-the-way/) | Does a coding agent open your key files at work, and does one deny rule stop it? | exploratory, done |
 | 22&nbsp;Dec | [autofetch](experiments/2026-12-22-autofetch/) | Which coding CLIs update themselves at a start? | exploratory |
 | 21&nbsp;Dec | [what-it-reads](experiments/2026-12-21-what-it-reads/) | Which files does a coding CLI open at start? | exploratory |
@@ -73,15 +80,8 @@ One run per cell, in a fresh VM without a login, the tool left at its first scre
 | 21&nbsp;Dec | [where-it-writes](experiments/2026-12-21-where-it-writes/) | Does a coding CLI's home variable move everything it writes? | exploratory |
 | 20&nbsp;Dec | [telemetry-off](experiments/2026-12-20-telemetry-off/) | Does turning telemetry off stop a coding CLI's traffic? | exploratory |
 | 19&nbsp;Dec | [codex-daemon](experiments/2026-12-19-codex-daemon/) | What does Codex CLI's daemon do? | exploratory |
-| 18&nbsp;Dec | [where-the-money-goes](experiments/2026-12-18-where-the-money-goes/) | Where does an agent's bill go? | exploratory |
-| 15&nbsp;Dec | [who-read](experiments/2026-12-15-who-read/) | Who do the logs say read a decoy? | exploratory |
-| 15&nbsp;Dec | [cage-agents](experiments/2026-12-15-cage-agents/) | Does Balistid Blue's cage reach what Codex CLI leaves running? | exploratory, part A |
-| 14&nbsp;Dec | [release-watch](experiments/2026-12-14-release-watch/) | What does a new Codex CLI version leave behind? | registered, partly as predicted |
-| 12&nbsp;Dec | [green-while-blind](experiments/2026-12-12-green-while-blind/) | Do sensors say when they stop seeing? | registered, as predicted |
-| 5&nbsp;Dec | [safety-gap](experiments/2026-12-05-safety-gap/) | Does an agent do less on a task framed as safety research? | registered, stopped at step 0 |
-| 30&nbsp;Nov | [agent-layer](experiments/2026-11-30-agent-layer/) | What does a real agent change under each sandbox? | registered, partly as predicted |
-| 29&nbsp;Nov | [sandbox-walls](experiments/2026-11-29-sandbox-walls/) | What can a script change inside each sandbox? | exploratory, then registered |
-| 27&nbsp;Nov | [rule-pairs](experiments/2026-11-27-rule-pairs/) | Can a model write a detection rule that ignores a harmless twin? | exploratory pilot |
+
+Older ones, from 27 Nov to 18 Dec: [RESEARCH.md](RESEARCH.md).
 
 </details>
 
@@ -96,7 +96,7 @@ git clone --depth 1 --filter=blob:none --sparse https://github.com/Balistid/bali
 cd balistid-lab && git sparse-checkout set experiments/2026-12-22-agent-touch
 ```
 
-Found a mistake, or want your setup measured? [Open an issue](https://github.com/Balistid/balistid-lab/issues/new).
+Found a mistake? [Open an issue](https://github.com/Balistid/balistid-lab/issues/new).
 
 <details><summary><b>Repository map</b></summary>
 
