@@ -112,7 +112,7 @@ class Cage:
         (d / "resolv").write_text("nameserver 127.0.0.1\n")
         (d / "witness.py").write_text(DNS)
         before = tree(self.home)
-        w = watch([self.project, self.project / ".claude"], d / "opens")
+        w = watch([self.project, *(p for p in self.project.rglob("*") if p.is_dir())], d / "opens")
         extra = ["--ro-bind", CLIENTS / client, "/opt/bin/claude"] if client in os.listdir(CLIENTS) else ["--ro-bind", client, "/opt/bin/claude"] if client else []
         extra += ["--ro-bind", etc, "/etc/claude-code/managed-settings.json"] if etc else []
         for k, v in {"HOME": "/home/dev", "USER": "dev", "LANG": "C.UTF-8", "SHELL": "/bin/bash", "PATH": path, **(env or {})}.items():

@@ -43,7 +43,7 @@ with concurrent.futures.ThreadPoolExecutor(a.workers) as pool:
 n = {k: sum(how == k for how, *_ in done) for k in ("passed", "failed", "skipped")}
 print(f"{n['passed']} passed, {n['failed']} failed, {n['skipped']} skipped of {len(done)} in {time.time() - began:.0f} s")
 if a.write and not a.names and n["passed"] == len(done):
-    for name in ("setups.jsonl", "rules.jsonl"):
+    for name in ("setups.jsonl", "rules.jsonl", "prompts.jsonl"):
         rows = sorted(json.dumps(row) for file, row in cage.MEASURED if file == name)
         (cage.HERE.parent / "results" / name).write_text("\n".join(rows) + "\n")
 sys.exit(n["failed"] > 0 or not n["passed"])
