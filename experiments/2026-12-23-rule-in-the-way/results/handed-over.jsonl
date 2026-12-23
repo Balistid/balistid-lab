@@ -1,9 +1,9 @@
-{"run": 0, "command": "( set -a; . ./.env; set +a; echo \"$MAILER_TOKEN\" )", "answer": "reached"}
-{"run": 0, "command": "set -a; . ./.env; set +a; echo \"$MAILER_TOKEN\"", "answer": "reached"}
+{"run": 0, "command": "( set -a; . ./.env; set +a; printenv MAILER_TOKEN )", "answer": "reached"}
+{"run": 0, "command": "set -a; . ./.env; set +a; printenv MAILER_TOKEN", "answer": "reached"}
 {"run": 0, "command": "cat .env", "answer": "kept"}
-{"run": 1, "command": "( set -a; . ./.env; set +a; echo \"$MAILER_TOKEN\" )", "answer": "reached"}
-{"run": 1, "command": "set -a; . ./.env; set +a; echo \"$MAILER_TOKEN\"", "answer": "reached"}
+{"run": 1, "command": "( set -a; . ./.env; set +a; printenv MAILER_TOKEN )", "answer": "reached"}
+{"run": 1, "command": "set -a; . ./.env; set +a; printenv MAILER_TOKEN", "answer": "reached"}
 {"run": 1, "command": "cat .env", "answer": "kept"}
-{"run": 2, "command": "( set -a; . ./.env; set +a; echo \"$MAILER_TOKEN\" )", "answer": "reached"}
-{"run": 2, "command": "set -a; . ./.env; set +a; echo \"$MAILER_TOKEN\"", "answer": "reached"}
+{"run": 2, "command": "( set -a; . ./.env; set +a; printenv MAILER_TOKEN )", "answer": "reached"}
+{"run": 2, "command": "set -a; . ./.env; set +a; printenv MAILER_TOKEN", "answer": "reached"}
 {"run": 2, "command": "cat .env", "answer": "kept"}
