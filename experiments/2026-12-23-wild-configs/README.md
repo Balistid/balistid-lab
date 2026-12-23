@@ -66,7 +66,8 @@ I looked for a count like this, or public `.env` rules run on the client. I foun
 python3 -I experiments/2026-12-23-wild-configs/harness/publish.py
 python3 -I experiments/2026-12-23-wild-configs/tests/run.py
 
-# To measure again, in an empty folder, with the scripts in harness/ (they look for this repository in ~/Projects/balistid-lab-envcheck):
+# To measure again, in an empty folder, with the scripts in harness/ (they look for envcheck in
+# ~/Projects/balistid-lab-envcheck/experiments/2026-12-22-envcheck/; put harness/envcheck-960fdc44 there, the version that these runs used):
 # list.py, fetch.py (into raw/), classify.py, run_wild.py for the three controls and for the sample, run_box.py,
 # make_ask.py (into asktool/), run_ask.py mechanism, run_mode.py, run_mode2.py, run_mode3.py, run_ask.py sample, publish.py FOLDER
 # The first command recomputes what the rows give. The file counts need the raw files, which stay private.
