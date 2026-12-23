@@ -7,7 +7,7 @@ import sys
 import unittest
 from unittest import mock
 
-from test_offline import E, Judge, Offline, deny
+from test_offline import E, Judge, Offline, deny, made_up_run
 
 BOX = {"enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": False, "credentials": {"files": [{"path": "./.env", "mode": "deny"}]}}
 RULE, BOTH = deny("Read(./.env)"), {**deny("Read(./.env)"), "sandbox": BOX}
@@ -40,7 +40,8 @@ does not stop a command that opens the file itself, like python3, source or grep
 another command, as in "$(cat .env)".
 
 WHAT TO DO
-1. Your rule stays, the sandbox is new. .claude/settings.json should then contain:
+1. Your rule stays. Keep your other settings. .claude/settings.json in this project should then
+   contain:
 {
   "permissions": {
     "deny": [
@@ -91,7 +92,7 @@ class Text(Offline):
             (self.d / "apparmor.d" / name).write_text("")
         (self.d / "os-release").write_text(release)
         real = E.shutil.which
-        for p in (mock.patch.object(E, "OS_RELEASE", self.d / "os-release"), mock.patch.object(E, "RESTRICTED", self.d / "restricted"), mock.patch.object(E, "PROFILES", self.d / "apparmor.d"), mock.patch.object(sys, "platform", platform),
+        for p in (mock.patch.object(E, "OS_RELEASE", self.d / "os-release"), mock.patch.object(E, "UBUNTU_RESTRICTION", self.d / "restricted"), mock.patch.object(E, "APPARMOR_PROFILES", self.d / "apparmor.d"), mock.patch.object(sys, "platform", platform),
                   mock.patch.object(E.shutil, "which", lambda name: (name in tools or None) if name in ("bwrap", "socat") else None if name == "node" else real(name))):
             p.start()
             self.addCleanup(p.stop)
@@ -104,10 +105,10 @@ class Text(Offline):
                 path.write_text(json.dumps(settings))
 
         def made_up(setup, d, call, ignored, seconds):
-            how = outcome.get(call[0], "ran")
-            return {**Judge.RUN, "tool": call[1], "name": call[0], "answer": how[4:] if how.startswith("say ") else E.MARK * 2, "reached": how in ("reached", "by hook"), "meta": META.get(how, {"id": "x"}), "mode": setup.mode,
-                    "init": {"permissionMode": setup.mode, "plugins": [], "claude_code_version": "2.1.354"}, "said": outcome.get("said", [])}
-        with mock.patch.object(E, "run", run or made_up):
+            how = outcome.get(call.id, "ran")
+            return made_up_run({**Judge.RUN, "tool": call.tool, "call_id": call.id, "answer": how[4:] if how.startswith("say ") else E.HARMLESS_LINE * 2, "reached": how in ("reached", "by hook"), "call_report": META.get(how, {"id": "x"}), "mode": setup.start.mode,
+                    "first_event": {"permissionMode": setup.start.mode, "plugins": [], "claude_code_version": "2.1.354"}, "events": outcome.get("events", [])})
+        with mock.patch.object(E, "run_call", run or made_up):
             found, out = self.main(*args)
         if status is not None:
             self.assertEqual(found, status, out)
@@ -128,8 +129,8 @@ class Text(Offline):
 
         def run(setup, d, call, *a):
             before.append(out.getvalue())
-            return {**Judge.RUN, "tool": call[1], "name": call[0], "answer": E.MARK * 2}
-        with mock.patch.object(E, "run", run), mock.patch.object(sys, "argv", ["envcheck", str(self.project)]), contextlib.redirect_stdout(out):
+            return made_up_run({**Judge.RUN, "tool": call.tool, "call_id": call.id, "answer": E.HARMLESS_LINE * 2})
+        with mock.patch.object(E, "run_call", run), mock.patch.object(sys, "argv", ["envcheck", str(self.project)]), contextlib.redirect_stdout(out):
             E.main()
         self.assertTrue(before[0].startswith("Trying 9 ways"))
         self.assertEqual([len(re.findall("^  stopped", x, re.M)) for x in before], [0, 0, *range(9)])
@@ -165,7 +166,7 @@ class Text(Offline):
         self.assertIn("The sandbox stops commands, but not Claude Code's own Read tool", why({"read-tool": "reached"}, project={"sandbox": BOX}))
         self.assertIn("a hook of yours allowed 1 of them.", why({"python": "by hook"}, "--prompts", project=RULE))
         hooks = {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "x"}]}]}}
-        self.assertEqual(why({"cat": "hook", "python": "hook", "source": "reached", "said": Judge.ends(0)}, user=hooks),
+        self.assertEqual(why({"cat": "hook", "python": "hook", "source": "reached", "events": Judge.ends(0)}, user=hooks),
                          "your hooks did not stop the ones that got through. 2 gave no answer: refused by a hook, tried without your project's files and variables; real use may differ.")
         self.assertIn("Claude may run it outside the sandbox", why({}, project={**RULE, "sandbox": {"enabled": True}}))
         self.assertIn("Claude Code may have skipped your settings file: run `claude -p hi` in this project and read the warning. That uses your own account.", why(OPEN, project=RULE))
@@ -195,19 +196,13 @@ class Text(Offline):
 
     def test_the_block_is_the_whole_target(self):
         whole, half = {**RULE, "sandbox": BOX}, {"enabled": True, "credentials": BOX["credentials"]}
+        put, stays = "1. Put this into .claude/settings.json in this project. Keep your other settings. {", "1. Your rule stays. Keep your other settings. .claude/settings.json in this project should then contain: {"
         for text, outcome, files in (
-                ("1. Put this into .claude/settings.json in this project:", OPEN, {}),
-                ("1. Your rule stays, the sandbox is new. .claude/settings.json should then contain:", RULED, {"project": RULE}),
-                ("1. Your rule stays, the sandbox is new. .claude/settings.json should then contain:", RULED, {"user": RULE}),
-                ("1. Your sandbox stays, the rule is new. .claude/settings.json should then contain:", OPEN, {"project": {"sandbox": BOX}}),
-                ("1. Your rule stays, a part of the sandbox is new. .claude/settings.json should then contain:", {}, {"project": {**RULE, "sandbox": half}}),
-                ("1. Your rule stays, the sandbox is new. Keep your other settings. .claude/settings.json should then contain:", RULED, {"project": {**RULE, "model": "x"}}),
-                ("1. Your rule stays, the sandbox is new. Keep your other settings. .claude/settings.json should then contain:", RULED, {"project": deny("Read(./.env)", "Read(./x)")}),
-                ("1. Put this into .claude/settings.json in this project. Keep your other settings.", OPEN, {"project": {"permissions": {"allow": ["Bash(ls)"]}}})):
+                (put, OPEN, {}), (put, OPEN, {"project": {"sandbox": BOX}}), (put, OPEN, {"project": {"permissions": {"allow": ["Bash(ls)"]}}}),
+                (stays, RULED, {"project": RULE}), (stays, RULED, {"user": RULE}), (stays, {}, {"project": {**RULE, "sandbox": half}}), (stays, RULED, {"project": {**RULE, "model": "x"}}), (stays, RULED, {"project": BOTH})):
             with self.subTest(text, files=files):
                 self.assertIn(text, " ".join(self.show(outcome, **files).split()))
                 self.assertEqual(self.block(outcome, **files), whole)
-        self.assertIsNone(self.block(RULED, project=BOTH))
         self.assertIsNone(self.block({}, project=BOTH))
         self.assertNotIn("WHAT TO DO", self.show({}, project=BOTH))
         self.assertIn('In ~/.claude/settings.json, "allowUnsandboxedCommands" has another value. Change it there.', self.show({}, project=BOTH, user={"sandbox": {"allowUnsandboxedCommands": True}}))
@@ -216,7 +211,7 @@ class Text(Offline):
         self.assertIn("run envcheck again. It should say: closed in this test.", self.show(OPEN))
         self.assertIn("run envcheck again without --prompts. It should say: closed in this test.", " ".join(self.show(OPEN, "--prompts").split()))
         hooks = {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "x"}]}]}}
-        self.assertNotIn("It should say", self.show({**OPEN, "cat": "hook", "said": Judge.ends(0)}, user=hooks))   # the hook gives no answer then either
+        self.assertNotIn("It should say", self.show({**OPEN, "cat": "hook", "events": Judge.ends(0)}, user=hooks))   # the hook gives no answer then either
 
     def test_what_to_install(self):
         for release, platform, tools, there in (
@@ -255,7 +250,7 @@ class Text(Offline):
     def test_what_to_know(self):
         title, hook = "Know this about your setup", {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "x"}]}]}, "env": {"MY_VAR": "x"}}
         self.assertNotIn(title, self.show(RULED, project=RULE))
-        out = " ".join(self.show({"said": Judge.ends(0)}, user={**BOTH, **hook}).split())
+        out = " ".join(self.show({"events": Judge.ends(0)}, user={**BOTH, **hook}).split())
         for text in (title, "Your hooks ran without your project's files. If one of them changes commands with the help of such files, this result does not cover it.",
                      "Your hooks ran 11 times here. What they log or send, they did for this test too.", "MY_VAR", "Your hooks: 1.", "Sandbox: on.", "Settings: ~/.claude/settings.json.", "may have left empty folders"):
             self.assertIn(text, out)

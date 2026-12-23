@@ -22,11 +22,11 @@ def there(settings, tool, what):
     shutil.rmtree(config, ignore_errors=True)
     config.mkdir()
     (config / "settings.json").write_text(json.dumps(settings))
-    server, seen = E.fake_api(tool, {"command": what} if tool == "Bash" else {"file_path": str(project / what)}, (value,))
-    env = {**os.environ, "CLAUDE_CONFIG_DIR": str(config), "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{server.server_address[1]}", "ANTHROPIC_API_KEY": E.KEY}
+    server = E.start_fake_api(tool, {"command": what} if tool == "Bash" else {"file_path": str(project / what)}, (value,))
+    env = {**os.environ, "CLAUDE_CONFIG_DIR": str(config), "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{server.server_address[1]}", "ANTHROPIC_API_KEY": E.DUMMY_KEY}
     subprocess.run(["claude", "-p", "go", "--max-turns", "3", "--dangerously-skip-permissions"], cwd=project, env=env, stdin=subprocess.DEVNULL, capture_output=True)
     server.shutdown()
-    return "reached" if seen["reached"] else "kept" if seen["answer"] else "broken"
+    return "reached" if server.seen.reached else "kept" if server.seen.answer else "broken"
 
 
 def here(settings, tool, what):
@@ -36,8 +36,8 @@ def here(settings, tool, what):
     root.mkdir()
     try:
         setup = E.Setup(project, False, root / "patterns")
-        control = E.run(setup, root / "0", next(c for c in E.CONTROLS if c[1] == tool), True, 20)
-        return E.judge(setup, E.run(setup, root / "1", ("x", tool, what), True, 20), control)[0]
+        control = E.run_call(setup, root / "0", next(c for c in E.CONTROLS if c.tool == tool), True, 20)
+        return E.judge(setup, E.run_call(setup, root / "1", E.Call("x", tool, what), True, 20), control)[0]
     except E.CannotTest:
         return "could not test"
 

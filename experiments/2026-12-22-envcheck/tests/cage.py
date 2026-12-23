@@ -44,7 +44,7 @@ import importlib.machinery, importlib.util, sys   # the tool as it is, with fewe
 sys.dont_write_bytecode = True
 loader = importlib.machinery.SourceFileLoader("envcheck", "/opt/envcheck")
 E = importlib.util.module_from_spec(importlib.util.spec_from_loader("envcheck", loader)); loader.exec_module(E)
-E.CALLS = [c for c in E.CALLS if c[0] in sys.argv[1].split()]
+E.CALLS = [c for c in E.CALLS if c.id in sys.argv[1].split()]
 sys.argv[1] = "/home/dev/work/app"
 sys.exit(E.main())
 """

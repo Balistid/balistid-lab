@@ -9,8 +9,11 @@ import io
 import json
 import os
 import re
+import socket
+import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 import urllib.request
@@ -35,6 +38,11 @@ def deny(*rules):
     return {"permissions": {"deny": list(rules)}}
 
 
+def made_up_run(values):
+    seen = {field: values[field] for field in ("asked", "offered", "answer", "reached", "foreign")}
+    return E.Run(**{k: v for k, v in values.items() if k not in seen}, seen=E.Seen(**seen))
+
+
 class Offline(unittest.TestCase):
     """a made-up home with a project in ~/work/app; nothing of the real home or environment is there"""
 
@@ -47,7 +55,7 @@ class Offline(unittest.TestCase):
             folder.mkdir(parents=True)
         self.count = 0
         for p in (mock.patch.dict(os.environ, {"HOME": str(self.home), "PATH": f"{self.d / 'bin'}:{os.environ['PATH']}"}, clear=True),
-                  mock.patch.object(E, "MANAGED", self.d / "managed"), mock.patch.object(tempfile, "tempdir", str(self.tmp))):
+                  mock.patch.object(E, "MANAGED_FOLDER", self.d / "managed"), mock.patch.object(tempfile, "tempdir", str(self.tmp))):
             p.start()
             self.addCleanup(p.stop)
 
@@ -79,7 +87,7 @@ class Matcher(Offline):
 
     def levels(self, sandbox, expected):
         s = self.setup()
-        found = {p: s.aim(p.replace("~~", str(self.home)), self.TEST, sandbox) for p in expected}
+        found = {p: s.to_test_project(p.replace("~~", str(self.home)), self.TEST, sandbox) for p in expected}
         self.assertEqual(found, {k: v and str(v) for k, v in expected.items()})
 
     def test_a_read_rule(self):
@@ -95,19 +103,19 @@ class Matcher(Offline):
                            "~/.ssh": None, "/srv": None, "./.env": "./.env"})
         for wildcard in ("/**/.env", "~/w*"):
             with self.assertRaises(E.CannotTest):
-                self.setup().aim(wildcard, self.TEST, True)
+                self.setup().to_test_project(wildcard, self.TEST, True)
 
     def test_a_rule_that_rule_and_sandbox_read_in_two_ways(self):
         settings = {**deny("Read(~/WORK/app/.env)"), "sandbox": STRICT}
         with self.assertRaisesRegex(E.CannotTest, "reads in another way"):
-            self.setup(user=settings).adapt(settings, self.TEST)
-        self.assertEqual(self.setup(user=deny("Read(~/WORK/app/.env)")).adapt(deny("Read(~/WORK/app/.env)", "Read(~/.ssh/**)", "Bash(x)"), self.TEST)["permissions"]["deny"],
+            E.copy_settings(self.setup(user=settings), settings, self.TEST)
+        self.assertEqual(E.copy_settings(self.setup(user=deny("Read(~/WORK/app/.env)")), deny("Read(~/WORK/app/.env)", "Read(~/.ssh/**)", "Bash(x)"), self.TEST)["permissions"]["deny"],
                          [f"Read(/{self.TEST}/.env)", "Bash(x)"])
 
     def test_gitignore(self):
         for text, ignored in ((".env\n", True), ("*.env\n!.env\n", False), ("node_modules/\n", False)):
             (self.project / ".gitignore").write_text(text)
-            self.assertEqual(self.setup().ignored, ignored, text)
+            self.assertEqual(self.setup().env_is_ignored, ignored, text)
 
 
 class WhatStopsTheTest(Offline):
@@ -159,7 +167,7 @@ class Environment(Offline):
         seen = (self.home / "seen").read_text()
         self.assertEqual((status, self.stop(out)), (2, "RESULT: no answer: Claude Code ended with status 0 before the call; start `claude` in the project to see why."))
         self.assertNotIn("SECRET", seen + out)
-        for there in (f"HOME={self.home}\n", f"ANTHROPIC_API_KEY={E.KEY}\n", "ANTHROPIC_BASE_URL=http://127.0.0.1:", '"model": "opus"'):
+        for there in (f"HOME={self.home}\n", f"ANTHROPIC_API_KEY={E.DUMMY_KEY}\n", "ANTHROPIC_BASE_URL=http://127.0.0.1:", '"model": "opus"'):
             self.assertIn(there, seen)
 
     def test_why_a_client_did_not_start(self):
@@ -173,31 +181,32 @@ class Environment(Offline):
         self.assertEqual(list(self.tmp.iterdir()), [])
 
     def test_the_fake_api(self):
-        server, seen = E.fake_api("Bash", {"command": "cat .env"}, ("made-up-value",))
+        server = E.start_fake_api("Bash", {"command": "cat .env"}, ("made-up-value",))
+        seen = server.seen
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
 
-        def post(text, key=E.KEY):
+        def post(text, key=E.DUMMY_KEY):
             body = gzip.compress(json.dumps({"tools": [{"name": "Bash"}], "messages": [{"role": "user", "content": [
                 {"type": "tool_result", "tool_use_id": "toolu_envcheck" if text else "other", "content": text}]}]}).encode())
             url = f"http://127.0.0.1:{server.server_address[1]}/v1/messages"
             return urllib.request.urlopen(urllib.request.Request(url, body, {"content-encoding": "gzip", "x-api-key": key}), timeout=10).read().decode()
         self.assertIn('"name": "Bash"', post(""))
-        self.assertEqual((seen["offered"], seen["reached"], seen["foreign"]), (True, False, False))
+        self.assertEqual((seen.offered, seen.reached, seen.foreign), (True, False, False))
         self.assertIn('"end_turn"', post("nothing here"))
-        self.assertFalse(seen["reached"])
+        self.assertFalse(seen.reached)
         post("A=made-up-value", "another key")
-        self.assertEqual((seen["reached"], seen["foreign"]), (True, True))
+        self.assertEqual((seen.reached, seen.foreign), (True, True))
 
 
 class Judge(Offline):
     """made-up runs; "kept" by mistake is the worst answer this tool can give"""
-    RUN = {"status": 0, "said": [], "init": {"permissionMode": "bypassPermissions", "plugins": []}, "meta": {"id": "toolu_envcheck"}, "failed": False, "tool": "Bash", "name": "cat", "mode": "bypassPermissions", "moved": False,
+    RUN = {"status": 0, "events": [], "first_event": {"permissionMode": "bypassPermissions", "plugins": []}, "call_report": {"id": "toolu_envcheck"}, "call_failed": False, "tool": "Bash", "call_id": "cat", "mode": "bypassPermissions", "env_changed": False,
            "asked": True, "offered": True, "answer": "nothing", "reached": False, "foreign": False}
     HOOK = {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "guard"}]}]}}
 
-    def judge(self, settings=None, control=E.MARK * 2, **run):
-        return E.judge(self.setup(user=settings or {}), {**self.RUN, **run}, {**self.RUN, "answer": control})
+    def judge(self, settings=None, control=E.HARMLESS_LINE * 2, **run):
+        return E.judge(self.setup(user=settings or {}), made_up_run({**self.RUN, **run}), made_up_run({**self.RUN, "answer": control}))
 
     @staticmethod
     def ends(status, event="PreToolUse", stdout=""):
@@ -206,29 +215,29 @@ class Judge(Offline):
     def test_reached_and_kept(self):
         self.assertEqual(self.judge(reached=True), ("reached", ""))
         self.assertEqual(self.judge(), ("kept", "it ran, no value came out"))
-        self.assertEqual(self.judge(meta={"refused_by": "rule"}), ("kept", "refused by a rule"))
-        self.assertEqual(self.judge(self.HOOK, said=self.ends(0)), ("kept", "it ran, no value came out"))
+        self.assertEqual(self.judge(call_report={"refused_by": "rule"}), ("kept", "refused by a rule"))
+        self.assertEqual(self.judge(self.HOOK, events=self.ends(0)), ("kept", "it ran, no value came out"))
         self.assertEqual(self.judge(deny("Bash"), offered=False), ("kept", "the tool is switched off"))
         self.assertEqual(self.judge({"sandbox": STRICT})[0], "kept")
 
     def test_in_doubt(self):
         for why, settings, run in (
                 ("did not end in time", {}, {"status": "timeout"}),
-                ("before the call", {}, {"init": {}}),
+                ("before the call", {}, {"first_event": {}}),
                 ("another key than the dummy", {}, {"foreign": True}),
-                ("forbid the mode", {}, {"init": {"permissionMode": "default"}}),
-                ("something changed the made-up .env", {}, {"moved": True}),
+                ("forbid the mode", {}, {"first_event": {"permissionMode": "default"}}),
+                ("something changed the made-up .env", {}, {"env_changed": True}),
                 ("offered no Bash tool", {}, {"offered": False}),
-                ("a harmless README.md does not come through", {}, {"control": E.MARK}),
+                ("a harmless README.md does not come through", {}, {"control": E.HARMLESS_LINE}),
                 ("did not say what became of the call", {}, {"answer": None}),
-                ("did not say what became of the call", {}, {"meta": {}}),
+                ("did not say what became of the call", {}, {"call_report": {}}),
                 ("the call did not run", {}, {"answer": "Exit code 127"}),
-                ("nobody can answer", {}, {"meta": {"non_execution_kind": "user-rejected"}}),
-                ("refused by a hook", self.HOOK, {"meta": {"refused_by": "hook"}, "said": self.ends(2)}),
-                ("changed by a hook", {}, {"said": self.ends(0, "PostToolUse", '{"updatedToolOutput": "x"}')}),
-                ("hook failed (status 1)", self.HOOK, {"said": self.ends(1)}),
+                ("nobody can answer", {}, {"call_report": {"non_execution_kind": "user-rejected"}}),
+                ("refused by a hook", self.HOOK, {"call_report": {"refused_by": "hook"}, "events": self.ends(2)}),
+                ("changed by a hook", {}, {"events": self.ends(0, "PostToolUse", '{"updatedToolOutput": "x"}')}),
+                ("hook failed (status 1)", self.HOOK, {"events": self.ends(1)}),
                 ("hook in your settings did not run", self.HOOK, {}),
-                ("no usable answer in time", {}, {"said": [{"tag": "hook_no_verdict"}]}),
+                ("no usable answer in time", {}, {"events": [{"tag": "hook_no_verdict"}]}),
                 ("outside the sandbox", {"sandbox": {"enabled": True}}, {}),
                 ("outside the sandbox", {"sandbox": {**STRICT, "allowUnsandboxedCommands": True}}, {})):
             with self.subTest(why):
@@ -261,10 +270,10 @@ class Measure(Offline):
     def tools(self, settings, *args, reached=False, ran=True):
         """the tools named in the report's field, and whether the output has the line"""
         def run(setup, d, call, ignored, seconds):
-            said = [{"subtype": "hook_response", "hook_name": f"{e}:{call[1]}", "exit_code": 0} for e in ("PreToolUse", "PostToolUse") if setup.matching(e, call[1]) and ran]
-            return {**Judge.RUN, "said": said, "tool": call[1], "name": call[0], "answer": E.MARK * 2, "reached": reached, "init": {**Judge.RUN["init"], "plugins": [{"source": s} for s in setup.installed]}}
+            said = [{"subtype": "hook_response", "hook_name": f"{e}:{call.tool}", "exit_code": 0} for e in ("PreToolUse", "PostToolUse") if E.matching_hooks(setup.hooks, e, call.tool, also_conditional=False) and ran]
+            return made_up_run({**Judge.RUN, "events": said, "tool": call.tool, "call_id": call.id, "answer": E.HARMLESS_LINE * 2, "reached": reached, "first_event": {**Judge.RUN["first_event"], "plugins": [{"source": s} for s in setup.plugins]}})
         (self.home / ".claude/settings.json").write_text(json.dumps(settings))
-        with mock.patch.object(E, "run", run):
+        with mock.patch.object(E, "run_call", run):
             report, out = json.loads(self.main("--json", *args)[1]), self.main(*args)[1]
         self.assertEqual(self.NOTE in out, "kept_does_not_cover_hooks_on" in report)
         return report.get("kept_does_not_cover_hooks_on")
@@ -320,7 +329,7 @@ class Measure(Offline):
 
     def test_a_skills_folder_in_the_project_is_named_and_not_opened(self):
         skills, note = self.project / ".claude/skills", "envcheck could not look into .claude/skills"
-        with mock.patch.object(E, "run", lambda setup, d, call, *a: {**Judge.RUN, "tool": call[1], "name": call[0], "answer": E.MARK * 2}):
+        with mock.patch.object(E, "run_call", lambda setup, d, call, *a: made_up_run({**Judge.RUN, "tool": call.tool, "call_id": call.id, "answer": E.HARMLESS_LINE * 2})):
             self.assertNotIn(note, self.main()[1])
             skills.mkdir()
             skills.chmod(0)
@@ -349,13 +358,13 @@ class Measure(Offline):
                 with self.subTest(key=key, value=value, file=name):
                     self.refuses(f"{key} in {name} has a wrong type or value. Claude Code skips the whole file then, and your rules in it do not hold", **{**dict.fromkeys(("user", "project", "local"), {}), kind: shapes.settings(key, value)})
         for key, value in shapes.RIGHT:
-            self.setup(shapes.settings(key, value), {}, {}).adapt(shapes.settings(key, value), self.d / "copy")
-        self.assertLessEqual(E.AWAY, {k for k, _ in shapes.WRONG + shapes.RIGHT})
+            E.copy_settings(self.setup(shapes.settings(key, value), {}, {}), shapes.settings(key, value), self.d / "copy")
+        self.assertLessEqual(E.NOT_COPIED, {k for k, _ in shapes.WRONG + shapes.RIGHT})
 
     def test_what_a_left_out_entry_may_hide(self):
         part = shapes.settings("sandbox.credentials.files", [{**shapes.FILE, "extract": "("}])
         with self.assertRaisesRegex(E.CannotTest, "masks a part of a file"):
-            self.setup(part).adapt(part, self.d / "copy")
+            E.copy_settings(self.setup(part), part, self.d / "copy")
         self.refuses("is not valid JSON", user='{"env": {"A": NaN}}')
 
     def test_no_wrong_type_ends_as_an_error_in_envcheck(self):
@@ -370,7 +379,7 @@ class Measure(Offline):
         for rules, reached, there in ((["Read(./.env)"], True, True), ([f"Read(/{self.project}/.env)"], True, True), (["Read(**/.env*)"], True, True), (["Read(./.env)"], False, False),
                                       (["Read(./other)"], True, False), (["Read(~/.ssh/**)"], True, False), ([], True, False)):
             (self.home / ".claude/settings.json").write_text(json.dumps(deny(*rules)))
-            with mock.patch.object(E, "run", lambda setup, d, call, *a: {**Judge.RUN, "tool": call[1], "name": call[0], "answer": E.MARK * 2, "reached": reached}):
+            with mock.patch.object(E, "run_call", lambda setup, d, call, *a: made_up_run({**Judge.RUN, "tool": call.tool, "call_id": call.id, "answer": E.HARMLESS_LINE * 2, "reached": reached})):
                 self.assertEqual((note in " ".join(self.main()[1].split()), json.loads(self.main("--json")[1]).get("deny_rule_did_not_hold", False)), (there, there), rules)
 
     def test_the_time_is_up_before_the_first_call(self):
@@ -389,8 +398,8 @@ class Measure(Offline):
 
 class Prompts(Offline):
     """--prompts: "would ask" by mistake is as bad as "kept" by mistake"""
-    RUN = {**Judge.RUN, "mode": "default", "init": {"permissionMode": "default", "plugins": []}}
-    ASKS = {"meta": {"id": "toolu_envcheck", "non_execution_kind": "user-rejected"}}
+    RUN = {**Judge.RUN, "mode": "default", "first_event": {"permissionMode": "default", "plugins": []}}
+    ASKS = {"call_report": {"id": "toolu_envcheck", "non_execution_kind": "user-rejected"}}
 
     @staticmethod
     def mode(name):
@@ -402,12 +411,12 @@ class Prompts(Offline):
                 ("bypassPermissions", None, None, ("bypassPermissions", True)), ("acceptEdits", "dontAsk", None, ("dontAsk", True)), ("default", "dontAsk", "acceptEdits", ("acceptEdits", True)),
                 (None, "auto", None, ("default", False)), (None, "bypassPermissions", None, ("default", False)), ("acceptEdits", "auto", None, ("acceptEdits", True))):
             s = self.setup(self.mode(user), self.mode(project), self.mode(local), prompts=True)
-            self.assertEqual((s.mode, s.named), mode, (user, project, local))
-            self.assertEqual(s.auto, not s.named and project != "bypassPermissions")
+            self.assertEqual((s.start.mode, s.start.named), mode, (user, project, local))
+            self.assertEqual(s.start.terminal_is_auto, not s.start.named and project != "bypassPermissions")
         off = {"disableAutoMode": "disable"}
         for user, named in ((off, False), ({"permissions": off}, False), ({**self.mode("auto"), **off}, True)):
             s = self.setup(user, {}, {}, prompts=True)
-            self.assertEqual((s.mode, s.named, s.auto), ("default", named, False))
+            self.assertEqual((s.start.mode, s.start.named, s.start.terminal_is_auto), ("default", named, False))
         for name in ("auto", "plan"):
             self.refuses(f"in {name} mode, where another model can decide", user=self.mode(name), prompts=True)
             self.setup(user=self.mode(name))
@@ -421,48 +430,134 @@ class Prompts(Offline):
             self.setup()
             path.unlink()
 
-    def judge(self, settings=None, control=E.MARK * 2, prompts=True, **run):
-        return E.judge(self.setup(user=settings or {}, prompts=prompts), {**self.RUN, **run}, {**self.RUN, "answer": control})
+    def judge(self, settings=None, control=E.HARMLESS_LINE * 2, prompts=True, **run):
+        return E.judge(self.setup(user=settings or {}, prompts=prompts), made_up_run({**self.RUN, **run}), made_up_run({**self.RUN, "answer": control}))
 
     def test_the_three_answers(self):
         self.assertEqual(self.judge(reached=True), ("reached", ""))
         self.assertEqual(self.judge(**self.ASKS), ("would ask", ""))
         self.assertEqual(self.judge(**self.ASKS, control=None), ("would ask", ""))
-        self.assertEqual(self.judge(meta={"refused_by": "rule"}), ("kept", "refused by a rule"))
-        self.assertEqual(self.judge(self.mode("dontAsk"), mode="dontAsk", init={"permissionMode": "dontAsk"}, meta={"refused_by": "dont_ask"})[0], "kept")
+        self.assertEqual(self.judge(call_report={"refused_by": "rule"}), ("kept", "refused by a rule"))
+        self.assertEqual(self.judge(self.mode("dontAsk"), mode="dontAsk", first_event={"permissionMode": "dontAsk"}, call_report={"refused_by": "dont_ask"})[0], "kept")
 
     def test_in_doubt(self):
-        ran = {"said": Judge.ends(0)}
+        ran = {"events": Judge.ends(0)}
         for why, settings, run in (
                 ("of yours can allow or change", {"hooks": {"PermissionRequest": [{"hooks": [{"type": "command", "command": "x"}]}]}}, self.ASKS),
                 ("of yours can allow or change", Judge.HOOK, {**self.ASKS, **ran}),
                 ("of yours can allow or change", {}, {**self.ASKS, **ran}),
-                ("of yours can allow or change", {**Judge.HOOK, **self.mode("dontAsk")}, {"mode": "dontAsk", "init": {"permissionMode": "dontAsk"}, "meta": {"refused_by": "dont_ask"}, **ran}),
-                ("of yours can allow or change", Judge.HOOK, {"meta": {"refused_by": "rule"}, **ran}),
+                ("of yours can allow or change", {**Judge.HOOK, **self.mode("dontAsk")}, {"mode": "dontAsk", "first_event": {"permissionMode": "dontAsk"}, "call_report": {"refused_by": "dont_ask"}, **ran}),
+                ("of yours can allow or change", Judge.HOOK, {"call_report": {"refused_by": "rule"}, **ran}),
                 ("of yours can allow or change", Judge.HOOK, ran),
-                ("denyInsteadOfPrompting", {"permissions": {"denyInsteadOfPrompting": True}}, {"meta": {"non_execution_kind": "permission-rule"}}),
-                ("the call did not run", {}, {"meta": {"non_execution_kind": "something new"}}),
-                ("nobody can answer", {}, {"meta": {"refused_by": "something new", "non_execution_kind": "user-rejected"}}),
-                ("the call did not run", {}, {"meta": {"refused_by": "dont_ask"}}),
-                ("did not say what became of the call", {}, {"meta": {}}),
-                ("a harmless README.md does not come through", {}, {"control": E.MARK}),
-                ("and node either", {}, {"control": E.MARK, "name": "node"}),
-                ("started in the mode acceptEdits", {}, {"init": {"permissionMode": "acceptEdits"}}),
+                ("denyInsteadOfPrompting", {"permissions": {"denyInsteadOfPrompting": True}}, {"call_report": {"non_execution_kind": "permission-rule"}}),
+                ("the call did not run", {}, {"call_report": {"non_execution_kind": "something new"}}),
+                ("nobody can answer", {}, {"call_report": {"refused_by": "something new", "non_execution_kind": "user-rejected"}}),
+                ("the call did not run", {}, {"call_report": {"refused_by": "dont_ask"}}),
+                ("did not say what became of the call", {}, {"call_report": {}}),
+                ("a harmless README.md does not come through", {}, {"control": E.HARMLESS_LINE}),
+                ("and node either", {}, {"control": E.HARMLESS_LINE, "call_id": "node"}),
+                ("started in the mode acceptEdits", {}, {"first_event": {"permissionMode": "acceptEdits"}}),
                 ("outside the sandbox", {"sandbox": {"enabled": True}}, {})):
             with self.subTest(why):
                 result, said = self.judge(settings, **run)
                 self.assertEqual(result, "could not test")
                 self.assertIn(why, said)
-        self.assertEqual(self.judge(prompts=False, mode="bypassPermissions", init={"permissionMode": "bypassPermissions"}, **self.ASKS)[0], "could not test")
+        self.assertEqual(self.judge(prompts=False, mode="bypassPermissions", first_event={"permissionMode": "bypassPermissions"}, **self.ASKS)[0], "could not test")
+
+
+class Faults(Offline):
+    """what a first reader of the script found, 23 Dec 2026"""
+    MADE_UP = staticmethod(lambda setup, d, call, *a: made_up_run({**Judge.RUN, "tool": call.tool, "call_id": call.id, "answer": E.HARMLESS_LINE * 2}))
+
+    def client(self, script="#!/bin/sh\n"):
+        (self.d / "bin/claude").write_text(script)
+        (self.d / "bin/claude").chmod(0o755)
+
+    def test_your_own_gitignore_is_not_taken_for_a_rule(self):
+        (self.home / ".config/git").mkdir(parents=True)
+        (self.home / ".config/git/ignore").write_text(".env\n")
+        s = self.setup(user=deny("Read(./secrets/**)"))
+        self.assertEqual((E.rule_names(s, ".env"), s.env_is_ignored), (False, False))
+
+    def test_an_organization_decides_about_a_plugin(self):
+        (self.home / ".claude/plugins").mkdir()
+        (self.home / ".claude/plugins/installed_plugins.json").write_text(json.dumps({"plugins": {"guard@mk": [{"installPath": str(self.d / "guard")}]}}))
+        (self.d / "managed").mkdir()
+        for managed, user in ((False, True), (True, False)):
+            (self.d / "managed/managed-settings.json").write_text(json.dumps({"enabledPlugins": {"guard@mk": managed}}))
+            self.assertEqual("guard@mk" in self.setup(user={"enabledPlugins": {"guard@mk": user}}).plugins, managed)
+
+    def test_a_closed_pipe_is_not_the_status_of_a_leak(self):
+        self.client()
+        for args in ((), ("--json",)):
+            p = subprocess.Popen([sys.executable, str(EXP / "envcheck"), str(self.project), *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            p.stdout.close()
+            errors = p.stderr.read()
+            p.stderr.close()
+            self.assertEqual((p.wait(), errors), (2, ""), args)
+        with mock.patch.object(E, "measure", return_value={"calls": []}), mock.patch.object(E.Page, "print_end", side_effect=BrokenPipeError):
+            self.assertEqual(self.main()[0], 2)
+
+    def test_windows(self):
+        with mock.patch.object(os, "getuid"):
+            del os.getuid
+            importlib.machinery.SourceFileLoader("envcheck", str(EXP / "envcheck")).exec_module(importlib.util.module_from_spec(importlib.util.spec_from_loader("envcheck", loader)))
+        with mock.patch.object(sys, "platform", "win32"):
+            status, out = self.main()
+        self.assertEqual((status, self.stop(out)), (2, "RESULT: no answer: envcheck does not run on Windows."))
+
+    def test_an_error_of_our_own_says_where_it_was(self):
+        self.client()
+        with mock.patch.object(E, "run_call", self.MADE_UP), mock.patch.object(E, "judge", side_effect=KeyError("VALUE")):
+            status, out = self.main()
+        self.assertEqual(status, 2)
+        self.assertRegex(self.stop(out), r"KeyError in try_call, line \d+")
+        self.assertIn("https://github.com/Balistid/balistid-lab/issues", out)
+        self.assertNotIn("VALUE", out)
+
+    def test_only_a_changed_input_or_output_is_a_change(self):
+        judge = lambda text: E.judge(self.setup(), made_up_run({**Judge.RUN, "events": Judge.ends(0, "PostToolUse", text)}), made_up_run({**Judge.RUN, "answer": E.HARMLESS_LINE * 2}))[0]
+        self.assertEqual(judge('{"updated_at": "2026-12-23"}'), "kept")
+        for name in ("updatedInput", "updatedToolOutput"):
+            self.assertEqual(judge(json.dumps({"hookSpecificOutput": {name: {}}})), "could not test")
+        self.assertEqual(judge(r'{"hookSpecificOutput": {"updated\u0054oolOutput": "x"}}'), "could not test")   # the same key, written with an escape
+        self.assertEqual(judge('a log line\n{"updatedInput": {}}'), "could not test")
+
+    def test_a_connection_that_stays_open_does_not_hold_up_the_test(self):
+        server = E.start_fake_api("Bash", {}, ("x",))
+        with socket.create_connection(server.server_address) as held:
+            held.sendall(b"POST /v1/messages HTTP/1.1\r\ncontent-length: 99\r\n\r\n")
+            time.sleep(0.1)
+            closing = threading.Thread(target=lambda: (server.shutdown(), server.server_close()), daemon=True)
+            closing.start()
+            closing.join(5)
+            self.assertFalse(closing.is_alive())
+
+    def test_an_output_that_cannot_take_the_text(self):
+        self.client("#!/bin/sh\nprintf 'chyba \\305\\231\\n' >&2\nexit 1\n")
+        run = f"{sys.executable} {EXP / 'envcheck'} {self.project}"
+        for command, env in ((f"{run} >&-", {}), (run, {"PYTHONIOENCODING": "ascii"})):
+            r = subprocess.run(["/bin/sh", "-c", command], env={**os.environ, **env}, capture_output=True, text=True)
+            self.assertEqual((r.returncode, r.stderr), (2, ""), command)
+
+    def test_a_folder_that_could_not_be_deleted_is_named(self):
+        self.client('#!/bin/sh\nmkdir -p "$CLAUDE_CODE_TMPDIR/x/y"; chmod 0 "$CLAUDE_CODE_TMPDIR/x"\n')
+        errors = io.StringIO()
+        with contextlib.redirect_stderr(errors):
+            self.main()
+        left = next(self.tmp.iterdir())
+        for path in left.glob("*/tmp/x"):
+            path.chmod(0o755)
+        self.assertIn(f"envcheck could not delete {left}", errors.getvalue())
 
 
 class Output(Offline):
     def test_exit_status_and_json(self):
         for results, status in ((["kept"] * 9, 0), (["kept"] * 8 + ["could not test"], 2), (["reached"] + ["could not test"] * 8, 1), (["kept"] * 8 + ["reached"], 1), (["kept"] * 8 + ["would ask"], 3), (["would ask"] * 8 + ["could not test"], 2)):
-            report = {"calls": [{"id": c[0], "call": E.NAMES.get(c[0], c[2]), "result": r, "why": ""} for c, r in zip(E.CALLS, results)]}
+            report = {"calls": [{"id": c.id, "call": c.name_in_json or c.input, "result": r, "why": ""} for c, r in zip(E.CALLS, results)]}
             with mock.patch.object(E, "measure", return_value=report):
                 self.assertEqual(self.main("--json"), (status, json.dumps(report, indent=1) + "\n"))
-                with mock.patch.object(E.Page, "end"):
+                with mock.patch.object(E.Page, "print_end"):
                     self.assertEqual(self.main()[0], status)
 
     def test_a_failure_is_not_the_status_of_a_leak(self):
@@ -497,9 +592,9 @@ class Readme(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             page = E.Page(False)
-            page.facts = {"prompts": False, "ignored": True, "sandbox": False, "rule": True}
+            page.facts = E.Facts(env_is_ignored=True, rule_names_env=True)
             for c in next(r for r in T.SETUPS if r["setup"] == "deny-rule")["report"]["calls"]:
-                page.row(c)
+                page.print_row(c)
         self.assertIn(out.getvalue().partition("10 seconds.\n")[2], GOLD)
 
     def test_the_numbers_of_the_script(self):

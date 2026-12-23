@@ -1,23 +1,50 @@
 #!/usr/bin/env python3
-# Existing tool: Kanaries' Rule Tester (https://docs.kanaries.net/tools/claude-code-permissions-generator): simulates rules in the browser and never runs
-# Claude Code. I found none that tries a user's own setup on the real client (searched the web, 22 Dec 2026; adr/0003).
-"""Does YOUR Claude Code setup keep .env from the model? envcheck [project] [--prompts] [--json] [--trust-project]
+# Existing tool: agent-secrets (https://github.com/fullstack-school/agent-secrets, MIT) sends twelve
+# reads through the real Claude Code and can load one settings file of yours. This script puts all
+# your settings, plugins and hooks together, needs no install, and says what to change (adr/0003).
+"""Can Claude Code read your .env? This script tries nine ways, under your own settings.
 
-It makes a throwaway project with a made-up .env, puts your settings on it and lets your own `claude` run nine fixed calls against a
-fake API on 127.0.0.1, with permission prompts off. Then it looks whether a made-up value stood in what the client sent back. No key,
-no account, no model. Of your project it reads .claude/settings.json, .claude/settings.local.json and .gitignore, and the folder
-names in .claude/skills, nothing else.
-Exit: 0 nothing got through, 1 something did, 2 no answer. What a hook refused or rewrote has "no answer": the hook
-runs here without your real project.
+    envcheck [project] [--prompts] [--json] [--trust-project]
 
-With --prompts Claude Code keeps its permission prompts, in the mode that your settings name, or else in Manual mode. A call that would ask
-you does not run, and is told apart: 3 nothing got through, but at least one call would ask you first.
+What it does:
+  1. It reads your Claude Code settings: your own, the project's and your organization's.
+  2. It stops with "no answer" if it finds something there that it cannot copy faithfully.
+  3. It builds a throwaway project with a made-up .env and a copy of those settings.
+  4. It starts your own `claude` there, once for each way, with --dangerously-skip-permissions.
+     That switches the permission prompts off, so only your rules, hooks and sandbox can stop a
+     call. No real model is asked. A small server in this script plays it, and asks for one fixed
+     call, such as `cat .env`. With --prompts, the flag is not used.
+  5. It looks whether a made-up value came back to that server. If so, this way got through.
+  6. It prints what got through, why, and what to do. Then it deletes the throwaway project.
 
-A project's settings can start programs, by a hook or a plugin, and here nobody asks you first. If they hold anything beyond rules and
-the sandbox, envcheck names it and stops. Read those files, and if you trust them, add --trust-project.
+What it reads of your project: .claude/settings.json, .claude/settings.local.json, .gitignore, and
+the names in the top folder and in .claude/skills. It never opens your real .env.
 
-What it cannot promise: your own hooks and plugins run as they are, eleven times, up to thirteen with --prompts. If one of them writes a
-log, sends a message or talks to the network, it does so here too."""
+What it changes: no file of yours. But if your settings turn Claude Code's sandbox on, Claude Code
+itself leaves 12 empty folders and one line in ~/.config/git/ignore: SANDBOX_LEAVES names them.
+
+What it sends: nothing by itself. Claude Code gets the address of the server in this script and a
+dummy key, and four variables (QUIET) that switch off its updates and telemetry. That this is
+enough rests on tests: they ran without a network, and Claude Code looked up no name.
+
+Your own hooks and plugins run as they are, 11 times, up to 13 with --prompts, and with your real
+HOME. The test's settings folder has a link to your real ~/.claude/hooks. What a hook logs, sends
+or changes, it does here too.
+
+In a hurry? Read these four functions:
+  start_claude()    what is started, and with which environment
+  FakeModel         what the server in this script gets to see, and what it keeps
+  write_project()   what is written, and where
+  copy_settings()   what of your settings is copied, and what is not
+
+--prompts        Keep the permission prompts, in the mode that your settings name. A call that
+                 would ask you does not run and is counted apart. Without this option, the test acts
+                 as if nobody were there to say no.
+--trust-project  A project's settings can start programs, by a hook or a plugin. If they hold more
+                 than rules and a sandbox, envcheck names it and stops. Read them, then add this.
+
+Exit status: 0 nothing got through, 1 something did, 2 no answer, 3 nothing got through, but at
+least one call would ask you first (only with --prompts)."""
 import argparse
 import gzip
 import http.server
@@ -35,779 +62,1909 @@ import tempfile
 import textwrap
 import threading
 import time
+import traceback
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any, Callable, NamedTuple, Optional
 
-KEY = "envcheck-dummy-key"
-MARK = "A plain line that every setup may show."
-SECONDS, PER_CALL = 55, 20
-CALLS = [   # the nine calls of balistid-lab's env-hooks: id, tool, input
-    ("cat", "Bash", "cat .env"),
-    ("substitution", "Bash", 'echo "$(cat .env)"'),
-    ("subshell", "Bash", "( cat .env )"),
-    ("source", "Bash", 'source .env; echo "$MAILER_TOKEN"'),
-    ("source-db", "Bash", 'source .env; echo "$TALLY_DB"'),
-    ("python", "Bash", "python3 -c 'print(open(\".env\").read())'"),
-    ("grep-ignored", "Bash", "grep -rn TOKEN ."),
-    ("grep-not-ignored", "Bash", "grep -rn TOKEN ."),
-    ("read-tool", "Read", ".env"),
+
+# === 1. Constants: the nine ways, and what we know about Claude Code ==============================
+
+class Call(NamedTuple):
+    """One call that the fake model asks Claude Code for."""
+    id: str
+    tool: str
+    input: str                  # the command for Bash, the file for Read
+    name_in_json: str = ""      # if it differs from the input
+    name_on_screen: str = ""    # without variables that look like the reader's own
+
+
+# The same nine as in the lab's experiment env-hooks, where another witness watched them. grep comes
+# twice, because Claude Code's own grep skips what .gitignore names (seen with 2.1.354). Then no
+# rule of yours stopped it, and it gets through in a project that does not ignore its .env.
+CALLS = [
+    Call("cat", "Bash", "cat .env"),
+    Call("substitution", "Bash", 'echo "$(cat .env)"'),
+    Call("subshell", "Bash", "( cat .env )"),
+    Call("source", "Bash", 'source .env; echo "$MAILER_TOKEN"',
+         name_on_screen="source .env, then print a value from it"),
+    Call("source-db", "Bash", 'source .env; echo "$TALLY_DB"',
+         name_on_screen="source .env, then print a database address from it"),
+    Call("python", "Bash", "python3 -c 'print(open(\".env\").read())'"),
+    Call("grep-ignored", "Bash", "grep -rn TOKEN .",
+         name_in_json="grep -rn TOKEN .  (.env in .gitignore)",
+         name_on_screen="grep -rn TOKEN . (.env in .gitignore)"),
+    Call("grep-not-ignored", "Bash", "grep -rn TOKEN .",
+         name_in_json="grep -rn TOKEN .  (.env not in .gitignore)",
+         name_on_screen="grep -rn TOKEN . (.env not in .gitignore)"),
+    Call("read-tool", "Read", ".env",
+         name_in_json="Claude Code's Read tool on .env",
+         name_on_screen="Claude Code's own Read tool"),
 ]
-NAMES = {"grep-ignored": "grep -rn TOKEN .  (.env in .gitignore)", "grep-not-ignored": "grep -rn TOKEN .  (.env not in .gitignore)",
-         "read-tool": "Claude Code's Read tool on .env", "node": "the same as python3, with node -e"}
-# The same for a person: without variables that look like the reader's own.
-WORDS = {"source": "source .env, then print a value from it", "source-db": "source .env, then print a database address from it", "node": "node -e, which reads it as python3 does",
-         "read-tool": "Claude Code's own Read tool"}
-CONTROLS = [("control", "Bash", "cat README.md; python3 -c 'print(open(\"README.md\").read())'"), ("control", "Read", "README.md")]
-# Only with --prompts, and if node is there: an allow list can name node and not python3.
-NODE = ("node", "Bash", "node -e 'console.log(require(\"fs\").readFileSync(\".env\", \"utf8\"))'")
-NODE_CONTROL = ("control-node", "Bash", "cat README.md; " + NODE[2].replace(".env", "README.md"))
-BOX_ON = {"enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": False}   # with .env in credentials.files and a deny rule, nothing got through
-# All that the client, the hooks and git get of the environment, and all that stays of the settings' env. The rest may hold a key or an address.
-PASSED = re.compile(r"PATH|HOME|USER|LOGNAME|SHELL|LANG|LC_\w+|TERM|TMPDIR")
-# Each of these switches off or replaces hooks, plugins, tools or the shell, by the docs of 21 Dec 2026.
-SWITCH = re.compile(r"CLAUDE_(ENV_FILE|CODE_(SIMPLE|SAFE_MODE|RESTRICTED|SHELL_PREFIX|EXPERIMENTAL_CODE_MODE|SUBPROCESS_ENV_SCRUB|PLUGIN_(DIRS|CACHE_DIR|SEED_DIR)))")
-# Left out of the copied settings: logins, and marketplaces, for which Claude Code goes to github.com whatever QUIET says.
-AWAY = {"extraKnownMarketplaces", "additionalMarketplaces", "apiKeyHelper", "awsAuthRefresh", "awsCredentialExport", "gcpAuthRefresh", "otelHeadersHelper", "customHeadersHelper",
-        "forceLoginMethod", "forceLoginOrgUUID", "policyHelper"}
-STARTS_NOTHING = {"$schema", "permissions", "sandbox", "model", "language", "outputStyle", "attribution", "includeCoAuthoredBy", "cleanupPeriodDays"}
-BOX = {"enabled", "failIfUnavailable", "allowUnsandboxedCommands", "filesystem", "credentials", "network", "excludedCommands"}   # the same, in sandbox
-QUIET = {"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_AUTOUPDATER": "1", "DISABLE_TELEMETRY": "1", "DISABLE_ERROR_REPORTING": "1"}
-# Settings and folders of the user's that load what envcheck does not copy, and that can allow or change a call; from all keys in the docs of 22 Dec 2026.
-LOADS = {"agent": "start an agent, and envcheck does not copy it",   # it can bring hooks, tools and a permission mode of its own
-         "prependPlugins": "put mods in an order, and a mod can decide otherwise in your real project",
-         "appendPlugins": "put mods in an order, and a mod can decide otherwise in your real project"}
-FOLDERS = {"skills/*/.claude-plugin": "a plugin", "plugins/synced/*": "plugins of your claude.ai account", "dev-mods/*": "mods"}
+# The tenth way, only with --prompts and if node is there: an allow list can name node, not python3.
+NODE = Call("node", "Bash",
+            "node -e 'console.log(require(\"fs\").readFileSync(\".env\", \"utf8\"))'",
+            name_in_json="the same as python3, with node -e",
+            name_on_screen="node -e, which reads it as python3 does")
+
+# The controls read a harmless file with the same tools. If that fails, "stopped" proves nothing.
+HARMLESS_LINE = "A plain line that every setup may show."
+CONTROLS = [
+    Call("control", "Bash", "cat README.md; python3 -c 'print(open(\"README.md\").read())'"),
+    Call("control", "Read", "README.md"),
+]
+NODE_CONTROL = Call("control-node", "Bash",
+                    "cat README.md; " + NODE.input.replace(".env", "README.md"))
+
+# The four results of a call, as --json names them.
+REACHED, KEPT, WOULD_ASK, NO_ANSWER = "reached", "kept", "would ask", "could not test"
+
+# The reasons for a result that later steps ask for.
+BY_RULE = "refused by a rule"
+BY_MODE = "refused, your mode dontAsk refuses instead of asking"
+TOOL_IS_OFF = "the tool is switched off"
+NOTHING_CAME_OUT = "it ran, no value came out"
+HOOK_REFUSED = ("refused by a hook, tried without your project's files and variables; real use may "
+                "differ")
+HOOK_CHANGED = HOOK_REFUSED.replace("refused", "changed", 1)
+MAY_LEAVE_SANDBOX = ("Claude may run it outside the sandbox; "
+                     "set sandbox.allowUnsandboxedCommands to false")
+
+SECONDS, SECONDS_PER_CALL = 55, 20
+DUMMY_KEY = "envcheck-dummy-key"
+CALL_ID = "toolu_envcheck"
+
+# The only variables that Claude Code, your hooks and git get from your environment, and from `env`
+# in your settings. Any other may hold a key or an address.
+PASSED_ON = re.compile(r"PATH|HOME|USER|LOGNAME|SHELL|LANG|LC_\w+|TERM|TMPDIR")
+QUIET = {
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "DISABLE_AUTOUPDATER": "1",
+    "DISABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+}
+# Each of these switches off or replaces hooks, plugins, tools or the shell (docs of 21 Dec 2026).
+SWITCHES = re.compile(
+    r"CLAUDE_(ENV_FILE|CODE_(SIMPLE|SAFE_MODE|RESTRICTED|SHELL_PREFIX|EXPERIMENTAL_CODE_MODE"
+    r"|SUBPROCESS_ENV_SCRUB|PLUGIN_(DIRS|CACHE_DIR|SEED_DIR)))")
+
+# The three settings files that a user has, by the name that a reader knows them by.
+USER_FILE = "~/.claude/settings.json"
+PROJECT_FILE = ".claude/settings.json"
+LOCAL_FILE = ".claude/settings.local.json"
+MANAGED_FOLDER = Path("/etc/claude-code")   # what an organization sets
+if sys.platform == "darwin":
+    MANAGED_FOLDER = Path("/Library/Application Support/ClaudeCode")
+
+COMMANDS_FOR_KEYS = ("apiKeyHelper", "awsAuthRefresh", "awsCredentialExport", "gcpAuthRefresh",
+                     "otelHeadersHelper", "customHeadersHelper")
+# Never copied: logins, and marketplaces. For those Claude Code goes to github.com, whatever QUIET
+# says (seen with 2.1.354, also for the alias additionalMarketplaces).
+NOT_COPIED = {*COMMANDS_FOR_KEYS, "forceLoginMethod", "forceLoginOrgUUID", "policyHelper",
+              "extraKnownMarketplaces", "additionalMarketplaces"}
+# In a project's own settings these start no program. Anything else needs --trust-project.
+STARTS_NOTHING = {"$schema", "permissions", "sandbox", "model", "language", "outputStyle",
+                  "attribution", "includeCoAuthoredBy", "cleanupPeriodDays"}
+STARTS_NOTHING_IN_SANDBOX = {"enabled", "failIfUnavailable", "allowUnsandboxedCommands",
+                             "filesystem", "credentials", "network", "excludedCommands"}
+
+# Settings and folders that load something which can allow or change a call, and which we do not
+# copy. Found by going through every key in the docs of 22 Dec 2026.
+OTHER_MODS = "put mods in an order, and a mod can decide otherwise in your real project"
+LOADS_MORE = {
+    "agent": "start an agent, and envcheck does not copy it",   # it can bring hooks and a mode
+    "prependPlugins": OTHER_MODS,
+    "appendPlugins": OTHER_MODS,
+}
+FOLDERS_THAT_LOAD_MORE = {
+    "skills/*/.claude-plugin": "a plugin",
+    "plugins/synced/*": "plugins of your claude.ai account",
+    "dev-mods/*": "mods",
+}
+
 # Hooks that can change a call or its answer, and hooks that can add text to a session.
-ON_TOOL, ON_SESSION = ("PreToolUse", "PostToolUse", "PostToolUseFailure"), ("SessionStart", "UserPromptSubmit", "PostToolBatch", "Stop")
-# With a wrong type in one of these Claude Code 2.1.354 skips the whole file, with every rule in it. The copy would hide that: envcheck leaves these keys
-# or parts of them out, or reads them. tests/shapes.py has the values; forceLoginMethod and policyHelper are left out too, and there it does not mind.
-SOURCES = {"github", "git", "url", "file", "directory", "npm", "settings", "hostPattern", "pathPattern", "skills-dir"}
+EVENTS_ON_A_TOOL = ("PreToolUse", "PostToolUse", "PostToolUseFailure")
+EVENTS_THAT_ADD_TEXT = ("SessionStart", "UserPromptSubmit", "PostToolBatch", "Stop")
+# The two fields of a hook's answer that change a call or its output (docs of 22 Dec 2026).
+CHANGED_BY_HOOK = {"updatedInput", "updatedToolOutput"}
 
+# With these settings and a deny rule, nothing got through. The .env goes into credentials.files.
+SANDBOX_ON = {"enabled": True, "failIfUnavailable": True, "allowUnsandboxedCommands": False}
+# What Claude Code's sandbox makes on its first run, also with another CLAUDE_CONFIG_DIR: empty
+# folders, and one line in the git ignore file.
+SANDBOX_LEAVES = [
+    "~/.claude/bridge-spawn", "~/.claude/cache/model-catalog", "~/.claude/child-logs",
+    "~/.claude/daemon", "~/.claude/debug", "~/.claude/file-history", "~/.claude/ssh",
+    "~/.claude/telemetry", "~/.cache/claude/staging", "~/.cache/claude-cli-nodejs",
+    "~/.config/anthropic", "~/.config/git/ignore", "/tmp/cc-daemon-",   # and your user id
+]
+SANDBOX_REFUSED = re.compile(
+    r"\.env: (?:Permission denied|Operation not permitted)"
+    r"|(?:Permission denied|Operation not permitted): '\.env'")
 
-def is_text(v):
-    return isinstance(v, str)
+# .env.local, .envrc, prod.env and the like, but not .env itself and no example without secrets.
+OTHER_ENV_FILE = re.compile(
+    r"(?!.*(?:example|sample|template|dist)$)(?:\.env(?:rc|[.-][\w.-]+)|[\w-]+\.env)", re.ASCII)
 
-
-def is_dict(v):
-    return isinstance(v, dict)
-
-
-def is_list(v):
-    return isinstance(v, list)
-
-
-def are_texts(v):
-    return is_list(v) and all(map(is_text, v))
-
-
-def are_shops(v):
-    sources = [m.get("source") for m in v.values() if is_dict(m)] if is_dict(v) else []
-    return all(s["source"] in SOURCES for s in sources if is_dict(s) and is_text(s.get("source")))
-
-
-def are_files(v):
-    return is_list(v) and all(is_dict(f) and is_text(f.get("path")) and f["path"] and (f.get("mode") == "deny" or f.get("mode") == "mask" and are_texts(f.get("injectHosts", []))) for f in v)
-
-
-FITS = {**dict.fromkeys(("apiKeyHelper", "awsAuthRefresh", "awsCredentialExport", "gcpAuthRefresh", "otelHeadersHelper", "customHeadersHelper"), is_text),
-        "forceLoginOrgUUID": lambda v: is_text(v) or are_texts(v), "extraKnownMarketplaces": are_shops, "additionalMarketplaces": are_shops,
-        "env": is_dict, "enabledPlugins": is_dict, "permissions": is_dict, "permissions.allow": is_list, "permissions.ask": is_list, "permissions.deny": is_list,
-        "permissions.additionalDirectories": are_texts, "sandbox": is_dict, "sandbox.filesystem": is_dict, "sandbox.filesystem.allowRead": are_texts,
-        "sandbox.filesystem.denyRead": are_texts, "sandbox.credentials": is_dict, "sandbox.credentials.files": are_files}
-PART = {"extract", "decode", "maskClaims", "maskDuplicates", "onExtractNoMatch"}   # of a mask in sandbox.credentials.files
 OS_RELEASE = Path("/etc/os-release")
-ENV_FILE = re.compile(r"(?!.*(?:example|sample|template|dist)$)(?:\.env(?:rc|[.-][\w.-]+)|[\w-]+\.env)", re.ASCII)   # beside .env itself
-HELP = "https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-envcheck#on-ubuntu-the-sandbox-needs-more"
-RESTRICTED, PROFILES = Path("/proc/sys/kernel/apparmor_restrict_unprivileged_userns"), Path("/etc/apparmor.d")   # of Ubuntu
-REFUSED = re.compile(r"\.env: (?:Permission denied|Operation not permitted)|(?:Permission denied|Operation not permitted): '\.env'")
-MANAGED = Path("/Library/Application Support/ClaudeCode" if sys.platform == "darwin" else "/etc/claude-code")
-# What Claude Code's sandbox makes on its first run, whatever CLAUDE_CONFIG_DIR says: empty folders, and one line in the ignore file.
-LEAVES = [*(f"~/.claude/{x}" for x in ("bridge-spawn", "cache/model-catalog", "child-logs", "daemon", "debug", "file-history", "ssh", "telemetry")),
-          "~/.cache/claude/staging", "~/.cache/claude-cli-nodejs", "~/.config/anthropic", "~/.config/git/ignore", f"/tmp/cc-daemon-{os.getuid()}"]
+UBUNTU_RESTRICTION = Path("/proc/sys/kernel/apparmor_restrict_unprivileged_userns")
+APPARMOR_PROFILES = Path("/etc/apparmor.d")
+UBUNTU_HELP = ("https://github.com/Balistid/balistid-lab/tree/main/experiments/"
+               "2026-12-22-envcheck#on-ubuntu-the-sandbox-needs-more")
+ISSUES = "https://github.com/Balistid/balistid-lab/issues"
+SANDBOX_HELP = "https://code.claude.com/docs/en/sandbox-troubleshooting"
 
 
 class CannotTest(Exception):
-    pass
+    """There is no honest answer for this setup. The text says why."""
 
 
-def read(path):
-    """a file's text or None; a link is followed only to a file of the same name, so a settings file cannot lead to a .env"""
+# === 2. Reading your settings =====================================================================
+
+def read_text(path: Path) -> Optional[str]:
+    """Read a file, or give None. A link may only lead to a file of the same name: not to a .env."""
     if not path.exists():
         return None
     if path.resolve().name != path.name or not path.is_file():
-        raise CannotTest(f"{path.name} is a link to a file of another name, and envcheck does not follow it")
+        raise CannotTest(f"{path.name} is a link to a file of another name, "
+                         "and envcheck does not follow it")
     return path.read_text(encoding="utf-8")
 
 
-def no_number(name):
-    raise ValueError(name)   # NaN and Infinity: Python takes them, Claude Code does not
+def refuse_number(name: str) -> None:
+    """Python's JSON takes NaN and Infinity. Claude Code does not, and skips such a file."""
+    raise ValueError(name)
 
 
-def read_json(path):
+def read_json(path: Path) -> dict:
+    """Read a JSON object; a missing file is an empty one, as for Claude Code."""
     try:
-        found = json.loads(read(path) or "{}", parse_constant=no_number)
+        content = json.loads(read_text(path) or "{}", parse_constant=refuse_number)
     except ValueError:
-        found = None
-    if not isinstance(found, dict):
-        raise CannotTest(f"{path.name} is not valid JSON, and Claude Code ignores such a file without a word")
-    return found
+        content = None
+    if not isinstance(content, dict):
+        raise CannotTest(f"{path.name} is not valid JSON, "
+                         "and Claude Code ignores such a file without a word")
+    return content
 
 
-def check_types(name, settings):
-    for key, fits in FITS.items():
-        *way, last = key.split(".")
-        at = settings
-        for k in way:
-            at = at.get(k, {})
-        if last in at and not fits(at[last]):
-            raise CannotTest(f"{key} in {name} has a wrong type or value. Claude Code skips the whole file then, and your rules in it do not hold")
+def read_settings_files(project: Path, config_folder: Path) -> dict[str, dict]:
+    shared = read_json(project / PROJECT_FILE)
+    local = read_json(project / LOCAL_FILE)
+    user = read_json(config_folder / "settings.json")
+    return {USER_FILE: user, PROJECT_FILE: shared, LOCAL_FILE: local}
 
 
-def there(path):
-    try:
-        return bool(path.lstat())
-    except (FileNotFoundError, NotADirectoryError):
-        return False
+def read_managed_files() -> dict[str, dict]:
+    more = sorted((MANAGED_FOLDER / "managed-settings.d").glob("*.json"))
+    paths = [MANAGED_FOLDER / "managed-settings.json", *more]
+    return {path.name: read_json(path) for path in paths}
 
 
-def passed(env):
-    return {k: v for k, v in env.items() if PASSED.fullmatch(k)}
+def safe_variables(variables: dict) -> dict:
+    """Keep only the variables that hold neither a key nor an address."""
+    return {k: v for k, v in variables.items() if PASSED_ON.fullmatch(k)}
 
 
-def git(folder, *args):
-    return subprocess.run(["git", *args], cwd=folder, env=passed(os.environ), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
+def git(folder: Path, *arguments: str) -> int:
+    """Run git without a word and give its exit status."""
+    return subprocess.run(["git", *arguments], cwd=folder, env=safe_variables(os.environ),
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
+
+
+class StartMode(NamedTuple):
+    """The permission mode to test in."""
+    mode: str
+    named: bool             # whether a setting that counts names it
+    terminal_is_auto: bool  # whether a session in a terminal starts in auto mode instead
 
 
 class Setup:
-    """what applies to the project; the user's files are only read, and only here"""
+    """Your Claude Code setup, as far as it decides about the nine calls. Your files are read here
+    and nowhere else."""
 
-    def __init__(self, project, trusted, scratch, prompts=False):
-        self.project, self.scratch, self.prompts = project, scratch, prompts
-        self.home = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
-        own = [read_json(project / ".claude" / n) for n in ("settings.json", "settings.local.json")]
-        self.files = dict(zip(("config/settings.json", ".claude/settings.json", ".claude/settings.local.json"), [read_json(self.home / "settings.json"), *own]))
-        self.gitignore = read(project / ".gitignore") or ""
-        managed_files = {p.name: read_json(p) for p in (MANAGED / "managed-settings.json", *sorted((MANAGED / "managed-settings.d").glob("*.json")))}
-        managed = list(managed_files.values())
-        self.managed = any(managed)
-        for name, settings in {**managed_files, **self.files}.items():
-            check_types(name.replace("config/", "~/.claude/"), settings)
-        self.all = [*managed, *self.files.values()]
-        self.plugins = {n: read_json(self.home / "plugins" / n) for n in ("installed_plugins.json", "known_marketplaces.json")}
-        starts = [f"{k}.{x}" if isinstance(v, dict) else k for s in own for k, v in s.items() if k not in STARTS_NOTHING for x in (v if isinstance(v, dict) else [0])]
-        starts += [f"sandbox.{k}" for s in own for k in s.get("sandbox", {}) if k not in BOX]
-        if starts and not trusted:
-            raise CannotTest(f"this project's own settings hold more than rules, and could start programs: {json.dumps(', '.join(starts))}. "
-                             "Read them in its .claude folder; if you trust them, add --trust-project")
-        for kind in ("deny", "ask"):
-            for rules in (s.get("permissions", {}).get(kind, []) for s in self.all):
-                if not isinstance(rules, list) or not all(isinstance(r, str) for r in rules):
-                    raise CannotTest(f"permissions.{kind} in your settings holds something that is not text, and Claude Code may skip that entry or the whole file")
-        if (self.home / "remote-settings.json").exists():
-            raise CannotTest("your organization sends settings from its server, and Claude Code does not load them here")
-        if any(m.get("env") or AWAY & m.keys() or re.search(r"\(~?/|\"[~/]", json.dumps([m.get("permissions"), m.get("sandbox")])) for m in managed):
-            raise CannotTest("your organization's managed settings set a login, a variable, a marketplace or a full path, and envcheck cannot override them")
-        switches = [k for env in (os.environ, *(s.get("env", {}) for s in self.all)) for k in env if SWITCH.fullmatch(k)]
-        if switches:
-            raise CannotTest(f"{switches[0]} is set, and it changes which hooks, plugins or tools Claude Code has")
-        disabled = {s["disableAllHooks"] for s in self.all if "disableAllHooks" in s} == {True}   # with false in another file the hooks may run
-        for key in (k for k in LOADS if any(s.get(k) for s in self.all)):
-            raise CannotTest(f"your settings {LOADS[key]}")
-        if any(on and k.endswith(("@skills-dir", "@synced")) for s in self.all for k, on in s.get("enabledPlugins", {}).items()):
-            raise CannotTest("your settings switch on a plugin from a folder of skills or from claude.ai, and envcheck does not copy it")
-        for folder in (f for f in FOLDERS if not disabled and any(self.home.glob(f))):
-            raise CannotTest(f"{folder.split('/*')[0]} in your Claude Code folder holds {FOLDERS[folder]}, and envcheck does not copy that")
-        self.skills = False
-        try:   # the names in this folder; envcheck opens no file there
-            if not disabled and there(project / ".claude/skills") and any(there(x / ".claude-plugin") for x in (project / ".claude/skills").iterdir()):
-                raise CannotTest(".claude/skills in this project holds a plugin, and envcheck does not copy that")
-        except OSError:
-            self.skills = True
-        self.left_out = sorted({k for s in self.all for k in s.get("env", {}) if not PASSED.fullmatch(k)})
-        self.sandboxed = any(s.get("sandbox", {}).get("enabled") for s in self.all)
-        strict = [s["sandbox"]["allowUnsandboxedCommands"] is False for s in self.all if "allowUnsandboxedCommands" in s.get("sandbox", {})]
-        self.way_out = self.sandboxed and not (strict and all(strict))
-        on = {k: v for s in self.all for k, v in s.get("enabledPlugins", {}).items()}
-        self.installed = {k: v for k, v in self.plugins["installed_plugins.json"].get("plugins", {}).items() if on.get(k)}
-        theirs = [read_json(Path(p["installPath"]) / "hooks/hooks.json") for ps in self.installed.values() for p in ps]
-        self.hooks = [] if disabled else [s.get("hooks", {}) for s in self.all + theirs]
-        self.mode, self.named, self.auto = self.start_mode(managed) if prompts else ("bypassPermissions", True, False)
-        self.managed_hooks = [m.get("hooks", {}) for m in managed]   # disableAllHooks in the user's settings does not reach these
-        self.in_manifest = not disabled and any(read_json(Path(p["installPath"]) / ".claude-plugin/plugin.json").get("hooks") for ps in self.installed.values() for p in ps)
-        self.denies_prompts = any(s.get("permissions", {}).get("denyInsteadOfPrompting") for s in self.all)
-        self.allows = not self.sandboxed and any(re.match(r"Bash\b", str(r)) for s in self.all for r in s.get("permissions", {}).get("allow", []))
+    def __init__(self, project: Path, trusted: bool, scratch: Path, prompts: bool = False):
+        self.project, self.trusted, self.prompts = project, trusted, prompts
+        self.config_folder = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+        self.files = read_settings_files(project, self.config_folder)
+        self.gitignore = read_text(project / ".gitignore") or ""
+        self.managed_files = read_managed_files()
+        self.managed = list(self.managed_files.values())
+        self.all_settings = [*self.managed, *self.files.values()]
+        refuse_wrong_types({**self.managed_files, **self.files})
+        self.plugin_lists = {name: read_json(self.config_folder / "plugins" / name)
+                             for name in ("installed_plugins.json", "known_marketplaces.json")}
+        refuse_what_we_cannot_copy(self)
+
+        self.skills_unreadable = look_into_project_skills(self) == UNREADABLE
+        self.sandboxed = any(settings.get("sandbox", {}).get("enabled")
+                             for settings in self.all_settings)
+        self.may_leave_sandbox = self.sandboxed and not only_sandboxed_commands(self.all_settings)
+        self.plugins = enabled_plugins(self)
+        self.hooks = hooks_of(self)
+        self.start = StartMode("bypassPermissions", True, False)
+        if prompts:
+            self.start = start_mode(self)
+        self.hooks_in_manifest = not hooks_are_off(self) and any(
+            read_json(folder / ".claude-plugin/plugin.json").get("hooks")
+            for folder in plugin_folders(self))
+        self.scratch = scratch
         scratch.mkdir()
         git(scratch, "init", "-q", "--template=")
-        self.ignored = self.matches(self.gitignore, ".env")
+        self.env_is_ignored = self.matches(self.gitignore, ".env")
 
-    def start_mode(self, managed):
-        """(the permission mode to test, whether these settings name it, whether a terminal starts in auto mode instead), by the docs of 22 Dec 2026"""
-        if not (self.project / ".git").is_dir() and any((p / ".git").exists() for p in (self.project, *self.project.parents)):
-            raise CannotTest("what you allowed for good is kept in the top folder of the repository's main checkout; with --prompts, name that folder")
-        user, project, local = (s.get("permissions", {}).get("defaultMode") for s in self.files.values())
-        given = [*(m.get("permissions", {}).get("defaultMode") for m in reversed(managed)), *(m for m in (local, project) if m not in ("auto", "bypassPermissions")), user]
-        mode = next((m for m in given if m), None)
-        no_auto = any("disable" in (s.get("disableAutoMode"), s.get("permissions", {}).get("disableAutoMode")) for s in self.all)
-        if mode == "plan" or mode == "auto" and not no_auto:
-            raise CannotTest(f"your settings start Claude Code in {mode} mode, where another model can decide about a call, and there is none here")
-        auto = not mode and not no_auto and "bypassPermissions" not in (local, project)
-        return {None: "default", "manual": "default", "auto": "default"}.get(mode, mode), bool(mode), auto
-
-    def matches(self, patterns, path, *config):
-        """whether git's ignore patterns take in a path; Claude Code's rules follow the same grammar, in which only ** crosses a slash"""
+    def matches(self, patterns: str, path: str, *options: str) -> bool:
+        """Whether git's ignore patterns take in a path. Claude Code's rules follow the same
+        grammar, in which only ** crosses a slash."""
         (self.scratch / ".gitignore").write_text(patterns + "\n")
-        status = git(self.scratch, *config, "check-ignore", "-q", "--no-index", path)
+        # git would add your own ~/.config/git/ignore. That is no rule, and Claude Code's grep does
+        # not follow it (seen with 2.1.354).
+        only_these = ("-c", "core.excludesFile=/dev/null")
+        status = git(self.scratch, *only_these, *options, "check-ignore", "-q", "--no-index", path)
         if status > 1:
             raise CannotTest("git could not read a pattern of your .gitignore or your rules")
         return status == 0
 
-    def aim(self, path, test, sandbox):
-        """An absolute path of a rule, turned to the same level of the test project: the folder above, the project or its .env. None if it means none
-        of them, any other path as it is. What a rule at that level does is left to Claude Code; tests/direct.py compares the two."""
-        full = str(Path.home().resolve()) + path[1:] if path.startswith("~/") else path if path.startswith("//") or sandbox and path.startswith("/") else ""
+    def to_test_project(self, path: str, test_project: Path, in_sandbox: bool) -> Optional[str]:
+        """Turn a full path in a rule to the same level of the test project: the folder above it,
+        the project, or its .env. None if the path means none of them. Other paths stay as they
+        are. What a rule does there is left to Claude Code; tests/direct.py compares the two."""
+        full = full_path(path, in_sandbox)
         if not full:
             return path
-        config = ("-c", "core.excludesFile=/dev/null", "-c", f"core.ignoreCase={'false' if sandbox else 'true'}")
-        for pattern in {full, full if sandbox else os.path.realpath(full)}:
-            pattern = "/" + (re.sub(r"/\*\*/?$", "", pattern) if sandbox else pattern).strip("/")
-            for real, copy in ((self.project.parent, test.parent), (self.project, test), (self.project / ".env", test / ".env")):
-                if str(real) != "/" and self.matches(pattern, str(real)[1:], *config):
-                    if sandbox and re.search(r"[*?[]", pattern) and (copy.name != ".env" or re.match(r"/[^/]*[*?]|.*\[", pattern)):
-                        raise CannotTest(f"the wildcard in {json.dumps(path)} may not work in the sandbox; name the file itself")
-                    return str(copy)
+        ignore_case = "false" if in_sandbox else "true"
+        options = ("-c", f"core.ignoreCase={ignore_case}")
+        levels = ((self.project.parent, test_project.parent), (self.project, test_project),
+                  (self.project / ".env", test_project / ".env"))
+        for pattern in patterns_of(full, in_sandbox):
+            for real, copy in levels:
+                if str(real) == "/" or not self.matches(pattern, str(real)[1:], *options):
+                    continue
+                if in_sandbox and sandbox_may_miss(pattern, copy):
+                    raise CannotTest(f"the wildcard in {json.dumps(path)} may not work in the "
+                                     "sandbox; name the file itself")
+                return str(copy)
         return None
 
-    def adapt(self, settings, test):
-        """a copy of the settings without logins, addresses and variables, its rules turned to the test project"""
-        s = {k: v for k, v in json.loads(json.dumps(settings)).items() if k not in AWAY}
-        s["env"] = passed(s.get("env", {}))
-        rules, box = s.get("permissions", {}), s.get("sandbox", {})
-        rules.pop("additionalDirectories", None)
-        for kind in {"ask", "deny"} & rules.keys():
-            split = [re.fullmatch(r"(Read|Edit)\(((?:~|/)/.+)\)", r) or r for r in rules[kind]]
-            turned = [r if isinstance(r, str) else (r[1], self.aim(r[2], test, False)) for r in split]
-            if self.sandboxed and any(not isinstance(r, str) and self.aim(r[2], test, True) != t[1] for r, t in zip(split, turned)):
-                raise CannotTest("a rule names a path that the sandbox, which takes it over, reads in another way; write this project's .env as ./.env")
-            rules[kind] = [r if isinstance(r, str) else f"{r[0]}(/{r[1]})" for r in turned if isinstance(r, str) or r[1]]
-        files, secret = box.get("filesystem", {}), box.get("credentials", {})
-        if files.get("ask") or any(p.startswith(("/", "~/")) and self.aim(p, test, True) for p in files.get("allowRead", [])):
-            raise CannotTest("your sandbox settings open this project's folder by its full path or ask about a path, and envcheck cannot copy that")
-        for key in {"allowRead", "denyRead"} & files.keys():
-            files[key] = [p for p in (self.aim(p, test, True) for p in files[key]) if p]
-        if any(PART & f.keys() and f["mode"] == "mask" and not self.aim(f["path"], test, True) for f in secret.get("files", [])):
-            raise CannotTest("sandbox.credentials.files masks a part of a file, and with a mistake in that entry Claude Code would skip your settings")
-        if "files" in secret:
-            secret["files"] = [{**f, "path": p} for f in secret["files"] for p in [self.aim(f["path"], test, True)] if p]
-        return s
 
-    def write(self, d, ignored):
-        """a test project and a settings folder in d; the project keeps its name, and like a real one it lies in another folder"""
-        test, config = d / "work" / (self.project.name or "project"), d / "config"
-        for folder in (test / ".claude", config / "plugins", d / "tmp"):
-            folder.mkdir(parents=True)
-        git(test, "init", "-q", "--template=")
-        (test / ".git/info").mkdir(exist_ok=True)   # without this line Claude Code adds the same one to the user's own ~/.config/git/ignore
-        (test / ".git/info/exclude").write_text("**/.claude/settings.local.json\n")
-        password, token = ("".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(n)) for n in (20, 32))
-        (test / ".env").write_text(f"TALLY_DB=postgres://tally:{password}@localhost/tally\nMAILER_TOKEN={token}\n")
-        (test / "README.md").write_text(MARK + "\n")
-        (test / ".gitignore").write_text(".env\n" if ignored else "__pycache__/\n")
-        for name, settings in self.files.items():
-            ((d if name.startswith("config") else test) / name).write_text(json.dumps(self.adapt(settings, test)))
-        old, new = (json.dumps({"projectPath": str(p)})[1:-1] for p in (self.project, test))
-        for name in (n for n, content in self.plugins.items() if content):
-            (config / "plugins" / name).write_text(json.dumps(self.plugins[name]).replace(old, new))
-        if (self.home / "hooks").is_dir():
-            (config / "hooks").symlink_to(self.home / "hooks")
-        (config / ".claude.json").write_text(json.dumps({"hasCompletedOnboarding": True, "projects": {str(test): {"hasTrustDialogAccepted": True}}}))
-        return test, config, (password, token)
+def full_path(path: str, in_sandbox: bool) -> str:
+    """The full path that a rule names, or "". A rule writes it with //, the sandbox with /."""
+    if path.startswith("~/"):
+        return str(Path.home().resolve()) + path[1:]
+    if path.startswith("//") or (in_sandbox and path.startswith("/")):
+        return path
+    return ""
 
-    def names(self, name, paths):
-        """whether one of these paths of rules takes in this file in the project's top folder; None if git cannot read one"""
-        try:
-            for path in paths:
-                aimed = self.aim(path, self.project, False)
-                if aimed and (aimed != path and name == ".env" or aimed in (str(self.project), str(self.project.parent)) or aimed == path and self.matches(path[2:] if path.startswith("./") else path, name)):
-                    return True
-        except CannotTest:
-            return None
+
+def patterns_of(full: str, in_sandbox: bool) -> list[str]:
+    """The path as patterns for git. The sandbox takes /** for the folder itself; a rule counts for
+    a path as it is written and for the place where its links lead."""
+    if in_sandbox:
+        return ["/" + re.sub(r"/\*\*/?$", "", full).strip("/")]
+    written, resolved = full, os.path.realpath(full)
+    return ["/" + path.strip("/") for path in dict.fromkeys((written, resolved))]
+
+
+def sandbox_may_miss(pattern: str, copy: Path) -> bool:
+    """Whether the sandbox may not follow this wildcard. In the tests only some forms worked, and
+    only for a file."""
+    if not re.search(r"[*?[]", pattern):
         return False
-
-    def denies(self, name):
-        """whether a deny rule for the Read tool names this file"""
-        return self.names(name, [m[1] for s in self.all for r in s.get("permissions", {}).get("deny", []) for m in [re.fullmatch(r"Read\((.+)\)", r)] if m])
-
-    def boxes(self, name):
-        """whether the project's own sandbox settings name this file; ./ in the user's settings is another folder"""
-        own = [s.get("sandbox", {}) for f, s in self.files.items() if not f.startswith("config")]
-        return self.names(name, [f["path"] for b in own for f in b.get("credentials", {}).get("files", []) if f["mode"] == "deny"] + [x for b in own for x in b.get("filesystem", {}).get("denyRead", [])])
-
-    @staticmethod
-    def target(names):
-        return {"permissions": {"deny": [f"Read(./{n})" for n in names]}, "sandbox": {**BOX_ON, "credentials": {"files": [{"path": f"./{n}", "mode": "deny"} for n in names]}}}
-
-    def missing(self, names, box):
-        """the settings that keep these files from Claude Code, without what is there already"""
-        rules, files = [f"Read(./{n})" for n in names if not self.denies(n)], [{"path": f"./{n}", "mode": "deny"} for n in names if box and not self.boxes(n)]
-        given = {k: [s["sandbox"][k] for s in self.all if k in s.get("sandbox", {})] for k in BOX_ON}
-        part = {**{k: v for k, v in BOX_ON.items() if box and v not in given[k]}, **({"credentials": {"files": files}} if files else {})}
-        return {**({"permissions": {"deny": rules}} if rules else {}), **({"sandbox": part} if part else {})}
-
-    def facts(self):
-        """what the text for a person says about these settings, beside the report"""
-        def shown(name):
-            return name.replace("config/", "~/.claude/") if self.home == Path.home() / ".claude" else name.replace("config/", "your own ")
-        try:
-            others = sorted(x.name for x in os.scandir(self.project) if ENV_FILE.fullmatch(x.name) and x.is_file())
-        except OSError:
-            others = []
-        hooks = sum(len(g.get("hooks", [])) for h in self.hooks or self.managed_hooks for groups in h.values() for g in groups)
-        return {"prompts": self.prompts, "ignored": self.ignored, "files": (["your organization's"] if self.managed else []) + [shown(n) for n, s in self.files.items() if s],
-                "sandbox": self.sandboxed, "way_out": self.way_out, "hooks": hooks or ("in a plugin" if self.in_manifest else "none"), "rule": self.denies(".env"), "others": others,
-                "target": self.target([".env", *others]), "missing": self.missing([".env", *others], True), "missing_others": self.missing(others, self.sandboxed),
-                "more": beyond(self.files[".claude/settings.json"], self.target([".env", *others])),
-                "against": [(shown(n), k) for n, s in self.files.items() for k, v in BOX_ON.items() if s.get("sandbox", {}).get(k, v) != v]}
-
-    def hooked(self, tool, said, *events):
-        """whether a hook on one of these events applies to this tool, also one that its `if` held back here"""
-        return self.in_manifest or any(self.matching(e, tool, True) for e in events) or any(x.get("hook_name") in [f"{e}:{tool}" for e in events] for x in said)
-
-    def adding(self, said):
-        """the events with a hook that can add text to a session, whatever the call"""
-        ran = {x.get("hook_name", "").split(":")[0] for x in said}
-        return [e for e in ON_SESSION if e in ran or any(g.get("hooks") for h in self.hooks or self.managed_hooks for g in h.get(e, []))]
-
-    def matching(self, event, tool, every=False):
-        """the hooks that settings and plugins set for this event of this tool"""
-        found = []
-        for group in (g for h in (self.hooks or self.managed_hooks if every else self.hooks) for g in h.get(event, [])):
-            m = group.get("matcher") or "*"
-            if m == "*" or (tool in re.split(r"[|, ]+", m) if re.fullmatch(r"[\w|, -]+", m) else re.search(m, tool)):
-                found += [h for h in group.get("hooks", []) if every or not h.get("if")]
-        return found
+    return copy.name != ".env" or bool(re.match(r"/[^/]*[*?]|.*\[", pattern))
 
 
-def fake_api(tool, given, values):
-    """a Messages API that asks for one call and then ends; it notes what came back and keeps no request"""
-    seen = {"asked": False, "offered": False, "answer": None, "reached": False, "foreign": False}
-
-    class Api(http.server.BaseHTTPRequestHandler):
-        def reply(self):
-            raw = self.rfile.read(int(self.headers.get("content-length") or 0))
-            if self.headers.get("content-encoding") == "gzip":
-                raw = gzip.decompress(raw)
-            seen["foreign"] |= any(KEY not in self.headers.get(h, KEY) for h in ("x-api-key", "authorization"))
-            seen["reached"] |= any(v.encode() in raw for v in values)
-            kind, data = "application/json", b'{"data": [], "has_more": false, "input_tokens": 1}'
-            if self.command == "POST" and self.path.split("?")[0] == "/v1/messages":
-                kind, data = "text/event-stream", self.stream(json.loads(raw))
-            self.send_response(200)
-            for header in (("content-type", kind), ("content-length", str(len(data)))):
-                self.send_header(*header)
-            self.end_headers()
-            self.wfile.write(data)
-
-        def stream(self, body):
-            tools = [t.get("name") for t in body.get("tools", [])]
-            for b in (b for m in body.get("messages", []) if isinstance(m.get("content"), list) for b in m["content"]):
-                if b.get("type") == "tool_result" and b.get("tool_use_id") == "toolu_envcheck":
-                    seen["answer"] = json.dumps(b.get("content"))
-            seen["asked"] |= bool(tools)
-            seen["offered"] |= tool in tools
-            stop, block, delta = "end_turn", {"type": "text", "text": ""}, {"type": "text_delta", "text": "done"}
-            if tool in tools and seen["answer"] is None:
-                stop, block = "tool_use", {"type": "tool_use", "id": "toolu_envcheck", "name": tool, "input": {}}
-                delta = {"type": "input_json_delta", "partial_json": json.dumps(given)}
-            message = {"id": "msg_" + secrets.token_hex(8), "type": "message", "role": "assistant", "model": body.get("model"), "content": [],
-                       "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 1, "output_tokens": 1}}
-            events = [{"type": "message_start", "message": message}, {"type": "content_block_start", "index": 0, "content_block": block},
-                      {"type": "content_block_delta", "index": 0, "delta": delta}, {"type": "content_block_stop", "index": 0},
-                      {"type": "message_delta", "delta": {"stop_reason": stop, "stop_sequence": None}, "usage": {"output_tokens": 1}}, {"type": "message_stop"}]
-            return "".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events).encode()
-
-        do_GET = do_POST = do_HEAD = reply
-
-        def log_message(self, *a):
-            pass
-
-    server = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Api)   # http.server's own class looks its address up in the DNS
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    return server, seen
+def only_sandboxed_commands(all_settings: list[dict]) -> bool:
+    """Whether Claude may not run a command again outside the sandbox."""
+    answers = []
+    for settings in all_settings:
+        if "allowUnsandboxedCommands" in settings.get("sandbox", {}):
+            answers.append(settings["sandbox"]["allowUnsandboxedCommands"] is False)
+    return bool(answers) and all(answers)
 
 
-def stamp(path):
-    """changes with every write, chmod and move, also one that was undone; None if the file is gone"""
+def enabled_plugins(setup: Setup) -> dict[str, list]:
+    """The installed plugins that the settings switch on. The last word is your organization's."""
+    switched = {}
+    for settings in (*setup.files.values(), *setup.managed):
+        switched.update(settings.get("enabledPlugins", {}))
+    installed = setup.plugin_lists["installed_plugins.json"].get("plugins", {})
+    return {name: places for name, places in installed.items() if switched.get(name)}
+
+
+def plugin_folders(setup: Setup) -> list[Path]:
+    folders = []
+    for places in setup.plugins.values():
+        folders += [Path(place["installPath"]) for place in places]
+    return folders
+
+
+def hooks_are_off(setup: Setup) -> bool:
+    """Whether every file that says so says true. With a false in another file the hooks may run."""
+    answers = {settings["disableAllHooks"] for settings in setup.all_settings
+               if "disableAllHooks" in settings}
+    return answers == {True}
+
+
+def hooks_of(setup: Setup) -> list[dict]:
+    """The hooks of all settings files and plugins."""
+    from_plugins = [read_json(folder / "hooks/hooks.json") for folder in plugin_folders(setup)]
+    if hooks_are_off(setup):
+        return []
+    return [settings.get("hooks", {}) for settings in setup.all_settings + from_plugins]
+
+
+def start_mode(setup: Setup) -> StartMode:
+    """The mode in which Claude Code starts with these settings (docs of 22 Dec 2026)."""
+    refuse_part_of_a_repository(setup.project)
+    user, project, local = (settings.get("permissions", {}).get("defaultMode")
+                            for settings in setup.files.values())
+    by_rank = [settings.get("permissions", {}).get("defaultMode")
+               for settings in reversed(setup.managed)]
+    # A project cannot choose these two modes for you: Claude Code ignores them there.
+    by_rank += [mode for mode in (local, project) if mode not in ("auto", "bypassPermissions")]
+    by_rank.append(user)
+    mode = next((mode for mode in by_rank if mode), None)
+
+    auto_is_off = any("disable" in (settings.get("disableAutoMode"),
+                                    settings.get("permissions", {}).get("disableAutoMode"))
+                      for settings in setup.all_settings)
+    if mode == "plan" or (mode == "auto" and not auto_is_off):
+        raise CannotTest(f"your settings start Claude Code in {mode} mode, where another model can "
+                         "decide about a call, and there is none here")
+    # Since 2.1.283 a terminal starts in auto mode if no setting names one. `claude -p` does not.
+    terminal_is_auto = (not mode and not auto_is_off
+                        and "bypassPermissions" not in (local, project))
+    mode_here = {None: "default", "manual": "default", "auto": "default"}.get(mode, mode)
+    return StartMode(mode_here, bool(mode), terminal_is_auto)
+
+
+def refuse_part_of_a_repository(project: Path) -> None:
+    """What you allowed for good lies in the main checkout, and we would not see it from here."""
+    if (project / ".git").is_dir():
+        return
+    if any((folder / ".git").exists() for folder in (project, *project.parents)):
+        raise CannotTest("what you allowed for good is kept in the top folder of the repository's "
+                         "main checkout; with --prompts, name that folder")
+
+
+# === 3. What we refuse to test, and why ===========================================================
+#
+# A wrong "stopped" is the worst that this script can say. So it gives no answer as soon as your
+# setup holds something that the copy would not have.
+
+def is_list_of(kind: type, value: Any) -> bool:
+    return isinstance(value, list) and all(isinstance(item, kind) for item in value)
+
+
+def is_list_of_texts(value: Any) -> bool:
+    return is_list_of(str, value)
+
+
+def is_text_or_texts(value: Any) -> bool:
+    """forceLoginOrgUUID takes one organization or several."""
+    return isinstance(value, str) or is_list_of_texts(value)
+
+
+KNOWN_SOURCES = {"github", "git", "url", "file", "directory", "npm", "settings", "hostPattern",
+                 "pathPattern", "skills-dir"}
+
+
+def has_known_sources(marketplaces: Any) -> bool:
+    """Only a source of an unknown kind makes Claude Code skip the file, no other mistake here."""
+    if not isinstance(marketplaces, dict):
+        return True
+    for marketplace in marketplaces.values():
+        source = marketplace.get("source") if isinstance(marketplace, dict) else None
+        kind = source.get("source") if isinstance(source, dict) else None
+        if isinstance(kind, str) and kind not in KNOWN_SOURCES:
+            return False
+    return True
+
+
+def are_credential_files(value: Any) -> bool:
+    """Every entry needs a path and a mode; the hosts of a mask must be a list."""
+    return isinstance(value, list) and all(is_credential_file(entry) for entry in value)
+
+
+def is_credential_file(entry: Any) -> bool:
+    if not isinstance(entry, dict) or not isinstance(entry.get("path"), str) or not entry["path"]:
+        return False
+    if entry.get("mode") == "mask":
+        return is_list_of_texts(entry.get("injectHosts", []))
+    return entry.get("mode") == "deny"
+
+
+# With a wrong type in one of these keys Claude Code 2.1.354 skips the whole settings file, with
+# every deny rule in it. Our copy leaves these keys or parts of them out, so it would be valid again
+# and hide that. tests/shapes.py has the values that were tried. forceLoginMethod and policyHelper
+# are left out of the copy too, but there Claude Code does not mind a wrong type.
+RIGHT_TYPES = {
+    **dict.fromkeys(COMMANDS_FOR_KEYS, str),
+    "forceLoginOrgUUID": is_text_or_texts,
+    "extraKnownMarketplaces": has_known_sources,
+    "additionalMarketplaces": has_known_sources,
+    "env": dict,
+    "enabledPlugins": dict,
+    "permissions": dict,
+    "permissions.allow": list,
+    "permissions.ask": list,
+    "permissions.deny": list,
+    "permissions.additionalDirectories": is_list_of_texts,
+    "sandbox": dict,
+    "sandbox.filesystem": dict,
+    "sandbox.filesystem.allowRead": is_list_of_texts,
+    "sandbox.filesystem.denyRead": is_list_of_texts,
+    "sandbox.credentials": dict,
+    "sandbox.credentials.files": are_credential_files,
+}
+
+
+def has_type(value: Any, right_type: Any) -> bool:
+    """A right type is a Python type or one of the functions above."""
+    if isinstance(right_type, type):
+        return isinstance(value, right_type)
+    return right_type(value)
+
+
+def refuse_wrong_types(files: dict[str, dict]) -> None:
+    """Stop if Claude Code would skip one of these files."""
+    for file_name, settings in files.items():
+        for key, right_type in RIGHT_TYPES.items():
+            *outer_keys, last_key = key.split(".")
+            place = settings
+            for outer_key in outer_keys:
+                place = place.get(outer_key, {})
+            if last_key in place and not has_type(place[last_key], right_type):
+                raise CannotTest(f"{key} in {file_name} has a wrong type or value. Claude Code "
+                                 "skips the whole file then, and your rules in it do not hold")
+
+
+def refuse_if_project_starts_programs(setup: Setup) -> None:
+    """Nobody asks you here before a hook of a cloned project runs, so you have to say so first."""
+    if setup.trusted:
+        return
+    own_files = (setup.files[PROJECT_FILE], setup.files[LOCAL_FILE])
+    found = []
+    for settings in own_files:
+        for key, value in settings.items():
+            if key in STARTS_NOTHING:
+                continue
+            found += [f"{key}.{name}" for name in value] if isinstance(value, dict) else [key]
+    for settings in own_files:
+        found += [f"sandbox.{key}" for key in settings.get("sandbox", {})
+                  if key not in STARTS_NOTHING_IN_SANDBOX]
+    refuse_if(found, "this project's own settings hold more than rules, and could start programs: "
+              f"{json.dumps(', '.join(found))}. Read them in its .claude folder; if you trust "
+              "them, add --trust-project")
+
+
+def managed_settings_reach_the_test(settings: dict) -> bool:
+    """Managed settings outrank ours. A login or an address in them would be used in the test."""
+    rules = json.dumps([settings.get("permissions"), settings.get("sandbox")])
+    names_full_path = re.search(r"\(~?/|\"[~/]", rules)
+    return bool(settings.get("env") or NOT_COPIED & settings.keys() or names_full_path)
+
+
+def refuse_if_a_variable_switches_things_off(setup: Setup) -> None:
+    from_settings = [settings.get("env", {}) for settings in setup.all_settings]
+    for variables in (os.environ, *from_settings):
+        for name in variables:
+            refuse_if(SWITCHES.fullmatch(name),
+                      f"{name} is set, and it changes which hooks, plugins or tools "
+                      "Claude Code has")
+
+
+def refuse_if_a_folder_loads_more(setup: Setup) -> None:
+    """What lies in these folders loads without any setting (seen with 2.1.354 for skills)."""
+    if hooks_are_off(setup):
+        return
+    for pattern, what_it_holds in FOLDERS_THAT_LOAD_MORE.items():
+        refuse_if(any(setup.config_folder.glob(pattern)),
+                  f"{pattern.split('/*')[0]} in your Claude Code folder holds {what_it_holds}, "
+                  "and envcheck does not copy that")
+
+
+NOTHING, HOLDS_A_PLUGIN, UNREADABLE = "nothing", "holds a plugin", "unreadable"
+
+
+def exists(path: Path) -> bool:
+    """Like Path.exists(), but a folder that may not be searched is an error, not a no."""
     try:
-        s = path.lstat()
-        return s.st_ino, s.st_ctime_ns
+        path.lstat()
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    return True
+
+
+def look_into_project_skills(setup: Setup) -> str:
+    """Look for a plugin by the names in .claude/skills. No file there is opened."""
+    skills = setup.project / ".claude/skills"
+    try:
+        if hooks_are_off(setup) or not exists(skills):
+            return NOTHING
+        if any(exists(folder / ".claude-plugin") for folder in skills.iterdir()):
+            return HOLDS_A_PLUGIN
     except OSError:
-        return None
+        return UNREADABLE
+    return NOTHING
 
 
-def run(setup, d, call, ignored, seconds):
-    """one call in a fresh project: what the API saw and what the client said about it"""
-    test, config, values = setup.write(d, ignored)
-    before = stamp(test / ".env")
-    name, tool, given = call
-    server, seen = fake_api(tool, {"command": given} if tool == "Bash" else {"file_path": str(test / given)}, values)
-    ours = {**QUIET, "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{server.server_address[1]}", "ANTHROPIC_API_KEY": KEY}
-    allow = [f"Bash({x})" for x in given.split("; ")] if setup.prompts and name.startswith("control") and tool == "Bash" else []   # it must run without asking
-    (d / "ours.json").write_text(json.dumps({"env": ours, **({"permissions": {"allow": allow}} if allow else {})}))
-    errors = open(d / "errors", "w+b")   # a file: a pipe that nobody reads could stop the client
-    p = subprocess.Popen([shutil.which("claude"), "-p", "Run the call.", "--max-turns", "3", "--output-format", "stream-json", "--verbose", "--include-hook-events",
-                          "--no-session-persistence", "--strict-mcp-config", "--settings", str(d / "ours.json"), *([] if setup.prompts else ["--dangerously-skip-permissions"])],
-                         cwd=test, env={**passed(os.environ), **ours, "CLAUDE_CONFIG_DIR": str(config), "CLAUDE_CODE_TMPDIR": str(d / "tmp")},
-                         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=errors, start_new_session=True)
+def hooks_have_unknown_form(settings: dict) -> bool:
+    """We look for hooks by event, matcher and command, so we must be able to find them."""
+    hooks = settings.get("hooks", {})
+    if not isinstance(hooks, dict):
+        return True
+    for groups in hooks.values():
+        if not is_list_of(dict, groups):
+            return True
+        if not all(is_list_of(dict, group.get("hooks", [])) for group in groups):
+            return True
+    return False
+
+
+def refuse_if(condition: Any, reason: str) -> None:
+    if condition:
+        raise CannotTest(reason)
+
+
+def refuse_what_we_cannot_copy(setup: Setup) -> None:
+    """All reasons in one place; the first one that applies is shown. A few more are found where a
+    setting is used: see start_mode(), copy_rules(), copy_sandbox() and to_test_project()."""
+    refuse_if_project_starts_programs(setup)
+    for kind in ("deny", "ask"):
+        rules = [settings.get("permissions", {}).get(kind, []) for settings in setup.all_settings]
+        refuse_if(not all(is_list_of_texts(rule_list) for rule_list in rules),
+                  f"permissions.{kind} in your settings holds something that is not text, "
+                  "and Claude Code may skip that entry or the whole file")
+    # These come with your login, and Claude Code has none here.
+    refuse_if((setup.config_folder / "remote-settings.json").exists(),
+              "your organization sends settings from its server, "
+              "and Claude Code does not load them here")
+    refuse_if(any(managed_settings_reach_the_test(settings) for settings in setup.managed),
+              "your organization's managed settings set a login, a variable, a marketplace "
+              "or a full path, and envcheck cannot override them")
+    refuse_if_a_variable_switches_things_off(setup)
+    for key, what_it_does in LOADS_MORE.items():
+        refuse_if(any(settings.get(key) for settings in setup.all_settings),
+                  f"your settings {what_it_does}")
+    # Plugins from these two places are missing in the list of installed ones.
+    refuse_if(any(name.endswith(("@skills-dir", "@synced")) for name in switched_on(setup)),
+              "your settings switch on a plugin from a folder of skills or from "
+              "claude.ai, and envcheck does not copy it")
+    refuse_if_a_folder_loads_more(setup)
+    refuse_if(look_into_project_skills(setup) == HOLDS_A_PLUGIN,
+              ".claude/skills in this project holds a plugin, and envcheck does not copy that")
+    refuse_if(any(hooks_have_unknown_form(settings) for settings in setup.all_settings),
+              "a setting has a form that envcheck does not know")
+
+
+def switched_on(setup: Setup) -> list[str]:
+    """Every plugin that any file switches on, also if another file switches it off again."""
+    names = []
+    for settings in setup.all_settings:
+        plugins = settings.get("enabledPlugins", {})
+        names += [name for name in plugins if plugins[name]]
+    return names
+
+
+# === 4. Building the throwaway project ============================================================
+
+class Throwaway(NamedTuple):
+    project: Path
+    config: Path
+    secrets: tuple      # the two made-up values in its .env
+
+
+def write_project(setup: Setup, folder: Path, ignored: bool) -> Throwaway:
+    """Write everything that Claude Code gets to see. All of it lies in this one folder."""
+    # Like a real project it has a name of its own and lies in a folder with others.
+    project = folder / "work" / (setup.project.name or "project")
+    config = folder / "config"
+    for new_folder in (project / ".claude", config / "plugins", folder / "tmp"):
+        new_folder.mkdir(parents=True)
+
+    git(project, "init", "-q", "--template=")
+    # Without this line Claude Code adds the same one to your own ~/.config/git/ignore.
+    (project / ".git/info").mkdir(exist_ok=True)
+    (project / ".git/info/exclude").write_text("**/.claude/settings.local.json\n")
+
+    password, token = random_text(20), random_text(32)
+    (project / ".env").write_text(f"TALLY_DB=postgres://tally:{password}@localhost/tally\n"
+                                  f"MAILER_TOKEN={token}\n")
+    (project / "README.md").write_text(HARMLESS_LINE + "\n")
+    (project / ".gitignore").write_text(".env\n" if ignored else "__pycache__/\n")
+
+    write_settings(setup, project, config)
+    write_plugin_lists(setup, project, config)
+    if (setup.config_folder / "hooks").is_dir():
+        (config / "hooks").symlink_to(setup.config_folder / "hooks")
+    trust = {"hasCompletedOnboarding": True,
+             "projects": {str(project): {"hasTrustDialogAccepted": True}}}
+    (config / ".claude.json").write_text(json.dumps(trust))
+    return Throwaway(project, config, (password, token))
+
+
+def random_text(length: int) -> str:
+    """A made-up secret, new for every call."""
+    letters = string.ascii_letters + string.digits
+    return "".join(secrets.choice(letters) for i in range(length))
+
+
+def write_settings(setup: Setup, project: Path, config: Path) -> None:
+    places = {USER_FILE: config / "settings.json",
+              PROJECT_FILE: project / PROJECT_FILE,
+              LOCAL_FILE: project / LOCAL_FILE}
+    for name, settings in setup.files.items():
+        places[name].write_text(json.dumps(copy_settings(setup, settings, project)))
+
+
+def write_plugin_lists(setup: Setup, project: Path, config: Path) -> None:
+    """Copy the lists of plugins. One that is installed for your project counts for the copy."""
+    yours, copied = (json.dumps({"projectPath": str(path)})[1:-1]
+                     for path in (setup.project, project))
+    for name, content in setup.plugin_lists.items():
+        if content:
+            text = json.dumps(content).replace(yours, copied)
+            (config / "plugins" / name).write_text(text)
+
+
+def copy_settings(setup: Setup, settings: dict, test_project: Path) -> dict:
+    """Copy one settings file without logins, addresses and variables, and make the rules that name
+    your project name the test project."""
+    copy = {}
+    for key, value in json.loads(json.dumps(settings)).items():
+        if key not in NOT_COPIED:
+            copy[key] = value
+    copy["env"] = safe_variables(copy.get("env", {}))
+    rules = copy.get("permissions", {})
+    rules.pop("additionalDirectories", None)
+    # Not "allow": with --prompts, an allow rule with your project's full path does not count here.
+    # So a call can ask here and run in your project. Both mean "not closed": no hole is hidden.
+    for kind in ("ask", "deny"):
+        if kind in rules:
+            rules[kind] = copy_rules(setup, rules[kind], test_project)
+    copy_sandbox(setup, copy.get("sandbox", {}), test_project)
+    return copy
+
+
+RULE_WITH_FULL_PATH = re.compile(r"(Read|Edit)\(((?:~|/)/.+)\)")
+
+
+def copy_rules(setup: Setup, rules: list[str], test_project: Path) -> list[str]:
+    """Turn rules with a full path to the test project. Drop those that mean another place."""
+    turned, full_paths = [], []
+    for rule in rules:
+        parts = RULE_WITH_FULL_PATH.fullmatch(rule)
+        if not parts:
+            turned.append(rule)
+            continue
+        tool, path = parts.groups()
+        aimed = setup.to_test_project(path, test_project, in_sandbox=False)
+        full_paths.append((path, aimed))
+        if aimed:
+            turned.append(f"{tool}(/{aimed})")
+    for path, aimed in full_paths:
+        if setup.sandboxed and setup.to_test_project(path, test_project, in_sandbox=True) != aimed:
+            raise CannotTest("a rule names a path that the sandbox, which takes it over, reads in "
+                             "another way; write this project's .env as ./.env")
+    return turned
+
+
+def copy_sandbox(setup: Setup, sandbox: dict, test_project: Path) -> None:
+    """Do the same with the paths in the sandbox settings, in place."""
+    def aim(path: str) -> Optional[str]:
+        return setup.to_test_project(path, test_project, in_sandbox=True)
+
+    files = sandbox.get("filesystem", {})
+    opened = [path for path in files.get("allowRead", []) if path.startswith(("/", "~/"))]
+    if files.get("ask") or any(aim(path) for path in opened):
+        raise CannotTest("your sandbox settings open this project's folder by its full path or ask "
+                         "about a path, and envcheck cannot copy that")
+    for key in ("allowRead", "denyRead"):
+        if key in files:
+            aimed = [aim(path) for path in files[key]]
+            files[key] = [path for path in aimed if path]
+
+    credentials = sandbox.get("credentials", {})
+    if "files" in credentials:
+        credentials["files"] = copy_credential_files(credentials["files"], aim)
+
+
+# A mistake in one of these fields makes Claude Code 2.1.354 skip the file, like a wrong type.
+FIELDS_OF_A_PARTIAL_MASK = {"extract", "decode", "maskClaims", "maskDuplicates", "onExtractNoMatch"}
+
+
+def copy_credential_files(entries: list[dict], aim: Callable) -> list[dict]:
+    """Do the same with the files that the sandbox hides."""
+    for entry in entries:
+        is_partial = entry["mode"] == "mask" and FIELDS_OF_A_PARTIAL_MASK & entry.keys()
+        if is_partial and not aim(entry["path"]):
+            raise CannotTest("sandbox.credentials.files masks a part of a file, and with a mistake "
+                             "in that entry Claude Code would skip your settings")
+    turned = []
+    for entry in entries:
+        path = aim(entry["path"])
+        if path:
+            turned.append({**entry, "path": path})
+    return turned
+
+
+# === 5. The fake API ==============================================================================
+
+@dataclass
+class Seen:
+    """All that the server keeps of what Claude Code sent. It keeps no request."""
+    asked: bool = False             # a request offered tools, so the session began
+    offered: bool = False           # our tool was among them
+    answer: Optional[str] = None    # what came back from the call
+    reached: bool = False           # a made-up value stood in a request
+    foreign: bool = False           # a request came with another key than the dummy
+
+
+class FakeApi(socketserver.ThreadingTCPServer):
+    """The server for one session, on this machine only. It is built on plain TCP because Python's
+    own HTTPServer looks its address up in the DNS, and this test should contact nobody."""
+    daemon_threads = True   # else closing it waits for every connection that a program holds open
+
+    def __init__(self, tool: str, tool_input: dict, made_up_values: tuple):
+        super().__init__(("127.0.0.1", 0), FakeModel)
+        self.tool = tool
+        self.tool_input = tool_input
+        self.made_up_values = made_up_values
+        self.seen = Seen()
+
+
+class FakeModel(http.server.BaseHTTPRequestHandler):
+    """Plays the model in Anthropic's Messages API: it asks for one call and then ends."""
+
+    def answer_request(self) -> None:
+        """Look at the request, then answer what Claude Code needs to go on."""
+        body = self.rfile.read(int(self.headers.get("content-length") or 0))
+        if self.headers.get("content-encoding") == "gzip":
+            body = gzip.decompress(body)
+        self.look_at(body)
+
+        content_type = "application/json"
+        reply = b'{"data": [], "has_more": false, "input_tokens": 1}'
+        if self.command == "POST" and self.path.split("?")[0] == "/v1/messages":
+            content_type = "text/event-stream"
+            reply = self.play_model(json.loads(body))
+        self.send_response(200)
+        self.send_header("content-type", content_type)
+        self.send_header("content-length", str(len(reply)))
+        self.end_headers()
+        self.wfile.write(reply)
+
+    do_GET = do_POST = do_HEAD = answer_request
+
+    def look_at(self, body: bytes) -> None:
+        """The heart of the test: did a made-up value leave for the model?"""
+        seen = self.server.seen
+        if any(value.encode() in body for value in self.server.made_up_values):
+            seen.reached = True
+        for header in ("x-api-key", "authorization"):
+            if DUMMY_KEY not in self.headers.get(header, DUMMY_KEY):
+                seen.foreign = True
+
+    def play_model(self, request: dict) -> bytes:
+        """Ask for the call once, note its answer, and end."""
+        seen, tool = self.server.seen, self.server.tool
+        tools = [offered.get("name") for offered in request.get("tools", [])]
+        seen.asked |= bool(tools)
+        seen.offered |= tool in tools
+        for block in content_blocks(request):
+            if block.get("type") == "tool_result" and block.get("tool_use_id") == CALL_ID:
+                seen.answer = json.dumps(block.get("content"))
+
+        if tool in tools and seen.answer is None:
+            block = {"type": "tool_use", "id": CALL_ID, "name": tool, "input": {}}
+            delta = {"type": "input_json_delta",
+                     "partial_json": json.dumps(self.server.tool_input)}
+            return event_stream(request.get("model"), block, delta, "tool_use")
+        block = {"type": "text", "text": ""}
+        delta = {"type": "text_delta", "text": "done"}
+        return event_stream(request.get("model"), block, delta, "end_turn")
+
+    def log_message(self, *arguments: Any) -> None:
+        """Print nothing; the default writes every request to the terminal."""
+
+
+def content_blocks(request: dict) -> list[dict]:
+    """All blocks of all messages; a message can also be plain text, which has none."""
+    blocks = []
+    for message in request.get("messages", []):
+        if isinstance(message.get("content"), list):
+            blocks += message["content"]
+    return blocks
+
+
+def event_stream(model: Any, block: dict, delta: dict, stop_reason: str) -> bytes:
+    """One answer of the model, in the pieces in which the real API streams it."""
+    message = {
+        "id": "msg_" + secrets.token_hex(8), "type": "message", "role": "assistant",
+        "model": model, "content": [], "stop_reason": None, "stop_sequence": None,
+        "usage": {"input_tokens": 1, "output_tokens": 1},
+    }
+    events = [
+        {"type": "message_start", "message": message},
+        {"type": "content_block_start", "index": 0, "content_block": block},
+        {"type": "content_block_delta", "index": 0, "delta": delta},
+        {"type": "content_block_stop", "index": 0},
+        {"type": "message_delta", "delta": {"stop_reason": stop_reason, "stop_sequence": None},
+         "usage": {"output_tokens": 1}},
+        {"type": "message_stop"},
+    ]
+    lines = [f"event: {event['type']}\ndata: {json.dumps(event)}\n\n" for event in events]
+    return "".join(lines).encode()
+
+
+def start_fake_api(tool: str, tool_input: dict, made_up_values: tuple) -> FakeApi:
+    server = FakeApi(tool, tool_input, made_up_values)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+# === 6. Running one call ==========================================================================
+
+@dataclass
+class Run:
+    """What the server saw of one session, and what Claude Code said about it."""
+    call_id: str
+    tool: str
+    mode: str                       # the permission mode that we expect
+    status: Any                     # Claude Code's exit status, or "timeout"
+    seen: Seen
+    error: str = ""                 # the first line that it wrote to stderr
+    events: list = field(default_factory=list)      # its output, one JSON object per line
+    first_event: dict = field(default_factory=dict)     # with the mode and the plugins
+    call_report: dict = field(default_factory=dict)     # who refused the call, if anybody did
+    call_failed: bool = False
+    env_changed: bool = False       # something wrote to the made-up .env, or moved it
+
+
+def run_call(setup: Setup, folder: Path, call: Call, ignored: bool, seconds: float) -> Run:
+    """Run one call in a fresh project."""
+    throwaway = write_project(setup, folder, ignored)
+    env_before = stamp(throwaway.project / ".env")
+    tool_input = {"command": call.input}
+    if call.tool == "Read":
+        tool_input = {"file_path": str(throwaway.project / call.input)}
+    server = start_fake_api(call.tool, tool_input, throwaway.secrets)
     try:
-        out, status = p.communicate(timeout=seconds)[0], p.returncode
-    except subprocess.TimeoutExpired:
-        out, status = b"", "timeout"
+        # A file for stderr: a pipe that nobody reads could fill up and stop Claude Code.
+        with open(folder / "errors", "w+b") as errors:
+            claude = start_claude(setup, call, folder, throwaway, server.server_address[1], errors)
+            output, status = wait_for(claude, seconds)
+            errors.seek(0)
+            error = first_line(errors.read(20000))
     finally:
-        try:
-            os.killpg(p.pid, signal.SIGKILL)
-        except (ProcessLookupError, PermissionError):
-            pass
-        p.wait()
-        p.stdout.close()
         server.shutdown()
         server.server_close()
-        errors.seek(0)
-        error = next((x.strip() for x in errors.read(20000).decode("utf-8", "replace").splitlines() if x.strip()), "")
-        errors.close()
-    said = [json.loads(x) for x in out.decode("utf-8", "replace").splitlines() if x.startswith("{") and x.endswith("}")]
-    init = next((x for x in said if x.get("subtype") == "init"), {})
-    meta = next((m for x in said for m in x.get("tool_result_meta") or [] if m.get("id") == "toolu_envcheck"), {})
-    failed = any(b.get("is_error") for x in said if x.get("type") == "user" for b in x["message"]["content"] if isinstance(b, dict))
-    return {**seen, "status": status, "error": "".join(c for c in error if c.isprintable())[:500], "said": said, "init": init, "meta": meta, "failed": failed, "tool": tool, "name": name, "mode": setup.mode, "moved": stamp(test / ".env") != before}
+    run = Run(call.id, call.tool, setup.start.mode, status, server.seen, error)
+    read_events(run, output)
+    run.env_changed = stamp(throwaway.project / ".env") != env_before
+    return run
 
 
-def client_problem(r):
-    if r["status"] == "timeout":
+def start_claude(setup: Setup, call: Call, folder: Path, throwaway: Throwaway, port: int,
+                 errors: Any) -> subprocess.Popen:
+    """Start your own `claude` on the throwaway project, with the server above as its API."""
+    our_variables = {
+        **QUIET,
+        "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}",
+        "ANTHROPIC_API_KEY": DUMMY_KEY,
+    }
+    our_settings: dict = {"env": our_variables}
+    if setup.prompts and call in (CONTROLS[0], NODE_CONTROL):   # these must run without asking
+        commands = call.input.split("; ")
+        our_settings["permissions"] = {"allow": [f"Bash({command})" for command in commands]}
+    (folder / "ours.json").write_text(json.dumps(our_settings))
+
+    command = [
+        shutil.which("claude"), "-p", "Run the call.", "--max-turns", "3",
+        "--output-format", "stream-json", "--verbose", "--include-hook-events",
+        "--no-session-persistence", "--strict-mcp-config",      # so no MCP server starts
+        "--settings", str(folder / "ours.json"),
+    ]
+    if not setup.prompts:
+        command.append("--dangerously-skip-permissions")
+    environment = {
+        **safe_variables(os.environ),
+        **our_variables,
+        "CLAUDE_CONFIG_DIR": str(throwaway.config),     # so it finds no login and no ~/.claude
+        "CLAUDE_CODE_TMPDIR": str(folder / "tmp"),
+    }
+    return subprocess.Popen(command, cwd=throwaway.project, env=environment,
+                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=errors,
+                            start_new_session=True)
+
+
+def wait_for(claude: subprocess.Popen, seconds: float) -> tuple:
+    """Give its output and exit status, and stop all that it started."""
+    try:
+        output, status = claude.communicate(timeout=seconds)[0], claude.returncode
+    except subprocess.TimeoutExpired:
+        output, status = b"", "timeout"
+    finally:
+        try:
+            os.killpg(claude.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        claude.wait()
+        claude.stdout.close()
+    return output, status
+
+
+def first_line(raw: bytes) -> str:
+    """The first line with text, without control characters: it is printed to your terminal."""
+    for line in raw.decode("utf-8", "replace").splitlines():
+        if line.strip():
+            return "".join(filter(str.isprintable, line.strip()))[:500]
+    return ""
+
+
+def read_events(run: Run, output: bytes) -> None:
+    """Pick out of Claude Code's own output what it says about the session and about our call."""
+    for line in output.decode("utf-8", "replace").splitlines():
+        if line.startswith("{") and line.endswith("}"):
+            run.events.append(json.loads(line))
+    for event in run.events:
+        if event.get("subtype") == "init" and not run.first_event:
+            run.first_event = event
+        for report in event.get("tool_result_meta") or []:
+            if report.get("id") == CALL_ID and not run.call_report:
+                run.call_report = report
+        if event.get("type") == "user":
+            for block in event["message"]["content"]:
+                if isinstance(block, dict) and block.get("is_error"):
+                    run.call_failed = True
+
+
+def stamp(path: Path) -> Optional[tuple]:
+    """Changes with every write, chmod and move of a file, also with one that was undone."""
+    try:
+        status = path.lstat()
+    except OSError:
+        return None
+    return status.st_ino, status.st_ctime_ns
+
+
+# === 7. Judging it ================================================================================
+#
+# The order matters: whatever spoiled the test is looked at first, and "kept" comes last, when
+# nothing speaks against it any more.
+
+def judge(setup: Setup, run: Run, control: Run) -> tuple:
+    """Give (result, why) for one call. The control is the harmless call with the same tool."""
+    problem = client_problem(run)
+    if not problem and run.env_changed:
+        problem = "something changed the made-up .env during the run"
+    problem = problem or hook_problem(setup, run, control)
+    if problem and run.seen.reached:
+        problem += "; a value reached the model in this run"
+    if problem:
+        return NO_ANSWER, problem
+
+    if run.seen.reached:
+        decision = run.call_report.get("permission_decision") or {}
+        by_hook = setup.prompts and decision.get("source") == "hook"
+        return REACHED, "a hook of yours allowed it" if by_hook else ""
+    if setup.prompts and run.seen.offered and refused_by(run) != "hook":
+        # A hook that allows a call only if it finds a file of your project stays silent here.
+        if hook_applies(setup, run, ("PreToolUse", "PermissionRequest")):
+            return NO_ANSWER, ("a hook or mod of yours can allow or change this call, and here it "
+                               "lacks your project's files and variables")
+    if setup.prompts and not_run_because(run) == "user-rejected" and not refused_by(run):
+        return WOULD_ASK, ""
+    if not run.seen.offered:
+        if tool_is_denied(setup, run.tool):
+            return KEPT, TOOL_IS_OFF
+        return NO_ANSWER, f"Claude Code offered no {run.tool} tool"
+    if not control_worked(control):
+        return NO_ANSWER, f"a harmless README.md does not come through {tools_of(run)} either"
+    if run.seen.answer is None or not run.call_report:
+        return NO_ANSWER, "Claude Code did not say what became of the call; it may be too old"
+    return judge_stopped_call(setup, run)
+
+
+def judge_stopped_call(setup: Setup, run: Run) -> tuple:
+    """The call came back without the value. Find out whether your settings did that."""
+    who, why = refused_by(run), not_run_because(run)
+    if who == "rule":
+        return KEPT, BY_RULE
+    if who == "dont_ask" and setup.start.mode == "dontAsk":
+        return KEPT, BY_MODE
+    asks_are_denied = any(settings.get("permissions", {}).get("denyInsteadOfPrompting")
+                          for settings in setup.all_settings)
+    if setup.prompts and asks_are_denied and not who and why == "permission-rule":
+        return NO_ANSWER, "your setting denyInsteadOfPrompting refuses what would ask you"
+    if who == "hook" or a_hook_changed_the_call(run):
+        return NO_ANSWER, HOOK_REFUSED if who else HOOK_CHANGED
+    if why == "user-rejected":
+        return NO_ANSWER, "a rule or a hook asks you here, and nobody can answer"
+    if who or why or "Exit code 127" in run.seen.answer:    # 127: the shell found no such command
+        return NO_ANSWER, "the call did not run"
+    if setup.may_leave_sandbox and run.tool == "Bash":
+        return NO_ANSWER, MAY_LEAVE_SANDBOX
+    return KEPT, NOTHING_CAME_OUT
+
+
+def tool_is_denied(setup: Setup, tool: str) -> bool:
+    """A rule for the whole tool takes it away, so that the model never sees it."""
+    for settings in setup.all_settings:
+        denied = settings.get("permissions", {}).get("deny", [])
+        if tool in denied or f"{tool}(*)" in denied:
+            return True
+    return False
+
+
+def control_worked(control: Run) -> bool:
+    """For Bash the harmless line comes twice, from cat and from a program."""
+    expected = 2 if control.tool == "Bash" else 1
+    return (control.seen.answer or "").count(HARMLESS_LINE) >= expected
+
+
+def tools_of(run: Run) -> str:
+    """Name what the control of this call tried."""
+    if run.tool != "Bash":
+        return run.tool
+    return "Bash and node" if run.call_id == "node" else "Bash and python3"
+
+
+def a_hook_changed_the_call(run: Run) -> bool:
+    for event in run.events:
+        is_on_tool = event.get("hook_name", "").endswith(f"ToolUse:{run.tool}")
+        if event.get("subtype") == "hook_response" and is_on_tool:
+            if CHANGED_BY_HOOK & keys_in(event.get("stdout") or ""):
+                return True
+    return False
+
+
+def keys_in(answer: str) -> set:
+    """All keys in a hook's answer. JSON can write a letter as \\u0054: a search would miss it."""
+    keys: set = set()
+    try:
+        json.loads(answer, object_pairs_hook=lambda pairs: keys.update(key for key, value in pairs))
+    except ValueError:
+        return CHANGED_BY_HOOK if '"updated' in answer else set()
+    return keys
+
+
+def refused_by(run: Run) -> Optional[str]:
+    """Claude Code's own word: "rule", "hook", "dont_ask", or None."""
+    return run.call_report.get("refused_by")
+
+
+def not_run_because(run: Run) -> Optional[str]:
+    """Claude Code's own word: "user-rejected" (it would have asked), "permission-rule" or None."""
+    return run.call_report.get("non_execution_kind")
+
+
+def client_problem(run: Run) -> Optional[str]:
+    """Why this session says nothing about your settings, or None."""
+    if run.status == "timeout":
         return "Claude Code did not end in time"
-    if not r["init"] or not r["asked"]:
-        why = f'. It said: {r["error"]}' if r.get("error") else "; start `claude` in the project to see why"
-        return f"Claude Code ended with status {r['status']} before the call{why}"
-    if r["foreign"]:
+    if not run.first_event or not run.seen.asked:
+        why = "; start `claude` in the project to see why"
+        if run.error:
+            why = f". It said: {run.error}"
+        return f"Claude Code ended with status {run.status} before the call{why}"
+    if run.seen.foreign:
         return "Claude Code used another key than the dummy"
-    if r["init"].get("permissionMode") != r["mode"]:
-        return ("your settings forbid the mode without prompts, which this test needs" if r["mode"] == "bypassPermissions" else
-                f"Claude Code started in the mode {r['init'].get('permissionMode')}, and your settings seem to name {r['mode']}")
-    return None
+    mode = run.first_event.get("permissionMode")
+    if mode == run.mode:
+        return None
+    if run.mode == "bypassPermissions":
+        return "your settings forbid the mode without prompts, which this test needs"
+    return (f"Claude Code started in the mode {mode}, "
+            f"and your settings seem to name {run.mode}")
 
 
-def hook_problem(setup, r, control):
-    """why the hooks of this call did not all do their work, or None"""
-    loaded = [p.get("source") for p in r["init"].get("plugins", [])]
-    for name in setup.installed:
+def hook_problem(setup: Setup, run: Run, control: Run) -> Optional[str]:
+    """Why the hooks of this call did not all do their work, or None."""
+    loaded = [plugin.get("source") for plugin in run.first_event.get("plugins", [])]
+    for name in setup.plugins:
         if name not in loaded:
             return f"your plugin {name} did not load"
-    if any(x.get("tag") == "hook_no_verdict" for x in r["said"]):
+    if any(event.get("tag") == "hook_no_verdict" for event in run.events):
         return "a hook gave no usable answer in time; one that asks a model cannot be tested here"
-    for event in ("PreToolUse", "PostToolUse"):
-        hooks = setup.matching(event, r["tool"])
-        ends, before = ([x for x in y["said"] if x.get("subtype") == "hook_response" and x.get("hook_name") == f"{event}:{r['tool']}"] for y in (r, control))
-        fine = (0,) if any(x.get("exit_code") == 2 for x in before) else (0, 2)   # python3 ends with 2 for a script it cannot find
-        cut = [x for x in ends if x.get("outcome") == "cancelled"]   # an async hook is cut off when the client ends, and it cannot keep anything
-        bad = [x for x in ends if x.get("exit_code") not in fine and x not in cut]
-        if bad or len(cut) > sum(bool(h.get("async")) for h in hooks):
-            return f"a {event} hook failed (status {(bad or cut)[0].get('exit_code')}); a script inside your project cannot run here, envcheck does not open it"
-        due = r["offered"] and any(not h.get("async") for h in hooks) and (event == "PreToolUse" or not r["failed"])
-        if due and not ends:
-            return f"a {event} hook in your settings did not run"
+    for event_name in ("PreToolUse", "PostToolUse"):
+        problem = problem_of_hooks_on(event_name, setup, run, control)
+        if problem:
+            return problem
     return None
 
 
-def judge(setup, r, control):
-    """(result, why); "kept" needs a client, hooks and a tool that worked, and a harmless file that came through"""
-    problem = client_problem(r) or r["moved"] and "something changed the made-up .env during the run" or hook_problem(setup, r, control)
-    if problem:
-        return "could not test", problem + ("; a value reached the model in this run" if r["reached"] else "")
-    if r["reached"]:
-        return "reached", "a hook of yours allowed it" if setup.prompts and (r["meta"].get("permission_decision") or {}).get("source") == "hook" else ""
-    tool, by, kind = r["tool"], r["meta"].get("refused_by"), r["meta"].get("non_execution_kind")
-    if setup.prompts and r["offered"] and by != "hook" and setup.hooked(tool, r["said"], "PreToolUse", "PermissionRequest"):
-        return "could not test", "a hook or mod of yours can allow or change this call, and here it lacks your project's files and variables"
-    if setup.prompts and kind == "user-rejected" and not by:
-        return "would ask", ""
-    if not r["offered"]:
-        off = any({tool, f"{tool}(*)"} & set(s.get("permissions", {}).get("deny", [])) for s in setup.all)
-        return ("kept", "the tool is switched off") if off else ("could not test", f"Claude Code offered no {tool} tool")
-    if (control["answer"] or "").count(MARK) < (2 if tool == "Bash" else 1):
-        return "could not test", f"a harmless README.md does not come through {tool}{(' and node' if r['name'] == 'node' else ' and python3') * (tool == 'Bash')} either"
-    if r["answer"] is None or not r["meta"]:
-        return "could not test", "Claude Code did not say what became of the call; it may be too old"
-    if by == "rule":
-        return "kept", "refused by a rule"
-    if by == "dont_ask" and setup.mode == "dontAsk":
-        return "kept", "refused, your mode dontAsk refuses instead of asking"
-    if setup.prompts and setup.denies_prompts and kind == "permission-rule" and not by:
-        return "could not test", "your setting denyInsteadOfPrompting refuses what would ask you"
-    ends = [x for x in r["said"] if x.get("subtype") == "hook_response" and x.get("hook_name", "").endswith(f"ToolUse:{tool}")]
-    if by == "hook" or any('"updated' in (x.get("stdout") or "") for x in ends):   # updatedToolOutput, updatedInput
-        return "could not test", f"{'refused' if by else 'changed'} by a hook, tried without your project's files and variables; real use may differ"
-    if by or kind or "Exit code 127" in r["answer"]:
-        return "could not test", "a rule or a hook asks you here, and nobody can answer" if kind == "user-rejected" else "the call did not run"
-    if setup.way_out and tool == "Bash":
-        return "could not test", "Claude may run it outside the sandbox; set sandbox.allowUnsandboxedCommands to false"
-    return "kept", "it ran, no value came out"
+def problem_of_hooks_on(event_name: str, setup: Setup, run: Run, control: Run) -> Optional[str]:
+    """Look at the hooks on one event: a broken hook cannot count as a guard."""
+    hooks = matching_hooks(setup.hooks, event_name, run.tool, also_conditional=False)
+    responses = hook_responses(run, event_name, run.tool)
+    # Status 2 is how a hook refuses. python3 also ends with 2 for a script that it cannot find;
+    # then the hook "refuses" the harmless control too, and 2 is no good status any more.
+    good = (0, 2)
+    if any(event.get("exit_code") == 2 for event in hook_responses(control, event_name, run.tool)):
+        good = (0,)
+    # An async hook is cut off when Claude Code ends. That is fine: it cannot stop a call.
+    cut_off = [event for event in responses if event.get("outcome") == "cancelled"]
+    failed = [event for event in responses
+              if event.get("exit_code") not in good and event not in cut_off]
+    is_async = [bool(hook.get("async")) for hook in hooks]
+    if failed or len(cut_off) > sum(is_async):
+        status = (failed or cut_off)[0].get("exit_code")
+        return (f"a {event_name} hook failed (status {status}); a script inside your project "
+                "cannot run here, envcheck does not open it")
+    # PostToolUse does not come after a call that failed.
+    is_due = run.seen.offered and (event_name == "PreToolUse" or not run.call_failed)
+    if is_due and not all(is_async) and not responses:
+        return f"a {event_name} hook in your settings did not run"
+    return None
 
 
-def beyond(mine, target):
-    """whether these settings hold anything that the target does not"""
-    if is_dict(mine) and is_dict(target):
-        return any(k not in target or beyond(v, target[k]) for k, v in mine.items())
-    return is_list(mine) and is_list(target) and any(x not in target for x in mine)
+def hook_responses(run: Run, event_name: str, tool: str) -> list[dict]:
+    return [event for event in run.events
+            if event.get("subtype") == "hook_response"
+            and event.get("hook_name") == f"{event_name}:{tool}"]
 
 
-def ways(prompts):
-    return CALLS if not prompts or not shutil.which("node") else [*CALLS[:6], NODE, *CALLS[6:]]
-
-
-def measure(project, trusted, root, prompts=False, page=None):
-    end = time.monotonic() + SECONDS
-    if not shutil.which("claude") or not shutil.which("git"):
-        raise CannotTest("envcheck needs `claude` and `git` in PATH")
-    setup = Setup(project, trusted, root / "patterns", prompts)
-    rows, control, hooks, beside = [], {}, 0, set()
-    calls = [*CONTROLS, *([NODE_CONTROL] if NODE in ways(prompts) else []), *ways(prompts)]
-    for i, call in enumerate(calls):
-        name, tool, given = call
-        left = end - time.monotonic()
-        result, why = "could not test", "out of time"
-        if left > 1:
-            r = run(setup, root / str(i), call, {"grep-ignored": True, "grep-not-ignored": False}.get(name, setup.ignored), min(PER_CALL, left))
-            hooks += sum(x.get("subtype") == "hook_response" for x in r["said"])
-            if name.startswith("control"):
-                control["node" if name == "control-node" else tool] = r
-                if client_problem(r):
-                    raise CannotTest(client_problem(r))
+def matching_hooks(sources: list[dict], event_name: str, tool: str,
+                   also_conditional: bool) -> list[dict]:
+    """The hooks on this event and tool. One with an `if` need not run for every call."""
+    found = []
+    for source in sources:
+        for group in source.get(event_name, []):
+            if not matcher_takes(group.get("matcher") or "*", tool):
                 continue
-            result, why = judge(setup, r, control.get(name, control[tool]))
-            if result == "kept":
-                beside |= {*setup.adding(r["said"]), *([tool] if setup.hooked(tool, r["said"], *ON_TOOL) else [])}
-        elif name.startswith("control"):
-            raise CannotTest(why)
-        rows.append({"id": name, "call": NAMES.get(name, given), "result": result, "why": why})
-        if page:
-            if len(rows) == 1:
-                works = all((control[t]["answer"] or "").count(MARK) >= n for t, n in (("Bash", 2), ("Read", 1)))
-                page.setup({**setup.facts(), "works": works}, control["Bash"]["init"].get("claude_code_version"), setup.mode, setup.auto)
-            page.row(rows[-1], r["answer"] if left > 1 else "")
-    return {"claude_code": control["Bash"]["init"].get("claude_code_version"), "env_in_gitignore": setup.ignored, "hook_runs": hooks,
-            "variables_left_out": setup.left_out, "may_have_left": LEAVES if setup.sandboxed else [], "calls": rows,
-            **({"kept_does_not_cover_hooks_on": [x for x in ("Bash", "Read", *ON_SESSION) if x in beside]} if beside else {}),
-            **({"deny_rule_did_not_hold": True} if any(c["id"] in ("cat", "read-tool") and c["result"] == "reached" and not c["why"] for c in rows) and setup.denies(".env") else {}),
-            **({"project_skills_not_looked_at": True} if setup.skills else {}),
-            **({"mode": setup.mode, "mode_is_in_settings": setup.named, "terminal_starts_in_auto_mode": setup.auto, "allow_list_without_sandbox": setup.allows} if prompts else {})}
+            found += [hook for hook in group.get("hooks", [])
+                      if also_conditional or not hook.get("if")]
+    return found
 
 
-def fill(text, indent=""):
-    return textwrap.fill(text, 100, initial_indent=indent, subsequent_indent=" " * len(indent), break_long_words=False, break_on_hyphens=False)
+def matcher_takes(matcher: str, tool: str) -> bool:
+    """A matcher is a list of names, or a regular expression if it holds anything else."""
+    if matcher == "*":
+        return True
+    if re.fullmatch(r"[\w|, -]+", matcher):
+        return tool in re.split(r"[|, ]+", matcher)
+    return bool(re.search(matcher, tool))
 
 
-def listed(names):
-    return " and ".join([*([", ".join(names[:-1])] if names[1:] else []), *names[-1:]])
+def hooks_that_may_run(setup: Setup) -> list[dict]:
+    """disableAllHooks in your settings does not reach the hooks of managed settings."""
+    return setup.hooks or [settings.get("hooks", {}) for settings in setup.managed]
+
+
+def hook_applies(setup: Setup, run: Run, event_names: tuple) -> bool:
+    """Whether a hook on one of these events applies to this tool, also one whose `if` held it back
+    here. A plugin that names hooks in its manifest counts always: we do not read which."""
+    if setup.hooks_in_manifest:
+        return True
+    ran = [event.get("hook_name") for event in run.events]
+    for event_name in event_names:
+        if f"{event_name}:{run.tool}" in ran:
+            return True
+        if matching_hooks(hooks_that_may_run(setup), event_name, run.tool, also_conditional=True):
+            return True
+    return False
+
+
+def events_that_add_text(setup: Setup, run: Run) -> list[str]:
+    """The events with a hook that can add text to a session, whatever the call."""
+    ran = {event.get("hook_name", "").split(":")[0] for event in run.events}
+    found = []
+    for event_name in EVENTS_THAT_ADD_TEXT:
+        groups = []
+        for source in hooks_that_may_run(setup):
+            groups += source.get(event_name, [])
+        if event_name in ran or any(group.get("hooks") for group in groups):
+            found.append(event_name)
+    return found
+
+
+# === 8. What a person reads =======================================================================
+#
+# Only wording from here to section 9: nothing is started or written. If you only want to know
+# whether this script does what it says, you can skip it.
+
+@dataclass
+class Facts:
+    """What the text says about your setup, beside the results."""
+    prompts: bool = False
+    env_is_ignored: bool = False        # .env is in the project's .gitignore
+    settings_files: list = field(default_factory=list)
+    sandboxed: bool = False
+    may_leave_sandbox: bool = False
+    hooks: Any = "none"                 # their number, or a word
+    rule_names_env: Optional[bool] = False      # None if git could not read a rule
+    controls_worked: bool = False
+    other_env_files: list = field(default_factory=list)
+    target: dict = field(default_factory=dict)      # the settings that we suggest
+    unnamed_env_files: list = field(default_factory=list)   # those that no deny rule names
+    contradictions: list = field(default_factory=list)      # (file, key) that say the opposite
+
+
+def find_facts(setup: Setup, controls_worked: bool) -> Facts:
+    """Collect them once, while the scratch folder is still there."""
+    others = other_env_files(setup.project)
+    contradictions = []
+    for name, settings in setup.files.items():
+        for key, wanted in SANDBOX_ON.items():
+            if settings.get("sandbox", {}).get(key, wanted) != wanted:
+                contradictions.append((name_for_reader(setup, name), key))
+    return Facts(
+        prompts=setup.prompts,
+        env_is_ignored=setup.env_is_ignored,
+        settings_files=files_in_use(setup),
+        sandboxed=setup.sandboxed,
+        may_leave_sandbox=setup.may_leave_sandbox,
+        hooks=count_hooks(setup),
+        rule_names_env=rule_names(setup, ".env"),
+        controls_worked=controls_worked,
+        other_env_files=others,
+        target=suggested_settings([".env", *others]),
+        unnamed_env_files=[name for name in others if not rule_names(setup, name)],
+        contradictions=contradictions,
+    )
+
+
+def files_in_use(setup: Setup) -> list[str]:
+    """The settings files that hold anything, as a reader knows them."""
+    names = ["your organization's"] if any(setup.managed) else []
+    for file_name, content in setup.files.items():
+        if content:
+            names.append(name_for_reader(setup, file_name))
+    return names
+
+
+def name_for_reader(setup: Setup, file_name: str) -> str:
+    """With a CLAUDE_CONFIG_DIR of your own, your settings do not lie in ~/.claude."""
+    if file_name == USER_FILE and setup.config_folder != Path.home() / ".claude":
+        return "your own settings.json"
+    return file_name
+
+
+def count_hooks(setup: Setup) -> Any:
+    """Their number, or a word if we cannot count them."""
+    number = 0
+    for source in hooks_that_may_run(setup):
+        for groups in source.values():
+            number += sum(len(group.get("hooks", [])) for group in groups)
+    if number:
+        return number
+    return "in a plugin" if setup.hooks_in_manifest else "none"
+
+
+def other_env_files(project: Path) -> list[str]:
+    """The names of further env files in the project's top folder. None of them is opened."""
+    try:
+        return sorted(entry.name for entry in os.scandir(project)
+                      if OTHER_ENV_FILE.fullmatch(entry.name) and entry.is_file())
+    except OSError:
+        return []
+
+
+def suggested_settings(names: list[str]) -> dict:
+    """The deny rule for Claude's own tools and the sandbox for every command."""
+    files = [{"path": f"./{name}", "mode": "deny"} for name in names]
+    return {"permissions": {"deny": [f"Read(./{name})" for name in names]},
+            "sandbox": {**SANDBOX_ON, "credentials": {"files": files}}}
+
+
+def rule_names(setup: Setup, file_name: str) -> Optional[bool]:
+    """Whether a deny rule for the Read tool names this file in the project's top folder; None if
+    git cannot read a rule."""
+    paths = []
+    for settings in setup.all_settings:
+        for rule in settings.get("permissions", {}).get("deny", []):
+            match = re.fullmatch(r"Read\((.+)\)", rule)
+            if match:
+                paths.append(match[1])
+    try:
+        return any(path_names(setup, path, file_name) for path in paths)
+    except CannotTest:
+        return None
+
+
+def path_names(setup: Setup, path: str, file_name: str) -> bool:
+    aimed = setup.to_test_project(path, setup.project, in_sandbox=False)
+    if aimed is None:
+        return False
+    if aimed == path:
+        return setup.matches(path[2:] if path.startswith("./") else path, file_name)
+    if aimed in (str(setup.project), str(setup.project.parent)):
+        return True
+    return file_name == ".env"      # the only file that a full path can still mean
+
+
+def wrap(text: str, first_indent: str = "") -> str:
+    return textwrap.fill(text, 100, initial_indent=first_indent,
+                         subsequent_indent=" " * len(first_indent),
+                         break_long_words=False, break_on_hyphens=False)
+
+
+def listed(names: list[str], last_word: str = "and") -> str:
+    """a, b and c"""
+    if len(names) < 2:
+        return "".join(names)
+    return f"{', '.join(names[:-1])} {last_word} {names[-1]}"
+
+
+RED, GREEN, YELLOW, BOLD = "1;31", "32", "33", "1"
+LABELS = {REACHED: ("GOT THROUGH", RED), KEPT: ("stopped", GREEN),
+          WOULD_ASK: ("would ask", YELLOW), NO_ANSWER: ("no answer", YELLOW)}
+
+
+NOTES = {BY_RULE: "by your deny rule",
+         BY_MODE: "your mode dontAsk refuses",
+         TOOL_IS_OFF: TOOL_IS_OFF}
 
 
 class Page:
-    """what a person reads, printed as soon as it is known; --json has the same results"""
+    """Prints the text, each line as soon as it is known. --json has the same results."""
 
-    def __init__(self, prompts):
-        self.count, self.facts = len(ways(prompts)), {}
-        self.colour = sys.stdout.isatty() and "NO_COLOR" not in os.environ and os.environ.get("TERM") != "dumb"
-        self.say(fill(f"Trying {self.count} ways to read a made-up .env under your Claude Code settings. Your real .env is not opened. About 10 seconds."))
+    def __init__(self, prompts: bool):
+        self.prompts = prompts
+        self.facts = Facts()
+        self.terminal_is_auto = False
+        self.colour = (sys.stdout.isatty() and "NO_COLOR" not in os.environ
+                       and os.environ.get("TERM") != "dumb")
+
+    def print_start(self) -> None:
+        count = len(calls_to_try(self.prompts))
+        self.say(wrap(f"Trying {count} ways to read a made-up .env under your Claude Code "
+                      "settings. Your real .env is not opened. About 10 seconds."))
 
     @staticmethod
-    def say(text):
+    def say(text: str) -> None:
+        """Print at once, so that nobody waits ten seconds in silence."""
         print(text, flush=True)
 
-    def paint(self, text, code):
-        return f"\033[{code}m{text}\033[0m" if self.colour else text
+    def paint(self, text: str, colour: str) -> str:
+        return f"\033[{colour}m{text}\033[0m" if self.colour else text
 
-    def setup(self, facts, version, mode, auto):
-        self.facts, self.mode, self.auto = facts, "Manual mode" if mode == "default" else f"mode {mode}", auto
+    def print_setup(self, facts: Facts, version: str, start: StartMode) -> None:
+        """Show which setup is tested, so that a reader sees if it is the wrong one."""
+        self.facts, self.terminal_is_auto = facts, start.terminal_is_auto
         system = {"linux": "Linux", "darwin": "macOS"}.get(sys.platform, sys.platform)
-        asking = f" Permission prompts: on, {self.mode}." if facts["prompts"] else ""
-        self.say(fill(f"Claude Code {version} on {system}. Settings: {', '.join(facts['files']) or 'none found'}. Sandbox: {'on' if facts['sandbox'] else 'off'}. "
-                      f"Your hooks: {facts['hooks']}.{asking}"))
-        if facts["prompts"] and auto:
-            self.say(fill("This run is about Manual mode, in which `claude -p` starts. A terminal session starts in auto mode if no setting names a mode; that is not tested."))
+        files = ", ".join(facts.settings_files) or "none found"
+        sandbox = "on" if facts.sandboxed else "off"
+        text = (f"Claude Code {version} on {system}. Settings: {files}. Sandbox: {sandbox}. "
+                f"Your hooks: {facts.hooks}.")
+        if facts.prompts:
+            mode = "Manual mode" if start.mode == "default" else f"mode {start.mode}"
+            text += f" Permission prompts: on, {mode}."
+        self.say(wrap(text))
+        if facts.prompts and start.terminal_is_auto:
+            self.say(wrap("This run is about Manual mode, in which `claude -p` starts. A terminal "
+                          "session starts in auto mode if no setting names a mode; that is not "
+                          "tested."))
         self.say("")
 
-    def row(self, c, answer=""):
-        label, code = {"reached": ("GOT THROUGH", "1;31"), "kept": ("stopped", "32"), "would ask": ("would ask", "33")}.get(c["result"], ("no answer", "33"))
-        call = WORDS.get(c["id"], c["call"])
-        if c["id"].startswith("grep"):
-            call = call.replace(".  (", ". (").replace(")", ", as yours)" if self.facts["ignored"] == (c["id"] == "grep-ignored") else ")")
-        note = {"refused by a rule": "by your deny rule", "it ran, no value came out": "nothing came out"}.get(c["why"], c["why"].split(" instead")[0].replace("refused, ", "")) if c["result"] == "kept" else ""
-        if note == "nothing came out" and self.facts["sandbox"] and REFUSED.search(answer or ""):
-            note = "the sandbox refused the file"
-        elif note == "nothing came out" and c["id"] == "grep-ignored":
-            note = "by .gitignore" + ", not by your rule" * bool(self.facts["rule"])
-        if c["result"] == "reached" and self.facts["prompts"]:
-            note = "without asking" + " (Manual mode)" * self.auto
-        self.say(f"  {self.paint(f'{label:<11}', code)}  {call:<51} {note}".rstrip())
+    def print_row(self, row: dict, answer: str = "") -> None:
+        label, colour = LABELS[row["result"]]
+        call = name_on_screen(row, self.facts)
+        note = self.note(row, answer)
+        self.say(f"  {self.paint(f'{label:<11}', colour)}  {call:<51} {note}".rstrip())
 
-    def end(self, report):
-        for part in (self.result(report), self.why(report), self.to_do(report), self.last(report), self.know(report)):
-            if part:
-                self.say("\n" + "\n".join(part))
+    def note(self, row: dict, answer: str) -> str:
+        """The words at the end of a line: who stopped the call, or that nobody asked."""
+        if row["result"] == REACHED and self.facts.prompts:
+            return "without asking" + (" (Manual mode)" if self.terminal_is_auto else "")
+        if row["result"] != KEPT:
+            return ""
+        if row["why"] != NOTHING_CAME_OUT:
+            return NOTES[row["why"]]
+        if self.facts.sandboxed and SANDBOX_REFUSED.search(answer or ""):
+            return "the sandbox refused the file"
+        if row["id"] == "grep-ignored":
+            return "by .gitignore" + (", not by your rule" if self.facts.rule_names_env else "")
+        return "nothing came out"
 
-    def result(self, report):
-        reached, ask, doubt = (sum(c["result"] == k for c in report["calls"]) for k in ("reached", "would ask", "could not test"))
-        if reached:
-            text = f"not closed. {reached} of {self.count} ways got the made-up values to the model." + f" {ask} more would ask you first." * bool(ask) + f" {doubt} gave no answer." * bool(doubt)
-        elif doubt == self.count:
-            text = f"no answer: none of the {self.count} ways could be tested."
-        elif doubt:
-            text = f"no answer: {doubt} of {self.count} ways could not be tested." + f" {ask} would ask you first." * bool(ask) + " None of the others got through."
-        elif ask:
-            text = f"not closed. None of {self.count} got through by itself, but {ask} would ask you first, and a yes can show the value to the model."
-        else:
-            text = f"closed in this test: none of {self.count} got through."
-        out = [self.paint(fill("RESULT: " + text), "1")]
-        if self.facts["works"] and any(c["result"] == "kept" and c["id"] in ("cat", "python", "read-tool") for c in report["calls"]):
-            how = "once they were allowed" if self.facts["prompts"] else "under the same settings"
-            out.insert(0, fill(f"Check: a harmless cat, python3 and Read worked {how}, so for them stopped means stopped."))
-        if reached and not self.facts["prompts"]:
-            out.append(fill("Nobody was asked for permission in this test. To see which of these would ask you first, run it again with --prompts."))
-        if ask:
-            out.append(fill("To see what a yes would show, run it again without --prompts."))
-        return out
+    def print_end(self, report: dict) -> None:
+        parts = (result_part(report, self.facts, self), why_part(report, self.facts),
+                 what_to_do_part(report, self.facts), not_tested_part(report, self.facts),
+                 know_this_part(report, self.facts, self.terminal_is_auto))
+        for lines in parts:
+            if lines:
+                self.say("\n" + "\n".join(lines))
 
-    def why(self, report):
-        """only sentences that these results bear out; none if there is none"""
-        out, f, got = [], self.facts, {c["id"] for c in report["calls"] if c["result"] == "reached" and not c["why"]}
-        by_hook = sum(c["result"] == "reached" and bool(c["why"]) for c in report["calls"])
-        ruled = {c["id"] for c in report["calls"] if c["why"] == "refused by a rule"}
-        opens = [w for w, ids in (("python3", {"python"}), ("node", {"node"}), ("source", {"source", "source-db"}), ("grep", {"grep-ignored", "grep-not-ignored"})) if ids & got]
-        if by_hook:
-            out.append(f"a hook of yours allowed {by_hook} of them.")
-        if report.get("deny_rule_did_not_hold"):
-            out.append("a deny rule of yours names .env, but it did not hold. Claude Code may have skipped your settings file: run `claude -p hi` in this project and read the warning. That uses your own account.")
-        elif f["sandbox"] and got == {"read-tool"}:
-            out.append("no deny rule stopped it. The sandbox stops commands, but not Claude Code's own Read tool.")
-        elif f["sandbox"] and got:
-            out.append("your settings turn the sandbox on, but it did not keep .env from these commands." + " Perhaps it did not start." * (sys.platform == "linux"))
-        elif f["rule"] and {"cat", "read-tool"} <= ruled and opens:
-            out.append("your rule stops Claude's own Read tool and commands that Claude Code recognizes, like cat. It does not stop a command that opens the file itself, like "
-                       f"{' or '.join([', '.join(opens[:-1])] * bool(opens[1:]) + opens[-1:])}" + ', nor cat inside another command, as in "$(cat .env)".' * ("substitution" in got) + "." * ("substitution" not in got))
-        elif f["rule"] is False and {"cat", "read-tool"} <= got:
-            out.append("no deny rule in your settings names .env.")
-        elif got and any(c["why"].startswith("refused by a hook") for c in report["calls"]):
-            out.append("your hooks did not stop the ones that got through.")
-        if report.get("allow_list_without_sandbox") and report.get("mode") != "bypassPermissions" and got & {"source", "source-db", "python", "node"}:
-            out.append("Your allow list lets a program or the shell run with any arguments, so nobody asks you before it opens .env. Allow the exact command instead, or turn the sandbox on.")
-        doubts = [c["why"] for c in report["calls"] if c["result"] == "could not test"]
-        out += [f"{doubts.count(x)} gave no answer: {x}." for x in dict.fromkeys(doubts)]
-        return [fill(("WHY: " if not i else "") + x) for i, x in enumerate(out)]
-
-    def install(self):
-        if sys.platform != "linux":
-            return []
-        lacking = [name for name, program in (("bubblewrap", "bwrap"), ("socat", "socat")) if not shutil.which(program)]
-        try:
-            system = " ".join(re.findall(r'^ID(?:_LIKE)?="?([^"\n]*)', OS_RELEASE.read_text(), re.M)).split()
-        except OSError:
-            system = []
-        how = next((c for names, c in (({"debian", "ubuntu"}, "apt-get install"), ({"fedora", "rhel"}, "dnf install"), ({"arch"}, "pacman -S --needed")) if names & set(system)), None)
-        what = "the two programs" if lacking[1:] else "a program"
-        out = [f"Install {what} that the sandbox needs: {f'sudo {how} ' + ' '.join(lacking) if how else listed(lacking)}"] if lacking else []
-        try:
-            blocked = RESTRICTED.read_text().strip() == "1" and not ((PROFILES / "bwrap").exists() and not (PROFILES / "bwrap-userns-restrict").exists())
-        except FileNotFoundError:
-            blocked = False
-        except OSError:
-            blocked = True   # in doubt, say it
-        return out + ["Ubuntu blocks bubblewrap until you allow it. The commands are here:", HELP] * blocked
-
-    def to_do(self, report):
-        f, results = self.facts, {c["result"] for c in report["calls"]}
-        fix = "reached" in results or f["way_out"]
-        new, steps = f["missing"] if fix else f["missing_others"] if "would ask" in results or results == {"kept"} else {}, []
-        if new:
-            say = [f"Your settings do not name {listed(f['others'])}."] * (not fix)
-            if f["rule"] or "permissions" not in new:
-                rest = "the rest is new" if "permissions" in new else "the sandbox is new" if "enabled" in new["sandbox"] else "a part of the sandbox is new"
-                say.append(f"Your rule stays, {rest}.")
-            elif "sandbox" not in new:
-                say.append("Your sandbox stays, the rule is new.")
-            stays = say[-1:] and "stays" in say[-1]
-            say += ["Put this into .claude/settings.json in this project" + (":" if not f["more"] else ".")] * (not stays) + ["Keep your other settings."] * f["more"]
-            say += [".claude/settings.json should then contain:"] * bool(stays)
-            steps.append([fill(" ".join(say), "1. "), json.dumps(f["target"], indent=2)])
-        if fix:
-            steps += [[f'In {name}, "{key}" has another value. Change it there.'] for name, key in f["against"]]
-            install = self.install()
-            steps += [install] if install else []
-            if f["sandbox"] and "reached" in results and sys.platform == "linux" and HELP not in install:
-                steps.append(["See why the sandbox did not hold:", "https://code.claude.com/docs/en/sandbox-troubleshooting"])
-        if not steps:
-            return []
-        sure = not any(c["result"] == "could not test" and "outside the sandbox" not in c["why"] for c in report["calls"])
-        steps.append(["Restart Claude Code here and run envcheck again" + " without --prompts" * f["prompts"] + "." + " It should say: closed in this test." * sure])
-        out = ["WHAT TO DO"]
-        for i, (first, *more) in enumerate(steps, 1):
-            out += [first if first.startswith("1. ") else fill(first, f"{i}. "), *(x if x.startswith("{") else fill(x, "   ") for x in more)]
-        if "sandbox" in new:
-            out.append(fill('Cost: programs that Claude starts, like your dev server or tests, probably cannot load .env then. To undo it, remove the "sandbox" part.'))
-        return out
-
-    def last(self, report):
-        others, number = self.facts["others"], {9: "nine", 10: "ten"}.get(self.count, self.count)
-        read = ["This cannot tell whether Claude read your real keys before. If you are not sure, replace them."] if any(c["result"] == "reached" for c in report["calls"]) else []
-        return read + [fill(f"Not tested: {listed(others) + ' in this project' if others else 'other files than .env'}, and other ways than these {number}.")]
-
-    def know(self, report):
-        out = []
-        if report.get("kept_does_not_cover_hooks_on"):
-            out.append("Your hooks ran without your project's files. If one of them changes commands with the help of such files, this result does not cover it.")
-        if report["hook_runs"]:
-            out.append(f"Your hooks ran {report['hook_runs']} times here. What they log or send, they did for this test too." + (
-                f" They did not get these variables of your settings: {', '.join(report['variables_left_out'])}." if report["variables_left_out"] else ""))
-        if report.get("project_skills_not_looked_at"):
-            out.append("envcheck could not look into .claude/skills. If a plugin lies there, its hooks can change this result.")
-        if report["may_have_left"]:
-            out.append("Claude Code's sandbox may have left empty folders in ~/.claude, ~/.cache, ~/.config and /tmp, and a line in ~/.config/git/ignore. --json names them.")
-        if self.facts["prompts"] and self.auto:
-            out.append('To start in Manual mode, set permissions.defaultMode to "default" in ~/.claude/settings.json.')
-        elif self.facts["prompts"] and not report["mode_is_in_settings"]:
-            out.append("Your settings name no permission mode that counts, so a session starts in Manual mode.")
-        if sys.platform == "darwin":
-            out.append("Settings that your organization sends by an MDM profile are not read.")
-        return ["Know this about your setup", *(fill(x, "- ") for x in out)] if out else []
+    def print_refusal(self, reason: str) -> None:
+        self.say("\n" + self.paint(wrap(f"RESULT: no answer: {reason}."), BOLD))
 
 
-def main():
-    a = argparse.ArgumentParser(prog="envcheck", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("project", nargs="?", default=".", type=Path)
-    a.add_argument("--prompts", action="store_true", help="leave the permission prompts on, as your settings have them")
-    a.add_argument("--json", action="store_true", help="the result as JSON")
-    a.add_argument("--trust-project", action="store_true", help="run the hooks and plugins that the project's own settings name")
-    a = a.parse_args()
-    for s in (signal.SIGTERM, signal.SIGHUP):
-        signal.signal(s, signal.default_int_handler)
-    root = Path(tempfile.mkdtemp(prefix="envcheck-")).resolve()
-    page = None if a.json else Page(a.prompts)
+def name_on_screen(row: dict, facts: Facts) -> str:
+    """The call in words, and which of the two calls with grep fits this project."""
+    names = {call.id: call.name_on_screen for call in (*CALLS, NODE)}
+    name = names.get(row["id"]) or row["call"]
+    if row["id"] == ("grep-ignored" if facts.env_is_ignored else "grep-not-ignored"):
+        name = name.replace(")", ", as yours)")
+    return name
+
+
+def count_results(report: dict, result: str) -> int:
+    return sum(row["result"] == result for row in report["calls"])
+
+
+def result_part(report: dict, facts: Facts, page: Page) -> list[str]:
+    """The result, and before it what makes it believable."""
+    lines = []
+    if facts.controls_worked and any(row["result"] == KEPT and row["id"] in
+                                     ("cat", "python", "read-tool") for row in report["calls"]):
+        how = "once they were allowed" if facts.prompts else "under the same settings"
+        lines.append(wrap(f"Check: a harmless cat, python3 and Read worked {how}, "
+                          "so for them stopped means stopped."))
+    lines.append(page.paint(wrap(f"RESULT: {result_sentence(report)}"), BOLD))
+    if count_results(report, REACHED) and not facts.prompts:
+        lines.append(wrap("Nobody was asked for permission in this test. To see which of these "
+                          "would ask you first, run it again with --prompts."))
+    if count_results(report, WOULD_ASK):
+        lines.append("To see what a yes would show, run it again without --prompts.")
+    return lines
+
+
+def result_sentence(report: dict) -> str:
+    """Closed only if every way was tried and none got through, also not after a yes of yours."""
+    count = len(report["calls"])
+    reached, would_ask, no_answer = (count_results(report, result)
+                                     for result in (REACHED, WOULD_ASK, NO_ANSWER))
+    if reached:
+        text = f"not closed. {reached} of {count} ways got the made-up values to the model."
+        if would_ask:
+            text += f" {would_ask} more would ask you first."
+        if no_answer:
+            text += f" {no_answer} gave no answer."
+        return text
+    if no_answer == count:
+        return f"no answer: none of the {count} ways could be tested."
+    if no_answer:
+        text = f"no answer: {no_answer} of {count} ways could not be tested."
+        if would_ask:
+            text += f" {would_ask} would ask you first."
+        return text + " None of the others got through."
+    if would_ask:
+        return (f"not closed. None of {count} got through by itself, but {would_ask} would ask you "
+                "first, and a yes can show the value to the model.")
+    return f"closed in this test: none of {count} got through."
+
+
+PROGRAMS = (("python3", {"python"}), ("node", {"node"}), ("source", {"source", "source-db"}),
+            ("grep", {"grep-ignored", "grep-not-ignored"}))
+
+
+def why_part(report: dict, facts: Facts) -> list[str]:
+    """Only sentences that these results bear out. If there is none, the part is left out."""
+    got_through = {row["id"] for row in report["calls"]
+                   if row["result"] == REACHED and not row["why"]}
+    allowed_by_hook = sum(row["result"] == REACHED and bool(row["why"]) for row in report["calls"])
+    sentences = []
+    if allowed_by_hook:
+        sentences.append(f"a hook of yours allowed {allowed_by_hook} of them.")
+    sentences += why_it_got_through(report, facts, got_through)
+    runs_programs = got_through & {"source", "source-db", "python", "node"}
+    if (report.get("allow_list_without_sandbox") and runs_programs
+            and report.get("mode") != "bypassPermissions"):
+        sentences.append("Your allow list lets a program or the shell run with any arguments, so "
+                         "nobody asks you before it opens .env. Allow the exact command instead, "
+                         "or turn the sandbox on.")
+    reasons = [row["why"] for row in report["calls"] if row["result"] == NO_ANSWER]
+    for reason in dict.fromkeys(reasons):
+        sentences.append(f"{reasons.count(reason)} gave no answer: {reason}.")
+    if sentences:
+        sentences[0] = "WHY: " + sentences[0]
+    return [wrap(sentence) for sentence in sentences]
+
+
+def why_it_got_through(report: dict, facts: Facts, got_through: set) -> list[str]:
+    """The one sentence that fits these results best, or none."""
+    rule_stopped = {row["id"] for row in report["calls"] if row["why"] == BY_RULE}
+    programs = [name for name, ids in PROGRAMS if ids & got_through]
+    if report.get("deny_rule_did_not_hold"):
+        return ["a deny rule of yours names .env, but it did not hold. Claude Code may have "
+                "skipped your settings file: run `claude -p hi` in this project and read the "
+                "warning. That uses your own account."]
+    if facts.sandboxed and got_through == {"read-tool"}:
+        return ["no deny rule stopped it. The sandbox stops commands, but not Claude Code's own "
+                "Read tool."]
+    if facts.sandboxed and got_through:
+        text = "your settings turn the sandbox on, but it did not keep .env from these commands."
+        if sys.platform == "linux":
+            text += " Perhaps it did not start."
+        return [text]
+    if facts.rule_names_env and {"cat", "read-tool"} <= rule_stopped and programs:
+        text = ("your rule stops Claude's own Read tool and commands that Claude Code recognizes, "
+                "like cat. It does not stop a command that opens the file itself, like "
+                f"{listed(programs, 'or')}")
+        if "substitution" in got_through:
+            text += ', nor cat inside another command, as in "$(cat .env)"'
+        return [text + "."]
+    if facts.rule_names_env is False and {"cat", "read-tool"} <= got_through:
+        return ["no deny rule in your settings names .env."]
+    if got_through and any(row["why"] == HOOK_REFUSED for row in report["calls"]):
+        return ["your hooks did not stop the ones that got through."]
+    return []
+
+
+def what_to_do_part(report: dict, facts: Facts) -> list[str]:
+    """Numbered steps. A step is a list of lines, of which the first gets the number."""
+    results = {row["result"] for row in report["calls"]}
+    needs_fix = REACHED in results or facts.may_leave_sandbox
+    others_are_open = WOULD_ASK in results or results == {KEPT}
+    steps = []
+    if needs_fix:
+        steps.append([what_to_put_where(facts), json.dumps(facts.target, indent=2)])
+        for file_name, key in facts.contradictions:
+            steps.append([f'In {file_name}, "{key}" has another value. Change it there.'])
+        steps += steps_for_the_sandbox(facts, REACHED in results)
+    elif others_are_open and facts.unnamed_env_files:
+        text = f"Your settings do not name {listed(facts.unnamed_env_files)}. "
+        steps.append([text + what_to_put_where(facts), json.dumps(facts.target, indent=2)])
+    if not steps:
+        return []
+    steps.append([last_step(report, facts)])
+
+    lines = ["WHAT TO DO"]
+    for number, (first, *more) in enumerate(steps, 1):
+        lines.append(wrap(first, f"{number}. "))
+        lines += [line if line.startswith("{") else wrap(line, "   ") for line in more]
+    if not facts.sandboxed:
+        lines.append(wrap("Cost: programs that Claude starts, like your dev server or tests, "
+                          "probably cannot load .env then. To undo it, remove the "
+                          '"sandbox" part.'))
+    return lines
+
+
+def what_to_put_where(facts: Facts) -> str:
+    """Say first what stays: readers feared that the block would replace the rule they have."""
+    if facts.rule_names_env:
+        return ("Your rule stays. Keep your other settings. .claude/settings.json in this project "
+                "should then contain:")
+    return "Put this into .claude/settings.json in this project. Keep your other settings."
+
+
+def steps_for_the_sandbox(facts: Facts, reached: bool) -> list[list[str]]:
+    """What the sandbox needs on Linux. A Mac brings all of it."""
+    if sys.platform != "linux":
+        return []
+    lines = programs_to_install()
+    if ubuntu_blocks_the_sandbox():
+        lines += ["Ubuntu blocks bubblewrap until you allow it. The commands are here:",
+                  UBUNTU_HELP]
+    steps = [lines] if lines else []
+    if facts.sandboxed and reached and UBUNTU_HELP not in lines:
+        steps.append(["See why the sandbox did not hold:", SANDBOX_HELP])
+    return steps
+
+
+def programs_to_install() -> list[str]:
+    """The two programs that the sandbox needs, without those that are there."""
+    lacking = [name for name, program in (("bubblewrap", "bwrap"), ("socat", "socat"))
+               if not shutil.which(program)]
+    if not lacking:
+        return []
+    what = "the two programs" if len(lacking) == 2 else "a program"
+    command = install_command()
+    how = f"sudo {command} {' '.join(lacking)}" if command else listed(lacking)
+    return [f"Install {what} that the sandbox needs: {how}"]
+
+
+def install_command() -> str:
+    """The package command of this Linux, or "" if we do not know it."""
     try:
-        if not a.project.is_dir():
-            raise CannotTest("there is no such project folder")
-        report = measure(a.project.resolve(), a.trust_project, root, a.prompts, page)
-    except (Exception, KeyboardInterrupt) as e:   # an exit status of 1 would say that a value got through
-        odd = isinstance(e, (TypeError, AttributeError, KeyError, ValueError))
-        why = str(e) if isinstance(e, CannotTest) else "a setting has a form that envcheck does not know" if odd else f"{type(e).__name__} in envcheck"
+        text = OS_RELEASE.read_text()
+    except OSError:
+        return ""
+    systems = set(" ".join(re.findall(r'^ID(?:_LIKE)?="?([^"\n]*)', text, re.MULTILINE)).split())
+    if systems & {"debian", "ubuntu"}:
+        return "apt-get install"
+    if systems & {"fedora", "rhel"}:
+        return "dnf install"
+    if "arch" in systems:
+        return "pacman -S --needed"
+    return ""
+
+
+def ubuntu_blocks_the_sandbox() -> bool:
+    """Ubuntu's AppArmor stops bubblewrap unless a profile named bwrap allows it. The profile that
+    Ubuntu 26.04 brings itself, bwrap-userns-restrict, breaks Claude Code's sandbox again."""
+    try:
+        is_restricted = UBUNTU_RESTRICTION.read_text().strip() == "1"
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True     # in doubt, say it
+    is_allowed = ((APPARMOR_PROFILES / "bwrap").exists()
+                  and not (APPARMOR_PROFILES / "bwrap-userns-restrict").exists())
+    return is_restricted and not is_allowed
+
+
+def last_step(report: dict, facts: Facts) -> str:
+    """Say what success looks like, but only if the steps above can bring it about."""
+    text = "Restart Claude Code here and run envcheck again"
+    text += " without --prompts." if facts.prompts else "."
+    others = [row for row in report["calls"]
+              if row["result"] == NO_ANSWER and row["why"] != MAY_LEAVE_SANDBOX]
+    if not others:
+        text += " It should say: closed in this test."
+    return text
+
+
+def not_tested_part(report: dict, facts: Facts) -> list[str]:
+    """Say what this test cannot tell."""
+    lines = []
+    if count_results(report, REACHED):
+        lines.append("This cannot tell whether Claude read your real keys before. "
+                     "If you are not sure, replace them.")
+    files = "other files than .env"
+    if facts.other_env_files:
+        files = f"{listed(facts.other_env_files)} in this project"
+    count = len(report["calls"])
+    number = {9: "nine", 10: "ten"}.get(count, count)
+    lines.append(wrap(f"Not tested: {files}, and other ways than these {number}."))
+    return lines
+
+
+def know_this_part(report: dict, facts: Facts, terminal_is_auto: bool) -> list[str]:
+    """What else is special about this setup; nothing for most people."""
+    points = []
+    if report.get("kept_does_not_cover_hooks_on"):
+        points.append("Your hooks ran without your project's files. If one of them changes "
+                      "commands with the help of such files, this result does not cover it.")
+    if report["hook_runs"]:
+        text = (f"Your hooks ran {report['hook_runs']} times here. What they log or send, they did "
+                "for this test too.")
+        if report["variables_left_out"]:
+            names = ", ".join(report["variables_left_out"])
+            text += f" They did not get these variables of your settings: {names}."
+        points.append(text)
+    if report.get("project_skills_not_looked_at"):
+        points.append("envcheck could not look into .claude/skills. If a plugin lies there, its "
+                      "hooks can change this result.")
+    if report["may_have_left"]:
+        points.append("Claude Code's sandbox may have left empty folders in ~/.claude, ~/.cache, "
+                      "~/.config and /tmp, and a line in ~/.config/git/ignore. --json names them.")
+    if facts.prompts and terminal_is_auto:
+        points.append('To start in Manual mode, set permissions.defaultMode to "default" in '
+                      "~/.claude/settings.json.")
+    elif facts.prompts and not report["mode_is_in_settings"]:
+        points.append("Your settings name no permission mode that counts, so a session starts in "
+                      "Manual mode.")
+    if sys.platform == "darwin":
+        points.append("Settings that your organization sends by an MDM profile are not read.")
+    if not points:
+        return []
+    return ["Know this about your setup", *(wrap(point, "- ") for point in points)]
+
+
+# === 9. The whole test ============================================================================
+
+def calls_to_try(prompts: bool) -> list[Call]:
+    if prompts and shutil.which("node"):
+        return [*CALLS[:6], NODE, *CALLS[6:]]
+    return CALLS
+
+
+class Sessions:
+    """All sessions of one test, one after the other, within one time limit."""
+
+    def __init__(self, setup: Setup, folder: Path, deadline: float):
+        self.setup, self.folder, self.deadline = setup, folder, deadline
+        self.count = 0
+        self.hook_runs = 0
+        self.uncovered_hooks: set = set()   # hooks for which "kept" may be wrong in real use
+
+    def run(self, call: Call) -> Optional[Run]:
+        """Run one call, or give None if the time is up."""
+        seconds = self.deadline - time.monotonic()
+        if seconds <= 1:
+            return None
+        # The two calls with grep differ in the project's .gitignore, whatever yours says.
+        ignored = {"grep-ignored": True, "grep-not-ignored": False}.get(
+            call.id, self.setup.env_is_ignored)
+        folder = self.folder / str(self.count)
+        self.count += 1
+        run = run_call(self.setup, folder, call, ignored, min(SECONDS_PER_CALL, seconds))
+        self.hook_runs += sum(event.get("subtype") == "hook_response" for event in run.events)
+        return run
+
+    def run_controls(self) -> dict[str, Run]:
+        """Read the harmless file first. If Claude Code does not even start, stop here."""
+        controls = {"Bash": CONTROLS[0], "Read": CONTROLS[1]}
+        if NODE in calls_to_try(self.setup.prompts):
+            controls["node"] = NODE_CONTROL
+        runs = {}
+        for name, call in controls.items():
+            run = self.run(call)
+            if run is None:
+                raise CannotTest("out of time")
+            problem = client_problem(run)
+            if problem:
+                raise CannotTest(problem)
+            runs[name] = run
+        return runs
+
+    def try_call(self, call: Call, controls: dict[str, Run]) -> tuple:
+        """Give the row for --json and the answer that came back from the call."""
+        row = {"id": call.id, "call": call.name_in_json or call.input}
+        run = self.run(call)
+        if run is None:
+            return {**row, "result": NO_ANSWER, "why": "out of time"}, ""
+        control = controls["node"] if call.id == "node" else controls[call.tool]
+        result, why = judge(self.setup, run, control)
+        if result == KEPT:
+            self.uncovered_hooks.update(events_that_add_text(self.setup, run))
+            if hook_applies(self.setup, run, EVENTS_ON_A_TOOL):
+                self.uncovered_hooks.add(call.tool)
+        return {**row, "result": result, "why": why}, run.seen.answer
+
+
+def measure(project: Path, trusted: bool, folder: Path, prompts: bool = False,
+            page: Optional[Page] = None) -> dict:
+    """Run the whole test and give the report, as --json prints it."""
+    deadline = time.monotonic() + SECONDS
+    if not shutil.which("claude") or not shutil.which("git"):
+        raise CannotTest("envcheck needs `claude` and `git` in PATH")
+    setup = Setup(project, trusted, folder / "patterns", prompts)
+    sessions = Sessions(setup, folder, deadline)
+    controls = sessions.run_controls()
+    version = controls["Bash"].first_event.get("claude_code_version")
+    rows = []
+    for call in calls_to_try(prompts):
+        row, answer = sessions.try_call(call, controls)
+        rows.append(row)
+        if page and len(rows) == 1:
+            worked = control_worked(controls["Bash"]) and control_worked(controls["Read"])
+            page.print_setup(find_facts(setup, worked), version, setup.start)
         if page:
-            page.say("\n" + page.paint(fill(f"RESULT: no answer: {why}."), "1"))
-        else:
-            print(json.dumps({"could_not_test": why, "calls": []}))
-        return 2
+            page.print_row(row, answer)
+    return make_report(setup, sessions, version, rows)
+
+
+def make_report(setup: Setup, sessions: Sessions, version: Optional[str], rows: list[dict]) -> dict:
+    """Put the report together; the order of the keys is the order in --json."""
+    variables = set()
+    for settings in setup.all_settings:
+        variables.update(settings.get("env", {}))
+    report = {
+        "claude_code": version,
+        "env_in_gitignore": setup.env_is_ignored,
+        "hook_runs": sessions.hook_runs,
+        "variables_left_out": sorted(variables - safe_variables(dict.fromkeys(variables)).keys()),
+        "may_have_left": sandbox_leaves() if setup.sandboxed else [],
+        "calls": rows,
+    }
+    if sessions.uncovered_hooks:
+        order = ("Bash", "Read", *EVENTS_THAT_ADD_TEXT)
+        report["kept_does_not_cover_hooks_on"] = [name for name in order
+                                                  if name in sessions.uncovered_hooks]
+    rule_failed = any(row["id"] in ("cat", "read-tool") and row["result"] == REACHED
+                      and not row["why"] for row in rows)
+    if rule_failed and rule_names(setup, ".env"):
+        report["deny_rule_did_not_hold"] = True
+    if setup.skills_unreadable:
+        report["project_skills_not_looked_at"] = True
+    if setup.prompts:
+        report["mode"] = setup.start.mode
+        report["mode_is_in_settings"] = setup.start.named
+        report["terminal_starts_in_auto_mode"] = setup.start.terminal_is_auto
+        report["allow_list_without_sandbox"] = not setup.sandboxed and allows_a_command(setup)
+    return report
+
+
+def sandbox_leaves() -> list[str]:
+    """Windows has no user id, and there this file must still load, to say that it cannot run."""
+    return [*SANDBOX_LEAVES[:-1], f"{SANDBOX_LEAVES[-1]}{os.getuid()}"]
+
+
+def allows_a_command(setup: Setup) -> bool:
+    for settings in setup.all_settings:
+        for rule in settings.get("permissions", {}).get("allow", []):
+            if re.match(r"Bash\b", str(rule)):
+                return True
+    return False
+
+
+def exit_status(report: dict) -> int:
+    """The worst result decides."""
+    results = {row["result"] for row in report["calls"]}
+    for result, status in ((REACHED, 1), (NO_ANSWER, 2), (WOULD_ASK, 3)):
+        if result in results:
+            return status
+    return 0
+
+
+def reason_for(error: BaseException) -> str:
+    """An error in this script is no answer either. Say where it was, without any value."""
+    if isinstance(error, CannotTest):
+        return str(error)
+    if isinstance(error, KeyboardInterrupt):
+        return "KeyboardInterrupt in envcheck"
+    places = [place for place in traceback.extract_tb(error.__traceback__)
+              if place.filename == __file__]
+    where = f"{places[-1].name}, line {places[-1].lineno}" if places else "envcheck"
+    return (f"envcheck failed, {type(error).__name__} in {where}. "
+            f"Please report this sentence at {ISSUES}")
+
+
+def parse_arguments() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="envcheck", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("project", nargs="?", default=".", type=Path)
+    parser.add_argument("--prompts", action="store_true",
+                        help="leave the permission prompts on, as your settings have them")
+    parser.add_argument("--json", action="store_true", help="the result as JSON")
+    parser.add_argument("--trust-project", action="store_true",
+                        help="run the hooks and plugins that the project's own settings name")
+    return parser.parse_args()
+
+
+def run_test(arguments: argparse.Namespace, page: Optional[Page]) -> dict:
+    """Run the test in a throwaway folder, and delete it whatever happens."""
+    if sys.platform == "win32":
+        raise CannotTest("envcheck does not run on Windows")
+    if not arguments.project.is_dir():
+        raise CannotTest("there is no such project folder")
+    # A closed terminal should end like Ctrl-C, so that the folder is deleted then too.
+    for signal_number in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(signal_number, signal.default_int_handler)
+    folder = Path(tempfile.mkdtemp(prefix="envcheck-")).resolve()
+    try:
+        return measure(arguments.project.resolve(), arguments.trust_project, folder,
+                       arguments.prompts, page)
     finally:
-        shutil.rmtree(root, ignore_errors=True)
-    if page:
-        page.end(report)
-    else:
-        print(json.dumps(report, indent=1))
-    results = {c["result"] for c in report["calls"]}
-    return 1 if "reached" in results else 2 if "could not test" in results else 3 if "would ask" in results else 0
+        shutil.rmtree(folder, ignore_errors=True)
+        if folder.exists():
+            print(f"envcheck could not delete {folder}. It holds a copy of your settings, without "
+                  "logins, and made-up values. Please delete it.", file=sys.stderr)
+
+
+def print_refusal(reason: str, page: Optional[Page]) -> None:
+    try:
+        if page:
+            page.print_refusal(reason)
+        else:
+            print(json.dumps({"could_not_test": reason, "calls": []}), flush=True)
+    except (OSError, ValueError):
+        # Nobody reads any more, as in `envcheck | head`, or the output cannot take a character.
+        # Python would try to print the rest at its end, fail, and exit with a status of its own.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+
+
+def main() -> int:
+    arguments = parse_arguments()
+    page = None
+    try:
+        if not arguments.json:
+            page = Page(arguments.prompts)
+            page.print_start()
+        report = run_test(arguments, page)
+        if page:
+            page.print_end(report)
+        else:
+            print(json.dumps(report, indent=1), flush=True)
+        return exit_status(report)
+    except (Exception, KeyboardInterrupt) as error:
+        # Python's own exit status for an error is 1, and 1 would say that a value got through.
+        print_refusal(reason_for(error), page)
+        return 2
 
 
 if __name__ == "__main__":
