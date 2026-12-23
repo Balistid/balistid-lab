@@ -1,5 +1,7 @@
 # Claims audit (M7a, 2026-12-03)
 
+Since 2026-12-23 the full text of the RESEARCH.md rows 1 to 6 cited here is in [register-archive-2.md](register-archive-2.md).
+
 Every sentence about a measurement in `README.md`, `RESEARCH.md` and the three experiment READMEs, checked against
 ENGINEERING.md V6 (a claim has the command that recomputes it, or it is struck), V7 (a claim states its bounds: tool
 version, settings, threat and n) and rule 6 (novelty only after a refutation round, known reports cited).
