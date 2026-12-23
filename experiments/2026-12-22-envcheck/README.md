@@ -1,22 +1,22 @@
 # envcheck: can Claude Code read your `.env`?
 
 ## In short
-One script shows which of nine ways to read a `.env` (ten with `--prompts`) your Claude Code settings stop, and what to add.
-**envcheck never opens your real `.env`.** It is a smoke test, no proof: other ways exist, and auto mode is not covered.
+One script shows which of nine ways to read a `.env` your Claude Code settings stop, and what to add.
+**envcheck never opens your real `.env`.** A smoke test, no proof: other ways exist, and auto mode is not covered.
 
-- **Reads:** your Claude Code settings and plugins; in the project `.gitignore`, the settings in `.claude`, and names in the top folder and `.claude/skills`.
-- **Runs:** your own `claude`, 11 short times, with a made-up `.env` and key, no login and no MCP servers. A small server inside the script, on your machine, plays the model.
-- **Your own hooks and plugins run in the test,** and what they send or log, they send or log here too. A hook that names your project by its full path can open the real `.env`.
-- **Writes:** a throwaway folder, which it deletes. With your sandbox on, Claude Code leaves a few empty folders and one line in `~/.config/git/ignore`.
-- **Sends:** nothing by itself. My Linux tests ran without any network, and Claude Code looked up no address.
+- **Reads:** your Claude Code settings and plugins; in the project `.gitignore`, `.claude/settings*.json` and names in two folders.
+- **Runs:** your own `claude`, 11 short times, with `--dangerously-skip-permissions`, so that only your rules, hooks and sandbox can stop a call. A server inside the script plays the model.
+- **Your own hooks and plugins run too,** with your real `HOME`. They send, log and change what they always do. One that names your project's full path can open the real `.env`.
+- **Writes:** a throwaway folder, which it deletes. With a sandbox on, Claude Code leaves 12 empty folders and one line in `~/.config/git/ignore`.
+- **Sends:** nothing by itself. Variables switch off Claude Code's updates and telemetry; in my Linux tests, without network, it looked up no address.
 
-**1. Download it.** You need Python 3, git and Claude Code, on Linux or macOS. It does not run on Windows; WSL is not tested.
+**1. Download it.** It needs Python 3, git and Claude Code, on Linux or macOS, not Windows. WSL is not tested.
 
 ```
 curl -fsSLo ~/envcheck.py https://raw.githubusercontent.com/Balistid/balistid-lab/main/experiments/2026-12-22-envcheck/envcheck
 ```
 
-**2. Read it:** 814 lines of Python in one file. `less ~/envcheck.py`
+**2. Read it:** plain Python in one file, about 1971 lines, a quarter of it the texts you see. In a hurry, the docstring names the functions that matter. `less ~/envcheck.py`
 
 **3. Run it** in your project's top folder:
 
@@ -27,8 +27,8 @@ python3 ~/envcheck.py
 <details><summary>Check the download first</summary>
 
 ```
-echo "886eb6f10ec7ec4dbb368dd6924b028506343c7748da998f379d17f194795e80  $HOME/envcheck.py" | sha256sum -c       # Linux
-echo "886eb6f10ec7ec4dbb368dd6924b028506343c7748da998f379d17f194795e80  $HOME/envcheck.py" | shasum -a 256 -c   # macOS
+echo "bee8e42b9006d9490567ae17058f38defb143a6f990f8a1a58278515e2f769a5  $HOME/envcheck.py" | sha256sum -c       # Linux
+echo "bee8e42b9006d9490567ae17058f38defb143a6f990f8a1a58278515e2f769a5  $HOME/envcheck.py" | shasum -a 256 -c   # macOS
 ```
 
 </details>
@@ -141,9 +141,12 @@ Without the profile and without `failIfUnavailable`, Claude Code runs the comman
 
 ## Limits
 - Only a `.env` in the project's top folder. No attempt to get around a rule or a hook. What a real model tries after a refusal is not tested.
+- Not tried here, but by [agent-secrets](#a-similar-tool): a wildcard (`cat .en?`), a copy (`cp .env`, then `cat`), `sh -c 'cat .env'`, a file name in two parts in `python3`, `npm test`,
+  and `printenv` for a key that is already in Claude Code's environment.
 - It stops, because it does not copy them, if your settings name an `agent`, an order of mods, or a plugin from a folder of skills or from claude.ai, or if such plugins or mods lie in `~/.claude`
   or a plugin in the project's `.claude/skills`. It cannot tell whether an installed plugin holds a [mod](https://code.claude.com/docs/en/permissions), which can approve calls too.
 - It stops at a wrong type in a setting for which Claude Code skips the whole file, and your rules with it, as far as I tried them ([list](tests/shapes.py)).
+- With `--prompts`, an allow rule with a full path to your project does not count. A call can then ask here and run without asking in your project.
 - With `--prompts` it starts `claude -p`, where nobody can answer. I did not watch the questions in a terminal.
 - Settings that an organization sends: from its server, envcheck stops; by an MDM profile, it prints a note on macOS.
 - Another version of Claude Code can change any answer. Never tried in a home folder that people really use.
@@ -172,12 +175,26 @@ hushout: 0 reached, 8 could not test, 1 kept. wardenv: 4 reached, 4 could not te
 - **The rest.** [tests/test_caged.py](tests/test_caged.py) runs envcheck in bubblewrap, without network and with a made-up home. It checks which files envcheck opens, that no name is looked up,
   that a made-up login does not come out, what stays on disk, and that broken hooks never count as "kept".
 - **A second agent tried to break it, in several rounds.** It found false "kept" answers, the worst this script can give. Those are fixed.
-- These rows come from the script with sha256 `886eb6f10ec7ec4dbb368dd6924b028506343c7748da998f379d17f194795e80`.
+- These rows come from the script with sha256 `bee8e42b9006d9490567ae17058f38defb143a6f990f8a1a58278515e2f769a5`.
 - The logs from the Macs and from Ubuntu come from an older script, sha256 `960fdc4489e54fd04bddcc81d783a814d90af32c5bb6dd2b5fc61a194f2a311b`, with other words on the screen.
   [A workflow](../../.github/workflows/envcheck.yml) runs the new one there whenever it changes.
 
-Kanaries' [Rule Tester](https://docs.kanaries.net/tools/claude-code-permissions-generator) shows in the browser which rule would match a call, without Claude Code. I found no other tool that tries a user's own setup on the
-real client (22 Dec 2026).
+Kanaries' [Rule Tester](https://docs.kanaries.net/tools/claude-code-permissions-generator) shows in the browser which rule would match a call, without Claude Code.
+
+## A similar tool
+[agent-secrets](https://github.com/fullstack-school/agent-secrets) (MIT) was there before envcheck, and I had missed it: an earlier version of this page said that there was no such tool. It also runs the real
+Claude Code with a scripted model and a made-up `.env`, and needs no API key. Its authors [measured](https://fullstack.school/claude-code-read-env/) twelve ways on Claude Code 2.1.337 without prompts:
+9 got through with the deny rule, none with the rule and a working sandbox. For the ways that both tools try, that agrees with the results here. I read its code and did not run it.
+
+| | agent-secrets | envcheck |
+|---|---|---|
+| ways | 12, some of them [not tried here](#limits) | 9, or 10 with `--prompts` |
+| whose settings | its own examples, or one settings file that you name, in an empty home | yours together: user, project and organization, with your plugins and hooks |
+| Claude Code | 2.1.337, which it installs, or another that you name | the one that you have |
+| needs | Node 24.7 or newer and `npm install` | Python 3 and git |
+| you get | a table for each guard, also in GitHub Actions | the result for your setup, why, and what to change |
+
+**Take agent-secrets** to compare guards, to try more ways, to check one settings file in CI, or if your keys are in environment variables. **Take envcheck** to see what your own setup does as a whole.
 
 ## Reproduce
 From the committed files, without Claude Code. The first prints the three tables and exits with 1 if the chart or a result does not fit; the second skips what needs the real client:

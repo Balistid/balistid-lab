@@ -22,7 +22,11 @@ experimental lab script, not a product.
 
 - **Kanaries' Rule Tester** (https://docs.kanaries.net/tools/claude-code-permissions-generator) simulates permission rules in the browser.
   It never runs Claude Code, so it cannot show what a sandbox, a hook or `python3` does.
-- **A tool that tries a user's own setup on the real client:** I searched on 22 Dec 2026 and found none.
+- **A tool that tries a user's own setup on the real client:** ~~I searched on 22 Dec 2026 and found none.~~ Corrected on 23 Dec 2026: I had
+  missed [agent-secrets](https://github.com/fullstack-school/agent-secrets) (MIT). It sends twelve reads through the real Claude Code with a
+  scripted model, and can load one settings file of the reader's. We keep envcheck, because it tests the settings of the user, the
+  project and the organization together, with plugins and hooks, on the version that is there, without an install, and it says what to
+  change. agent-secrets tries more ways. The README of envcheck compares the two.
 - **The harness of env-hooks:** it needs bubblewrap, inotify and pinned files, and it does not read a reader's settings.
 - **Only a list of settings to copy:** env-guards has it. It does not show whether the copy works next to the reader's other settings.
 

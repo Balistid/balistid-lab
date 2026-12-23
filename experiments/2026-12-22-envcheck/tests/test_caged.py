@@ -338,6 +338,10 @@ class Patterns(unittest.TestCase):
     def rules(self, *paths, doubt=()):
         self.assertEqual(self.compare([(p, {"permissions": {"deny": [f"Read({p})"]}}, "Read", ".env") for p in paths], doubt), {"kept", "reached"})
 
+    def test_your_own_gitignore_does_not_stop_grep(self):
+        r = Cage(gitignore=None, files={".config/git/ignore": ".env\n"}).run("--json", only="grep-not-ignored")
+        self.assertEqual((r["json"]["env_in_gitignore"], r["json"]["calls"][0]["result"]), (False, "reached"))
+
     def test_rules_1(self):
         self.rules("~/*/.env", "~/*.env", "~/**/.env", "~/work/*/.env", "~/work/app/.env", "~/work/app/.en?", "~/.env", "~/WORK/app/.env", "//**/.env", "//home/*/.env")
 
