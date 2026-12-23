@@ -155,7 +155,7 @@ Without the profile and without `failIfUnavailable`, Claude Code runs the comman
 - Another version of Claude Code can change any answer. Never tried in a home folder that people really use.
 
 ## How it was tested
-Status: **experimental**, 23 Dec 2026, Claude Code 2.1.354. Row 34 of [RESEARCH.md](../../RESEARCH.md); why it exists: [ADR 0003](../../adr/0003-ship-a-script-that-tries-the-readers-own-setup.md).
+Status: **experimental**, 23 Dec 2026, Claude Code 2.1.357, before with 2.1.354 and the same answers. Row 34 of [RESEARCH.md](../../RESEARCH.md); why it exists: [ADR 0003](../../adr/0003-ship-a-script-that-tries-the-readers-own-setup.md).
 
 <img src="results/envcheck.svg" width="760" alt="Of nine calls: with nothing set 8 reached the model and 1 was kept. Deny rule: 5 reached, 4 kept. Deny rule and sandbox: 9 kept.
 hushout: 0 reached, 8 could not test, 1 kept. wardenv: 4 reached, 4 could not test, 1 kept.">
@@ -178,7 +178,7 @@ hushout: 0 reached, 8 could not test, 1 kept. wardenv: 4 reached, 4 could not te
 - **The rest.** [tests/test_caged.py](tests/test_caged.py) runs envcheck in bubblewrap, without network and with a made-up home. It checks which files envcheck opens, that no name is looked up,
   that a made-up login does not come out, what stays on disk, and that broken hooks never count as "kept".
 - **A second agent tried to break it, in several rounds.** It found false "kept" answers, the worst this script can give. Those are fixed.
-- These rows come from the script with sha256 `bee8e42b9006d9490567ae17058f38defb143a6f990f8a1a58278515e2f769a5`.
+- These rows come from the script with sha256 `77e8cca3a8f69373d2c58d2b47e17299ea39ec6c28b9178ea3a4780ec97f1025`.
 - The logs from the Macs and from Ubuntu come from an older script, sha256 `960fdc4489e54fd04bddcc81d783a814d90af32c5bb6dd2b5fc61a194f2a311b`, with other words on the screen.
   [A workflow](../../.github/workflows/envcheck.yml) runs the new one there whenever it changes.
 
@@ -207,7 +207,7 @@ python3 -I experiments/2026-12-22-envcheck/harness/envcheck_table.py
 python3 -I -m unittest discover -s experiments/2026-12-22-envcheck/tests
 ```
 
-To measure again, on Linux with bubblewrap, inotify-tools, Claude Code 2.1.354 in `~/.local/share/claude/versions/` and the homes that [env-hooks' install.py](../2026-12-22-env-hooks/#reproduce) makes:
+To measure again, on Linux with bubblewrap, inotify-tools, Claude Code 2.1.357 in `~/.local/share/claude/versions/` and the homes that [env-hooks' install.py](../2026-12-22-env-hooks/#reproduce) makes:
 
 ```
 python3 experiments/2026-12-22-envcheck/tests/run.py 3 --write

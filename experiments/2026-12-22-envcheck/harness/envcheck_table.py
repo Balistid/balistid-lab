@@ -60,7 +60,7 @@ def svg():
     out, y = [], 36
     for text, size, weight, colour in (
             ("What envcheck says about five setups", 16, 600, H.INK),
-            ("Nine calls that read a made-up .env. Claude Code 2.1.354, permission prompts off, one run each.", 12, 400, H.NOTE),
+            ("Nine calls that read a made-up .env. Claude Code 2.1.357, permission prompts off, one run each.", 12, 400, H.NOTE),
             ("Orange: a value reached the model. Grey: could not test. White: kept.", 12, 400, H.NOTE)):
         out.append(f'<text x="20" y="{y}" font-size="{size}" font-weight="{weight}" fill="{colour}">{escape(text)}</text>')
         y += 20
