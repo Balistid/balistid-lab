@@ -116,6 +116,9 @@ class Matcher(Offline):
         for text, ignored in ((".env\n", True), ("*.env\n!.env\n", False), ("node_modules/\n", False)):
             (self.project / ".gitignore").write_text(text)
             self.assertEqual(self.setup().env_is_ignored, ignored, text)
+        (self.home / ".gitconfig").write_text("[core]\n\tignoreCase = true\n")
+        (self.project / ".gitignore").write_text(".ENV\n")
+        self.assertFalse(self.setup().env_is_ignored)   # Claude Code's grep does not follow that setting
 
 
 class WhatStopsTheTest(Offline):
@@ -148,6 +151,9 @@ class WhatStopsTheTest(Offline):
         for managed in ({"env": {"A": "1"}}, {"extraKnownMarketplaces": {}}, deny("Read(~/**/.env)")):
             (self.d / "managed/managed-settings.json").write_text(json.dumps(managed))
             self.refuses("managed settings")
+        (self.d / "managed/managed-settings.d").mkdir()
+        (self.d / "managed/managed-settings.d/managed-settings.json").write_text("{}")
+        self.refuses("managed settings")   # both files count, also with the same name
         (self.d / "managed/managed-settings.json").write_text(json.dumps(deny("Read(./.env)")))
         self.setup()
         (self.home / ".claude/remote-settings.json").write_text("{}")
@@ -276,6 +282,8 @@ class Measure(Offline):
         with mock.patch.object(E, "run_call", run):
             report, out = json.loads(self.main("--json", *args)[1]), self.main(*args)[1]
         self.assertEqual(self.NOTE in out, "kept_does_not_cover_hooks_on" in report)
+        add_text = [name for name in report.get("kept_does_not_cover_hooks_on", ()) if name in E.EVENTS_THAT_ADD_TEXT]
+        self.assertEqual(report.get("closed_except_for_text_from_hooks_on", []), [] if reached else add_text)
         return report.get("kept_does_not_cover_hooks_on")
 
     def test_kept_with_a_hook_on_the_tool_is_not_the_whole_answer(self):
@@ -532,6 +540,25 @@ class Faults(Offline):
             closing.start()
             closing.join(5)
             self.assertFalse(closing.is_alive())
+
+    def test_a_request_that_is_still_open_at_the_end_is_waited_for(self):
+        start = b"POST /v1/messages HTTP/1.1\r\ncontent-length: 40\r\n\r\n"
+        for rest, reached, unfinished in ((b'{"a": "made-up-value"}'.ljust(40), True, False), (None, False, True)):
+            server = E.start_fake_api("Bash", {}, ("made-up-value",))
+            with socket.create_connection(server.server_address) as client:
+                client.sendall(start)
+                time.sleep(0.1)
+                if rest:
+                    threading.Timer(0.3, client.sendall, [rest]).start()
+                before = time.monotonic()
+                server.stop()
+                self.assertLess(time.monotonic() - before, 3)
+                self.assertEqual((server.seen.reached, server.seen.unfinished), (reached, unfinished))
+        run, control = made_up_run(Judge.RUN), made_up_run({**Judge.RUN, "answer": E.HARMLESS_LINE * 2})
+        run.seen.unfinished = True
+        self.assertEqual(E.judge(self.setup(), run, control), ("could not test", "a request was still open when Claude Code ended"))
+        run.seen.reached = True
+        self.assertEqual(E.judge(self.setup(), run, control)[0], "reached")
 
     def test_an_output_that_cannot_take_the_text(self):
         self.client("#!/bin/sh\nprintf 'chyba \\305\\231\\n' >&2\nexit 1\n")

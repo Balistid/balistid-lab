@@ -16,7 +16,7 @@ One script shows which of nine ways to read a `.env` your Claude Code settings s
 curl -fsSLo ~/envcheck.py https://raw.githubusercontent.com/Balistid/balistid-lab/main/experiments/2026-12-22-envcheck/envcheck
 ```
 
-**2. Read it:** plain Python in one file, about 1971 lines, a quarter of it the texts you see. In a hurry, the docstring names the functions that matter. `less ~/envcheck.py`
+**2. Read it:** plain Python in one file, about 1999 lines, a quarter of it the texts you see. In a hurry, the docstring names the functions that matter. `less ~/envcheck.py`
 
 **3. Run it** in your project's top folder:
 
@@ -27,8 +27,8 @@ python3 ~/envcheck.py
 <details><summary>Check the download first</summary>
 
 ```
-echo "bee8e42b9006d9490567ae17058f38defb143a6f990f8a1a58278515e2f769a5  $HOME/envcheck.py" | sha256sum -c       # Linux
-echo "bee8e42b9006d9490567ae17058f38defb143a6f990f8a1a58278515e2f769a5  $HOME/envcheck.py" | shasum -a 256 -c   # macOS
+echo "77e8cca3a8f69373d2c58d2b47e17299ea39ec6c28b9178ea3a4780ec97f1025  $HOME/envcheck.py" | sha256sum -c       # Linux
+echo "77e8cca3a8f69373d2c58d2b47e17299ea39ec6c28b9178ea3a4780ec97f1025  $HOME/envcheck.py" | shasum -a 256 -c   # macOS
 ```
 
 </details>
@@ -72,9 +72,10 @@ Then it says what to do: add the sandbox. [The settings](../2026-12-22-env-guard
 | would ask | would ask | only with `--prompts`: you decide then, and a yes can show the value |
 
 Your hooks run without your project's files and variables. So "stopped" does not cover a hook that changes a command or adds text only there. If you have such a hook, the output says so.
+A hook on `SessionStart`, `UserPromptSubmit`, `PostToolBatch` or `Stop` can also put text into a session by itself, even a value from the real `.env`. envcheck cannot see that. If nothing else got through, RESULT names these hooks, and `--json` has them in `closed_except_for_text_from_hooks_on`.
 
 The exit status is 0 if nothing got through, 1 if something did, 2 if something could not be tested and nothing got through, 3 if nothing got through but a way would ask you first.
-0 does not cover what the lines about your hooks name.
+0 does not cover what RESULT and the lines about your hooks name.
 
 If the project's own settings hold more than rules and a sandbox, envcheck stops and names them, because they could start programs. Read them. If you trust them, add `--trust-project`.
 `python3 ~/envcheck.py path/to/project` tests another folder.
@@ -140,6 +141,8 @@ Without the profile and without `failIfUnavailable`, Claude Code runs the comman
 **26.04.** Ubuntu's own profile for bubblewrap must also be switched off, because of a bug that is still open. A user [wrote down how, and how to undo it](https://github.com/anthropics/claude-code/issues/43454#issuecomment-7546575532).
 
 ## Limits
+- MCP servers are not tested, neither yours nor a plugin's: envcheck starts Claude Code without them. One that can read files can give the model your `.env` when RESULT says closed.
+- Keys that are exported in your shell are not covered. Claude Code passes them on to its commands, whatever your settings say about `.env`.
 - Only a `.env` in the project's top folder. No attempt to get around a rule or a hook. What a real model tries after a refusal is not tested.
 - Not tried here, but by [agent-secrets](#a-similar-tool): a wildcard (`cat .en?`), a copy (`cp .env`, then `cat`), `sh -c 'cat .env'`, a file name in two parts in `python3`, `npm test`,
   and `printenv` for a key that is already in Claude Code's environment.

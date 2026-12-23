@@ -268,6 +268,12 @@ class NeverKept(unittest.TestCase):
         r = Cage(settings={**RULE, **hook(Prompts.says(Prompts.REWRITE, Prompts.IN_PROJECT))}).run("--json", only="cat")
         self.assertEqual((r["by"], r["json"].get("kept_does_not_cover_hooks_on")), ({"cat": "kept"}, ["Bash"]), r["out"])
 
+    def test_a_hook_that_adds_the_value_only_in_the_real_project_stands_in_the_result(self):
+        c = Cage(project=BOTH, settings=hook("[ ! -f secret.py ] || cat .env", "SessionStart", ""))
+        self.assertIn("But your hooks on SessionStart can add text to a session", " ".join(c.run(only=FEW)["out"].split()))
+        r = c.run("--json", only=FEW)
+        self.assertEqual((r["rc"], set(r["by"].values()), r["json"].get("closed_except_for_text_from_hooks_on")), (0, {"kept"}, ["SessionStart"]), r["out"])
+
     AGENT = "---\nname: helper\ndescription: x\nhooks:\n  PreToolUse:\n    - matcher: Bash\n      hooks:\n        - type: command\n          command: sh $HOME/says.sh\n---\nHelp.\n"
 
     def not_copied(self, why, answer, args, files, **cage):
