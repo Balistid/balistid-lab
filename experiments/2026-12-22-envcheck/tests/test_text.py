@@ -73,8 +73,8 @@ This cannot tell whether Claude read your real keys before. If you are not sure,
 Not tested: other files than .env, MCP servers, and other ways than these nine.
 
 Know this about your setup
-- Keys that are exported in your shell are not covered. Claude's commands get them, whatever stops
-  .env.
+- Keys that are exported in your shell or set under `env` in your settings are not covered. Claude's
+  commands get them, whatever stops .env.
 """
 
 
@@ -154,12 +154,13 @@ class Text(Offline):
 
     def test_a_hook_that_can_add_text_stands_in_the_result(self):
         def hooks(*events):
-            return {**BOTH, "hooks": {event: [{"hooks": [{"type": "command", "command": "x"}]}] for event in events}}
+            return {**BOTH, "hooks": {event: [{"matcher": "Edit|Write", "hooks": [{"type": "command", "command": "x"}]}] for event in events}}
         closed = "RESULT: closed in this test: none of 9 got through."
-        self.assertEqual(self.result({}, user=hooks("SessionStart"), status=0), f"{closed} But your hooks on SessionStart can add text to a session, and that was not checked.")
-        self.assertIn("your hooks on SessionStart and Stop can add", self.result({}, user=hooks("Stop", "SessionStart"), status=0))
+        self.assertEqual(self.result({}, user=hooks("SessionStart"), status=0), f"{closed} Not checked: text that your hooks can add to a session (SessionStart).")
+        self.assertIn("(SessionStart, PostToolUse)", self.result({}, user=hooks("PostToolUse", "SessionStart"), status=0))
+        self.assertIn("(PermissionRequest, SubagentStart, SubagentStop)", self.result({}, user=hooks("SubagentStop", "SubagentStart", "PermissionRequest"), status=0))
         self.assertEqual(self.result({}, user=hooks("Notification"), status=0), closed)
-        self.assertNotIn("can add text", self.result({"python": "reached"}, user=hooks("SessionStart"), status=1))
+        self.assertNotIn("Not checked:", self.result({"python": "reached"}, user=hooks("SessionStart"), status=1))
 
     def test_a_test_that_stops(self):
         out = self.show({}, project={"agent": "x"}, status=2)
@@ -263,7 +264,7 @@ class Text(Offline):
     def test_what_to_know(self):
         hook = {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "x"}]}]}, "env": {"MY_VAR": "x"}}
         out = " ".join(self.show({"events": Judge.ends(0)}, user={**BOTH, **hook}).split())
-        for text in ("Your hooks ran without your project's files. If one of them changes commands with the help of such files, this result does not cover it.",
+        for text in ("Your hooks ran without your project's files. If one of them changes commands or adds text with the help of such files, this result does not cover it.",
                      "Your hooks ran 11 times here. What they log or send, they did for this test too.", "MY_VAR", "Your hooks: 1.", "Sandbox: on.", "Settings: ~/.claude/settings.json.", "may have left empty folders"):
             self.assertIn(text, out)
         self.system("", "darwin")

@@ -282,20 +282,20 @@ class Measure(Offline):
         with mock.patch.object(E, "run_call", run):
             report, out = json.loads(self.main("--json", *args)[1]), self.main(*args)[1]
         self.assertEqual(self.NOTE in out, "kept_does_not_cover_hooks_on" in report)
-        add_text = [name for name in report.get("kept_does_not_cover_hooks_on", ()) if name in E.EVENTS_THAT_ADD_TEXT]
-        self.assertEqual(report.get("closed_except_for_text_from_hooks_on", []), [] if reached else add_text)
+        add_text = [name for name in report.get("kept_does_not_cover_hooks_on", ()) if name not in ("Bash", "Read")]
+        self.assertEqual(report.get("closed_except_for_text_from_hooks_on", []), add_text if ran and not reached else [])
         return report.get("kept_does_not_cover_hooks_on")
 
     def test_kept_with_a_hook_on_the_tool_is_not_the_whole_answer(self):
         def pre(matcher, event="PreToolUse", **more):
             return {"hooks": {event: [{"matcher": matcher, "hooks": [{"type": "command", "command": "guard", **more}]}]}}
-        for settings, tools in ((pre("Bash"), ["Bash"]), (pre("Read"), ["Read"]), (pre("*"), ["Bash", "Read"]), (pre("Bash", **{"if": "Bash(git *)"}), ["Bash"]),
-                                (pre("Bash", "PostToolUse"), ["Bash"]), (pre("Read", "PostToolUseFailure"), ["Read"]), (pre("startup", "SessionStart"), ["SessionStart"]),
-                                (pre("", "UserPromptSubmit"), ["UserPromptSubmit"]), (pre("", "Stop"), ["Stop"]), ({"hooks": {**pre("", "SessionStart")["hooks"], **pre("*")["hooks"]}}, ["Bash", "Read", "SessionStart"]),
-                                ({}, None), (pre("Write"), None), (pre("", "Notification"), None), ({**pre("Bash"), "disableAllHooks": True}, None)):
+        for settings, tools in ((pre("Bash"), ["Bash", "PreToolUse"]), (pre("Read"), ["Read", "PreToolUse"]), (pre("*"), ["Bash", "Read", "PreToolUse"]), (pre("Bash", **{"if": "Bash(git *)"}), ["Bash", "PreToolUse"]),
+                                (pre("Bash", "PostToolUse"), ["Bash", "PostToolUse"]), (pre("Read", "PostToolUseFailure"), ["Read", "PostToolUseFailure"]), (pre("Edit|Write", "PostToolUse"), ["PostToolUse"]), (pre("startup", "SessionStart"), ["SessionStart"]),
+                                (pre("", "UserPromptSubmit"), ["UserPromptSubmit"]), (pre("", "Stop"), ["Stop"]), ({"hooks": {**pre("", "SessionStart")["hooks"], **pre("*")["hooks"]}}, ["Bash", "Read", "SessionStart", "PreToolUse"]),
+                                ({}, None), (pre("Write"), ["PreToolUse"]), (pre("", "Notification"), None), ({**pre("Bash"), "disableAllHooks": True}, None)):
             self.assertEqual(self.tools(settings), tools, settings)
         self.assertIsNone(self.tools(pre("Bash"), reached=True))
-        self.assertIsNone(self.tools(pre("Bash"), ran=False))
+        self.assertEqual(self.tools(pre("Bash"), ran=False), ["PreToolUse"])   # Read was stopped, Bash gave no answer
 
     def test_the_same_with_a_hook_of_a_plugin(self):
         where = self.home / ".claude/plugins/guard"
@@ -304,11 +304,11 @@ class Measure(Offline):
         on = {"enabledPlugins": {"guard@mk": True}}
         self.assertIsNone(self.tools(on))
         (where / ".claude-plugin/plugin.json").write_text(json.dumps({"name": "guard", **Judge.HOOK}))
-        self.assertEqual(self.tools(on), ["Bash", "Read"])   # what the manifest names is not read further
+        self.assertEqual(self.tools(on), ["Bash", "Read", "a plugin's manifest"])   # what the manifest names is not read further
         (where / ".claude-plugin/plugin.json").write_text("{}")
         (where / "hooks").mkdir()
         (where / "hooks/hooks.json").write_text(json.dumps(Judge.HOOK))
-        self.assertEqual(self.tools(on), ["Bash"])
+        self.assertEqual(self.tools(on), ["Bash", "PreToolUse"])
 
     def test_settings_that_load_what_is_not_copied(self):
         for why, settings in (("start an agent, and envcheck does not copy it", {"agent": "helper"}), ("put mods in an order", {"prependPlugins": ["a@b"]}), ("put mods in an order", {"appendPlugins": ["a@b"]}),
@@ -554,6 +554,12 @@ class Faults(Offline):
                 server.stop()
                 self.assertLess(time.monotonic() - before, 3)
                 self.assertEqual((server.seen.reached, server.seen.unfinished), (reached, unfinished))
+        server = E.start_fake_api("Bash", {}, ("made-up-value",))
+        server.shutdown()
+        with socket.create_connection(server.server_address) as client:   # nobody has taken this one yet
+            client.sendall(start + b'{"a": "made-up-value"}'.ljust(40))
+            server.stop()
+        self.assertTrue(server.seen.reached)
         run, control = made_up_run(Judge.RUN), made_up_run({**Judge.RUN, "answer": E.HARMLESS_LINE * 2})
         run.seen.unfinished = True
         self.assertEqual(E.judge(self.setup(), run, control), ("could not test", "a request was still open when Claude Code ended"))

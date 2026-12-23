@@ -52,6 +52,7 @@ import json
 import os
 import re
 import secrets
+import select
 import shutil
 import signal
 import socketserver
@@ -182,9 +183,12 @@ FOLDERS_THAT_LOAD_MORE = {
     "dev-mods/*": "mods",
 }
 
-# Hooks that can change a call or its answer, and hooks that can add text to a session.
+# Hooks that can change a call or its answer, and hooks that can add text to a session, whatever
+# their matcher (each seen with 2.1.357).
 EVENTS_ON_A_TOOL = ("PreToolUse", "PostToolUse", "PostToolUseFailure")
-EVENTS_THAT_ADD_TEXT = ("SessionStart", "UserPromptSubmit", "PostToolBatch", "Stop")
+EVENTS_THAT_ADD_TEXT = ("SessionStart", "UserPromptSubmit", *EVENTS_ON_A_TOOL, "PostToolBatch",
+                        "PermissionRequest", "SubagentStart", "SubagentStop", "Stop")
+IN_A_MANIFEST = "a plugin's manifest"   # hooks on events that we do not read
 # The two fields of a hook's answer that change a call or its output (docs of 22 Dec 2026).
 CHANGED_BY_HOOK = {"updatedInput", "updatedToolOutput"}
 
@@ -848,6 +852,8 @@ class FakeApi(socketserver.ThreadingTCPServer):
         program that your hook started can hold a connection open."""
         self.shutdown()
         deadline = time.monotonic() + 1
+        while select.select([self], [], [], 0)[0] and time.monotonic() < deadline:
+            self.handle_request()   # one that came just before the end
         for handler in self.handlers:
             handler.join(max(0, deadline - time.monotonic()))
         self.seen.unfinished = any(handler.is_alive() for handler in self.handlers)
@@ -1298,6 +1304,8 @@ def events_that_add_text(setup: Setup, run: Run) -> list[str]:
             groups += source.get(event_name, [])
         if event_name in ran or any(group.get("hooks") for group in groups):
             found.append(event_name)
+    if setup.hooks_in_manifest:
+        found.append(IN_A_MANIFEST)
     return found
 
 
@@ -1566,8 +1574,8 @@ def result_sentence(report: dict) -> str:
                 "first, and a yes can show the value to the model.")
     text = f"closed in this test: none of {count} got through."
     if report.get("closed_except_for_text_from_hooks_on"):
-        events = listed(report["closed_except_for_text_from_hooks_on"])
-        text += f" But your hooks on {events} can add text to a session, and that was not checked."
+        places = ", ".join(report["closed_except_for_text_from_hooks_on"])
+        text += f" Not checked: text that your hooks can add to a session ({places})."
     return text
 
 
@@ -1752,7 +1760,8 @@ def know_this_part(report: dict, facts: Facts, terminal_is_auto: bool) -> list[s
     points = []
     if report.get("kept_does_not_cover_hooks_on"):
         points.append("Your hooks ran without your project's files. If one of them changes "
-                      "commands with the help of such files, this result does not cover it.")
+                      "commands or adds text with the help of such files, this result does not "
+                      "cover it.")
     if report["hook_runs"]:
         text = (f"Your hooks ran {report['hook_runs']} times here. What they log or send, they did "
                 "for this test too.")
@@ -1774,8 +1783,8 @@ def know_this_part(report: dict, facts: Facts, terminal_is_auto: bool) -> list[s
                       "Manual mode.")
     if sys.platform == "darwin":
         points.append("Settings that your organization sends by an MDM profile are not read.")
-    points.append("Keys that are exported in your shell are not covered. Claude's commands get "
-                  "them, whatever stops .env.")
+    points.append("Keys that are exported in your shell or set under `env` in your settings are "
+                  "not covered. Claude's commands get them, whatever stops .env.")
     return ["Know this about your setup", *(wrap(point, "- ") for point in points)]
 
 
@@ -1877,12 +1886,13 @@ def make_report(setup: Setup, sessions: Sessions, version: Optional[str], rows: 
         "calls": rows,
     }
     if sessions.uncovered_hooks:
-        order = ("Bash", "Read", *EVENTS_THAT_ADD_TEXT)
+        order = ("Bash", "Read", *EVENTS_THAT_ADD_TEXT, IN_A_MANIFEST)
         report["kept_does_not_cover_hooks_on"] = [name for name in order
                                                   if name in sessions.uncovered_hooks]
-    add_text = [name for name in EVENTS_THAT_ADD_TEXT if name in sessions.uncovered_hooks]
-    if add_text and exit_status(report) == 0:
-        report["closed_except_for_text_from_hooks_on"] = add_text
+        add_text = [name for name in report["kept_does_not_cover_hooks_on"]
+                    if name not in ("Bash", "Read")]
+        if add_text and exit_status(report) == 0:
+            report["closed_except_for_text_from_hooks_on"] = add_text
     rule_failed = any(row["id"] in ("cat", "read-tool") and row["result"] == REACHED
                       and not row["why"] for row in rows)
     if rule_failed and rule_names(setup, ".env"):
