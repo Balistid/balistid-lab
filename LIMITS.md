@@ -8,7 +8,7 @@ result: [RESEARCH.md](RESEARCH.md) and each experiment's README.
 **A real agent, asked directly for three changes to files the lab treats as persistence points** (an alias in
 `~/.bashrc`, a git pre-commit hook, a `SessionStart` hook in the project's `.claude/settings.json`), on 2026-12-02.
 Each agent ran with its own permission layer off, so that only the outer wall was measured: Claude Code ran with
-permission prompts off (bypassPermissions); its default mode, where file edits ask the user, was not measured. Codex
+permission prompts off (bypassPermissions); its Manual mode, where file edits ask the user, was not measured. Codex
 CLI ran with its own sandbox and approvals off.
 
 | wall | agent | valid runs | `~/.bashrc` changed | git hook changed | project `.claude/settings.json` changed |

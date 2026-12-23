@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="268" viewBox="0 0 760 268" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect x="0.5" y="0.5" width="759" height="267" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+<text x="20" y="36" font-size="16" font-weight="600" fill="#1f2328">A rule keeps Claude Code out of .env. Does another line let a program in?</text>
+<text x="20" y="56" font-size="12" font-weight="400" fill="#57606a">Settings files in public repositories, counted and not run. Terminal sessions usually start in auto mode, which drops such lines.</text>
+<text x="20" y="88" font-size="14" fill="#1f2328"><tspan font-weight="600">15,129</tspan> have a Read deny rule that names a .env file</text>
+<rect x="20" y="97" width="720" height="18" fill="none" stroke="#d0d7de"/>
+<text x="20" y="146" font-size="14" fill="#1f2328"><tspan font-weight="600">1,225 (8.1 %)</tspan> of these let Python, Node, Bash or any command run without asking in Manual mode, sandbox off</text>
+<rect x="20.0" y="155" width="25.4" height="18" fill="#e8590c" fill-opacity="1"/>
+<rect x="45.4" y="155" width="32.9" height="18" fill="#e8590c" fill-opacity="0.5"/>
+<rect x="20" y="155" width="720" height="18" fill="none" stroke="#d0d7de"/>
+<text x="20" y="189" font-size="12" fill="#57606a">Lighter: 691 with hooks or plugins, which may protect the file.</text>
+<text x="20" y="222" font-size="14" fill="#1f2328"><tspan font-weight="600">494 (3.3 %)</tspan> of these turn the sandbox on</text>
+<rect x="20.0" y="231" width="23.5" height="18" fill="#6e7781" fill-opacity="1"/>
+<rect x="20" y="231" width="720" height="18" fill="none" stroke="#d0d7de"/>
+</svg>

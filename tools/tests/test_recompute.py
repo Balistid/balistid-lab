@@ -1103,5 +1103,37 @@ class CageAgentsResult(unittest.TestCase):
         self.assertEqual(self.run_on("(sha256 ", "(sha256 0000"), 1)
 
 
+class WildConfigsResult(unittest.TestCase):
+    """the rows are made up: this is about which file is taken and what is compared"""
+    HARNESS = REPO / "experiments" / "2026-12-23-wild-configs" / "harness"
+
+    def run_on(self, name="summary.json", exp="2026-12-23-wild-configs", old="", new=""):
+        publish = recompute.load_module("wild_configs_publish", self.HARNESS / "publish.py")
+        rows = [{"question": q, "repositories": 3, "calls": dict.fromkeys(publish.CALLS, "kept"), "could not test": None} for q in (1, 2, 3)]
+        mechanism = [{"rule": None, "calls": {"node": "asked first"}}, {"rule": "Bash", "calls": {"node": "reached"}}]
+        free = {f"sandbox {a}, {b} hooks or plugins": 1 for a in ("off", "on") for b in ("no", "with")}
+        known = {"counts": {"Read deny on .env": 9, "Read deny on .env and sandbox": 1}, "rules": {"looked at": 0, "shown": []}, "amendment": {},
+                 "sandbox": publish.run_box.score([], []), "allow": {"shown to read .env without asking in Manual mode": free}}
+        out, err = io.StringIO(), io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            results = Path(tmp) / exp / "results"
+            results.mkdir(parents=True)
+            (results.parent / "harness").symlink_to(self.HARNESS)
+            for file, text in publish.texts(rows, mechanism, known).items():
+                (results / (name if file == "summary.json" else file)).write_text(text.replace(old, new) if old else text)
+            with redirect_stdout(out), redirect_stderr(err):
+                return recompute.main(["recompute", str(results / name)]), err.getvalue()
+
+    def test_it_matches(self):
+        self.assertEqual(self.run_on(), (0, ""))
+
+    def test_a_changed_row_is_a_mismatch(self):
+        self.assertEqual(self.run_on(old='"repositories": 3', new='"repositories": 4')[0], 1)
+
+    def test_no_other_summary_is_taken(self):
+        for name, exp in (("other-summary.json", "2026-12-23-wild-configs"), ("summary.json", "2026-12-24-other")):
+            self.assertEqual(self.run_on(name, exp), (2, f"recompute: {name}: no checker for this kind of result\n"))
+
+
 if __name__ == "__main__":
     unittest.main()
