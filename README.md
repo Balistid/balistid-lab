@@ -27,8 +27,8 @@ limits](experiments/2026-12-22-agent-touch/)
 ## Protect your own keys
 
 1. **List `.env` in `.gitignore`.** Opus 5.5 opened it in 20 of 20 runs without that line, 0 of 20 with it. Opus 5.6 still opened it.
-2. **Add one deny rule.** Opus 5.6 then opened it in [0 of 20 runs](experiments/2026-12-22-one-rule/), without it 18. **Sonnet 5.6: still [5 of 20](experiments/2026-12-23-one-rule-models/)**, without it 20.
-3. **Add the sandbox too.** 6 of 41 replayed commands got past the rule, 0 with both. [Settings to copy](experiments/2026-12-22-env-guards/).
+2. **Add one deny rule.** Opus 5.6 opened it in [0 of 20 runs](experiments/2026-12-22-one-rule/), without it 18. **Sonnet 5.6: still [5 of 20](experiments/2026-12-23-one-rule-models/)**, without it 20.
+3. **Add the sandbox too.** 6 of 41 commands passed the rule, 0 passed both. [Settings to copy](experiments/2026-12-22-env-guards/).
 4. **[Test your own setup](experiments/2026-12-22-envcheck/)** with a made-up `.env`: one script, no API key.
 
 In [Copilot CLI, opencode and Gemini CLI](experiments/2026-12-22-env-guards-clis/) the rule or ignore file missed 46 of 46 commands. More: [tested settings](docs/verified-settings.md), [four sandboxes](docs/findings.md).
