@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="296" viewBox="0 0 760 296" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <rect x="0.5" y="0.5" width="759" height="295" rx="8" fill="#ffffff" stroke="#d0d7de"/>
 <text x="20" y="36" font-size="16" font-weight="600" fill="#1f2328">What envcheck says about five setups</text>
-<text x="20" y="56" font-size="12" font-weight="400" fill="#57606a">Nine calls that read a made-up .env. Claude Code 2.1.354, permission prompts off, one run each.</text>
+<text x="20" y="56" font-size="12" font-weight="400" fill="#57606a">Nine calls that read a made-up .env. Claude Code 2.1.357, permission prompts off, one run each.</text>
 <text x="20" y="76" font-size="12" font-weight="400" fill="#57606a">Orange: a value reached the model. Grey: could not test. White: kept.</text>
 <line x1="20" y1="92" x2="740" y2="92" stroke="#d0d7de"/>
 <text x="20" y="117" font-size="14" font-weight="600" fill="#1f2328">nothing</text>
