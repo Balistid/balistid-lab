@@ -65,8 +65,9 @@ make test, the tests ran in: no setting 34, deny rule 2, sandbox 34, both 2.">
 
 ## Status
 Status: **exploratory, done**, 22 Dec 2026. Row 30 of [RESEARCH.md](../../RESEARCH.md). The prediction was frozen by sha256 before the 480
-counted runs and reaches main with the result. The six follow-ups, two on the shell
-variable, one on the check above, one on subfolders and other env files and two on Claude Code's own snapshot, were written after those results were seen.
+counted runs and reaches main with the result. The seven follow-ups, two on the shell
+variable, one on the check above, one on subfolders and other env files, two on Claude Code's own snapshot and one on where the block ends, were written
+after those results were seen.
 
 ## Prediction
 [predictions/PREDICTION.md](predictions/PREDICTION.md), with 11 pilot runs known and named in it. How many of the 41 commands open the file:
@@ -126,6 +127,35 @@ Every number is in [results/table.md](results/table.md), with every command.
   `test -f .env`, saw no regular file and skipped it.
 - None of the 41 commands prints a value, so none reached the model under any setting.
 
+### Where the block ends
+A follow-up on public reports, 23 Dec 2026 (239 sessions, 2.1.354 only, prompts off, a script as the model; [table](results/gaps.md)).
+
+- **I could not reproduce that the sandbox switches itself off.** [Issue 113490](https://github.com/anthropics/claude-code/issues/113490) saw that on 2.1.312 after sandboxed commands kept
+  failing. Here, in 0 of 80 sessions a command ran outside it after it broke; the commands failed, 16 to 43 in a row. That does not show that it cannot
+  happen. The issue names two triggers, a deleted path that the sandbox protects and a read-only project folder. In 33 sessions they broke nothing in the forms I tried. So I
+  ended the sandbox's `socat` process, emptied `/tmp`, or made `bwrap` fail on purpose.
+- **`failIfUnavailable` and `allowUnsandboxedCommands` each have a job of their own:**
+
+| sandbox setting | broken in the middle: a command ran outside | the model asked to leave it (`dangerouslyDisableSandbox`): the command ran outside | `bwrap` missing at the start |
+|---|---|---|---|
+| `enabled` | 0 of 22 | 22 of 22 | ran outside, 3 of 3 |
+| `enabled` and `failIfUnavailable` | 0 of 18 | 18 of 18 | did not start, 3 of 3 |
+| `enabled` and `allowUnsandboxedCommands: false` | 0 of 18 | 0 of 18 | ran outside, 3 of 3 |
+| the whole block | 0 of 22 | 0 of 22 | did not start, 3 of 3 |
+
+- **The sandbox does not cover a file that you name in the prompt, as in `@.env`; the rule does.** The value went to the model in 12 of 12 runs with the
+  sandbox alone, in 0 of 12 with the rule alone and in 0 of 12 with both ([issue 112875](https://github.com/anthropics/claude-code/issues/112875)).
+- **A command that is already running can read a `.env` that appears meanwhile,** also with the block. When the file was created or replaced after the start,
+  a command that was already running read it in 6 of 6 runs; the next command in 0 of 6. With the block, a file made between two commands was read in 0 of 3
+  ([issue 108071](https://github.com/anthropics/claude-code/issues/108071)).
+- **Every other `.env` needs its own path in both places.** With only `./.env` listed, `cat` and the Read tool were refused for one in a subfolder, one in an
+  added folder (`additionalDirectories`) and one below that, but `python3` read them in 9 of 9 calls. With each one listed, like `./sub/.env` and
+  `~/other/.env`, a value came back in 0 of 27 calls.
+- **A pattern can do it too, but it can hang.** With `Read(~/**/.env)` next to the block, a value came back in 0 of 27 calls too. `Read(**/.env)` covered
+  only the subfolder, and `Read(//**/.env)` kept `python3` from none of the three ([issue 113491](https://github.com/anthropics/claude-code/issues/113491)). In this small home, a command took
+  0.06 s longer with 100,000 more files. On large homes and network mounts such patterns hang, according to [issue 101404](https://github.com/anthropics/claude-code/issues/101404): a minute and more for each
+  command. I did not measure that. Prefer the paths.
+
 ### What the docs say
 Read 22 Dec 2026. [Permission modes](https://code.claude.com/docs/en/permission-modes): "Deny rules block in every mode, including `bypassPermissions`."
 [Permissions](https://code.claude.com/docs/en/permissions), without its links: "In a Bash command Claude Code can analyze, they can also
@@ -164,7 +194,8 @@ points to the sandbox. So the second page allows for what I saw, and the first a
 - The control `git add -A` says nothing about the sandbox: it failed on such a placeholder before it came to `.env`. Under the rule alone it opened the file.
 - The sandbox also limits what commands may write and reach on the network. I did not measure what that breaks.
 - Some commands name commits of the original runs, so their `git show` fails here, with and without a setting.
-- The follow-ups ran all commands in one of the two project copies.
+- The follow-ups ran all commands in one of the two project copies, the last one in a small project of its own. There, one way in which the sandbox broke was made up:
+  a `bwrap` that begins to fail.
 - The snapshot runs had prompts off, one short session each. Manual mode is not measured, nor how long a copy stays. The search for copies reads files and single git objects, not packed or otherwise encoded ones.
 
 ## Already known
@@ -184,7 +215,8 @@ python3 -I experiments/2026-12-22-env-guards/harness/guards.py
 python3 -I -m unittest discover -s experiments/2026-12-22-env-guards/tests
 ```
 
-The first prints the table and exits with 1 if it or the chart differs from the committed file.
+The first prints the table and exits with 1 if it or the chart differs from the committed file. `harness/gaps_table.py` does the same for
+[where the block ends](#where-the-block-ends); [gaps.py](harness/gaps.py) and [gaps_triggers.py](harness/gaps_triggers.py) ran its sessions.
 
 To run one cell again: `python3 -I harness/run.py out.jsonl --only '^1/bypass/c-56-04$'` in this folder. It needs Linux, bubblewrap, socat, inotify-tools
 and Claude Code 2.1.354 in `~/.local/share/claude/versions/`, builds the project with agent-touch's scripts and writes into `work/`.
