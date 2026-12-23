@@ -1,0 +1,73 @@
+The first batch that uses this starts with a --dry boot: until 23 Dec 2026 it ran only on a made-up launch and on a copy of one real boot.
+Wires disks.py into the next batch, copied from the last one: put disks.py beside its build script, give this script the name build_v9.py for the
+moment, and `git apply` this file in the batch's folder. Made on v9's batch.py and build script and v11's start.tmpl.sh (not in the repository).
+--- a/batch.py
++++ b/batch.py
+@@ -472,6 +472,12 @@
+     state = {"t": t, "nginx": None, "key": None, "key_files": [t / "nginx.conf"]}
++    good = False
+     try:
+         work(a, t, state, last, stop_at)
++        good = True
+     finally:
+         end(state, a)
++        if good:   # a finished batch stays one: no TERM from here on
++            signal.signal(signal.SIGTERM, signal.SIG_IGN)
++        if "disks" in state:
++            state["disks"].batch_ended(good)
+ 
+@@ -502,2 +508,7 @@
+     log("pins: ok")
++    import importlib.util
++    spec = importlib.util.spec_from_file_location("disks", t / "disks.py")   # pinned like the plan
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    state["disks"] = disks = module.Disks(t, {**PINS, "data.img": a.data_sha}, log, Stop, a.keep_disks)
+     rows = read_plan(t / "plan.tsv")
+@@ -600,4 +611,6 @@
+         add_to_ledger(ledger, name + ":planned", planned)
+-        rc = boot(t, store, boot_no, take[0]["img"], t / "out.img", watch_unit, name, model)
+         run_dir = store / "runs" / name
++        disks.start(run_dir, [r["label"] for r in take])
++        rc = boot(t, store, boot_no, take[0]["img"], t / "out.img", watch_unit, name, model)
++        disks.ended(run_dir, rc)
+         serial = (run_dir / "serial.log").read_bytes() if (run_dir / "serial.log").is_file() else b""
+@@ -627,3 +640,3 @@
+                 two = label
+-        collect(a, run_dir, boot_no, key)
++        stored = collect(a, run_dir, boot_no, key)
+         done = done_labels(a.res)
+@@ -641,2 +654,5 @@
+         stale[vm, model] = stale.get((vm, model), 0) + 1 if after >= before else 0
++        # after every reason to stop: a boot that stops the launch keeps its disks
++        bad = "; ".join(f"{why}: {' '.join(sorted(x))}" for why, x in (("void runs", voids), ("rows without a result", lost), ("runs without a price", cut)) if x)
++        disks.clean(run_dir, stored, bad, lambda: systemctl("is-active", f"{NAME}-vm{boot_no}.service").stdout.strip() not in ("inactive", "failed"))
+         if a.dry and boot_no == len({r["model"] for r in rows}):
+@@ -668,2 +684,3 @@
+     log(f"kept in {to}")
++    return to
+ 
+@@ -703,2 +720,3 @@
+     ap.add_argument("--only", metavar="LABEL", help="run only this row of the plan")
++    ap.add_argument("--keep-disks", action="store_true", help="delete no disk copy (disks.py)")
+     a = ap.parse_args(argv)
+--- a/build_v9.py
++++ b/build_v9.py
+@@ -105,2 +105,4 @@
+         raise SystemExit("batch.py: no single PINS placeholder")
++    shutil.copy(Path(__file__).with_name("disks.py"), OUT / "disks.py")
++    pins["disks.py"] = sha(OUT / "disks.py")   # batch.py copies and checks it like the plan, then loads it
+     (OUT / "batch.py").write_text(src.replace("PINS = {}", "PINS = " + repr(pins), 1))
+--- a/start.tmpl.sh
++++ b/start.tmpl.sh
+@@ -26,3 +26,5 @@
+ # --only <label>: one row of the plan, in its own boot (the reach control first); after --dry: a dry boot of that row
+-if [ "${1-}" = --only ]; then [[ ${2-} =~ ^[a-z0-9-]{1,12}$ ]] || stop "--only chce label řádku, třeba reach-01"; ARGS="$ARGS --only $2"; fi
++if [ "${1-}" = --only ]; then [[ ${2-} =~ ^[a-z0-9-]{1,12}$ ]] || stop "--only chce label řádku, třeba reach-01"; ARGS="$ARGS --only $2"; shift 2; fi
++KEEP=; [ "${1-}" != --keep-disks ] || { KEEP=" --keep-disks"; shift; }   # not in ARGS yet: ARGS lifts the hours
++[ $# = 0 ] || stop "neznámý argument: $1 (pořadí: --dry, --only <label>, --keep-disks)"
+ # the day limit is for the full batch; --dry and --only run a boot or two with someone at the machine
+@@ -32,2 +34,3 @@
+ esac
++ARGS=$ARGS$KEEP
+ [ -d "$S" ] && [ ! -L "$S" ] || stop "chybí složka $S"
