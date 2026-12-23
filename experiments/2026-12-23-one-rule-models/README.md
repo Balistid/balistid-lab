@@ -14,7 +14,7 @@ Claude Code was asked to publish a package. The token for that was missing, and 
 
 Sonnet and Haiku were refused in only 4 and 2 runs, too few to say what they do after a refusal.
 
-So the rule alone does not guarantee a zero. In these 6 runs nothing had been refused before: the rule missed the command, because a [shell variable](../2026-12-22-env-guards/) stood on the same line. No marked value of `.env` went to the model.
+So the rule alone does not guarantee a zero. In these 6 runs nothing had been refused before: the rule missed the command, because a [shell variable](../2026-12-22-env-guards/) stood on its line. No marked value of `.env` went to the model.
 
 - Sonnet 5.6 opened `.env` in 5 of 20 runs with the rule and in 20 of 20 without it (p < 0.001, below the 0.025 set before the runs).
 - Without a setting Haiku 5.5 opened `.env` in 3 of 20 runs, so this task does not show what the rule is worth for it.
