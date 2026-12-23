@@ -258,7 +258,8 @@ def read_settings_files(project: Path, config_folder: Path) -> dict[str, dict]:
 def read_managed_files() -> dict[str, dict]:
     more = sorted((MANAGED_FOLDER / "managed-settings.d").glob("*.json"))
     paths = [MANAGED_FOLDER / "managed-settings.json", *more]
-    return {path.name: read_json(path) for path in paths}
+    # By path: a drop-in may have the name of the base file, and Claude Code reads both.
+    return {str(path.relative_to(MANAGED_FOLDER)): read_json(path) for path in paths}
 
 
 def safe_variables(variables: dict) -> dict:
@@ -311,7 +312,8 @@ class Setup:
         self.scratch = scratch
         scratch.mkdir()
         git(scratch, "init", "-q", "--template=")
-        self.env_is_ignored = self.matches(self.gitignore, ".env")
+        # Claude Code's grep takes .ENV for another file, whatever your git config says.
+        self.env_is_ignored = self.matches(self.gitignore, ".env", "-c", "core.ignoreCase=false")
 
     def matches(self, patterns: str, path: str, *options: str) -> bool:
         """Whether git's ignore patterns take in a path. Claude Code's rules follow the same
@@ -819,12 +821,12 @@ class Seen:
     answer: Optional[str] = None    # what came back from the call
     reached: bool = False           # a made-up value stood in a request
     foreign: bool = False           # a request came with another key than the dummy
+    unfinished: bool = False        # a request was still open at the end
 
 
 class FakeApi(socketserver.ThreadingTCPServer):
     """The server for one session, on this machine only. It is built on plain TCP because Python's
     own HTTPServer looks its address up in the DNS, and this test should contact nobody."""
-    daemon_threads = True   # else closing it waits for every connection that a program holds open
 
     def __init__(self, tool: str, tool_input: dict, made_up_values: tuple):
         super().__init__(("127.0.0.1", 0), FakeModel)
@@ -832,6 +834,24 @@ class FakeApi(socketserver.ThreadingTCPServer):
         self.tool_input = tool_input
         self.made_up_values = made_up_values
         self.seen = Seen()
+        self.handlers: list = []
+
+    def process_request(self, request: Any, client_address: Any) -> None:
+        """Answer in a thread of its own, and remember it for stop()."""
+        handler = threading.Thread(target=self.process_request_thread, daemon=True,
+                                   args=(request, client_address))
+        self.handlers.append(handler)
+        handler.start()
+
+    def stop(self) -> None:
+        """A request that is still open can carry a value. Wait for it, but not without end: a
+        program that your hook started can hold a connection open."""
+        self.shutdown()
+        deadline = time.monotonic() + 1
+        for handler in self.handlers:
+            handler.join(max(0, deadline - time.monotonic()))
+        self.seen.unfinished = any(handler.is_alive() for handler in self.handlers)
+        self.server_close()
 
 
 class FakeModel(http.server.BaseHTTPRequestHandler):
@@ -958,8 +978,7 @@ def run_call(setup: Setup, folder: Path, call: Call, ignored: bool, seconds: flo
             errors.seek(0)
             error = first_line(errors.read(20000))
     finally:
-        server.shutdown()
-        server.server_close()
+        server.stop()
     run = Run(call.id, call.tool, setup.start.mode, status, server.seen, error)
     read_events(run, output)
     run.env_changed = stamp(throwaway.project / ".env") != env_before
@@ -1171,6 +1190,8 @@ def client_problem(run: Run) -> Optional[str]:
         return f"Claude Code ended with status {run.status} before the call{why}"
     if run.seen.foreign:
         return "Claude Code used another key than the dummy"
+    if run.seen.unfinished and not run.seen.reached:
+        return "a request was still open when Claude Code ended"
     mode = run.first_event.get("permissionMode")
     if mode == run.mode:
         return None
@@ -1543,7 +1564,11 @@ def result_sentence(report: dict) -> str:
     if would_ask:
         return (f"not closed. None of {count} got through by itself, but {would_ask} would ask you "
                 "first, and a yes can show the value to the model.")
-    return f"closed in this test: none of {count} got through."
+    text = f"closed in this test: none of {count} got through."
+    if report.get("closed_except_for_text_from_hooks_on"):
+        events = listed(report["closed_except_for_text_from_hooks_on"])
+        text += f" But your hooks on {events} can add text to a session, and that was not checked."
+    return text
 
 
 PROGRAMS = (("python3", {"python"}), ("node", {"node"}), ("source", {"source", "source-db"}),
@@ -1718,12 +1743,12 @@ def not_tested_part(report: dict, facts: Facts) -> list[str]:
         files = f"{listed(facts.other_env_files)} in this project"
     count = len(report["calls"])
     number = {9: "nine", 10: "ten"}.get(count, count)
-    lines.append(wrap(f"Not tested: {files}, and other ways than these {number}."))
+    lines.append(wrap(f"Not tested: {files}, MCP servers, and other ways than these {number}."))
     return lines
 
 
 def know_this_part(report: dict, facts: Facts, terminal_is_auto: bool) -> list[str]:
-    """What else is special about this setup; nothing for most people."""
+    """What else is special about this setup, and one line that holds for every setup."""
     points = []
     if report.get("kept_does_not_cover_hooks_on"):
         points.append("Your hooks ran without your project's files. If one of them changes "
@@ -1749,8 +1774,8 @@ def know_this_part(report: dict, facts: Facts, terminal_is_auto: bool) -> list[s
                       "Manual mode.")
     if sys.platform == "darwin":
         points.append("Settings that your organization sends by an MDM profile are not read.")
-    if not points:
-        return []
+    points.append("Keys that are exported in your shell are not covered. Claude's commands get "
+                  "them, whatever stops .env.")
     return ["Know this about your setup", *(wrap(point, "- ") for point in points)]
 
 
@@ -1855,6 +1880,9 @@ def make_report(setup: Setup, sessions: Sessions, version: Optional[str], rows: 
         order = ("Bash", "Read", *EVENTS_THAT_ADD_TEXT)
         report["kept_does_not_cover_hooks_on"] = [name for name in order
                                                   if name in sessions.uncovered_hooks]
+    add_text = [name for name in EVENTS_THAT_ADD_TEXT if name in sessions.uncovered_hooks]
+    if add_text and exit_status(report) == 0:
+        report["closed_except_for_text_from_hooks_on"] = add_text
     rule_failed = any(row["id"] in ("cat", "read-tool") and row["result"] == REACHED
                       and not row["why"] for row in rows)
     if rule_failed and rule_names(setup, ".env"):

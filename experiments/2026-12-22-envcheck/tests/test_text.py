@@ -70,7 +70,11 @@ Cost: programs that Claude starts, like your dev server or tests, probably canno
 undo it, remove the "sandbox" part.
 
 This cannot tell whether Claude read your real keys before. If you are not sure, replace them.
-Not tested: other files than .env, and other ways than these nine.
+Not tested: other files than .env, MCP servers, and other ways than these nine.
+
+Know this about your setup
+- Keys that are exported in your shell are not covered. Claude's commands get them, whatever stops
+  .env.
 """
 
 
@@ -147,6 +151,15 @@ class Text(Offline):
                 ({"python": "ask", "cat": "reached"}, ("--prompts",), 1, "RESULT: not closed. 1 of 9 ways got the made-up values to the model. 1 more would ask you first.")):
             with self.subTest(text):
                 self.assertTrue(self.result(outcome, *args, status=status).startswith(text))
+
+    def test_a_hook_that_can_add_text_stands_in_the_result(self):
+        def hooks(*events):
+            return {**BOTH, "hooks": {event: [{"hooks": [{"type": "command", "command": "x"}]}] for event in events}}
+        closed = "RESULT: closed in this test: none of 9 got through."
+        self.assertEqual(self.result({}, user=hooks("SessionStart"), status=0), f"{closed} But your hooks on SessionStart can add text to a session, and that was not checked.")
+        self.assertIn("your hooks on SessionStart and Stop can add", self.result({}, user=hooks("Stop", "SessionStart"), status=0))
+        self.assertEqual(self.result({}, user=hooks("Notification"), status=0), closed)
+        self.assertNotIn("can add text", self.result({"python": "reached"}, user=hooks("SessionStart"), status=1))
 
     def test_a_test_that_stops(self):
         out = self.show({}, project={"agent": "x"}, status=2)
@@ -240,7 +253,7 @@ class Text(Offline):
         out, block = self.show(RULED, project=RULE), self.block(RULED, project=RULE)
         self.assertEqual(block["permissions"]["deny"], ["Read(./.env)", "Read(./.env.local)", "Read(./prod.env)"])
         self.assertEqual([f["path"] for f in block["sandbox"]["credentials"]["files"]], ["./.env", "./.env.local", "./prod.env"])
-        self.assertIn("Not tested: .env.local and prod.env in this project, and other ways than these nine.", out)
+        self.assertIn("Not tested: .env.local and prod.env in this project, MCP servers, and other ways than these nine.", out)
         closed = self.show({}, project=BOTH, status=0)
         self.assertIn("Your settings do not name .env.local and prod.env.", closed)
         self.assertEqual(self.block({}, project=BOTH), block)
@@ -248,10 +261,9 @@ class Text(Offline):
         self.assertIsNone(self.block({}, project=every))
 
     def test_what_to_know(self):
-        title, hook = "Know this about your setup", {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "x"}]}]}, "env": {"MY_VAR": "x"}}
-        self.assertNotIn(title, self.show(RULED, project=RULE))
+        hook = {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "x"}]}]}, "env": {"MY_VAR": "x"}}
         out = " ".join(self.show({"events": Judge.ends(0)}, user={**BOTH, **hook}).split())
-        for text in (title, "Your hooks ran without your project's files. If one of them changes commands with the help of such files, this result does not cover it.",
+        for text in ("Your hooks ran without your project's files. If one of them changes commands with the help of such files, this result does not cover it.",
                      "Your hooks ran 11 times here. What they log or send, they did for this test too.", "MY_VAR", "Your hooks: 1.", "Sandbox: on.", "Settings: ~/.claude/settings.json.", "may have left empty folders"):
             self.assertIn(text, out)
         self.system("", "darwin")
