@@ -21,7 +21,6 @@ NAMES = {"none": "nothing", "deny-rule": "deny rule", "rule-and-sandbox": "deny 
 KINDS = {"a pattern": "one rule or one sandbox path", "rule and sandbox": "a rule with the sandbox on"}
 THEIRS = {(r["setting"], r["id"]): r for r in H.G.rows(HOOKS / "results/results.jsonl") if r["group"] == "prints"}
 RESULTS = ("reached", "could not test", "kept")
-SHOWN = "deny rule, `Bash(python3:*)` allowed"   # the README shows what envcheck prints for it
 
 
 def calls(setup, result):

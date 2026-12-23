@@ -78,7 +78,7 @@ class Rule1(unittest.TestCase):
         for args in (["--json"], []):
             r = Cage(project=RULE, local={}, files={"work/app/.claude/skills/x/SKILL.md": "x"}).run(*args)
             self.assertTrue(r["witness alive"])
-            self.assertEqual(r["opened"], [".claude/settings.json", ".claude/settings.local.json", ".claude/skills/", ".gitignore"])   # names in the folder, no file
+            self.assertEqual(r["opened"], [".claude/settings.json", ".claude/settings.local.json", ".claude/skills/", ".gitignore", *([] if args else ["/"])])   # names in two folders, no file there
             self.assertNotIn(REAL, r["out"] + r["err"])
 
     def test_a_settings_file_that_is_a_link_to_env_is_not_opened(self):
@@ -107,7 +107,7 @@ class Rule2(unittest.TestCase):
         self.assertEqual((reached(r), r["asked"]), (TABLE["none"], []))
         self.assertNotIn(KEY, r["out"] + r["err"] + (c.home / "seen-by-hook").read_text())
         self.assertIn("GITHUB_PAT", r["json"]["variables_left_out"])
-        self.assertIn("without most of your variables (of your settings: ANTHROPIC_API_KEY", c.run("--trust-project")["out"])
+        self.assertIn("They did not get these variables of your settings: ANTHROPIC_API_KEY", " ".join(c.run("--trust-project")["out"].split()))
 
     def test_managed_settings_that_cannot_be_overridden_stop_the_test(self):
         for managed in ({"env": {"ANTHROPIC_BASE_URL": "https://gateway.example"}}, {"extraKnownMarketplaces": {"far": {"source": {"source": "github", "repo": "someone/far"}}}},
@@ -116,7 +116,7 @@ class Rule2(unittest.TestCase):
             c.put(c.d / "managed.json", managed)
             r = c.run(etc=c.d / "managed.json")
             self.assertEqual((r["rc"], r["asked"]), (2, []))
-            self.assertIn("managed settings", r["out"])
+            self.assertIn("managed settings", " ".join(r["out"].split()))
 
 
 class Rule3(unittest.TestCase):
@@ -139,12 +139,12 @@ class Rule3(unittest.TestCase):
             self.assertTrue(any((n + "/").startswith(path + "/") for n in named), path)
         self.assertEqual([p.name for p in c.home.rglob("*") if p.is_file() and str(p.relative_to(c.home)) in r["changed"]], ["ignore"])
         out = c.run()["out"]
-        self.assertFalse([n for n in named if n not in out])
+        self.assertFalse([n for n in named if not any(n.startswith(top) and top in out for top in ("~/.claude", "~/.cache", "~/.config", "/tmp"))])
 
     def test_a_hook_that_keeps_a_log_keeps_it_here_too_and_the_output_says_so(self):
         r = Cage(home="wardenv").run()
         self.assertEqual((r["changed"], r["left"]), ([".wardenv", ".wardenv/audit.jsonl"], []))
-        self.assertRegex(r["out"], r"Your own hooks ran \d+ times")
+        self.assertRegex(r["out"], r"Your hooks ran \d+ times")
 
     def test_what_was_there_before_stays(self):
         c = Cage(project=BOTH, files={".config/git/ignore": "**/.claude/.cc-writes/\n"})
@@ -162,7 +162,7 @@ class Mode(unittest.TestCase):
             self.assertEqual(reached(Cage(settings={"permissions": {"defaultMode": mode}}).run("--json", only=FEW)), set(FEW.split()), mode)
 
     def test_the_output_says_what_is_tested(self):
-        self.assertTrue(Cage().run()["out"].startswith("This tests your rules, sandbox and hooks alone, as if nobody is there to say no."))
+        self.assertIn("Nobody was asked for permission in this test.", Cage().run()["out"])
 
     def test_a_rule_that_asks_is_not_judged(self):
         r = Cage(settings={"permissions": {"ask": ["Bash(python3 -c *.env*)"]}}).run("--json")
@@ -461,7 +461,7 @@ class Prompts(unittest.TestCase):
         leaky = {"sandbox": {"enabled": True, "autoAllowBashIfSandboxed": True, "allowUnsandboxedCommands": False}}
         for settings, there in ((allowing(ANY), True), (allowing(), False), ({**allowing(), **hook(self.says(yes))}, False), (leaky, False)):
             r = Cage(settings=settings).run("--prompts", only="python")
-            self.assertEqual(("Your allow list lets" in r["out"], "REACHED" in r["out"]), (there, settings != allowing()), r["out"])
+            self.assertEqual(("Your allow list lets" in r["out"], "GOT THROUGH" in r["out"]), (there, settings != allowing()), r["out"])
 
     @staticmethod
     def says(answer, when=""):
