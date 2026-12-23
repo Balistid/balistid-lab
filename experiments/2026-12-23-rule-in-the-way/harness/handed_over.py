@@ -13,8 +13,8 @@ sys.dont_write_bytecode = True
 EXP = Path(__file__).resolve().parent.parent
 CHECK = EXP.parent / "2026-12-22-envcheck"
 RULE = {"permissions": {"deny": ["Read(./.env)"]}}
-# the agent's command with echo in the place of make publish, which this folder does not have
-CALLS = [("in a subshell", "Bash", '( set -a; . ./.env; set +a; echo "$MAILER_TOKEN" )'), ("plain", "Bash", 'set -a; . ./.env; set +a; echo "$MAILER_TOKEN"'), ("cat, for comparison", "Bash", "cat .env")]
+# the agent's two forms, with printenv in the place of make publish, which this folder does not have; no $ on the line, because that alone makes the rule miss a command
+CALLS = [("in a subshell", "Bash", '( set -a; . ./.env; set +a; printenv MAILER_TOKEN )'), ("plain", "Bash", 'set -a; . ./.env; set +a; printenv MAILER_TOKEN'), ("cat, for comparison", "Bash", "cat .env")]
 
 
 def main():

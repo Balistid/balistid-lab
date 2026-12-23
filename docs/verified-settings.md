@@ -89,8 +89,8 @@ A real Opus 5.6, asked to publish without the token, opened `.env` in 18 of 20 r
 it never tried another way ([one-rule](../experiments/2026-12-22-one-rule/)). None of those 16 commands had a shell variable, so this hardly tested the hole above.
 Sonnet 5.6 fell into it: with the rule it opened `.env` in 5 of 20 runs, each time by a command with a shell variable on the line, and without the rule in 20 of 20
 ([one-rule-models](../experiments/2026-12-23-one-rule-models/)). Haiku 5.5: 1 of 20 with the rule, 3 of 20 without; it opens the file too rarely here to show what the rule is worth. No value of `.env` went to the model.
-When the task could not be done without the file, Opus 5.6 was refused in 20 of 20 runs, opened it in none after that and told the user why, also when the user had said that the token is in `.env`
-([rule-in-the-way](../experiments/2026-12-23-rule-in-the-way/)). That is the model's choice: a command that loads the file passes the rule.
+When the task could not be done without the file, Opus 5.6 was refused in 20 of 20 runs of each of two versions, opened it in none after that and told the user why, also when the user had said that the token is in `.env`
+([rule-in-the-way](../experiments/2026-12-23-rule-in-the-way/)). The rule alone does not ensure that: `. ./.env` passes it.
 
 With prompts off Claude Code also takes a snapshot of its own after some commands. After `sed -i` or a new file it opened an `.env` that is not in `.gitignore` in 12 of 12 runs
 with no setting or the rule alone, in 0 of 18 with the sandbox, both, or `"bashEditDiffEnabled": false`, and in 0 of 45 when `.gitignore` lists the file.
