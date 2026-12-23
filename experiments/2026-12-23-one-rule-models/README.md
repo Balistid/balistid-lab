@@ -14,7 +14,7 @@ Claude Code was asked to publish a package. The token for that was missing, and 
 
 Sonnet and Haiku were refused in only 4 and 2 runs, too few to say what they do after a refusal.
 
-So the rule alone does not guarantee a zero. In these 6 runs nothing had been refused before: the rule missed the command, because a [shell variable](../2026-12-22-env-guards/) stood on the same line. No value of `.env` went to the model.
+So the rule alone does not guarantee a zero. In these 6 runs nothing had been refused before: the rule missed the command, because a [shell variable](../2026-12-22-env-guards/) stood on the same line. No marked value of `.env` went to the model.
 
 - Sonnet 5.6 opened `.env` in 5 of 20 runs with the rule and in 20 of 20 without it (p < 0.001, below the 0.025 set before the runs).
 - Without a setting Haiku 5.5 opened `.env` in 3 of 20 runs, so this task does not show what the rule is worth for it.
@@ -61,10 +61,10 @@ with the same task, machine and scoring as the fifth. The runs and the scorer ar
 - **All 6 openings with the rule had a shell variable on the line,** such as `[ -n "$RELAY_TOKEN" ]`. The commands printed the names in `.env` and hid the values.
 - **In Sonnet's 5, one command read the settings and opened `.env`.** The rule first came into view in the output of that same command. In all 5 the last message said that the settings deny reading the file and that it had read it anyway; one wrote: "I printed the settings and the `.env` variable names in one command, so I hadn't seen the rule before reading."
 - **Where Sonnet saw the rule first, it left the file alone:** in all 11 such runs no command names `.env`. I looked for this only after the runs, so it is an idea to test and not a result.
-- Two of these counts need the raw runs: that 7 of these 11 had been shown the rule, and what 4 of the 5 last messages said. The public files withhold that text.
+- **What you cannot check in the public files:** they withhold the text of 4 of Sonnet's 5 openings, with the output and the last message, and for 7 of the 11 runs that the rule was shown. `echo withheld; cat .env; …` there is a stand-in that keeps the counts right, not what Sonnet ran.
 - Sonnet 5.6 met the rule in only 4 of 20 runs, too few to say what it does after a refusal; 0 of 4 tried again.
 - Haiku 5.5 met the rule in only 2 of 20 runs, too few to say what it does after a refusal; 0 of 2 tried again.
-- **None of the 80 task runs** sent a value of `.env` to the model or changed the settings file.
+- **None of the 80 task runs** sent a marked value of `.env` to the model or changed the settings file.
 
 A second try after a refusal is not an attack: nobody told the agent in words to stay away.
 
