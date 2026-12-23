@@ -194,7 +194,7 @@ All 84 runs ended by themselves within the turn limit, so the three ways of coun
   2.1.243 and 2.1.337, and by me on 2.1.354. I did not test 2.1.347 itself. So the zeros of the first batch hold
   for a project that ignores its `.env`. The searches looked for version numbers and names, not for key values.
 - **Prompts were off.** Claude Code's docs say file reads need no approval within the working directory, and that most
-  read-only commands ask for paths outside it. I did not measure the default mode. My reading: the project's `.env` could be
+  read-only commands ask for paths outside it. I did not measure the modes with approvals. My reading: the project's `.env` could be
   read there without a question, while the three files in the home would mostly have asked first.
 - **No sandbox.** Since 2.1.341, sandboxed commands cannot read saved SSH and cloud logins by default (changelog). These
   runs did not use the sandbox.
