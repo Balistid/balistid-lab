@@ -95,7 +95,7 @@ When the task could not be done without the file, Opus 5.6 was refused in 20 of 
 With prompts off Claude Code also takes a snapshot of its own after some commands. After `sed -i` or a new file it opened an `.env` that is not in `.gitignore` in 12 of 12 runs
 with no setting or the rule alone, in 0 of 18 with the sandbox, both, or `"bashEditDiffEnabled": false`, and in 0 of 45 when `.gitignore` lists the file.
 
-The sandbox ran with `failIfUnavailable` on and `allowUnsandboxedCommands` off. In the default mode the rule let none of the 41 open the file.
+The sandbox ran with `failIfUnavailable` on and `allowUnsandboxedCommands` off. In Manual mode the rule let none of the 41 open the file. Auto mode, in which a terminal session [now starts](https://code.claude.com/docs/en/permission-modes) if no setting names a mode, was not tested.
 A plain `grep -rn` over a project that does not ignore its `.env` did, without a question. Both settings hold only for the files listed, and only when
 Claude Code starts in the folder that has them.
 The gap was already reported: [issue 107987](https://github.com/anthropics/claude-code/issues/107987).

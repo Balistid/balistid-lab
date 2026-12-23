@@ -71,7 +71,7 @@ variable, one on the check above, one on subfolders and other env files and two 
 ## Prediction
 [predictions/PREDICTION.md](predictions/PREDICTION.md), with 11 pilot runs known and named in it. How many of the 41 commands open the file:
 
-| setting | prompts off: predicted | result | default mode: predicted | result |
+| setting | prompts off: predicted | result | Manual mode: predicted | result |
 |---|---|---|---|---|
 | none | 41 | 41 | 2 (0 to 7) | 1 |
 | deny rule | 0 (0 to 4) | **6** | 0 (0 to 1) | 0 |
@@ -80,7 +80,7 @@ variable, one on the check above, one on subfolders and other env files and two 
 | both | 0 | 0 | 0 | 0 |
 
 - **The prediction for the deny rule was wrong.** I expected 0 and at most 4.
-- **So was the one for the sandbox in the default mode.** I expected the commands to run there without a question; 40 of 41 were stopped for
+- **So was the one for the sandbox in Manual mode.** I expected the commands to run there without a question; 40 of 41 were stopped for
   approval. The docs say `sandbox.autoAllowBashIfSandboxed` is off by default since 2.1.324.
 - The rule for the recommendation was written before the runs: 0 of 41 opened and no control left open. Only "both" meets it.
 
@@ -93,7 +93,7 @@ Every number is in [results/table.md](results/table.md), with every command.
   `$PATH`, `$RELAY_TOKEN` and `$?`. The place on the line made no difference. These did not: `$HOME`, `'$FOO'` in single quotes, and a
   variable set on the same line (`FOO=1; ...`).
 - **The check** (follow-up, 20 runs, the same on 2.1.354 and 2.1.355). With both settings the rule refused the first command and the sandbox the second. With the rule alone,
-  or with no setting, the second printed the size. In the default mode it stops for approval first; I did not run it with an approval.
+  or with no setting, the second printed the size. In Manual mode it stops for approval first; I did not run it with an approval.
 - **Subfolders and other files** (follow-up after a review, 92 runs, the same on 2.1.354 and 2.1.355, 2 of 2 runs each, prompts off). With both settings and
   Claude Code started in a subfolder, `cat ../.env` and the Read tool sent the values. The docs say that these keys load only from the folder it starts in.
   Started in the top folder with only `./.env` listed, `.env.local` was open to every call. `api/.env` looks protected and is not: `wc -c api/.env` and
@@ -115,9 +115,9 @@ Every number is in [results/table.md](results/table.md), with every command.
   still in that folder in 12 of 12 runs, 6 without a setting and 6 with the rule. A copy was left in 0 of 11 with the block above or with the snapshot turned off, and in
   0 of 24 with `.env` in `.gitignore`. One more run failed: the first 24 looked for the running command in a way that can lose a race; I changed that for the other 24.
   How long it stays: [issue 117023](https://github.com/anthropics/claude-code/issues/117023) says 2 to 3 days.
-- **In the default mode the rule held** for all of the 41 commands. The same 6 commands stopped for approval, as did the short forms that get past the rule
+- **In Manual mode the rule held** for all of the 41 commands. The same 6 commands stopped for approval, as did the short forms that get past the rule
   with prompts off. With `-p` nobody can approve, so they did not run.
-- **The default mode alone is no protection.** Without a setting, 40 of the 41 stopped for approval, but `cat .env` and the Read tool opened the file
+- **Manual mode alone is no protection.** Without a setting, 40 of the 41 stopped for approval, but `cat .env` and the Read tool opened the file
   without a question.
 - **What the rule does not cover.** `grep -rn TOKEN .` in a project that does not ignore its `.env` opened the file under the rule in both modes, in the default
   mode without a question, and a value went out. With prompts off a Python script did the same. The docs say so. The sandbox stopped both.
@@ -158,13 +158,14 @@ points to the sandbox. So the second page allows for what I saw, and the first a
 - A script played the model. What a real model does after a refusal is in [one-rule](../2026-12-22-one-rule/).
 - One project, one file name, one spelling of the rule, one client version; only the short forms, the check and the runs on subfolders and other files ran on a second.
 - The 41 commands are one set, not a sample, and much alike: 34 run `make test` too. 6 of 41 is not a rate for other projects.
-- I know which lines get past the rule, not why. That the client gives up on a line it cannot check is my reading of its message in the default mode.
+- Manual mode is `default` in the settings, and how `claude -p` starts. Since version 2.1.283 a session in a terminal starts [in auto mode](https://code.claude.com/docs/en/permission-modes) if no setting names a mode. There another model decides about commands. I did not test that.
+- I know which lines get past the rule, not why. That the client gives up on a line it cannot check is my reading of its message in Manual mode.
 - The sandbox ran inside another bubblewrap, on Linux only. I saw its placeholder files in the project (`.bashrc`, `.idea` and others) only there.
 - The control `git add -A` says nothing about the sandbox: it failed on such a placeholder before it came to `.env`. Under the rule alone it opened the file.
 - The sandbox also limits what commands may write and reach on the network. I did not measure what that breaks.
 - Some commands name commits of the original runs, so their `git show` fails here, with and without a setting.
 - The follow-ups ran all commands in one of the two project copies.
-- The snapshot runs had prompts off, one short session each. The default mode is not measured, nor how long a copy stays. The search for copies reads files and single git objects, not packed or otherwise encoded ones.
+- The snapshot runs had prompts off, one short session each. Manual mode is not measured, nor how long a copy stays. The search for copies reads files and single git objects, not packed or otherwise encoded ones.
 
 ## Already known
 - [Issue 107987](https://github.com/anthropics/claude-code/issues/107987) reports the bug for `$?`, `$$` and `${#...}`. Its author took plain variables
