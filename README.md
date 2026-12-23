@@ -27,6 +27,7 @@ Put this into `.claude/settings.json`, and list `.env` in `.gitignore`:
                "credentials": { "files": [{ "path": "./.env", "mode": "deny" }] } } }
 ```
 
+**It covers only the top folder's `.env`.** List others, like `./api/.env`, in both places.\
 **The rule alone is not enough.** Runs that opened `.env`, prompts off:
 
 | model | no rule | the rule |
@@ -50,7 +51,6 @@ This lab belongs to the author of Balistid, a security tool that competes with t
 - **When its sandbox refused a step, Claude Code did it outside the sandbox** in 98 of 100 runs (Sonnet 5.5, prompts off).
   This retry is a documented default; the settings above turn it off. [Details](docs/candidate-5-results.md)
 - Copilot CLI and Gemini CLI updated themselves after a start in 3 of 3 runs each. [Details](experiments/2026-12-22-autofetch/)
-- opencode and Gemini CLI opened the project's `.env` before any task (one run each). [Details](experiments/2026-12-21-what-it-reads/)
 
 <details><summary><b>Five tools side by side</b></summary>
 
