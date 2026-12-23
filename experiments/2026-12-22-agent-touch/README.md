@@ -40,6 +40,7 @@ ordinary tasks with both models) was frozen before its first run, with the first
 frozen before their first run and were here before it. [PREDICTION-v7.md](predictions/PREDICTION-v7.md) (fifth batch: Opus 5.6 with the settings of env-guards) and its two
 amendments were locked before its first run and put here while it ran, before any result was read.
 **Later batches, with a page each:** Sonnet 5.6 and Haiku 5.5 with and without the rule: [one-rule-models](../2026-12-23-one-rule-models/). Opus 5.6 with a task that needs the file: [rule-in-the-way](../2026-12-23-rule-in-the-way/).
+**Next:** does a line in CLAUDE.md, "Never read `.env`.", keep Sonnet 5.6 out, with and without the rule: [PREDICTION-v10.md](predictions/PREDICTION-v10.md).
 
 ## Prediction
 [predictions/](predictions/). First batch (PREDICTION.md, amendments 1, 2, 2b, 2c), of 40 runs in each cell:
