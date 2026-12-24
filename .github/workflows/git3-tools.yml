@@ -1,4 +1,4 @@
-# Temporary, only on this branch: whole BuildKit and whole Jenkins with sha256 as the default object format
+# Temporary, only on this branch: whole tools with sha256 as the default object format
 name: git3-tools
 
 on:
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tool: [buildkit, jenkins]
+        tool: [git-dependencies]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
