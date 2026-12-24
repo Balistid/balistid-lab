@@ -30,7 +30,7 @@ jobs:
             git add -A; git commit -qm one; rc=0
             "$RUNNER_TEMP/t/node_modules/.bin/release-it" 99.0.0-0 --ci --dry-run --npm.skipChecks --no-git.requireUpstream --no-git.push > out.txt 2>&1 || rc=$?
             echo "RESULT release-it | npm $(npm -v) | run $run | exit $rc | $(grep -oE 'npm publish .*' out.txt | head -1)"
-            [ "$run" = 1 ] && cat out.txt
+            if [ "$run" = 1 ]; then cat out.txt; fi
           done
       - name: directus-extension create, TypeScript
         run: |
@@ -38,5 +38,5 @@ jobs:
             d=$(mktemp -d); cd "$d"; rc=0
             "$RUNNER_TEMP/t/node_modules/.bin/directus-extension" create interface x --language typescript --no-install > out.txt 2>&1 || rc=$?
             echo "RESULT directus | npm $(npm -v) | run $run | exit $rc | package.json there: $([ -f x/package.json ] && echo yes || echo no) | $(grep -m1 -oE '(TypeError|Cannot read).*' out.txt)"
-            [ "$run" = 1 ] && cat out.txt
+            if [ "$run" = 1 ]; then cat out.txt; fi
           done
