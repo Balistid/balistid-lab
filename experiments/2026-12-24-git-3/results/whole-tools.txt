@@ -1,0 +1,273 @@
+# What the jobs printed on GitHub, 24 December 2026. Runs: 51589763321 (first eight checkout jobs), 51593092384 (the same again, and two on a left-over folder), 51593092404 (BuildKit, Jenkins)
+## run 51589763321, config-fixed
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+RESULT config-fixed v7.0.1 outcome=success format=sha1 commit=19a925cb07a936817356e79035967395eb1d3dfb
+git version 2.56.1
+## run 51589763321, config
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+Waiting 13 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+Waiting 13 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+##[error]The process '/usr/bin/git' failed with exit code 128
+RESULT config v7.0.1 outcome=failure format=sha256 commit=none
+git version 2.56.1
+## run 51589763321, control
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+RESULT control v7.0.1 outcome=success format=sha1 commit=19a925cb07a936817356e79035967395eb1d3dfb
+git version 2.56.1
+## run 51589763321, env-full-history
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+##[error]fatal: mismatched algorithms: client sha256; server sha1
+Waiting 20 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+##[error]fatal: mismatched algorithms: client sha256; server sha1
+Waiting 20 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+##[error]fatal: mismatched algorithms: client sha256; server sha1
+##[error]The process '/usr/bin/git' failed with exit code 128
+RESULT env-full-history v7.0.1 outcome=failure format=sha256 commit=none
+git version 2.56.1
+## run 51589763321, env-submodules
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+Waiting 11 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+Waiting 18 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+##[error]The process '/usr/bin/git' failed with exit code 128
+RESULT env-submodules v7.0.1 outcome=failure format=sha256 commit=none
+git version 2.56.1
+## run 51589763321, env-v4
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+Waiting 11 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+Waiting 20 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+##[error]The process '/usr/bin/git' failed with exit code 128
+RESULT env-v4 v4.4.0 outcome=failure format=sha256 commit=none
+git version 2.56.1
+## run 51589763321, env-v6
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+Waiting 19 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+Waiting 11 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+##[error]The process '/usr/bin/git' failed with exit code 128
+RESULT env-v6 v6.1.0 outcome=failure format=sha256 commit=none
+git version 2.56.1
+## run 51589763321, env
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+Waiting 11 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+Waiting 14 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +19a925cb07a936817356e79035967395eb1d3dfb:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 19a925cb07a936817356e79035967395eb1d3dfb
+##[error]The process '/usr/bin/git' failed with exit code 128
+RESULT env v7.0.1 outcome=failure format=sha256 commit=none
+git version 2.56.1
+## run 51593092384, config-fixed
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+RESULT config-fixed v7.0.1 outcome=success format=sha1 commit=657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+git version 2.56.1
+## run 51593092384, config
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 15 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 13 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+##[error]The process '/usr/bin/git' failed with exit code 128
+RESULT config v7.0.1 outcome=failure format=sha256 commit=none
+git version 2.56.1
+## run 51593092384, control
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+RESULT control v7.0.1 outcome=success format=sha1 commit=657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+git version 2.56.1
+## run 51593092384, env-full-history
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+##[error]fatal: mismatched algorithms: client sha256; server sha1
+Waiting 10 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+##[error]fatal: mismatched algorithms: client sha256; server sha1
+Waiting 10 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+##[error]fatal: mismatched algorithms: client sha256; server sha1
+##[error]The process '/usr/bin/git' failed with exit code 128
+RESULT env-full-history v7.0.1 outcome=failure format=sha256 commit=none
+git version 2.56.1
+## run 51593092384, env-submodules
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 11 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 14 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+##[error]The process '/usr/bin/git' failed with exit code 128
+RESULT env-submodules v7.0.1 outcome=failure format=sha256 commit=none
+git version 2.56.1
+## run 51593092384, env-v4
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 20 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 14 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+##[error]The process '/usr/bin/git' failed with exit code 128
+RESULT env-v4 v4.4.0 outcome=failure format=sha256 commit=none
+git version 2.56.1
+## run 51593092384, env-v6
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 13 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 11 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+##[error]The process '/usr/bin/git' failed with exit code 128
+RESULT env-v6 v6.1.0 outcome=failure format=sha256 commit=none
+git version 2.56.1
+## run 51593092384, env
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 19 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 14 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+##[error]The process '/usr/bin/git' failed with exit code 128
+RESULT env v7.0.1 outcome=failure format=sha256 commit=none
+git version 2.56.1
+## run 51593092384, leftover-no-clean
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 16 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 18 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+##[error]The process '/usr/bin/git' failed with exit code 128
+BETWEEN leftover-no-clean format=sha256
+git version 2.56.1
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 16 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 10 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+##[error]The process '/usr/bin/git' failed with exit code 128
+RESULT leftover-no-clean v7.0.1 first=failure second=failure format=sha256 commit=none
+git version 2.56.1
+## run 51593092384, leftover
+git version 2.56.1
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 15 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+Waiting 11 seconds before trying again
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+##[error]fatal: couldn't find remote ref 657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+##[error]The process '/usr/bin/git' failed with exit code 128
+BETWEEN leftover format=sha256
+git version 2.56.1
+##[error]fatal: ambiguous argument 'HEAD': unknown revision or path not in the working tree.
+[command]/usr/bin/git init <workspace>
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +657b24b9d4ceebf1a8d1b3cab730246697c8f9e9:refs/remotes/origin/exp/git3-checkout
+RESULT leftover v7.0.1 first=failure second=success format=sha1 commit=657b24b9d4ceebf1a8d1b3cab730246697c8f9e9
+git version 2.56.1
+## run 51593092404, buildkit
+FORMAT buildkit | unchanged | a plain git init in the container gives sha1
+RESULT buildkit | unchanged | ADD <git url> | exit 0 | README there: yes | 
+RESULT buildkit | unchanged | docker buildx build <git url> | exit 0 | README there: yes | 
+FORMAT buildkit | new-default | a plain git init in the container gives sha256
+RESULT buildkit | new-default | ADD <git url> | exit 1 | README there: no | fatal: mismatched algorithms: client sha256; server sha1
+RESULT buildkit | new-default | docker buildx build <git url> | exit 1 | README there: no | fatal: mismatched algorithms: client sha256; server sha1
+FORMAT buildkit | sha1-inside-the-wrapper | a plain git init in the container gives sha1
+RESULT buildkit | sha1-inside-the-wrapper | ADD <git url> | exit 0 | README there: yes | 
+RESULT buildkit | sha1-inside-the-wrapper | docker buildx build <git url> | exit 0 | README there: yes | 
+FORMAT buildkit | sha1-at-the-client | a plain git init in the container gives sha256
+RESULT buildkit | sha1-at-the-client | ADD <git url> | exit 1 | README there: no | fatal: mismatched algorithms: client sha256; server sha1
+RESULT buildkit | sha1-at-the-client | docker buildx build <git url> | exit 1 | README there: no | fatal: mismatched algorithms: client sha256; server sha1
+FORMAT buildkit | sha1-in-the-container | a plain git init in the container gives sha1
+RESULT buildkit | sha1-in-the-container | ADD <git url> | exit 1 | README there: no | fatal: mismatched algorithms: client sha256; server sha1
+RESULT buildkit | sha1-in-the-container | docker buildx build <git url> | exit 1 | README there: no | fatal: mismatched algorithms: client sha256; server sha1
+FORMAT buildkit | config-in-container | a plain git init in the container gives sha1
+RESULT buildkit | config-in-container | ADD <git url> | exit 1 | README there: no | fatal: mismatched algorithms: client sha256; server sha1
+RESULT buildkit | config-in-container | docker buildx build <git url> | exit 1 | README there: no | fatal: mismatched algorithms: client sha256; server sha1
+VERSIONS buildkit | buildkitd github.com/moby/buildkit v0.35.2 44bd8481ac316b532d5514834d7796cfcd1f4ec6 | git version 2.54.1 | github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+## run 51593092404, jenkins
+RESULT jenkins | unchanged | SUCCESS | README there: yes | 
+FORMAT jenkins | unchanged | sha1
+VERSIONS jenkins | git version 2.47.3 | git plugin Plugin-Version: 5.11.1 Plugin-Version: 6.7.3 
+RESULT jenkins | variable-sha256 | FAILURE | README there: no | fatal: mismatched algorithms: client sha256; server sha1
+FORMAT jenkins | variable-sha256 | sha256
+VERSIONS jenkins | git version 2.47.3 | git plugin Plugin-Version: 5.11.1 Plugin-Version: 6.7.3 
+RESULT jenkins | new-default | FAILURE | README there: no | fatal: mismatched algorithms: client sha256; server sha1
+FORMAT jenkins | new-default | sha256
+VERSIONS jenkins | git version 2.47.3 | git plugin Plugin-Version: 5.11.1 Plugin-Version: 6.7.3 
+RESULT jenkins | new-default-variable-sha1 | SUCCESS | README there: yes | 
+FORMAT jenkins | new-default-variable-sha1 | sha1
+VERSIONS jenkins | git version 2.47.3 | git plugin Plugin-Version: 5.11.1 Plugin-Version: 6.7.3 
+RESULT jenkins | new-default-config-sha1 | SUCCESS | README there: yes | 
+FORMAT jenkins | new-default-config-sha1 | sha1
+VERSIONS jenkins | git version 2.47.3 | git plugin Plugin-Version: 5.11.1 Plugin-Version: 6.7.3 
