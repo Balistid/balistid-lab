@@ -121,6 +121,7 @@ BuildKit, Jenkins and Dagger need Docker and no special git: `experiments/2026-1
 
 ## Limits
 - This is not Git 3.0, which is not released and has [no date](https://git-scm.com/docs/BreakingChanges). The commands ran with Git 2.98.0 built with its breaking changes. The whole tools ran with their usual git and only the default hash changed, so other changes in 3.0 can break more.
+- Until 24 December the script that changes the default overrode `git -c init.defaultObjectFormat=sha1`. That does not change the results here, because none of the tools I ran with it uses that option.
 - actions/checkout v7.0.1 ran twice in each case, but once on the left-over folder. BuildKit, Jenkins and Dagger ran once in each case, npm and pnpm twice, the older commit once. "Private" is imitated, I used no private repository.
 - Credentials, submodules and LFS were left out of the commands, and I chose common options. Other options can take another path in the code.
 - The failing commands ran against github.com and against a local copy. The two repairs ran against github.com for only some of them; [every run](results/replay.tsv) says where, and [here is what was printed](results/replay-raw.txt).
