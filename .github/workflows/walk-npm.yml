@@ -1,0 +1,54 @@
+# Temporary, only on this branch: following two articles step by step. Not for main.
+name: walk-npm
+
+on:
+  push:
+    branches: [exp/articles-walk]
+
+permissions:
+  contents: read
+
+jobs:
+  project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: small
+    steps:
+      - working-directory: .
+        run: |
+          mkdir small && cd small
+          echo '{"name":"small","version":"1.0.0","dependencies":{"electron-to-chromium":"^1.5.0"},"engines": { "npm": ">=11.10.0" }}' > package.json
+          printf 'engine-strict=true\nmin-release-age=7\n' > .npmrc
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: |
+          rc=0; npm install > log 2>&1 || rc=$?; echo "RESULT project, npm $(npm -v): exit $rc, $(grep -m1 -o EBADENGINE log)"
+          npm install -g npm@11 > log 2>&1; hash -r
+          rc=0; npm install > log 2>&1 || rc=$?; echo "RESULT project, npm $(npm -v): exit $rc, $(node -p 'require("electron-to-chromium/package.json").version')"
+          rm -r node_modules; rc=0; npm ci > log 2>&1 || rc=$?; echo "RESULT project, npm ci: exit $rc, $(node -p 'require("electron-to-chromium/package.json").version')"
+  global:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: echo 'min-release-age=7' > ~/.npmrc
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Home file only
+        run: |
+          v() { node -p "require('$(npm root -g)/electron-to-chromium/package.json').version"; }
+          npm install -g electron-to-chromium > log 2>&1 && echo "RESULT global, home file, npm $(npm -v): $(v)"; npm uninstall -g electron-to-chromium > /dev/null
+          npm install -g npm@11 > log 2>&1; hash -r
+          npm install -g electron-to-chromium > log 2>&1 && echo "RESULT global, home file, npm $(npm -v): $(v)"; npm uninstall -g electron-to-chromium > /dev/null
+      - name: The variable from the article
+        env:
+          NPM_CONFIG_MIN_RELEASE_AGE: 7
+        run: |
+          v() { node -p "require('$(npm root -g)/electron-to-chromium/package.json').version"; }
+          npm install -g electron-to-chromium > log 2>&1 && echo "RESULT global, variable, npm $(npm -v): $(v)"; npm uninstall -g electron-to-chromium > /dev/null
+          npm install -g npm@10 > log 2>&1; hash -r
+          npm install -g electron-to-chromium > log 2>&1 && echo "RESULT global, variable, npm $(npm -v): $(v)"

@@ -1,0 +1,55 @@
+# Temporary, only on this branch: following two articles step by step. Not for main.
+name: walk-fixed
+
+on:
+  push:
+    branches: [exp/articles-walk]
+
+permissions:
+  contents: read
+
+env:
+  GIT_DEFAULT_HASH: sha1
+
+jobs:
+  plain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: git config --global init.defaultObjectFormat sha256   # stands in for the new default
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+        with:
+          persist-credentials: false
+      - if: always()
+        env:
+          OUTCOME: ${{ steps.checkout.outcome }}
+        run: echo "RESULT repaired with the sha1 line, checkout $OUTCOME, $(git --version)"
+      - if: always()
+        env:
+          REPO: |
+            repos:
+            - repo: https://github.com/pre-commit/pre-commit-hooks
+              rev: v6.0.0
+              hooks: [{id: check-json}]
+        run: |
+          mkdir "$RUNNER_TEMP/p" && cd "$RUNNER_TEMP/p" && git init -q . && echo '{}' > a.json && echo "$REPO" > .pre-commit-config.yaml && git add .
+          rc=0; pipx run pre-commit run -a > log 2>&1 || rc=$?; grep fatal log || true
+          echo "RESULT pre-commit with only the sha1 line: exit $rc"
+          git config --global init.defaultObjectFormat sha1
+          rc=0; pipx run pre-commit run -a > log 2>&1 || rc=$?; grep fatal log || true
+          echo "RESULT pre-commit after the git config line: exit $rc"
+  composer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          mkdir "$RUNNER_TEMP/c" && cd "$RUNNER_TEMP/c"
+          echo '{"repositories":[{"type":"vcs","url":"https://github.com/php-fig/log.git","no-api":true}],"require":{"psr/log":"3.0.2"},"config":{"preferred-install":"source"}}' > composer.json
+          composer --version; rc=0; composer install > log 2>&1 || rc=$?; echo "RESULT composer today: exit $rc"
+          rm -rf vendor composer.lock ~/.cache/composer ~/.composer/cache; git config --global safe.bareRepository explicit   # stands in for the new default
+          rc=0; composer install > log 2>&1 || rc=$?; grep -i -m2 'bare repository' log || true; echo "RESULT composer with the new default: exit $rc"
+          rc=0
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.bareRepository \
+          GIT_CONFIG_VALUE_0=all composer install > log 2>&1 || rc=$?
+          tail -3 log; echo "RESULT composer with the command from the article: exit $rc, $(ls vendor/psr 2>/dev/null)"
