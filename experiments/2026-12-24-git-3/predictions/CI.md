@@ -1,5 +1,5 @@
 # Guesses for the whole tools, written before each run on GitHub, 24 December 2026
-Translated from Czech, shortened. They were locked on my machine before the runs; you cannot check that from here.
+Translated from another language, shortened. They were locked on my machine before the runs; you cannot check that from here.
 I was not blind: the git commands of all but npm and pnpm had been replayed before, and I had read the source of all.
 
 | run | what | guess | came out |
