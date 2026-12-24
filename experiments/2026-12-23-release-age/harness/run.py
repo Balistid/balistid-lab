@@ -26,9 +26,11 @@ HERE = Path(__file__).resolve().parent
 CELLS = HERE.parent / "results/cells.jsonl"
 SOURCES = json.loads((HERE / "sources.json").read_text())
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "balistid-lab/release-age"
-COMMANDS = ("install", "add", "update", "frozen", "locked", "once", "once-cached", "global", "audit-fix")
+COMMANDS = ("install", "add", "update", "frozen", "locked", "once", "once-cached", "global", "audit-fix", "config-get")
 GATES = ("none", "project", "user", "command", "npm-line")   # npm-line: npm's setting in a project of another tool, only the install
 OLD = ("npm@11.9.0", "npm@10.9.9")   # they do not know the setting: only the install
+LATER = ("npm@11.2.0", "npm@11.1.0", "npm@11.0.0")   # added on 24 Dec: only the install, with the setting in the project
+ASKED = ("npm@11.10.0", "npm@11.9.0", *LATER, "npm@10.9.9")   # `npm config get`, with the setting in the project
 ONLY = {"global": ("npm", "pnpm"), "audit-fix": ("npm", "pnpm", "bun")}
 
 
@@ -73,8 +75,9 @@ def cell(job):
 
 
 def plan():
-    return [(t, c, g) for t in SOURCES if t != "node" for c in (COMMANDS[:1] if t in OLD else COMMANDS)
-            if t.split("@")[0] in ONLY.get(c, t) for g in GATES if g != "npm-line" or (c == "install" and not t.startswith("npm"))]
+    first = [(t, c, g) for t in SOURCES if t not in ("node", "npm@11.10.0", *LATER) for c in (COMMANDS[:1] if t in OLD else COMMANDS[:-1])
+             if t.split("@")[0] in ONLY.get(c, t) for g in GATES if g != "npm-line" or (c == "install" and not t.startswith("npm"))]
+    return first + [(t, c, g) for c, tools in (("install", LATER), ("config-get", ASKED)) for t in tools for g in GATES[:2]]
 
 
 def main(args):
@@ -93,6 +96,9 @@ def main(args):
     fetch(args[0])
     out, result = cell(args)
     print(out)
+    if "answer" in result:
+        print(f"\n{args[0]}, gate: {args[2]}. It answers {result['answer']}, exit {result['exit']}.")
+        return 0
     print(f"\n{args[0]}, {args[1]}, gate: {args[2]}. Got {result['version']} (1.0.0 is 30 days old, 1.1.0 is 3 days old, the gate asks for 7), exit {result['exit']}.")
     return 0
 

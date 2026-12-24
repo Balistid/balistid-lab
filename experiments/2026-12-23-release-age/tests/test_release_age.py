@@ -45,8 +45,9 @@ REASONS = {
 class Page(unittest.TestCase):
     def test_every_planned_cell_ran_three_times_and_its_runs_agree(self):
         self.assertEqual(sorted(DATA), sorted(run.plan()))
-        for runs in DATA.values():
-            table.word(runs)
+        for key, runs in DATA.items():
+            if key[1] != "config-get":   # table.answers looks at these
+                table.word(runs)
 
     def test_the_table_in_the_readme_is_made_from_the_runs(self):
         self.assertEqual(README.split(table.MARKS[0])[1].split(table.MARKS[1])[0], table.table(DATA))
@@ -55,7 +56,7 @@ class Page(unittest.TestCase):
     def test_one_changed_run_changes_or_stops_the_table(self):
         shown = {c for _, commands in table.ROWS for c in commands}
         for key in DATA:
-            if key[1] not in shown or key[0] in run.OLD or key[2] == "npm-line":   # these are in a sentence and have a test of their own
+            if key[1] not in shown or key[0] in run.OLD + run.LATER or key[2] == "npm-line":   # these are in a sentence and have a test of their own
                 continue
             data = copy.deepcopy(DATA)
             for r in data[key]:
@@ -73,6 +74,17 @@ class Page(unittest.TestCase):
         for tool in ("npm@11.21.3", "npm@12.2.3", "pnpm@12.30.1"):
             self.assertEqual([table.word(DATA[tool, "global", g]) for g in ("project", "user")], ["**young**, no message", "old version"])
         self.assertEqual({r["exit"] for t in table.COLUMNS["npm 11.21 and 12.2"] for g in ("project", "user", "command") for r in DATA[t, "audit-fix", g]}, {1})
+
+    def test_the_sentences_on_the_warning_and_on_config_get(self):
+        for tool, wanted in (("npm@11.0.0", "no message"), ("npm@11.1.0", "no message"), ("npm@11.2.0", "says so")):
+            self.assertEqual(table.word(DATA[tool, "install", "project"]), "**young**, " + wanted)
+        self.assertIn("11.0.0 and 11.1.0 said nothing, 11.2.0 and 11.9.0 warned", README)
+        self.assertEqual(table.answers(DATA), dict.fromkeys(("10.9.9", "11.0.0", "11.1.0", "11.2.0", "11.9.0"), "7") | {"11.10.0": "null"})
+        self.assertIn("10.9.9, 11.0.0, 11.1.0, 11.2.0 and 11.9.0 answer `7` and ignore it, and 11.10.0 answers `null`, with the line and without it", README)
+        self.assertEqual([r["answer"] for r in DATA["npm@11.10.0", "config-get", "none"]], ["null"] * 3)
+        data = copy.deepcopy(DATA)
+        data["npm@11.2.0", "install", "project"] = data["npm@11.1.0", "install", "project"]
+        self.assertRaises(SystemExit, table.chart, data, table.node_npm())
 
     def test_the_node_table(self):
         number = lambda text: tuple(map(int, text.split(".")))

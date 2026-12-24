@@ -53,9 +53,22 @@ def entry(data, tools, commands):
     return f"{by_gate[young[0]]}, {WHERE[young]}"
 
 
+def answers(data):
+    """what `npm config get min-release-age` answers with the setting in the project, by npm"""
+    out = {}
+    for (tool, command, gate), runs in data.items():
+        if command == "config-get":
+            seen = {(r["answer"], r["exit"]) for r in runs}
+            if len(runs) != 3 or len(seen) != 1 or seen == {("7", 0)} and gate == "none":
+                raise SystemExit(f"{tool}, config get, {gate}: {runs}")
+            if gate == "project":
+                out[tool[4:]] = seen.pop()[0]
+    return out
+
+
 def table(data):
     for (tool, command, gate), runs in data.items():
-        if gate == "none" and word(runs) != "**young**, no message":
+        if gate == "none" and command != "config-get" and word(runs) != "**young**, no message":
             raise SystemExit(f"{tool} {command}: the control did not install the young version, the row says nothing")
     lines = ["| what you run | " + " | ".join(COLUMNS) + " |", "|---" * (1 + len(COLUMNS)) + "|"]
     lines += [f"| {name} | " + " | ".join(entry(data, tools, commands) for tools in COLUMNS.values()) + " |" for name, commands in ROWS]
@@ -66,16 +79,18 @@ def chart(data, releases):
     """what npm does with the line, by its version, and which Node brings that npm; releases: [node, npm] of node-npm.tsv"""
     number = lambda text: tuple(map(int, text.split(".")))
     bands = {"old": lambda v: v < (11,), "between": lambda v: (11,) <= v < KNOWS, "new": lambda v: v >= KNOWS}
-    for band, tools, wanted in (("old", ("npm@10.9.9",), "**young**, no message"), ("between", ("npm@11.9.0",), "**young**, says so"), ("new", COLUMNS["npm 11.21 and 12.2"], "old version")):
+    for band, tools, wanted in (("old", ("npm@10.9.9",), "**young**, no message"), ("between", ("npm@11.0.0", "npm@11.1.0"), "**young**, no message"),
+                                ("between", ("npm@11.2.0", "npm@11.9.0"), "**young**, says so"), ("new", COLUMNS["npm 11.21 and 12.2"], "old version")):
         if not all(bands[band](number(t[4:])) and word(data[t, "install", "project"]) == wanted for t in tools):
             raise SystemExit(f"{tools}: the runs do not show what the chart says")
     brings = {band: [node for node, npm in releases if test(number(npm))] for band, test in bands.items()}
     majors = {band: {number(n)[0] for n in nodes} for band, nodes in brings.items()}
     first = min((n for n in brings["new"] if number(n)[0] == 24), key=number)
-    if majors != {"old": {20, 22}, "between": {24}, "new": {24, 26}} or any(number(n) > number(first) for n in brings["between"]):
+    if majors != {"old": {20, 22}, "between": {24}, "new": {24, 26}} or any(number(n) > number(first) for n in brings["between"]) \
+            or min(number(npm) for _, npm in releases if bands["between"](number(npm))) < (11, 2):
         raise SystemExit("Node brings other npm versions than the chart says")
     rows = (("#bc4c00", "npm 10 ignores it", "It says nothing.", "Comes with Node 20 and 22."),
-            ("#bc4c00", "npm 11 before 11.10 ignores it", "npm 11.9 prints a warning.", f"Comes with Node 24 before {first}."),
+            ("#bc4c00", "npm 11 before 11.10 ignores it", "Since 11.2 it prints a warning.", f"Comes with Node 24 before {first}."),
             ("#0969da", "npm 11.10 or newer obeys it", "When it picks a version.", f"Comes with Node {first} and 26."))
     font = "font-family=\"-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif\""
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 352" width="400" height="352" {font} fill="#1f2328">',

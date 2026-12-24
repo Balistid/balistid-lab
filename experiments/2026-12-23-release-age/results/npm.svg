@@ -11,7 +11,7 @@
 <circle cx="34" cy="192" r="16" fill="#bc4c00"/>
 <path d="M-6 -6 L6 6 M6 -6 L-6 6" transform="translate(34 192)" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="62" y="176" font-size="19" font-weight="600">npm 11 before 11.10 ignores it</text>
-<text x="62" y="200" font-size="16" fill="#424a53">npm 11.9 prints a warning.</text>
+<text x="62" y="200" font-size="16" fill="#424a53">Since 11.2 it prints a warning.</text>
 <text x="62" y="222" font-size="16" fill="#424a53">Comes with Node 24 before 24.14.1.</text>
 <rect x="8" y="246" width="384" height="88" rx="6" fill="#f6f8fa"/>
 <circle cx="34" cy="290" r="16" fill="#0969da"/>
