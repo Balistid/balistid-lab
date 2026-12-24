@@ -50,4 +50,4 @@ dry2 showed, and the length of the session alone does not explain when the daemo
 - Recompute: `python3 tools/recompute.py experiments/2026-12-15-cage-agents/results/2026-12-15-cage-agents-cage.json`.
 
 The cage is `deploy/cage/cage` (sha256 33d69cd7...) of
-[balistid-blue#391](https://github.com/Balistid/balistid-blue/pull/391), not merged when this was written. Claude Code is 2.1.347.
+balistid-blue pull request 391 (that repository is private), not merged when this was written. Claude Code is 2.1.347.
