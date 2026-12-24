@@ -1,4 +1,4 @@
-# Temporary, only on this branch: whole tools with sha256 as the default object format
+# Temporary, only on this branch: docker/build-push-action with sha256 as the default object format in BuildKit
 name: git3-tools
 
 on:
@@ -11,14 +11,58 @@ permissions:
 
 jobs:
   whole:
+    name: ${{ matrix.arm }}
     strategy:
       fail-fast: false
       matrix:
-        tool: [buildkit-fix]
+        include:
+          - {arm: no-context-unchanged, default: "", variable: false, checkout: false}
+          - {arm: no-context-new-default, default: sha256, variable: false, checkout: false}
+          - {arm: no-context-new-default-variable-sha1, default: sha256, variable: true, checkout: false}
+          - {arm: checkout-and-path-context, default: sha256, variable: false, checkout: true}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: matrix.variable
+        run: echo "GIT_DEFAULT_HASH=sha1" >> "$GITHUB_ENV"   # for every step below, like env in the workflow
+      - if: matrix.checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: experiments/2026-12-24-git-3/whole-tools/${{ matrix.tool }}.sh
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, only for the script that makes the image
+        with:
+          persist-credentials: false
+          path: scripts
+      - run: scripts/experiments/2026-12-24-git-3/whole-tools/build-push/images.sh "$DEFAULT"
+        env:
+          DEFAULT: ${{ matrix.default }}
+      - id: buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          driver-opts: image=localhost:1/bk-arm
+      - id: git
+        if: ${{ !matrix.checkout }}
+        continue-on-error: true
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          file: experiments/2026-12-24-git-3/whole-tools/build-push/Dockerfile
+          push: false
+          outputs: type=local,dest=out
+      - id: path
+        if: matrix.checkout
+        continue-on-error: true
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: experiments/2026-12-24-git-3/whole-tools/build-push/Dockerfile
+          push: false
+          outputs: type=local,dest=out
+      - if: always()
+        env:
+          ARM: ${{ matrix.arm }}
+          BUILD: ${{ matrix.checkout && steps.path.outcome || steps.git.outcome }}
+          BUILDER: buildx_buildkit_${{ steps.buildx.outputs.name }}0
+        run: |
+          echo "FORMAT build-push | $ARM | a plain git init in the builder gives $(docker exec "$BUILDER" sh -c 'git init -q /tmp/t; git -C /tmp/t rev-parse --show-object-format')"
+          echo "RESULT build-push | $ARM | $BUILD | file there: $([ -f out/RESEARCH.md ] && echo yes || echo no) | GIT_DEFAULT_HASH in the job: ${GIT_DEFAULT_HASH:-not set}"
+          echo "VERSIONS build-push | $(docker exec "$BUILDER" buildkitd --version) | $(docker exec "$BUILDER" git --version) | $(docker buildx version)"

@@ -1,6 +1,6 @@
 # Existing tool: none found (searched GitHub and the web for a stand-in for the Git 3.0 default hash, 2026-12-24)
 # image NAME BASE USER DEFAULT FORCE [extra line]: the official image BASE, its git behind git-new-default.sh
-here=$(cd "$(dirname "$0")" && pwd)
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 work=$(mktemp -d)
 image() {
   mkdir -p "$work/$1"
