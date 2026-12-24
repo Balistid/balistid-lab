@@ -4,11 +4,8 @@ name: envcheck
 # installs one pinned Claude Code and runs the script as a stranger would, on three settings. No login, no model, no
 # secret: the script plays the model itself. The readers' settings are the ones that the experiments' READMEs name.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "experiments/2026-12-22-envcheck/envcheck"
-      - ".github/workflows/envcheck.yml"
+  push:
+    branches: [exp/envcheck-358]
 
 permissions:
   contents: read
@@ -33,7 +30,7 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends bubblewrap socat
       - name: Claude Code, one version
-        run: npm install --global --no-fund --no-audit @anthropic-ai/claude-code@2.1.354 && claude --version
+        run: npm install --global --no-fund --no-audit @anthropic-ai/claude-code@2.1.358 && claude --version
       - name: envcheck on three settings
         shell: bash
         env:
