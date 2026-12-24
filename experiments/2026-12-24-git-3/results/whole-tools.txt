@@ -1,4 +1,4 @@
-# What the jobs printed on GitHub, 24 December 2026. Runs: 51589763321 (first eight checkout jobs), 51593092384 (the same again, and two on a left-over folder), 51593092404 (BuildKit, Jenkins)
+# What the jobs printed on GitHub, 24 December 2026. Runs: 51589763321 (first eight checkout jobs), 51593092384 (the same again, and two on a left-over folder), 51593092404 (BuildKit, Jenkins), 51604066887 (Dagger; an earlier run, 51602764206, does not count, there the control failed because of a mistake in the script)
 ## run 51589763321, config-fixed
 git version 2.56.1
 [command]/usr/bin/git init <workspace>
@@ -271,3 +271,23 @@ VERSIONS jenkins | git version 2.47.3 | git plugin Plugin-Version: 5.11.1 Plugin
 RESULT jenkins | new-default-config-sha1 | SUCCESS | README there: yes | 
 FORMAT jenkins | new-default-config-sha1 | sha1
 VERSIONS jenkins | git version 2.47.3 | git plugin Plugin-Version: 5.11.1 Plugin-Version: 6.7.3 
+## run 51604066887, dagger
+FORMAT dagger | unchanged | a plain git init in the container gives sha1
+RESULT dagger | unchanged | exit 0 | README there: yes |
+CALLS dagger | unchanged | not set | init --bare --quiet;not set | fetch --progress --no-tags --update-head-ok --force --depth=1 origin 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/dagger.fetched/7fd1a60b01;not set | --work-tree /var/lib/dagger/worker/snapshots/snapshots/2 init;not set | --work-tree /var/lib/dagger/worker/snapshots/snapshots/2 fetch -u --update-shallow --depth=1 file:///var/lib/dagger/worker/snapshots/snapsho;
+FORMAT dagger | new-default | a plain git init in the container gives sha256
+RESULT dagger | new-default | exit 1 | README there: no | fatal: couldn't find remote ref 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+CALLS dagger | new-default | sha256 | init --bare --quiet;sha256 | fetch --progress --no-tags --update-head-ok --force --depth=1 origin 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/dagger.fetched/7fd1a60b01f;sha256 | fetch --progress --no-tags --update-head-ok --force --depth=1 origin refs/heads/master:refs/dagger.fetch/de6372f853af65d1;
+FORMAT dagger | sha1-inside-the-wrapper | a plain git init in the container gives sha1
+RESULT dagger | sha1-inside-the-wrapper | exit 0 | README there: yes |
+CALLS dagger | sha1-inside-the-wrapper | sha1 | init --bare --quiet;sha1 | fetch --progress --no-tags --update-head-ok --force --depth=1 origin 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/dagger.fetched/7fd1a60b01f91;sha1 | --work-tree /var/lib/dagger/worker/snapshots/snapshots/2 init;sha1 | --work-tree /var/lib/dagger/worker/snapshots/snapshots/2 fetch -u --update-shallow --depth=1 file:///var/lib/dagger/worker/snapshots/snapshots/;
+FORMAT dagger | sha1-at-the-client | a plain git init in the container gives sha256
+RESULT dagger | sha1-at-the-client | exit 1 | README there: no | fatal: couldn't find remote ref 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+CALLS dagger | sha1-at-the-client | sha256 | init --bare --quiet;sha256 | fetch --progress --no-tags --update-head-ok --force --depth=1 origin 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/dagger.fetched/7fd1a60b01f;sha256 | fetch --progress --no-tags --update-head-ok --force --depth=1 origin refs/heads/master:refs/dagger.fetch/de6372f853af65d1;
+FORMAT dagger | sha1-in-the-container | a plain git init in the container gives sha1
+RESULT dagger | sha1-in-the-container | exit 1 | README there: no | fatal: couldn't find remote ref 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+CALLS dagger | sha1-in-the-container | sha256 | init --bare --quiet;sha256 | fetch --progress --no-tags --update-head-ok --force --depth=1 origin 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/dagger.fetched/7fd1a60b01f;sha256 | fetch --progress --no-tags --update-head-ok --force --depth=1 origin refs/heads/master:refs/dagger.fetch/de6372f853af65d1;
+FORMAT dagger | config-in-container | a plain git init in the container gives sha1
+RESULT dagger | config-in-container | exit 1 | README there: no | fatal: couldn't find remote ref 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+CALLS dagger | config-in-container | sha256 | init --bare --quiet;sha256 | fetch --progress --no-tags --update-head-ok --force --depth=1 origin 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/dagger.fetched/7fd1a60b01f;sha256 | fetch --progress --no-tags --update-head-ok --force --depth=1 origin refs/heads/master:refs/dagger.fetch/de6372f853af65d1;
+VERSIONS dagger | version: v1.0.0 commit: fdc58037 dirty: no platform: linux/amd64 runner-host: image://registry.dagger.io/engine:v1.0.0 | git version 2.56.1

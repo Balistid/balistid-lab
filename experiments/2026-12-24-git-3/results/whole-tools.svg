@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 210" width="560" height="210" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328">
-<rect width="560" height="210" rx="8" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 246" width="560" height="246" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328">
+<rect width="560" height="246" rx="8" fill="#ffffff"/>
 <text x="16" y="30" font-size="17" font-weight="600">Fetching an ordinary repository, SHA-256 as the default</text>
 <text x="165" y="58" font-size="13" fill="#57606a">no setting</text>
 <text x="165" y="75" font-size="13" fill="#57606a"></text>
@@ -28,4 +28,11 @@
 <text x="307" y="183" fill="#ffffff" font-weight="600">fails</text>
 <rect x="425" y="164" width="118" height="28" rx="4" fill="#bc4c00"/>
 <text x="437" y="183" fill="#ffffff" font-weight="600">fails</text>
+<text x="16" y="219">Dagger</text>
+<rect x="165" y="200" width="118" height="28" rx="4" fill="#bc4c00"/>
+<text x="177" y="219" fill="#ffffff" font-weight="600">fails</text>
+<rect x="295" y="200" width="118" height="28" rx="4" fill="#bc4c00"/>
+<text x="307" y="219" fill="#ffffff" font-weight="600">fails</text>
+<rect x="425" y="200" width="118" height="28" rx="4" fill="#bc4c00"/>
+<text x="437" y="219" fill="#ffffff" font-weight="600">fails</text>
 </svg>

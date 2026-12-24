@@ -13,7 +13,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 PROJECTS = json.loads((HERE / "replay/projects.json").read_text())
 MARKS = ("<!-- replay -->\n", "<!-- /replay -->\n")
-WHOLE = {"actions/checkout": ("env", None, None), "Jenkins": ("new-default", "new-default-variable-sha1", "new-default-config-sha1"), "BuildKit": ("new-default", "sha1-in-the-container", "config-in-container")}
+WHOLE = {"actions/checkout": ("env", None, None), "Jenkins": ("new-default", "new-default-variable-sha1", "new-default-config-sha1"), "BuildKit": ("new-default", "sha1-in-the-container", "config-in-container"),
+         "Dagger": ("new-default", "sha1-in-the-container", "config-in-container")}
 
 
 def cells():
@@ -30,8 +31,8 @@ def whole():
     """{(tool, arm): did it work}, every line of whole-tools.txt; two lines of one arm must agree"""
     out = {}
     for line in (HERE / "results/whole-tools.txt").read_text().splitlines():
-        if m := re.match(r"RESULT (buildkit|jenkins) \| (\S+) \| (.*)", line):
-            tool, arm, rest = {"buildkit": "BuildKit", "jenkins": "Jenkins"}[m[1]], m[2], m[3]
+        if m := re.match(r"RESULT (buildkit|jenkins|dagger) \| (\S+) \| (.*)", line):
+            tool, arm, rest = {"buildkit": "BuildKit", "jenkins": "Jenkins", "dagger": "Dagger"}[m[1]], m[2], m[3]
             good = "README there: yes" in rest
         elif m := re.match(r"RESULT (\S+) v\S+ (?:outcome|first=\w+ second)=(\w+) format=(\w+)", line):
             tool, arm, good = "actions/checkout", m[1], m[2] == "success" and m[3] == "sha1"
@@ -68,12 +69,12 @@ def facts(data):
 def sentences(data):
     f = facts(data)
     return [f"{f['projects']} projects, {f['sequences']} sequences of commands", f"In {f['fail']} projects", f"The commands of {len(f['pass'])} projects passed: {', '.join(f['pass'][:-1])} and {f['pass'][-1]}",
-            f"3 of these {f['projects']} I also ran whole", f"for the other {f['projects'] - 3} only the commands"]
+            f"{len(WHOLE)} of these {f['projects']} I also ran whole", f"for the other {f['projects'] - len(WHOLE)} only the commands"]
 
 
 def chart(runs):
     font = "font-family=\"-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif\""
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 210" width="560" height="210" {font} font-size="15" fill="#1f2328">', '<rect width="560" height="210" rx="8" fill="#ffffff"/>',
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 246" width="560" height="246" {font} font-size="15" fill="#1f2328">', '<rect width="560" height="246" rx="8" fill="#ffffff"/>',
            '<text x="16" y="30" font-size="17" font-weight="600">Fetching an ordinary repository, SHA-256 as the default</text>']
     for x, a, b in ((165, "no setting", ""), (295, "variable set", "to sha1"), (425, "git config set", "to sha1")):
         out += [f'<text x="{x}" y="58" font-size="13" fill="#57606a">{a}</text>', f'<text x="{x}" y="75" font-size="13" fill="#57606a">{b}</text>']
