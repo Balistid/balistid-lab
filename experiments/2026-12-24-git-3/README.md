@@ -14,14 +14,14 @@ env:
 
 Nothing breaks before the new default reaches the machine that runs git. `git clone` works, a plain `git init` followed by `git fetch` does not.
 
-I ran three CI tools whole with the new default. All three failed on an ordinary repository, and for BuildKit neither the variable nor `git config` helped:
+I ran four CI tools whole with the new default. All four failed on an ordinary repository, and for BuildKit and Dagger neither the variable nor `git config` helped:
 
-<img src="results/whole-tools.svg" width="560" alt="Fetching an ordinary repository with SHA-256 as the default. actions/checkout fails, and works with the variable set to sha1. Jenkins fails, and works with the variable or with git config set to sha1. BuildKit fails in all three cases.">
+<img src="results/whole-tools.svg" width="560" alt="Fetching an ordinary repository with SHA-256 as the default. actions/checkout fails, and works with the variable set to sha1. Jenkins fails, and works with the variable or with git config set to sha1. BuildKit and Dagger fail in all three cases.">
 
-**For the other CI systems and build tools I ran only their git commands, not the tools themselves.** In 21 projects of 29 they failed: [the table](#the-git-commands-of-29-projects). [npm and pnpm](#npm-and-pnpm) fail with some git dependencies. Uv, pre-commit, Composer and other tools on your own machine: [everyday tools](everyday-tools.md). One replay is left out for now, I am telling its makers first.
+**For the other CI systems and build tools I ran only their git commands, not the tools themselves.** In 21 projects of 29 they failed: [the table](#the-git-commands-of-29-projects). [npm and pnpm](#npm-and-pnpm) fail with some git dependencies. Uv, pre-commit, Composer and other tools on your own machine: [everyday tools](everyday-tools.md).
 
-## Three CI tools, run whole
-On GitHub's `ubuntu-latest`, 24 December 2026, with the repository of this lab or octocat/Hello-World. [What the jobs printed](results/whole-tools.txt), the runs [1](https://github.com/Balistid/balistid-lab/actions/runs/51589763321), [2](https://github.com/Balistid/balistid-lab/actions/runs/51593092384), [3](https://github.com/Balistid/balistid-lab/actions/runs/51593092404), and [what I had guessed](predictions/CI.md).
+## Four CI tools, run whole
+On GitHub's `ubuntu-latest`, 24 December 2026, with the repository of this lab or octocat/Hello-World. [What the jobs printed](results/whole-tools.txt), the runs [1](https://github.com/Balistid/balistid-lab/actions/runs/51589763321), [2](https://github.com/Balistid/balistid-lab/actions/runs/51593092384), [3](https://github.com/Balistid/balistid-lab/actions/runs/51593092404), [4](https://github.com/Balistid/balistid-lab/actions/runs/51604066887), and [what I had guessed](predictions/CI.md).
 
 **actions/checkout** ([workflow](whole-tools/checkout.yml), Git 2.56.1). v4.4.0, v6.1.0 and v7.0.1 failed after three tries, two runs each. With `fetch-depth: 0` the message names the two algorithms. In the default it says only `couldn't find remote ref`, because the action asks for one commit by its id. v6 and v7 look up the format of the repository, but pass it to `git init` only when it is SHA-256. With the variable set to `sha1` it worked.
 
@@ -31,7 +31,9 @@ A folder left by a failed job does no harm in the default: the action made it ag
 
 **BuildKit** v0.35.2 ([script](whole-tools/buildkit.sh), Git 2.54.1), once with `ADD <git address>` in a Dockerfile and once with a git address as the build context. Both failed with `mismatched algorithms`. None of these helped: the variable at the client, the variable in the container of the daemon, `git config` in that container. BuildKit starts git with an empty environment of its own. It worked when a small `git` script inside the image set the variable. [Reported](https://github.com/moby/buildkit/issues/7601).
 
-For Jenkins and BuildKit a [small script](whole-tools/git-new-default.sh) in front of git changes the default. Like the real one, it gives way to the variable and to `git config`.
+**Dagger** v1.0.0 ([script](whole-tools/dagger.sh), Git 2.56.1) had to list the files of a repository. It failed with `couldn't find remote ref`. As with BuildKit, none of these helped: the variable at the client, the variable in the container of the engine, `git config` in that container. It worked when the script inside the image set the variable.
+
+For Jenkins, BuildKit and Dagger a [small script](whole-tools/git-new-default.sh) in front of git changes the default. Like the real one, it gives way to the variable and to `git config`.
 
 ## npm and pnpm
 Both can install a dependency straight from GitHub. I ran them whole ([script](whole-tools/git-dependencies.sh), [output](results/git-dependencies.txt)) with npm/ini, once as it is and once as if it were private: the tool got a 404 from github.com and codeload.github.com, and only git reached the repository. Today's git, default set to SHA-256 with `GIT_DEFAULT_HASH=sha256`:
@@ -46,7 +48,7 @@ Both can install a dependency straight from GitHub. I ran them whole ([script](w
 npm's message misleads: its fetch fails, then it tries again over SSH, and you see only the error of the second try. With an SSH key for GitHub you may see another one. With today's default everything worked, and so did the new default with `GIT_DEFAULT_HASH=sha1`. Yarn and Bun I did not try this way.
 
 ## The git commands of 29 projects
-I copied them from the source of each project and ran them with a preview of Git 3.0: 29 projects, 35 sequences of commands. 3 of these 29 I also ran whole, see above; for the other 26 only the commands. A tool could still have a way out that I missed.
+I copied them from the source of each project and ran them with a preview of Git 3.0: 29 projects, 35 sequences of commands. 4 of these 29 I also ran whole, see above; for the other 25 only the commands. A tool could still have a way out that I missed.
 
 In 21 projects they failed on an ordinary SHA-1 repository. Three of those hardly count: Argo CD, Meson and go-getter.
 
@@ -109,7 +111,7 @@ GIT3=$HOME/git3/bin experiments/2026-12-24-git-3/replay/replay.sh checkout
 GIT3=$HOME/git3/bin TARGET=local experiments/2026-12-24-git-3/replay/replay.sh all
 ```
 
-BuildKit and Jenkins need Docker and no special git: `experiments/2026-12-24-git-3/whole-tools/buildkit.sh`. The script for npm and pnpm changes the machine, so it runs only on one that is thrown away.
+BuildKit, Jenkins and Dagger need Docker and no special git: `experiments/2026-12-24-git-3/whole-tools/buildkit.sh`. The script for npm and pnpm changes the machine, so it runs only on one that is thrown away.
 
 ## Who had parts of this before
 - [stackness.dev](https://stackness.dev/blog/git-sha-256-repository-compatibility-test-your-stack-before-git-3-0-makes-it-the-default), 7 October 2026, showed the failing `git init` and `git fetch`, told readers to rehearse the new default on a CI runner, gave both repairs, and read in the source that `actions/checkout` relies on the default.
@@ -119,7 +121,7 @@ BuildKit and Jenkins need Docker and no special git: `experiments/2026-12-24-git
 
 ## Limits
 - This is not Git 3.0, which is not released and has [no date](https://git-scm.com/docs/BreakingChanges). The commands ran with Git 2.98.0 built with its breaking changes. The whole tools ran with their usual git and only the default hash changed, so other changes in 3.0 can break more.
-- actions/checkout v7.0.1 ran twice in each case, but once on the left-over folder. BuildKit and Jenkins ran once in each case, npm and pnpm twice, the older commit once. "Private" is imitated, I used no private repository.
+- actions/checkout v7.0.1 ran twice in each case, but once on the left-over folder. BuildKit, Jenkins and Dagger ran once in each case, npm and pnpm twice, the older commit once. "Private" is imitated, I used no private repository.
 - Credentials, submodules and LFS were left out of the commands, and I chose common options. Other options can take another path in the code.
 - The failing commands ran against github.com and against a local copy. The two repairs ran against github.com for only some of them; [every run](results/replay.tsv) says where, and [here is what was printed](results/replay-raw.txt).
 - CircleCI, Vercel and Heroku do not show the code that fetches a repository, so I know nothing about them.

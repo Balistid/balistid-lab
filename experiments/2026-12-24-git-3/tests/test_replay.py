@@ -43,9 +43,9 @@ class Replay(unittest.TestCase):
                 self.assertNotEqual(table.table(data), table.table(DATA), (name, arm))
 
     def test_what_the_text_says_of_the_whole_tools(self):
-        good = {("actions/checkout", a) for a in ("control", "config-fixed", "leftover")} | {("Jenkins", a) for a in ("unchanged", "new-default-variable-sha1", "new-default-config-sha1")} | {("BuildKit", a) for a in ("unchanged", "sha1-inside-the-wrapper")}
+        good = {("actions/checkout", a) for a in ("control", "config-fixed", "leftover")} | {("Jenkins", a) for a in ("unchanged", "new-default-variable-sha1", "new-default-config-sha1")} | {(t, a) for t in ("BuildKit", "Dagger") for a in ("unchanged", "sha1-inside-the-wrapper")}
         self.assertEqual({k for k, ok in RUNS.items() if ok}, good)
-        self.assertEqual(len(RUNS), 21)
+        self.assertEqual(len(RUNS), 27)
 
     def test_the_second_replay_agrees(self):
         again = [x.split("\t") for x in (HERE / "results/replay-again.tsv").read_text().splitlines()[1:]]
