@@ -1,0 +1,139 @@
+# Temporary, only on this branch: does actions/checkout still work when Git's default object format is sha256, as planned for Git 3.0?
+name: git3-checkout
+
+on:
+  push:
+    branches: [exp/git3-checkout]
+
+permissions:
+  contents: read
+
+jobs:
+  control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+      - name: What happened
+        if: always()
+        env:
+          OUTCOME: ${{ steps.checkout.outcome }}
+        run: |
+          echo "RESULT control v7.0.1 outcome=$OUTCOME format=$(git rev-parse --show-object-format 2>&1 | head -1) commit=$(git rev-parse --verify -q HEAD || echo none)"
+          git --version
+  env:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+        continue-on-error: true
+      - name: What happened
+        if: always()
+        env:
+          OUTCOME: ${{ steps.checkout.outcome }}
+        run: |
+          echo "RESULT env v7.0.1 outcome=$OUTCOME format=$(git rev-parse --show-object-format 2>&1 | head -1) commit=$(git rev-parse --verify -q HEAD || echo none)"
+          git --version
+  config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+        continue-on-error: true
+      - name: What happened
+        if: always()
+        env:
+          OUTCOME: ${{ steps.checkout.outcome }}
+        run: |
+          echo "RESULT config v7.0.1 outcome=$OUTCOME format=$(git rev-parse --show-object-format 2>&1 | head -1) commit=$(git rev-parse --verify -q HEAD || echo none)"
+          git --version
+  config-fixed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GIT_DEFAULT_HASH: sha1
+    steps:
+      - run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+      - name: What happened
+        if: always()
+        env:
+          OUTCOME: ${{ steps.checkout.outcome }}
+        run: |
+          echo "RESULT config-fixed v7.0.1 outcome=$OUTCOME format=$(git rev-parse --show-object-format 2>&1 | head -1) commit=$(git rev-parse --verify -q HEAD || echo none)"
+          git --version
+  env-submodules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+        continue-on-error: true
+        with:
+          submodules: true
+      - name: What happened
+        if: always()
+        env:
+          OUTCOME: ${{ steps.checkout.outcome }}
+        run: |
+          echo "RESULT env-submodules v7.0.1 outcome=$OUTCOME format=$(git rev-parse --show-object-format 2>&1 | head -1) commit=$(git rev-parse --verify -q HEAD || echo none)"
+          git --version
+  env-full-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - name: What happened
+        if: always()
+        env:
+          OUTCOME: ${{ steps.checkout.outcome }}
+        run: |
+          echo "RESULT env-full-history v7.0.1 outcome=$OUTCOME format=$(git rev-parse --show-object-format 2>&1 | head -1) commit=$(git rev-parse --verify -q HEAD || echo none)"
+          git --version
+  env-v4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        id: checkout
+        continue-on-error: true
+      - name: What happened
+        if: always()
+        env:
+          OUTCOME: ${{ steps.checkout.outcome }}
+        run: |
+          echo "RESULT env-v4 v4.4.0 outcome=$OUTCOME format=$(git rev-parse --show-object-format 2>&1 | head -1) commit=$(git rev-parse --verify -q HEAD || echo none)"
+          git --version
+  env-v6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        id: checkout
+        continue-on-error: true
+      - name: What happened
+        if: always()
+        env:
+          OUTCOME: ${{ steps.checkout.outcome }}
+        run: |
+          echo "RESULT env-v6 v6.1.0 outcome=$OUTCOME format=$(git rev-parse --show-object-format 2>&1 | head -1) commit=$(git rev-parse --verify -q HEAD || echo none)"
+          git --version
