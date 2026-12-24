@@ -6,7 +6,7 @@
 set -eu
 [ "${GITHUB_ACTIONS:-}" = true ] || { echo "only for a machine that is thrown away; set GITHUB_ACTIONS=true if this is one" >&2; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd); work=$(mktemp -d); real=$(command -v git)
-tip=1d4a671a1a33c516a5677078c64a1ce602bba24c old=847941ced4fb8465f0ccb383fd8b15c7e5aa09fc
+tip=1d4a671a1a33c516a5677078c64a1ce602bba24c old=d2c4dc321084d06ff31bcea34e2a44d64ec99ced
 npm install --silent --no-fund --no-audit --prefix "$work/npm" npm@12.2.3
 npm install --silent --no-fund --no-audit --prefix "$work/pnpm12" pnpm@12.30.1
 npm install --silent --no-fund --no-audit --prefix "$work/pnpm11" pnpm@11.29.1
@@ -15,13 +15,13 @@ echo "VERSIONS git-dependencies | $(git --version) | node $(node --version) | np
 
 one() {   # public or private, tool, what, spec, arm, then variables
   local where=$1 tool=$2 what=$3 spec=$4 arm=$5 d rc=0 installed=no path=$PATH cmd; shift 5
-  d=$(mktemp -d "$work/run.XXXXXX"); mkdir "$d/home" "$d/app"
+  d=$(mktemp -d "$work/run.XXXXXX"); mkdir "$d/h" "$d/app"
   printf '{"name":"made-up","version":"1.0.0","private":true,"dependencies":{"ini":"%s"}}\n' "$spec" > "$d/app/package.json"
   [ "$arm" != new-default-variable-sha1 ] || path=$work/new-git:$PATH
   case $tool in npm) cmd="install --allow-git=all --no-audit --no-fund --ignore-scripts";; *) cmd="install --ignore-scripts --no-frozen-lockfile";; esac
-  (cd "$d/app" && env "HOME=$d/home" "PATH=$path" CI=1 "GIT_TRACE=$d/trace" "NODE_EXTRA_CA_CERTS=$work/cert.pem" "$@" timeout 240 "$work/$tool/node_modules/.bin/${tool%1[12]}" $cmd) > "$d/log" 2>&1 || rc=$?
+  (cd "$d/app" && env "HOME=$d/h" "PATH=$path" CI=1 "GIT_TRACE=$d/trace" "NODE_EXTRA_CA_CERTS=$work/cert.pem" "$@" timeout 240 "$work/$tool/node_modules/.bin/${tool%1[12]}" $cmd) > "$d/log" 2>&1 || rc=$?
   [ ! -f "$d/app/node_modules/ini/package.json" ] || installed=yes
-  echo "RESULT $tool | $where, $what | $arm | exit $rc | installed: $installed | $(grep -m1 -ohE "fatal: .*" "$d/log" "$d"/home/.npm/_logs/* 2>/dev/null | head -1 | cut -c1-140 || true)"
+  echo "RESULT $tool | $where, $what | $arm | exit $rc | installed: $installed | $(grep -m1 -ohE "fatal: .*" "$d/log" "$d"/h/.npm/_logs/* 2>/dev/null | head -1 | cut -c1-140 || true)"
   echo "GIT $tool | $where, $what | $arm | $(grep -ohE "(built-in|exec): git (init|clone|fetch|ls-remote).*" "$d/trace" 2>/dev/null | sed -E 's/^[a-z-]+: //; s|/tmp/[^ ]*|<tmp>|g; s|/home/[^ ]*|<tmp>|g' | cut -c1-120 | uniq | head -6 | tr '\n' ';')"
   echo "::group::log"; tail -40 "$d/log"; echo "::endgroup::"
 }
@@ -39,5 +39,5 @@ echo "CHECK the tool sees $(curl -s -o /dev/null -w '%{http_code}' https://githu
 for tool in pnpm12 pnpm11; do arms private $tool "a commit" "github:npm/ini#$tip"; done
 arms private npm "a pull request" "git+https://github.com/npm/ini.git#refs/pull/332/head"
 arms private npm "a branch" "git+https://github.com/npm/ini.git#main"
-arms private npm "an older commit" "git+https://github.com/npm/ini.git#$old"
+arms private npm "an older commit, no branch or tag" "git+https://github.com/npm/ini.git#$old"
 echo "::group::what was answered with 404"; sort "$work/404.log" | uniq -c; echo "::endgroup::"
