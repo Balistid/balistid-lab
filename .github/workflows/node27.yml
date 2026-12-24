@@ -11,16 +11,18 @@ permissions:
 
 jobs:
   whole:
-    name: ${{ matrix.tool }} ${{ matrix.node }}
+    name: ${{ matrix.tool }} ${{ matrix.node }} ${{ matrix.npm }}
     strategy:
       fail-fast: false
       matrix:
-        tool: [paketo, firebase, n8n]
+        tool: [firebase, n8n]
         node: [26.15.1, 27.0.0-alpha.0.5.0]
+        npm: [""]
+        include: [{tool: firebase, node: 26.15.1, npm: 12.2.3}]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: experiments/2026-12-24-node-27/harness/${{ matrix.tool }}.sh ${{ matrix.node }}
+      - run: experiments/2026-12-24-node-27/harness/${{ matrix.tool }}.sh ${{ matrix.node }} ${{ matrix.npm }}

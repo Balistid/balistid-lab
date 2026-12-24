@@ -1,6 +1,6 @@
 #!/bin/bash
 # Existing tool: none found (searched GitHub for firebase-tools on the Node 27 alpha, 2026-12-24)
-# firebase-tools 16.0.1 with its emulators, no account: ./firebase.sh VERSION
+# firebase-tools 16.0.1 with its emulators, no account: ./firebase.sh VERSION [NPM]
 . "$(dirname "$0")/node.sh"
 export HOME="$work/home" CI=true FIREBASE_CLI_EXPERIMENTS=webframeworks
 mkdir -p "$HOME/.config/configstore" "$work/tools"; echo '{"usage":false}' > "$HOME/.config/configstore/firebase-tools.json"
@@ -25,8 +25,8 @@ echo 'exports.hi = require("firebase-functions/v2/https").onRequest((_, res) => 
 (cd functions && npm install --silent); rc=0
 timeout 300 "$firebase" emulators:exec --debug --project demo-made-up --only functions 'curl -sS -m 60 http://127.0.0.1:5002/demo-made-up/us-central1/hi > page.txt' > "$work/sdk.log" 2>&1 || rc=$?
 grep -v DEBUG "$work/sdk.log" > "$work/sdk-seen.log" || true; sed -i 's/^\[[^]]*\] *//' "$work/sdk-seen.log"; block "firebase, old SDK" "$work/sdk.log" 60
-say "firebase old SDK" "exit $rc | page: $(cat page.txt 2>/dev/null) | outdated warning: $(grep -c 'outdated version of firebase-functions' "$work/sdk.log" || true) | $(grep -m1 -iE 'checkFunctionsSDKVersion.*' "$work/sdk.log" || echo 'nothing about the check in the debug log')"
-case $1 in 27*)
+say "firebase old SDK" "exit $rc | page: $(cat page.txt 2>/dev/null) | outdated warning: $(grep -c 'outdated version of firebase-functions' "$work/sdk.log" || true) | $(grep -m1 -oE 'checkFunctionsSDKVersion.*' "$work/sdk.log" || echo 'debug log says nothing about the check')"
+case $(npm --version) in 12*)
   file=$work/tools/node_modules/firebase-tools/lib/frameworks/express/index.js; grep -n 'JSON.parse(packResults' "$file"
   sed -i 's/JSON\.parse(packResults\.toString())/[JSON.parse(packResults.toString())].flatMap((x) => Array.isArray(x) ? x : Object.values(x))/' "$file"; grep -n 'packResults' "$file"
   express express-repaired;;

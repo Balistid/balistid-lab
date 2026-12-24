@@ -11,7 +11,7 @@ echo "[$(hook madeupflow000001 open 11111111-1111-4111-8111-111111111111 "" ""),
 python3 -I -m json.tool "$work/flows.json" >/dev/null
 setup() {   # name of the case, then the npm that installs
   local name=$1 rc=0; shift; rm -rf "$work/app"; mkdir "$work/app"; cd "$work/app"; echo '{"name":"made-up","private":true}' > package.json
-  "$@" install n8n@2.50.20 > "$work/$name-install.log" 2>&1 || rc=$?
+  { "$@" install --ignore-scripts n8n@2.50.20 && npm --prefix node_modules/sqlite3 run install; } > "$work/$name-install.log" 2>&1 || rc=$?
   block "install, $name" "$work/$name-install.log" 40
   say "n8n install, $name" "exit $rc | $("$@" --version) | $(node_modules/.bin/n8n --version 2>&1 | tail -1 | cut -c1-200)"
 }
@@ -33,8 +33,8 @@ try() {
   say "n8n $name, log" "$(grep -m1 -E 'is not a function|rror' "$work/$name.log" | cut -c1-250 || true)"; block "n8n, $name" "$work/$name.log" 80
   [ $up = yes ]
 }
-setup its-npm npm; case=its-npm
-if ! try its-npm; then case $1 in 27*) setup npm-11 npx --yes npm@11.21.3; case=npm-11; try npm-11 || true;; esac; fi
+# without install scripts: a module for Kafka does not build on Node 26 either; only the database needs its script
+setup its-npm npm; case=its-npm; try its-npm || true
 case $1 in 27*)
   file=$(find "$work/app/node_modules" -path '*n8n-nodes-base/dist/nodes/Webhook/utils.js' | head -1); grep -n 'headers.hasOwnProperty' "$file"
   sed -i 's/headers\.hasOwnProperty(headerName)/Object.hasOwn(headers, headerName)/' "$file"; try "$case-repaired" || true;;
