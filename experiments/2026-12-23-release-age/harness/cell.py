@@ -26,6 +26,7 @@ STEPS = {
     "once-cached": [{"npm": "npx -y tool", "pnpm": "pnpm dlx tool", "yarn": "yarn dlx tool", "bun": "bunx tool"}[tool]],
     "global": [f"{ADD} -g tool"],
     "audit-fix": [f"{tool} audit --fix", "pnpm install --no-frozen-lockfile"] if tool == "pnpm" else [f"{tool} audit fix"],
+    "config-get": ["npm config get min-release-age"],
 }[command]
 FILES = {"npm": (".npmrc", ".npmrc", "min-release-age=7\n"),   # in the project, in the home, 7 days in the tool's unit
          "pnpm": ("pnpm-workspace.yaml", ".config/pnpm/config.yaml", "minimumReleaseAge: 10080\n"),
@@ -101,6 +102,9 @@ for step in STEPS:
     code, out = run(step)
     codes.append(code)
     said += out
+if command == "config-get":   # what npm says the setting is; nothing is installed
+    print(json.dumps({"answer": said.splitlines()[0], "exit": max(codes)}))
+    sys.exit()
 if command == "global":
     run("tool")
 if command in ("once", "once-cached", "global"):

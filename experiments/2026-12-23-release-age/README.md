@@ -3,11 +3,11 @@
 ## In short
 `min-release-age=7` in `.npmrc` tells npm to skip versions younger than seven days. npm older than 11.10.0 ignores it.
 
-**Run `npm -v` wherever your lockfile gets updated:** your laptop, your teammates' laptops, the server your update bot runs on. If it says less than 11.10.0, `npm install -g npm@11` fixes it. npm 11 runs on Node 20.17 and 22.9 or newer. A hosted bot has a waiting time of its own: [Renovate](https://docs.renovatebot.com/key-concepts/minimum-release-age/), [Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference).
+**Run `npm -v` wherever your lockfile gets updated:** your laptop, your teammates' laptops, the server your update bot runs on. If it says less than 11.10.0, `npm install -g npm@11` fixes it. Do not ask `npm config get min-release-age`: an npm that ignores the setting answers `7`. npm 11 runs on Node 20.17 and 22.9 or newer. A hosted bot has a waiting time of its own: [Renovate](https://docs.renovatebot.com/key-concepts/minimum-release-age/), [Dependabot](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference).
 
 **CI matters less than you might think.** `npm ci` installs what the lockfile says and does not check the age, not even with a new npm. A plain `npm install` does the same with a version that is already in the lockfile.
 
-<img src="results/npm.svg" width="480" alt="What npm does with min-release-age=7. npm 10, which comes with Node 20 and 22, ignores it and says nothing. npm 11 before 11.10, which comes with Node 24 before 24.14.1, ignores it; 11.9 prints a warning. npm 11.10 or newer, which comes with Node 24.14.1 and 26, obeys it when it picks a version.">
+<img src="results/npm.svg" width="480" alt="What npm does with min-release-age=7. npm 10, which comes with Node 20 and 22, ignores it and says nothing. npm 11 before 11.10, which comes with Node 24 before 24.14.1, ignores it; since 11.2 it prints a warning. npm 11.10 or newer, which comes with Node 24.14.1 and 26, obeys it when it picks a version.">
 
 **pnpm, Yarn and Bun have settings of their own.** I put npm's line into a project of each. It did nothing, and none of them said so.
 
@@ -86,7 +86,9 @@ From [nodejs.org/dist/index.json](https://nodejs.org/dist/index.json), read on 2
 | 24 | 35 | 11.21.3 | 15, since 24.14.1 (24 Mar 2026) |
 | 26 | 24 | 11.21.3 | all |
 
-I ran two old ones myself. npm 10.9.9, the one in Node 22.24.0, installed the young version and said nothing. npm 11.9.0 installed it too, with `npm warn Unknown project config "min-release-age"`.
+I ran five old ones myself, and all installed the young version. npm 10.9.9, the one in Node 22.24.0, said nothing. Of npm 11, 11.0.0 and 11.1.0 said nothing, 11.2.0 and 11.9.0 warned: `npm warn Unknown project config "min-release-age"`. npm lists that as [new in 11.2.0](https://github.com/npm/cli/releases/tag/config-v10.1.0): "warn on unknown configs". Every Node 24 came with npm 11.3.0 or newer.
+
+`npm config get min-release-age` does not tell you which kind you have. With the line in the project, 10.9.9, 11.0.0, 11.1.0, 11.2.0 and 11.9.0 answer `7` and ignore it, and 11.10.0 answers `null`, with the line and without it.
 
 ## Try one line yourself
 Linux x64, bubblewrap and Python 3.12. The script downloads the tool, checks its sum and runs it in a box without a network, against a [made-up registry](harness/registry.py):
@@ -113,6 +115,9 @@ It prints what npm printed and which version got in. Without arguments it lists 
 - The survey's rules became stricter than its protocol while I looked at real projects: only installs of the project itself count, a job that names no Node gets the npm of GitHub's runner, and a project that calls somebody else's workflow is mostly left undecided.
 - npm's line in projects of other tools was tried with the versions above and `install` only ([guess](predictions/AMENDMENT-2.md)). The projects may use other versions. A plain `install` with the young version already in the lockfile was added later. The first pass had tried this too, with all four tools, so [that guess](predictions/AMENDMENT-3.md) was not blind, although it says so for pnpm.
 - Against the protocol: the young version is three days old, not one hour, and the outcome is what `node` loads afterwards.
+
+## Corrected
+24 December 2026: this page named only npm 11.9 as printing a warning. npm 11.2.0 prints it too, so npm warned earlier than the page let you think. I ran 11.0.0, 11.1.0 and 11.2.0 as well, and added `npm config get`.
 
 ## Status
 Status: **exploratory**, 24 Dec 2026, row 39 of [RESEARCH.md](../../RESEARCH.md). The [runs](results/cells.jsonl) make the table and the picture: `python3 -I experiments/2026-12-23-release-age/harness/table.py`.
