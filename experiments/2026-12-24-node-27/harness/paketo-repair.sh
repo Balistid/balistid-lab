@@ -27,9 +27,6 @@ build() {   # name of the case, app, then options of pack build
   docker rmi -f made-up-image >/dev/null 2>&1 || true
 }
 official=(--builder paketobuildpacks/ubuntu-noble-builder@sha256:512d54d31a73972c2d3109d9e491a5ef5194d2e990b9e8f0cba18ebd6e05d0f6)
-build "official, BP_NPM_VERSION=11.21.3" ci "${official[@]}" --env BP_NPM_VERSION=11.21.3
-build "official, BP_NPM_VERSION=12.2.3" ci "${official[@]}" --env BP_NPM_VERSION=12.2.3
-grep -m1 -i 'custom npm' "$work/log" || true
 
 cp -r "$here/node-tar" "$work/buildpack"; cp -r "$work/node" "$work/buildpack/node"
 source() {   # name; the source of 2.4.2, checked by its commit
@@ -51,9 +48,11 @@ ours() {   # name of the case, app, buildpack, builder
   build "$1" "$2" --builder "${4:-paketobuildpacks/ubuntu-noble-builder@sha256:512d54d31a73972c2d3109d9e491a5ef5194d2e990b9e8f0cba18ebd6e05d0f6}" --buildpack "$work/buildpack" --buildpack "$work/bp-$3" \
     --buildpack docker.io/paketobuildpacks/node-start:2.8.2@sha256:592acb24a32df6600e1261bb4f665d1b4863fcc3a068683f8fcd37a1cd752ff7 --env NPM_CONFIG_LOGLEVEL=http
 }
-ours "from source, as it is, ci" ci as-it-is
-for a in ci install rebuild; do ours "both flags dropped, $a" $a dropped; done
 full=paketobuildpacks/builder-jammy-full@sha256:516174e76d0deffad5a92adcbdda39bf834a9f6ca6b08635254a69cef5603e9d   # has Python and a compiler
-ours "both flags dropped, native module" native dropped "$full"
-ours "nodedir as a variable, native module" native variable "$full"
-ours "both flags dropped, native module not allowed" native-not-allowed dropped "$full"
+on26() {   # name of the case, buildpack, npm: Paketo's own Node 26
+  build "$1" native --builder "$full" --buildpack docker.io/paketobuildpacks/node-engine:9.1.1@sha256:fa6e2a0babbf7bec21ae412d0c7facf0dd24234f23fdf315cbd2276bdd601ca2 --buildpack "$work/bp-$2" \
+    --buildpack docker.io/paketobuildpacks/node-start:2.8.2@sha256:592acb24a32df6600e1261bb4f665d1b4863fcc3a068683f8fcd37a1cd752ff7 --env BP_NODE_VERSION=26.15.0 --env "BP_NPM_VERSION=$3" --env NPM_CONFIG_LOGLEVEL=http
+}
+on26 "Node 26, npm 11.21.3, as it is, native module" as-it-is 11.21.3
+on26 "Node 26, npm 12.2.3, both flags dropped, native module" dropped 12.2.3
+on26 "Node 26, npm 12.2.3, nodedir as a variable, native module" variable 12.2.3
