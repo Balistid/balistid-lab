@@ -1,0 +1,21 @@
+name: dockerignore-git
+on:
+  push:
+    branches: [exp/dockerignore-git]
+permissions:
+  contents: read
+env:
+  GIT_DEFAULT_HASH: sha1
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: |
+          printf 'FROM busybox\nCOPY . /src\nRUN echo "IN IMAGE: git folder: $(ls -d /src/.git 2>/dev/null || echo none), files $(ls -A /src | wc -l)"\n' > Dockerfile
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with: { context: ., push: false, no-cache: true }
+      - run: echo .git > .dockerignore
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with: { context: ., push: false, no-cache: true }
