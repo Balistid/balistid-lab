@@ -61,9 +61,9 @@ In 21 projects they failed on an ordinary SHA-1 repository. Three of those hardl
 |  | `FF_USE_GIT_NATIVE_CLONE`, off by default | **C** | helps | helps |  |
 | Jenkins, command-line git |  | **A** | helps | helps | other direction: [#1687](https://github.com/jenkinsci/git-client-plugin/issues/1687) |
 | BuildKit (clears the environment of git) | `docker build` with a git address, `ADD <git address>` | **A** | **no help** | **no help** | none found, so [I reported it](https://github.com/moby/buildkit/issues/7601) |
-| Docker's classic builder (replaces `HOME`) |  | **A** | helps | **no help** | none found |
+| Docker's classic builder (replaces `HOME`) | the copy in the daemon, used over its API; by its source `docker build` at the command line keeps `HOME`, so there both should help | **A** | helps | **no help** | none found |
 | Azure Pipelines agent |  | **B** | helps | helps | none found |
-| Tekton git-clone |  | **A** | helps | helps | none found |
+| Tekton git-clone | by its source a user can hand in the `git config` line only as the `.gitconfig` of the credentials | **A** | helps | helps | none found |
 | Drone |  | **A** | helps | helps | none found |
 | Dagger (clears the environment of git) |  | **B** | **no help** | **no help** | none found |
 | Prow (a job cannot pass the variable to clonerefs, it must be in the image) | clonerefs | **A** | helps | helps | other direction: [#1106](https://github.com/kubernetes-sigs/prow/issues/1106) |
