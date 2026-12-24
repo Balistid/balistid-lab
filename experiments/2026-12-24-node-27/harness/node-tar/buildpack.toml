@@ -1,0 +1,10 @@
+# Existing tool: Paketo's node-engine, which has no Node 27 yet; this one hands over a Node from nodejs.org and nothing else
+api = "0.10"
+
+[buildpack]
+id = "local/node-tar"
+version = "0.0.1"
+
+[[targets]]
+os = "linux"
+arch = "amd64"

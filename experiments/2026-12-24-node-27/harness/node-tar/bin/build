@@ -1,0 +1,8 @@
+#!/bin/bash
+# Existing tool: Paketo's node-engine, which has no Node 27 yet (2026-12-24)
+set -eu
+layer=$CNB_LAYERS_DIR/node
+mkdir -p "$layer/env"; cp -a "$CNB_BUILDPACK_DIR/node/." "$layer/"
+printf '[types]\nbuild = true\nlaunch = true\n' > "$layer.toml"
+printf '%s' "$layer" > "$layer/env/NODE_HOME.default"; printf production > "$layer/env/NODE_ENV.default"   # as node-engine sets them
+echo "node $("$layer/bin/node" --version), npm $(PATH="$layer/bin:$PATH" npm --version)"

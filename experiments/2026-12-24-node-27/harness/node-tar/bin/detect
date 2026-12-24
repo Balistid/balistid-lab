@@ -1,0 +1,3 @@
+#!/bin/bash
+# Existing tool: Paketo's node-engine, which has no Node 27 yet (2026-12-24)
+printf '[[provides]]\nname = "node"\n[[provides]]\nname = "npm"\n' > "$CNB_BUILD_PLAN_PATH"
