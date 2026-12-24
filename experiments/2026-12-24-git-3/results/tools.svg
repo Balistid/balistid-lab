@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 466" width="520" height="466" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328">
+<rect width="520" height="466" rx="8" fill="#ffffff"/>
+<text x="16" y="30" font-size="17" font-weight="600">Installing from a git repository</text>
+<text x="180" y="58" font-size="13" fill="#57606a">an ordinary SHA-1 repository,</text>
+<text x="180" y="75" font-size="13" fill="#57606a">you have the 3.0 preview</text>
+<text x="365" y="58" font-size="13" fill="#57606a">a SHA-256 repository,</text>
+<text x="365" y="75" font-size="13" fill="#57606a">you have today's git</text>
+<text x="16" y="109">uv</text>
+<rect x="180" y="92" width="120" height="24" rx="4" fill="#bc4c00"/>
+<text x="192" y="109" fill="#ffffff" font-weight="600">fails</text>
+<rect x="365" y="92" width="120" height="24" rx="4" fill="#bc4c00"/>
+<text x="377" y="109" fill="#ffffff" font-weight="600">fails</text>
+<text x="16" y="139">pre-commit</text>
+<rect x="180" y="122" width="120" height="24" rx="4" fill="#bc4c00"/>
+<text x="192" y="139" fill="#ffffff" font-weight="600">fails</text>
+<rect x="365" y="122" width="120" height="24" rx="4" fill="#bc4c00"/>
+<text x="377" y="139" fill="#ffffff" font-weight="600">fails</text>
+<text x="16" y="169">Cargo</text>
+<rect x="180" y="152" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="192" y="169" fill="#0a3069">works</text>
+<rect x="365" y="152" width="120" height="24" rx="4" fill="#bc4c00"/>
+<text x="377" y="169" fill="#ffffff" font-weight="600">fails</text>
+<text x="16" y="199">Yarn 1</text>
+<rect x="180" y="182" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="192" y="199" fill="#0a3069">works</text>
+<rect x="365" y="182" width="120" height="24" rx="4" fill="#bc4c00"/>
+<text x="377" y="199" fill="#ffffff" font-weight="600">fails</text>
+<text x="16" y="229">Yarn 4</text>
+<rect x="180" y="212" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="192" y="229" fill="#0a3069">works</text>
+<rect x="365" y="212" width="120" height="24" rx="4" fill="#bc4c00"/>
+<text x="377" y="229" fill="#ffffff" font-weight="600">fails</text>
+<text x="16" y="259">npm</text>
+<rect x="180" y="242" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="192" y="259" fill="#0a3069">works</text>
+<rect x="365" y="242" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="377" y="259" fill="#0a3069">works</text>
+<text x="16" y="289">pnpm 12.30.1</text>
+<rect x="180" y="272" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="192" y="289" fill="#0a3069">works</text>
+<rect x="365" y="272" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="377" y="289" fill="#0a3069">works</text>
+<text x="16" y="319">Bun</text>
+<rect x="180" y="302" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="192" y="319" fill="#0a3069">works</text>
+<rect x="365" y="302" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="377" y="319" fill="#0a3069">works</text>
+<text x="16" y="349">pip</text>
+<rect x="180" y="332" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="192" y="349" fill="#0a3069">works</text>
+<rect x="365" y="332" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="377" y="349" fill="#0a3069">works</text>
+<text x="16" y="379">Poetry</text>
+<rect x="180" y="362" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="192" y="379" fill="#0a3069">works</text>
+<rect x="365" y="362" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="377" y="379" fill="#0a3069">works</text>
+<text x="16" y="409">Go</text>
+<rect x="180" y="392" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="192" y="409" fill="#0a3069">works</text>
+<rect x="365" y="392" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="377" y="409" fill="#0a3069">works</text>
+<text x="16" y="439">Bundler</text>
+<rect x="180" y="422" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="192" y="439" fill="#0a3069">works</text>
+<rect x="365" y="422" width="120" height="24" rx="4" fill="#ddf4ff"/>
+<text x="377" y="439" fill="#0a3069">works</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 210" width="560" height="210" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#1f2328">
+<rect width="560" height="210" rx="8" fill="#ffffff"/>
+<text x="16" y="30" font-size="17" font-weight="600">Fetching an ordinary repository, SHA-256 as the default</text>
+<text x="165" y="58" font-size="13" fill="#57606a">no setting</text>
+<text x="165" y="75" font-size="13" fill="#57606a"></text>
+<text x="295" y="58" font-size="13" fill="#57606a">variable set</text>
+<text x="295" y="75" font-size="13" fill="#57606a">to sha1</text>
+<text x="425" y="58" font-size="13" fill="#57606a">git config set</text>
+<text x="425" y="75" font-size="13" fill="#57606a">to sha1</text>
+<text x="16" y="111">actions/checkout</text>
+<rect x="165" y="92" width="118" height="28" rx="4" fill="#bc4c00"/>
+<text x="177" y="111" fill="#ffffff" font-weight="600">fails</text>
+<rect x="295" y="92" width="118" height="28" rx="4" fill="#ddf4ff"/>
+<text x="307" y="111" fill="#0a3069">works</text>
+<rect x="425" y="92" width="118" height="28" rx="4" fill="#f6f8fa"/>
+<text x="437" y="111" fill="#57606a">not run</text>
+<text x="16" y="147">Jenkins</text>
+<rect x="165" y="128" width="118" height="28" rx="4" fill="#bc4c00"/>
+<text x="177" y="147" fill="#ffffff" font-weight="600">fails</text>
+<rect x="295" y="128" width="118" height="28" rx="4" fill="#ddf4ff"/>
+<text x="307" y="147" fill="#0a3069">works</text>
+<rect x="425" y="128" width="118" height="28" rx="4" fill="#ddf4ff"/>
+<text x="437" y="147" fill="#0a3069">works</text>
+<text x="16" y="183">BuildKit</text>
+<rect x="165" y="164" width="118" height="28" rx="4" fill="#bc4c00"/>
+<text x="177" y="183" fill="#ffffff" font-weight="600">fails</text>
+<rect x="295" y="164" width="118" height="28" rx="4" fill="#bc4c00"/>
+<text x="307" y="183" fill="#ffffff" font-weight="600">fails</text>
+<rect x="425" y="164" width="118" height="28" rx="4" fill="#bc4c00"/>
+<text x="437" y="183" fill="#ffffff" font-weight="600">fails</text>
+</svg>

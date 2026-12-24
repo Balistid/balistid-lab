@@ -1,0 +1,4236 @@
+# argocd-head, arm config, target local, git version 2.98.0, 2026-12-24T13:22:23Z
++ git init --bare --quiet .
++ git --git-dir=. -c protocol.version=2 fetch --dry-run --porcelain --no-tags --depth=1 --filter=tree:0 -- file://$BASE/origin HEAD
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# argocd-head, arm env, target local, git version 2.98.0, 2026-12-24T13:22:23Z
++ git init --bare --quiet .
++ git --git-dir=. -c protocol.version=2 fetch --dry-run --porcelain --no-tags --depth=1 --filter=tree:0 -- file://$BASE/origin HEAD
+warning: filtering not recognized by server, ignoring
+* 0000000000000000000000000000000000000000 49e5b2aab3fff6f25bc2107991913a2c3624a9aa FETCH_HEAD
+-- check
++ git --git-dir=. rev-parse --show-object-format
+sha1
++ git --git-dir=. cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# argocd-head, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:23Z
++ git init --bare --quiet .
++ git --git-dir=. -c protocol.version=2 fetch --dry-run --porcelain --no-tags --depth=1 --filter=tree:0 -- file://$BASE/origin HEAD
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# argocd-head, arm today, target local, git version 2.98.0, 2026-12-24T13:22:23Z
++ git init --bare --quiet .
++ git --git-dir=. -c protocol.version=2 fetch --dry-run --porcelain --no-tags --depth=1 --filter=tree:0 -- file://$BASE/origin HEAD
+warning: filtering not recognized by server, ignoring
+* 0000000000000000000000000000000000000000 49e5b2aab3fff6f25bc2107991913a2c3624a9aa FETCH_HEAD
+-- check
++ git --git-dir=. rev-parse --show-object-format
+sha1
++ git --git-dir=. cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# azure-pipelines, arm config, target local, git version 2.98.0, 2026-12-24T13:22:22Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git config gc.auto 0
++ git fetch --force --tags --prune --prune-tags --progress --no-recurse-submodules origin --depth=1 +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/remotes/origin/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+remote: Enumerating objects: 3, done.        
+remote: Counting objects:  33% (1/3)        
+remote: Counting objects:  66% (2/3)        
+remote: Counting objects: 100% (3/3)        
+remote: Counting objects: 100% (3/3), done.        
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)        
+From file://$BASE/origin
+ * [new ref]         49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> origin/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+ * [new tag]         v1         -> v1
++ git checkout --progress --force refs/remotes/origin/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to 'refs/remotes/origin/49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# azure-pipelines, arm env, target local, git version 2.98.0, 2026-12-24T13:22:22Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git config gc.auto 0
++ git fetch --force --tags --prune --prune-tags --progress --no-recurse-submodules origin --depth=1 +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/remotes/origin/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+remote: Enumerating objects: 3, done.        
+remote: Counting objects:  33% (1/3)        
+remote: Counting objects:  66% (2/3)        
+remote: Counting objects: 100% (3/3)        
+remote: Counting objects: 100% (3/3), done.        
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)        
+From file://$BASE/origin
+ * [new ref]         49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> origin/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+ * [new tag]         v1         -> v1
++ git checkout --progress --force refs/remotes/origin/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to 'refs/remotes/origin/49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# azure-pipelines, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:22Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git config gc.auto 0
++ git fetch --force --tags --prune --prune-tags --progress --no-recurse-submodules origin --depth=1 +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/remotes/origin/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+fatal: couldn't find remote ref 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+rc=128
+
+# azure-pipelines, arm today, target local, git version 2.98.0, 2026-12-24T13:22:22Z
++ git init $T/w
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git config gc.auto 0
++ git fetch --force --tags --prune --prune-tags --progress --no-recurse-submodules origin --depth=1 +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/remotes/origin/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+remote: Enumerating objects: 3, done.        
+remote: Counting objects:  33% (1/3)        
+remote: Counting objects:  66% (2/3)        
+remote: Counting objects: 100% (3/3)        
+remote: Counting objects: 100% (3/3), done.        
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)        
+From file://$BASE/origin
+ * [new ref]         49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> origin/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+ * [new tag]         v1         -> v1
++ git checkout --progress --force refs/remotes/origin/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to 'refs/remotes/origin/49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# bazel-9.3.3, arm config, target local, git version 2.98.0, 2026-12-24T13:22:20Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.fsmonitor=false remote add origin file://$BASE/origin
++ git -c core.fsmonitor=false fetch --depth=1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git -c core.fsmonitor=false reset --hard 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# bazel-9.3.3, arm env, target local, git version 2.98.0, 2026-12-24T13:22:19Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.fsmonitor=false remote add origin file://$BASE/origin
++ git -c core.fsmonitor=false fetch --depth=1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git -c core.fsmonitor=false reset --hard 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# bazel-9.3.3, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:19Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.fsmonitor=false remote add origin file://$BASE/origin
++ git -c core.fsmonitor=false fetch --depth=1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+fatal: couldn't find remote ref 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
++ git -c core.fsmonitor=false fetch origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+fatal: couldn't find remote ref 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
++ git -c core.fsmonitor=false fetch origin refs/heads/*:refs/remotes/origin/* refs/tags/*:refs/tags/*
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# bazel-9.3.3, arm today, target local, git version 2.98.0, 2026-12-24T13:22:19Z
++ git init $T/w
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.fsmonitor=false remote add origin file://$BASE/origin
++ git -c core.fsmonitor=false fetch --depth=1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git -c core.fsmonitor=false reset --hard 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# bazel-9.4.0, arm config, target local, git version 2.98.0, 2026-12-24T13:22:20Z
++ git init --object-format=sha1 $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.fsmonitor=false remote add origin file://$BASE/origin
++ git -c core.fsmonitor=false fetch --depth=1 origin -- 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git -c core.fsmonitor=false reset --hard 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# bazel-9.4.0, arm env, target local, git version 2.98.0, 2026-12-24T13:22:20Z
++ git init --object-format=sha1 $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.fsmonitor=false remote add origin file://$BASE/origin
++ git -c core.fsmonitor=false fetch --depth=1 origin -- 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git -c core.fsmonitor=false reset --hard 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# bazel-9.4.0, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:20Z
++ git init --object-format=sha1 $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.fsmonitor=false remote add origin file://$BASE/origin
++ git -c core.fsmonitor=false fetch --depth=1 origin -- 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git -c core.fsmonitor=false reset --hard 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# bazel-9.4.0, arm today, target local, git version 2.98.0, 2026-12-24T13:22:20Z
++ git init --object-format=sha1 $T/w
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.fsmonitor=false remote add origin file://$BASE/origin
++ git -c core.fsmonitor=false fetch --depth=1 origin -- 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git -c core.fsmonitor=false reset --hard 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# buildah, arm config, target local, git version 2.98.0, 2026-12-24T13:22:28Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch -u --depth=1 origin -- master
+From file://$BASE/origin
+ * branch            master     -> FETCH_HEAD
+ * [new branch]      master     -> origin/master
++ git checkout FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# buildah, arm env, target local, git version 2.98.0, 2026-12-24T13:22:28Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch -u --depth=1 origin -- master
+From file://$BASE/origin
+ * branch            master     -> FETCH_HEAD
+ * [new branch]      master     -> origin/master
++ git checkout FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# buildah, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:28Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch -u --depth=1 origin -- master
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# buildah, arm today, target local, git version 2.98.0, 2026-12-24T13:22:28Z
++ git init $T/w
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch -u --depth=1 origin -- master
+From file://$BASE/origin
+ * branch            master     -> FETCH_HEAD
+ * [new branch]      master     -> origin/master
++ git checkout FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# buildkit, arm config, target local, git version 2.98.0, 2026-12-24T13:22:19Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false -c init.defaultBranch=master init --bare
+Initialized empty Git repository in $T/w.git/
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false remote add origin file://$BASE/origin
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false fetch --depth=1 --no-tags origin --force -- master:tags/master
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# buildkit, arm env, target local, git version 2.98.0, 2026-12-24T13:22:19Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false -c init.defaultBranch=master init --bare
+Initialized empty Git repository in $T/w.git/
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false remote add origin file://$BASE/origin
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false fetch --depth=1 --no-tags origin --force -- master:tags/master
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# buildkit, arm fix, target local, git version 2.98.0, 2026-12-24T13:22:19Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false -c init.defaultBranch=master init --bare --object-format=sha1
+Initialized empty Git repository in $T/w.git/
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false remote add origin file://$BASE/origin
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false fetch --depth=1 --no-tags origin --force -- master:tags/master
+From file://$BASE/origin
+ * [new branch]      master     -> master
+ * [new branch]      master     -> origin/master
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false rev-parse master
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# buildkit, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:19Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false -c init.defaultBranch=master init --bare
+Initialized empty Git repository in $T/w.git/
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false remote add origin file://$BASE/origin
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false fetch --depth=1 --no-tags origin --force -- master:tags/master
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# buildkit, arm shim, target local, git version 2.98.0, 2026-12-24T13:22:19Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false -c init.defaultBranch=master init --bare
+Initialized empty Git repository in $T/w.git/
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false remote add origin file://$BASE/origin
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false fetch --depth=1 --no-tags origin --force -- master:tags/master
+From file://$BASE/origin
+ * [new branch]      master     -> master
+ * [new branch]      master     -> origin/master
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false rev-parse master
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# buildkit, arm today, target local, git version 2.98.0, 2026-12-24T13:22:18Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false -c init.defaultBranch=master init --bare
+Initialized empty Git repository in $T/w.git/
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false remote add origin file://$BASE/origin
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false fetch --depth=1 --no-tags origin --force -- master:tags/master
+From file://$BASE/origin
+ * [new branch]      master     -> master
+ * [new branch]      master     -> origin/master
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false rev-parse master
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# buildkite, arm config, target local, git version 2.98.0, 2026-12-24T13:22:22Z
++ git clone -v -- file://$BASE/origin .
+Cloning into '.'...
++ git checkout -f 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# buildkite, arm env, target local, git version 2.98.0, 2026-12-24T13:22:21Z
++ git clone -v -- file://$BASE/origin .
+Cloning into '.'...
++ git checkout -f 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# buildkite, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:21Z
++ git clone -v -- file://$BASE/origin .
+Cloning into '.'...
++ git checkout -f 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# buildkite, arm today, target local, git version 2.98.0, 2026-12-24T13:22:21Z
++ git clone -v -- file://$BASE/origin .
+Cloning into '.'...
++ git checkout -f 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# checkout-full, arm config, target local, git version 2.98.0, 2026-12-24T13:22:17Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git config --local gc.auto 0
++ git -c protocol.version=2 fetch --prune --no-recurse-submodules --no-tags origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+From file://$BASE/origin
+ * [new branch]      master     -> origin/master
+ * [new tag]         v1         -> v1
++ git checkout --progress --force -B master refs/remotes/origin/master
+Switched to a new branch 'master'
+branch 'master' set up to track 'origin/master'.
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# checkout-full, arm env, target local, git version 2.98.0, 2026-12-24T13:22:17Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git config --local gc.auto 0
++ git -c protocol.version=2 fetch --prune --no-recurse-submodules --no-tags origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+From file://$BASE/origin
+ * [new branch]      master     -> origin/master
+ * [new tag]         v1         -> v1
++ git checkout --progress --force -B master refs/remotes/origin/master
+Switched to a new branch 'master'
+branch 'master' set up to track 'origin/master'.
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# checkout-full, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:17Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git config --local gc.auto 0
++ git -c protocol.version=2 fetch --prune --no-recurse-submodules --no-tags origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# checkout-full, arm today, target local, git version 2.98.0, 2026-12-24T13:22:17Z
++ git init $T/w
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git config --local gc.auto 0
++ git -c protocol.version=2 fetch --prune --no-recurse-submodules --no-tags origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+From file://$BASE/origin
+ * [new branch]      master     -> origin/master
+ * [new tag]         v1         -> v1
++ git checkout --progress --force -B master refs/remotes/origin/master
+Reset branch 'master'
+branch 'master' set up to track 'origin/master'.
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# checkout, arm config, target local, git version 2.98.0, 2026-12-24T13:22:17Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git config --local gc.auto 0
++ git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/remotes/origin/master
+From file://$BASE/origin
+ * [new ref]         49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> origin/master
++ git checkout --progress --force -B master refs/remotes/origin/master
+Switched to a new branch 'master'
+branch 'master' set up to track 'origin/master'.
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# checkout, arm env, target local, git version 2.98.0, 2026-12-24T13:22:17Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git config --local gc.auto 0
++ git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/remotes/origin/master
+From file://$BASE/origin
+ * [new ref]         49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> origin/master
++ git checkout --progress --force -B master refs/remotes/origin/master
+Switched to a new branch 'master'
+branch 'master' set up to track 'origin/master'.
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# checkout, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:17Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git config --local gc.auto 0
++ git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/remotes/origin/master
+fatal: couldn't find remote ref 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+rc=128
+
+# checkout, arm today, target local, git version 2.98.0, 2026-12-24T13:22:16Z
++ git init $T/w
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git config --local gc.auto 0
++ git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/remotes/origin/master
+From file://$BASE/origin
+ * [new ref]         49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> origin/master
++ git checkout --progress --force -B master refs/remotes/origin/master
+Reset branch 'master'
+branch 'master' set up to track 'origin/master'.
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# cmake-4.5.2, arm config, target local, git version 2.98.0, 2026-12-24T13:22:20Z
++ git clone --no-checkout --depth 1 --no-single-branch --config advice.detachedHead=false file://$BASE/origin w
+Cloning into 'w'...
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# cmake-4.5.2, arm env, target local, git version 2.98.0, 2026-12-24T13:22:20Z
++ git clone --no-checkout --depth 1 --no-single-branch --config advice.detachedHead=false file://$BASE/origin w
+Cloning into 'w'...
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# cmake-4.5.2, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:20Z
++ git clone --no-checkout --depth 1 --no-single-branch --config advice.detachedHead=false file://$BASE/origin w
+Cloning into 'w'...
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# cmake-4.5.2, arm today, target local, git version 2.98.0, 2026-12-24T13:22:20Z
++ git clone --no-checkout --depth 1 --no-single-branch --config advice.detachedHead=false file://$BASE/origin w
+Cloning into 'w'...
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# cmake-master, arm config, target local, git version 2.98.0, 2026-12-24T13:22:21Z
++ git init w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git config --file .git/config --add remote.origin.url file://$BASE/origin
++ git config --file .git/config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git fetch --depth 1 origin +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/cmake/commit
+From file://$BASE/origin
+ * [new ref]         49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> refs/cmake/commit
+ * [new tag]         v1         -> v1
++ git update-ref -d refs/cmake/commit
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# cmake-master, arm env, target local, git version 2.98.0, 2026-12-24T13:22:21Z
++ git init w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git config --file .git/config --add remote.origin.url file://$BASE/origin
++ git config --file .git/config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git fetch --depth 1 origin +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/cmake/commit
+From file://$BASE/origin
+ * [new ref]         49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> refs/cmake/commit
+ * [new tag]         v1         -> v1
++ git update-ref -d refs/cmake/commit
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# cmake-master, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:21Z
++ git init w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git config --file .git/config --add remote.origin.url file://$BASE/origin
++ git config --file .git/config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git fetch --depth 1 origin +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/cmake/commit
+From file://$BASE/origin
+ * [new ref]         49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> refs/cmake/commit
+ * [new tag]         v1         -> v1
++ git update-ref -d refs/cmake/commit
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# cmake-master, arm today, target local, git version 2.98.0, 2026-12-24T13:22:20Z
++ git init w
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git config --file .git/config --add remote.origin.url file://$BASE/origin
++ git config --file .git/config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git fetch --depth 1 origin +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/cmake/commit
+From file://$BASE/origin
+ * [new ref]         49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> refs/cmake/commit
+ * [new tag]         v1         -> v1
++ git update-ref -d refs/cmake/commit
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# cocoapods, arm config, target local, git version 2.98.0, 2026-12-24T13:22:26Z
++ git clone file://$BASE/origin $T/w --template= --single-branch --depth 1
+Cloning into '$T/w'...
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# cocoapods, arm env, target local, git version 2.98.0, 2026-12-24T13:22:26Z
++ git clone file://$BASE/origin $T/w --template= --single-branch --depth 1
+Cloning into '$T/w'...
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# cocoapods, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:26Z
++ git clone file://$BASE/origin $T/w --template= --single-branch --depth 1
+Cloning into '$T/w'...
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# cocoapods, arm today, target local, git version 2.98.0, 2026-12-24T13:22:26Z
++ git clone file://$BASE/origin $T/w --template= --single-branch --depth 1
+Cloning into '$T/w'...
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# conan, arm config, target local, git version 2.98.0, 2026-12-24T13:22:30Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth 1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git checkout FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# conan, arm env, target local, git version 2.98.0, 2026-12-24T13:22:29Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth 1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git checkout FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# conan, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:29Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth 1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+fatal: couldn't find remote ref 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+rc=128
+
+# conan, arm today, target local, git version 2.98.0, 2026-12-24T13:22:29Z
++ git init
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth 1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git checkout FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# dagger, arm config, target local, git version 2.98.0, 2026-12-24T13:22:27Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c init.defaultBranch=main init --bare --quiet
++ git -c protocol.file.allow=user --git-dir $T/w.git remote add origin file://$BASE/origin
++ git -c protocol.file.allow=user --git-dir $T/w.git fetch --progress --no-tags --update-head-ok --force --depth=1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/dagger.fetched/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+fatal: couldn't find remote ref 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+rc=128
+
+# dagger, arm env, target local, git version 2.98.0, 2026-12-24T13:22:26Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c init.defaultBranch=main init --bare --quiet
++ git -c protocol.file.allow=user --git-dir $T/w.git remote add origin file://$BASE/origin
++ git -c protocol.file.allow=user --git-dir $T/w.git fetch --progress --no-tags --update-head-ok --force --depth=1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/dagger.fetched/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+fatal: couldn't find remote ref 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+rc=128
+
+# dagger, arm fix, target local, git version 2.98.0, 2026-12-24T13:22:27Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c init.defaultBranch=main init --bare --quiet --object-format=sha1
++ git -c protocol.file.allow=user --git-dir $T/w.git remote add origin file://$BASE/origin
++ git -c protocol.file.allow=user --git-dir $T/w.git fetch --progress --no-tags --update-head-ok --force --depth=1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/dagger.fetched/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+remote: Enumerating objects: 3, done.        
+remote: Counting objects:  33% (1/3)        
+remote: Counting objects:  66% (2/3)        
+remote: Counting objects: 100% (3/3)        
+remote: Counting objects: 100% (3/3), done.        
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)        
+From file://$BASE/origin
+ * [new ref]         49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> refs/dagger.fetched/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# dagger, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:26Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c init.defaultBranch=main init --bare --quiet
++ git -c protocol.file.allow=user --git-dir $T/w.git remote add origin file://$BASE/origin
++ git -c protocol.file.allow=user --git-dir $T/w.git fetch --progress --no-tags --update-head-ok --force --depth=1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/dagger.fetched/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+fatal: couldn't find remote ref 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+rc=128
+
+# dagger, arm shim, target local, git version 2.98.0, 2026-12-24T13:22:27Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c init.defaultBranch=main init --bare --quiet
++ git -c protocol.file.allow=user --git-dir $T/w.git remote add origin file://$BASE/origin
++ git -c protocol.file.allow=user --git-dir $T/w.git fetch --progress --no-tags --update-head-ok --force --depth=1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/dagger.fetched/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+remote: Enumerating objects: 3, done.        
+remote: Counting objects:  33% (1/3)        
+remote: Counting objects:  66% (2/3)        
+remote: Counting objects: 100% (3/3)        
+remote: Counting objects: 100% (3/3), done.        
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)        
+From file://$BASE/origin
+ * [new ref]         49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> refs/dagger.fetched/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# dagger, arm today, target local, git version 2.98.0, 2026-12-24T13:22:26Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c init.defaultBranch=main init --bare --quiet
++ git -c protocol.file.allow=user --git-dir $T/w.git remote add origin file://$BASE/origin
++ git -c protocol.file.allow=user --git-dir $T/w.git fetch --progress --no-tags --update-head-ok --force --depth=1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/dagger.fetched/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+remote: Enumerating objects: 3, done.        
+remote: Counting objects:  33% (1/3)        
+remote: Counting objects:  66% (2/3)        
+remote: Counting objects: 100% (3/3)        
+remote: Counting objects: 100% (3/3), done.        
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)        
+From file://$BASE/origin
+ * [new ref]         49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> refs/dagger.fetched/49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# dependabot, arm config, target local, git version 2.98.0, 2026-12-24T13:22:27Z
++ git clone --bare --filter=tree:0 file://$BASE/origin $T/w.git
+Cloning into bare repository '$T/w.git'...
+warning: filtering not recognized by server, ignoring
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# dependabot, arm env, target local, git version 2.98.0, 2026-12-24T13:22:27Z
++ git clone --bare --filter=tree:0 file://$BASE/origin $T/w.git
+Cloning into bare repository '$T/w.git'...
+warning: filtering not recognized by server, ignoring
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# dependabot, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:27Z
++ git clone --bare --filter=tree:0 file://$BASE/origin $T/w.git
+Cloning into bare repository '$T/w.git'...
+warning: filtering not recognized by server, ignoring
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# dependabot, arm today, target local, git version 2.98.0, 2026-12-24T13:22:27Z
++ git clone --bare --filter=tree:0 file://$BASE/origin $T/w.git
+Cloning into bare repository '$T/w.git'...
+warning: filtering not recognized by server, ignoring
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# docker-classic, arm config, target local, git version 2.98.0, 2026-12-24T13:22:19Z
++ git -c protocol.file.allow=never init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c protocol.file.allow=never remote add origin file://$BASE/origin
++ git -c protocol.file.allow=never fetch --depth 1 origin -- master
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# docker-classic, arm env, target local, git version 2.98.0, 2026-12-24T13:22:19Z
++ git -c protocol.file.allow=never init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c protocol.file.allow=never remote add origin file://$BASE/origin
++ git -c protocol.file.allow=never fetch --depth 1 origin -- master
+From file://$BASE/origin
+ * branch            master     -> FETCH_HEAD
+ * [new branch]      master     -> origin/master
++ git -c protocol.file.allow=never checkout FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# docker-classic, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:19Z
++ git -c protocol.file.allow=never init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c protocol.file.allow=never remote add origin file://$BASE/origin
++ git -c protocol.file.allow=never fetch --depth 1 origin -- master
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# docker-classic, arm today, target local, git version 2.98.0, 2026-12-24T13:22:19Z
++ git -c protocol.file.allow=never init
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c protocol.file.allow=never remote add origin file://$BASE/origin
++ git -c protocol.file.allow=never fetch --depth 1 origin -- master
+From file://$BASE/origin
+ * branch            master     -> FETCH_HEAD
+ * [new branch]      master     -> origin/master
++ git -c protocol.file.allow=never checkout FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# drone, arm config, target local, git version 2.98.0, 2026-12-24T13:22:22Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth=50 origin +refs/heads/master:
+From file://$BASE/origin
+ * branch            master     -> FETCH_HEAD
+ * [new branch]      master     -> origin/master
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa -b master
+Switched to a new branch 'master'
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# drone, arm env, target local, git version 2.98.0, 2026-12-24T13:22:22Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth=50 origin +refs/heads/master:
+From file://$BASE/origin
+ * branch            master     -> FETCH_HEAD
+ * [new branch]      master     -> origin/master
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa -b master
+Switched to a new branch 'master'
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# drone, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:22Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth=50 origin +refs/heads/master:
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# drone, arm today, target local, git version 2.98.0, 2026-12-24T13:22:22Z
++ git init
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth=50 origin +refs/heads/master:
+From file://$BASE/origin
+ * branch            master     -> FETCH_HEAD
+ * [new branch]      master     -> origin/master
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa -b master
+Already on 'master'
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# gitlab-runner-native-clone, arm config, target local, git version 2.98.0, 2026-12-24T13:22:18Z
++ git -c http.userAgent=gitlab-runner clone --no-checkout file://$BASE/origin $T/w --template $T/tpl --depth 20 --revision 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Cloning into '$T/w'...
++ git config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git -c http.userAgent=gitlab-runner fetch origin --no-recurse-submodules +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/pipelines/1 --depth 20 --prune --quiet
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# gitlab-runner-native-clone, arm env, target local, git version 2.98.0, 2026-12-24T13:22:18Z
++ git -c http.userAgent=gitlab-runner clone --no-checkout file://$BASE/origin $T/w --template $T/tpl --depth 20 --revision 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Cloning into '$T/w'...
++ git config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git -c http.userAgent=gitlab-runner fetch origin --no-recurse-submodules +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/pipelines/1 --depth 20 --prune --quiet
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# gitlab-runner-native-clone, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:18Z
++ git -c http.userAgent=gitlab-runner clone --no-checkout file://$BASE/origin $T/w --template $T/tpl --depth 20 --revision 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Cloning into '$T/w'...
+fatal: Remote revision 49e5b2aab3fff6f25bc2107991913a2c3624a9aa not found in upstream origin
+rc=128
+
+# gitlab-runner-native-clone, arm today, target local, git version 2.98.0, 2026-12-24T13:22:18Z
++ git -c http.userAgent=gitlab-runner clone --no-checkout file://$BASE/origin $T/w --template $T/tpl --depth 20 --revision 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Cloning into '$T/w'...
++ git config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git -c http.userAgent=gitlab-runner fetch origin --no-recurse-submodules +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/pipelines/1 --depth 20 --prune --quiet
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# gitlab-runner, arm config, target local, git version 2.98.0, 2026-12-24T13:22:18Z
++ git config -f $T/tpl/config init.defaultBranch none
++ git init $T/w --template $T/tpl
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git -c http.userAgent=gitlab-runner fetch origin --no-recurse-submodules +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/pipelines/1 +refs/heads/master:refs/remotes/origin/master --depth 20 --prune --quiet
++ git -c submodule.recurse=false checkout -f -q 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# gitlab-runner, arm env, target local, git version 2.98.0, 2026-12-24T13:22:17Z
++ git config -f $T/tpl/config init.defaultBranch none
++ git init $T/w --template $T/tpl
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git -c http.userAgent=gitlab-runner fetch origin --no-recurse-submodules +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/pipelines/1 +refs/heads/master:refs/remotes/origin/master --depth 20 --prune --quiet
++ git -c submodule.recurse=false checkout -f -q 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# gitlab-runner, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:17Z
++ git config -f $T/tpl/config init.defaultBranch none
++ git init $T/w --template $T/tpl
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git -c http.userAgent=gitlab-runner fetch origin --no-recurse-submodules +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/pipelines/1 +refs/heads/master:refs/remotes/origin/master --depth 20 --prune --quiet
+fatal: couldn't find remote ref 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+rc=128
+
+# gitlab-runner, arm today, target local, git version 2.98.0, 2026-12-24T13:22:17Z
++ git config -f $T/tpl/config init.defaultBranch none
++ git init $T/w --template $T/tpl
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git -c http.userAgent=gitlab-runner fetch origin --no-recurse-submodules +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:refs/pipelines/1 +refs/heads/master:refs/remotes/origin/master --depth 20 --prune --quiet
++ git -c submodule.recurse=false checkout -f -q 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# go-getter-update, arm config, target local, git version 2.98.0, 2026-12-24T13:22:24Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin -- file://$BASE/origin
++ git fetch --tags
+From file://$BASE/origin
+ * [new branch]      master     -> origin/master
+ * [new tag]         v1         -> v1
++ git fetch origin -- master
+From file://$BASE/origin
+ * branch            master     -> FETCH_HEAD
++ git reset --hard FETCH_HEAD
+HEAD is now at 49e5b2a one
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# go-getter-update, arm env, target local, git version 2.98.0, 2026-12-24T13:22:24Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin -- file://$BASE/origin
++ git fetch --tags
+From file://$BASE/origin
+ * [new branch]      master     -> origin/master
+ * [new tag]         v1         -> v1
++ git fetch origin -- master
+From file://$BASE/origin
+ * branch            master     -> FETCH_HEAD
++ git reset --hard FETCH_HEAD
+HEAD is now at 49e5b2a one
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# go-getter-update, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:24Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin -- file://$BASE/origin
++ git fetch --tags
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# go-getter-update, arm today, target local, git version 2.98.0, 2026-12-24T13:22:24Z
++ git init
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin -- file://$BASE/origin
++ git fetch --tags
+From file://$BASE/origin
+ * [new branch]      master     -> origin/master
+ * [new tag]         v1         -> v1
++ git fetch origin -- master
+From file://$BASE/origin
+ * branch            master     -> FETCH_HEAD
++ git reset --hard FETCH_HEAD
+HEAD is now at 49e5b2a one
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# homebrew-install, arm config, target local, git version 2.98.0, 2026-12-24T13:22:25Z
++ git -c init.defaultBranch=main init --quiet
++ git config remote.origin.url file://$BASE/origin
++ git config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git config --bool fetch.prune true
++ git config --bool core.autocrlf false
++ git config --bool core.symlinks true
++ git fetch --quiet --progress --force origin
+remote: Enumerating objects: 3, done.        
+remote: Counting objects:  33% (1/3)        
+remote: Counting objects:  66% (2/3)        
+remote: Counting objects: 100% (3/3)        
+remote: Counting objects: 100% (3/3), done.        
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)        
++ git remote set-head origin --auto
+'origin/HEAD' is unchanged and points to 'master'
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# homebrew-install, arm env, target local, git version 2.98.0, 2026-12-24T13:22:25Z
++ git -c init.defaultBranch=main init --quiet
++ git config remote.origin.url file://$BASE/origin
++ git config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git config --bool fetch.prune true
++ git config --bool core.autocrlf false
++ git config --bool core.symlinks true
++ git fetch --quiet --progress --force origin
+remote: Enumerating objects: 3, done.        
+remote: Counting objects:  33% (1/3)        
+remote: Counting objects:  66% (2/3)        
+remote: Counting objects: 100% (3/3)        
+remote: Counting objects: 100% (3/3), done.        
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)        
++ git remote set-head origin --auto
+'origin/HEAD' is unchanged and points to 'master'
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# homebrew-install, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:25Z
++ git -c init.defaultBranch=main init --quiet
++ git config remote.origin.url file://$BASE/origin
++ git config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git config --bool fetch.prune true
++ git config --bool core.autocrlf false
++ git config --bool core.symlinks true
++ git fetch --quiet --progress --force origin
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# homebrew-install, arm today, target local, git version 2.98.0, 2026-12-24T13:22:24Z
++ git -c init.defaultBranch=main init --quiet
++ git config remote.origin.url file://$BASE/origin
++ git config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git config --bool fetch.prune true
++ git config --bool core.autocrlf false
++ git config --bool core.symlinks true
++ git fetch --quiet --progress --force origin
+remote: Enumerating objects: 3, done.        
+remote: Counting objects:  33% (1/3)        
+remote: Counting objects:  66% (2/3)        
+remote: Counting objects: 100% (3/3)        
+remote: Counting objects: 100% (3/3), done.        
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)        
++ git remote set-head origin --auto
+'origin/HEAD' is unchanged and points to 'master'
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# homebrew-update, arm config, target local, git version 2.98.0, 2026-12-24T13:22:25Z
++ git -c core.hooksPath=/dev/null init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.hooksPath=/dev/null config remote.origin.url file://$BASE/origin
++ git -c core.hooksPath=/dev/null config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git -c core.hooksPath=/dev/null config fetch.prune true
++ git -c core.hooksPath=/dev/null fetch --force --tags origin
+From file://$BASE/origin
+ * [new branch]      master     -> origin/master
+ * [new tag]         v1         -> v1
++ git -c core.hooksPath=/dev/null reset --hard 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# homebrew-update, arm env, target local, git version 2.98.0, 2026-12-24T13:22:25Z
++ git -c core.hooksPath=/dev/null init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.hooksPath=/dev/null config remote.origin.url file://$BASE/origin
++ git -c core.hooksPath=/dev/null config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git -c core.hooksPath=/dev/null config fetch.prune true
++ git -c core.hooksPath=/dev/null fetch --force --tags origin
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# homebrew-update, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:25Z
++ git -c core.hooksPath=/dev/null init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.hooksPath=/dev/null config remote.origin.url file://$BASE/origin
++ git -c core.hooksPath=/dev/null config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git -c core.hooksPath=/dev/null config fetch.prune true
++ git -c core.hooksPath=/dev/null fetch --force --tags origin
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# homebrew-update, arm today, target local, git version 2.98.0, 2026-12-24T13:22:25Z
++ git -c core.hooksPath=/dev/null init
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.hooksPath=/dev/null config remote.origin.url file://$BASE/origin
++ git -c core.hooksPath=/dev/null config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git -c core.hooksPath=/dev/null config fetch.prune true
++ git -c core.hooksPath=/dev/null fetch --force --tags origin
+From file://$BASE/origin
+ * [new branch]      master     -> origin/master
+ * [new tag]         v1         -> v1
++ git -c core.hooksPath=/dev/null reset --hard 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# jenkins, arm config, target local, git version 2.98.0, 2026-12-24T13:22:18Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch --tags --force --progress -- file://$BASE/origin +refs/heads/*:refs/remotes/origin/*
+remote: Enumerating objects: 3, done.        
+remote: Counting objects:  33% (1/3)        
+remote: Counting objects:  66% (2/3)        
+remote: Counting objects: 100% (3/3)        
+remote: Counting objects: 100% (3/3), done.        
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)        
+From file://$BASE/origin
+ * [new branch]      master     -> origin/master
+ * [new tag]         v1         -> v1
++ git config remote.origin.url file://$BASE/origin
++ git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git checkout -f 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# jenkins, arm env, target local, git version 2.98.0, 2026-12-24T13:22:18Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch --tags --force --progress -- file://$BASE/origin +refs/heads/*:refs/remotes/origin/*
+remote: Enumerating objects: 3, done.        
+remote: Counting objects:  33% (1/3)        
+remote: Counting objects:  66% (2/3)        
+remote: Counting objects: 100% (3/3)        
+remote: Counting objects: 100% (3/3), done.        
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)        
+From file://$BASE/origin
+ * [new branch]      master     -> origin/master
+ * [new tag]         v1         -> v1
++ git config remote.origin.url file://$BASE/origin
++ git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git checkout -f 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# jenkins, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:18Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch --tags --force --progress -- file://$BASE/origin +refs/heads/*:refs/remotes/origin/*
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# jenkins, arm today, target local, git version 2.98.0, 2026-12-24T13:22:18Z
++ git init $T/w
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch --tags --force --progress -- file://$BASE/origin +refs/heads/*:refs/remotes/origin/*
+remote: Enumerating objects: 3, done.        
+remote: Counting objects:  33% (1/3)        
+remote: Counting objects:  66% (2/3)        
+remote: Counting objects: 100% (3/3)        
+remote: Counting objects: 100% (3/3), done.        
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)        
+From file://$BASE/origin
+ * [new branch]      master     -> origin/master
+ * [new tag]         v1         -> v1
++ git config remote.origin.url file://$BASE/origin
++ git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git checkout -f 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# kustomize, arm config, target local, git version 2.98.0, 2026-12-24T13:22:28Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth=1 file://$BASE/origin HEAD
+From file://$BASE/origin
+ * branch            HEAD       -> FETCH_HEAD
++ git checkout FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# kustomize, arm env, target local, git version 2.98.0, 2026-12-24T13:22:27Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth=1 file://$BASE/origin HEAD
+From file://$BASE/origin
+ * branch            HEAD       -> FETCH_HEAD
++ git checkout FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# kustomize, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:27Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth=1 file://$BASE/origin HEAD
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# kustomize, arm today, target local, git version 2.98.0, 2026-12-24T13:22:27Z
++ git init
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth=1 file://$BASE/origin HEAD
+From file://$BASE/origin
+ * branch            HEAD       -> FETCH_HEAD
++ git checkout FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# meson, arm config, target local, git version 2.98.0, 2026-12-24T13:22:26Z
++ git -c init.defaultBranch=meson-dummy-branch init w
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth 1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git -c advice.detachedHead=false checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# meson, arm env, target local, git version 2.98.0, 2026-12-24T13:22:25Z
++ git -c init.defaultBranch=meson-dummy-branch init w
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth 1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git -c advice.detachedHead=false checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# meson, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:25Z
++ git -c init.defaultBranch=meson-dummy-branch init w
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth 1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+fatal: couldn't find remote ref 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+rc=128
+
+# meson, arm today, target local, git version 2.98.0, 2026-12-24T13:22:25Z
++ git -c init.defaultBranch=meson-dummy-branch init w
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --depth 1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git -c advice.detachedHead=false checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# nix-prefetch-git, arm config, target local, git version 2.98.0, 2026-12-24T13:22:21Z
++ git init --initial-branch=master
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --no-tags --depth=1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+fatal: couldn't find remote ref 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
++ git fetch --tags origin
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# nix-prefetch-git, arm env, target local, git version 2.98.0, 2026-12-24T13:22:21Z
++ git init --initial-branch=master
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --no-tags --depth=1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git checkout -b fetchgit 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Switched to a new branch 'fetchgit'
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# nix-prefetch-git, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:21Z
++ git init --initial-branch=master
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --no-tags --depth=1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+fatal: couldn't find remote ref 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
++ git fetch --tags origin
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# nix-prefetch-git, arm today, target local, git version 2.98.0, 2026-12-24T13:22:21Z
++ git init --initial-branch=master
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --no-tags --depth=1 origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git checkout -b fetchgit 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Switched to a new branch 'fetchgit'
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# prow, arm config, target local, git version 2.98.0, 2026-12-24T13:22:28Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch file://$BASE/origin --tags --prune
+From file://$BASE/origin
+ * branch            HEAD       -> FETCH_HEAD
+ * [new tag]         v1         -> v1
++ git fetch file://$BASE/origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# prow, arm env, target local, git version 2.98.0, 2026-12-24T13:22:28Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch file://$BASE/origin --tags --prune
+From file://$BASE/origin
+ * branch            HEAD       -> FETCH_HEAD
+ * [new tag]         v1         -> v1
++ git fetch file://$BASE/origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# prow, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:28Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch file://$BASE/origin --tags --prune
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# prow, arm today, target local, git version 2.98.0, 2026-12-24T13:22:28Z
++ git init
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch file://$BASE/origin --tags --prune
+From file://$BASE/origin
+ * branch            HEAD       -> FETCH_HEAD
+ * [new tag]         v1         -> v1
++ git fetch file://$BASE/origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# renovate, arm config, target local, git version 2.98.0, 2026-12-24T13:22:27Z
++ git clone -b master --filter=blob:none file://$BASE/origin .
+Cloning into '.'...
+warning: filtering not recognized by server, ignoring
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# renovate, arm env, target local, git version 2.98.0, 2026-12-24T13:22:27Z
++ git clone -b master --filter=blob:none file://$BASE/origin .
+Cloning into '.'...
+warning: filtering not recognized by server, ignoring
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# renovate, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:27Z
++ git clone -b master --filter=blob:none file://$BASE/origin .
+Cloning into '.'...
+warning: filtering not recognized by server, ignoring
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# renovate, arm today, target local, git version 2.98.0, 2026-12-24T13:22:27Z
++ git clone -b master --filter=blob:none file://$BASE/origin .
+Cloning into '.'...
+warning: filtering not recognized by server, ignoring
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# swiftpm, arm config, target local, git version 2.98.0, 2026-12-24T13:22:26Z
++ git clone -c core.symlinks=true -c core.fsmonitor=false -c core.longpaths=true --mirror file://$BASE/origin $T/w.git
+Cloning into bare repository '$T/w.git'...
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# swiftpm, arm env, target local, git version 2.98.0, 2026-12-24T13:22:26Z
++ git clone -c core.symlinks=true -c core.fsmonitor=false -c core.longpaths=true --mirror file://$BASE/origin $T/w.git
+Cloning into bare repository '$T/w.git'...
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# swiftpm, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:26Z
++ git clone -c core.symlinks=true -c core.fsmonitor=false -c core.longpaths=true --mirror file://$BASE/origin $T/w.git
+Cloning into bare repository '$T/w.git'...
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# swiftpm, arm today, target local, git version 2.98.0, 2026-12-24T13:22:26Z
++ git clone -c core.symlinks=true -c core.fsmonitor=false -c core.longpaths=true --mirror file://$BASE/origin $T/w.git
+Cloning into bare repository '$T/w.git'...
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# tekton, arm config, target local, git version 2.98.0, 2026-12-24T13:22:23Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git config --add --global safe.directory $T/w
++ git remote add origin file://$BASE/origin
++ git config http.sslVerify true
++ git config --unset remote.origin.fetch
++ git fetch --recurse-submodules=yes --depth=1 origin --update-head-ok --force -- master
+From file://$BASE/origin
+ * branch            master     -> FETCH_HEAD
++ git show -q --pretty=format:%H FETCH_HEAD --
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa+ git checkout -f FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# tekton, arm env, target local, git version 2.98.0, 2026-12-24T13:22:23Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git config --add --global safe.directory $T/w
++ git remote add origin file://$BASE/origin
++ git config http.sslVerify true
++ git config --unset remote.origin.fetch
++ git fetch --recurse-submodules=yes --depth=1 origin --update-head-ok --force -- master
+From file://$BASE/origin
+ * branch            master     -> FETCH_HEAD
++ git show -q --pretty=format:%H FETCH_HEAD --
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa+ git checkout -f FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# tekton, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:23Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git config --add --global safe.directory $T/w
++ git remote add origin file://$BASE/origin
++ git config http.sslVerify true
++ git config --unset remote.origin.fetch
++ git fetch --recurse-submodules=yes --depth=1 origin --update-head-ok --force -- master
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# tekton, arm today, target local, git version 2.98.0, 2026-12-24T13:22:23Z
++ git init $T/w
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git config --add --global safe.directory $T/w
++ git remote add origin file://$BASE/origin
++ git config http.sslVerify true
++ git config --unset remote.origin.fetch
++ git fetch --recurse-submodules=yes --depth=1 origin --update-head-ok --force -- master
+From file://$BASE/origin
+ * branch            master     -> FETCH_HEAD
++ git show -q --pretty=format:%H FETCH_HEAD --
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa+ git checkout -f FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# terraform, arm config, target local, git version 2.98.0, 2026-12-24T13:22:24Z
++ git ls-remote --symref -- file://$BASE/origin HEAD
+ref: refs/heads/master	HEAD
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa	HEAD
++ git clone -- file://$BASE/origin $T/w
+Cloning into '$T/w'...
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# terraform, arm env, target local, git version 2.98.0, 2026-12-24T13:22:24Z
++ git ls-remote --symref -- file://$BASE/origin HEAD
+ref: refs/heads/master	HEAD
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa	HEAD
++ git clone -- file://$BASE/origin $T/w
+Cloning into '$T/w'...
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# terraform, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:24Z
++ git ls-remote --symref -- file://$BASE/origin HEAD
+ref: refs/heads/master	HEAD
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa	HEAD
++ git clone -- file://$BASE/origin $T/w
+Cloning into '$T/w'...
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# terraform, arm today, target local, git version 2.98.0, 2026-12-24T13:22:24Z
++ git ls-remote --symref -- file://$BASE/origin HEAD
+ref: refs/heads/master	HEAD
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa	HEAD
++ git clone -- file://$BASE/origin $T/w
+Cloning into '$T/w'...
++ git checkout 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+Note: switching to '49e5b2aab3fff6f25bc2107991913a2c3624a9aa'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# vcpkg-registry, arm config, target local, git version 2.98.0, 2026-12-24T13:22:29Z
++ git --git-dir=$T/w/.git --work-tree=$T/w init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git --git-dir=$T/w/.git --work-tree=$T/w fetch --no-tags --update-shallow -- file://$BASE/origin +HEAD:refs/vcpkg/x
+From file://$BASE/origin
+ * [new ref]         HEAD       -> refs/vcpkg/x
++ git --git-dir=$T/w/.git --work-tree=$T/w rev-parse refs/vcpkg/x
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# vcpkg-registry, arm env, target local, git version 2.98.0, 2026-12-24T13:22:29Z
++ git --git-dir=$T/w/.git --work-tree=$T/w init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git --git-dir=$T/w/.git --work-tree=$T/w fetch --no-tags --update-shallow -- file://$BASE/origin +HEAD:refs/vcpkg/x
+From file://$BASE/origin
+ * [new ref]         HEAD       -> refs/vcpkg/x
++ git --git-dir=$T/w/.git --work-tree=$T/w rev-parse refs/vcpkg/x
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# vcpkg-registry, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:29Z
++ git --git-dir=$T/w/.git --work-tree=$T/w init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git --git-dir=$T/w/.git --work-tree=$T/w fetch --no-tags --update-shallow -- file://$BASE/origin +HEAD:refs/vcpkg/x
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# vcpkg-registry, arm today, target local, git version 2.98.0, 2026-12-24T13:22:29Z
++ git --git-dir=$T/w/.git --work-tree=$T/w init
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git --git-dir=$T/w/.git --work-tree=$T/w fetch --no-tags --update-shallow -- file://$BASE/origin +HEAD:refs/vcpkg/x
+From file://$BASE/origin
+ * [new ref]         HEAD       -> refs/vcpkg/x
++ git --git-dir=$T/w/.git --work-tree=$T/w rev-parse refs/vcpkg/x
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# vcpkg, arm config, target local, git version 2.98.0, 2026-12-24T13:22:29Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch file://$BASE/origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --depth 1 -n
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git rev-parse 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# vcpkg, arm env, target local, git version 2.98.0, 2026-12-24T13:22:29Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch file://$BASE/origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --depth 1 -n
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git rev-parse 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# vcpkg, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:29Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch file://$BASE/origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --depth 1 -n
+fatal: couldn't find remote ref 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+rc=128
+
+# vcpkg, arm today, target local, git version 2.98.0, 2026-12-24T13:22:29Z
++ git init $T/w
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch file://$BASE/origin 49e5b2aab3fff6f25bc2107991913a2c3624a9aa --depth 1 -n
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git rev-parse 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# west, arm config, target local, git version 2.98.0, 2026-12-24T13:22:30Z
++ git init --initial-branch=init_placeholder $T/w
+Initialized empty Git repository in $T/w/.git/
++ git remote add -- origin file://$BASE/origin
++ git fetch -f --tags -- file://$BASE/origin refs/heads/*:refs/west/*
+From file://$BASE/origin
+ * [new branch]      master     -> refs/west/master
+ * [new tag]         v1         -> v1
++ git checkout --detach 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# west, arm env, target local, git version 2.98.0, 2026-12-24T13:22:30Z
++ git init --initial-branch=init_placeholder $T/w
+Initialized empty Git repository in $T/w/.git/
++ git remote add -- origin file://$BASE/origin
++ git fetch -f --tags -- file://$BASE/origin refs/heads/*:refs/west/*
+From file://$BASE/origin
+ * [new branch]      master     -> refs/west/master
+ * [new tag]         v1         -> v1
++ git checkout --detach 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# west, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:30Z
++ git init --initial-branch=init_placeholder $T/w
+Initialized empty Git repository in $T/w/.git/
++ git remote add -- origin file://$BASE/origin
++ git fetch -f --tags -- file://$BASE/origin refs/heads/*:refs/west/*
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# west, arm today, target local, git version 2.98.0, 2026-12-24T13:22:30Z
++ git init --initial-branch=init_placeholder $T/w
+Initialized empty Git repository in $T/w/.git/
++ git remote add -- origin file://$BASE/origin
++ git fetch -f --tags -- file://$BASE/origin refs/heads/*:refs/west/*
+From file://$BASE/origin
+ * [new branch]      master     -> refs/west/master
+ * [new tag]         v1         -> v1
++ git checkout --detach 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+HEAD is now at 49e5b2a one
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# woodpecker, arm config, target local, git version 2.98.0, 2026-12-24T13:22:23Z
++ git init --object-format sha1 -b master
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --no-tags --depth=1 --filter=tree:0 origin +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:
+warning: filtering not recognized by server, ignoring
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git reset --hard -q 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# woodpecker, arm env, target local, git version 2.98.0, 2026-12-24T13:22:23Z
++ git init --object-format sha1 -b master
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --no-tags --depth=1 --filter=tree:0 origin +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:
+warning: filtering not recognized by server, ignoring
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git reset --hard -q 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# woodpecker, arm plain, target local, git version 2.98.0, 2026-12-24T13:22:22Z
++ git init --object-format sha1 -b master
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --no-tags --depth=1 --filter=tree:0 origin +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:
+warning: filtering not recognized by server, ignoring
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git reset --hard -q 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# woodpecker, arm today, target local, git version 2.98.0, 2026-12-24T13:22:22Z
++ git init --object-format sha1 -b master
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin file://$BASE/origin
++ git fetch --no-tags --depth=1 --filter=tree:0 origin +49e5b2aab3fff6f25bc2107991913a2c3624a9aa:
+warning: filtering not recognized by server, ignoring
+From file://$BASE/origin
+ * branch            49e5b2aab3fff6f25bc2107991913a2c3624a9aa -> FETCH_HEAD
++ git reset --hard -q 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 49e5b2aab3fff6f25bc2107991913a2c3624a9aa
+commit
+rc=0
+
+# argocd-head, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:47Z
++ git init --bare --quiet .
++ git --git-dir=. -c protocol.version=2 fetch --dry-run --porcelain --no-tags --depth=1 --filter=tree:0 -- https://github.com/octocat/Hello-World HEAD
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# azure-pipelines, arm config, target github, git version 2.98.0, 2026-12-24T12:56:39Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git config gc.auto 0
++ git fetch --force --tags --prune --prune-tags --progress --no-recurse-submodules origin --depth=1 +7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/remotes/origin/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+remote: Enumerating objects: 3, done.        
+remote: Counting objects:  33% (1/3)        
+remote: Counting objects:  66% (2/3)        
+remote: Counting objects: 100% (3/3)        
+remote: Counting objects: 100% (3/3), done.        
+remote: Total 3 (delta 0), reused 3 (delta 0), pack-reused 0 (from 0)        
+From https://github.com/octocat/Hello-World
+ * [new ref]         7fd1a60b01f91b314f59955a4e4d4e80d8edf11d -> origin/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
++ git checkout --progress --force refs/remotes/origin/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+Note: switching to 'refs/remotes/origin/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 7fd1a60 Merge pull request #6 from Spaceghost/patch-1
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# azure-pipelines, arm env, target github, git version 2.98.0, 2026-12-24T12:56:38Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git config gc.auto 0
++ git fetch --force --tags --prune --prune-tags --progress --no-recurse-submodules origin --depth=1 +7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/remotes/origin/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+remote: Enumerating objects: 3, done.        
+remote: Counting objects:  33% (1/3)        
+remote: Counting objects:  66% (2/3)        
+remote: Counting objects: 100% (3/3)        
+remote: Counting objects: 100% (3/3), done.        
+remote: Total 3 (delta 0), reused 3 (delta 0), pack-reused 0 (from 0)        
+From https://github.com/octocat/Hello-World
+ * [new ref]         7fd1a60b01f91b314f59955a4e4d4e80d8edf11d -> origin/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
++ git checkout --progress --force refs/remotes/origin/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+Note: switching to 'refs/remotes/origin/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 7fd1a60 Merge pull request #6 from Spaceghost/patch-1
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# azure-pipelines, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:38Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git config gc.auto 0
++ git fetch --force --tags --prune --prune-tags --progress --no-recurse-submodules origin --depth=1 +7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/remotes/origin/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+fatal: couldn't find remote ref 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+rc=128
+
+# bazel-9.3.3, arm env, target github, git version 2.98.0, 2026-12-24T12:56:44Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.fsmonitor=false remote add origin https://github.com/octocat/Hello-World
++ git -c core.fsmonitor=false fetch --depth=1 origin 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+From https://github.com/octocat/Hello-World
+ * branch            7fd1a60b01f91b314f59955a4e4d4e80d8edf11d -> FETCH_HEAD
++ git -c core.fsmonitor=false reset --hard 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+HEAD is now at 7fd1a60 Merge pull request #6 from Spaceghost/patch-1
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# bazel-9.3.3, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:42Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.fsmonitor=false remote add origin https://github.com/octocat/Hello-World
++ git -c core.fsmonitor=false fetch --depth=1 origin 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+fatal: couldn't find remote ref 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
++ git -c core.fsmonitor=false fetch origin 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+fatal: couldn't find remote ref 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
++ git -c core.fsmonitor=false fetch origin refs/heads/*:refs/remotes/origin/* refs/tags/*:refs/tags/*
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# bazel-9.4.0, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:53Z
++ git init --object-format=sha1 $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.fsmonitor=false remote add origin https://github.com/octocat/Hello-World
++ git -c core.fsmonitor=false fetch --depth=1 origin -- 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+From https://github.com/octocat/Hello-World
+ * branch            7fd1a60b01f91b314f59955a4e4d4e80d8edf11d -> FETCH_HEAD
++ git -c core.fsmonitor=false reset --hard 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+HEAD is now at 7fd1a60 Merge pull request #6 from Spaceghost/patch-1
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# buildah, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:51Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git fetch -u --depth=1 origin -- master
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# buildkit, arm config, target github, git version 2.98.0, 2026-12-24T12:56:37Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false -c init.defaultBranch=master init --bare
+Initialized empty Git repository in $T/w.git/
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false remote add origin https://github.com/octocat/Hello-World
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false fetch --depth=1 --no-tags origin --force -- master:tags/master
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# buildkit, arm env, target github, git version 2.98.0, 2026-12-24T12:56:37Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false -c init.defaultBranch=master init --bare
+Initialized empty Git repository in $T/w.git/
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false remote add origin https://github.com/octocat/Hello-World
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false fetch --depth=1 --no-tags origin --force -- master:tags/master
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# buildkit, arm fix, target github, git version 2.98.0, 2026-12-24T12:56:42Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false -c init.defaultBranch=master init --bare --object-format=sha1
+Initialized empty Git repository in $T/w.git/
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false remote add origin https://github.com/octocat/Hello-World
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false fetch --depth=1 --no-tags origin --force -- master:tags/master
+From https://github.com/octocat/Hello-World
+ * [new branch]      master     -> master
+ * [new branch]      master     -> origin/master
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false rev-parse master
+7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# buildkit, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:36Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false -c init.defaultBranch=master init --bare
+Initialized empty Git repository in $T/w.git/
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false remote add origin https://github.com/octocat/Hello-World
++ git -c protocol.file.allow=user --git-dir $T/w.git -c maintenance.autoDetach=false -c gc.autoDetach=false fetch --depth=1 --no-tags origin --force -- master:tags/master
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# buildkite, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:55Z
++ git clone -v -- https://github.com/octocat/Hello-World .
+Cloning into '.'...
+POST git-upload-pack (181 bytes)
+POST git-upload-pack (323 bytes)
++ git checkout -f 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+Note: switching to '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 7fd1a60 Merge pull request #6 from Spaceghost/patch-1
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# checkout-full, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:45Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git config --local gc.auto 0
++ git -c protocol.version=2 fetch --prune --no-recurse-submodules --no-tags origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# checkout, arm config, target github, git version 2.98.0, 2026-12-24T12:56:32Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git config --local gc.auto 0
++ git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/remotes/origin/master
+From https://github.com/octocat/Hello-World
+ * [new ref]         7fd1a60b01f91b314f59955a4e4d4e80d8edf11d -> origin/master
++ git checkout --progress --force -B master refs/remotes/origin/master
+Switched to a new branch 'master'
+branch 'master' set up to track 'origin/master'.
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# checkout, arm env, target github, git version 2.98.0, 2026-12-24T12:56:32Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git config --local gc.auto 0
++ git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/remotes/origin/master
+From https://github.com/octocat/Hello-World
+ * [new ref]         7fd1a60b01f91b314f59955a4e4d4e80d8edf11d -> origin/master
++ git checkout --progress --force -B master refs/remotes/origin/master
+Switched to a new branch 'master'
+branch 'master' set up to track 'origin/master'.
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# checkout, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:31Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git config --local gc.auto 0
++ git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/remotes/origin/master
+fatal: couldn't find remote ref 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+rc=128
+
+# cmake-4.5.2, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:53Z
++ git clone --no-checkout --depth 1 --no-single-branch --config advice.detachedHead=false https://github.com/octocat/Hello-World w
+Cloning into 'w'...
++ git checkout 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d --
+HEAD is now at 7fd1a60 Merge pull request #6 from Spaceghost/patch-1
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# cmake-master, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:54Z
++ git init w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git config --file .git/config --add remote.origin.url https://github.com/octocat/Hello-World
++ git config --file .git/config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git fetch --depth 1 origin +7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/cmake/commit
+From https://github.com/octocat/Hello-World
+ * [new ref]         7fd1a60b01f91b314f59955a4e4d4e80d8edf11d -> refs/cmake/commit
++ git update-ref -d refs/cmake/commit
++ git checkout 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d --
+Note: switching to '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 7fd1a60 Merge pull request #6 from Spaceghost/patch-1
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# cocoapods, arm plain, target github, git version 2.98.0, 2026-12-24T12:57:02Z
++ git clone https://github.com/octocat/Hello-World $T/w --template= --single-branch --depth 1
+Cloning into '$T/w'...
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# conan, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:52Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git fetch --depth 1 origin 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+fatal: couldn't find remote ref 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+rc=128
+
+# dagger, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:50Z
++ git -c protocol.file.allow=user --git-dir $T/w.git -c init.defaultBranch=main init --bare --quiet
++ git -c protocol.file.allow=user --git-dir $T/w.git remote add origin https://github.com/octocat/Hello-World
++ git -c protocol.file.allow=user --git-dir $T/w.git fetch --progress --no-tags --update-head-ok --force --depth=1 origin 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/dagger.fetched/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+fatal: couldn't find remote ref 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+rc=128
+
+# dependabot, arm plain, target github, git version 2.98.0, 2026-12-24T12:57:04Z
++ git clone --bare --filter=tree:0 https://github.com/octocat/Hello-World $T/w.git
+Cloning into bare repository '$T/w.git'...
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# docker-classic, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:46Z
++ git -c protocol.file.allow=never init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c protocol.file.allow=never remote add origin https://github.com/octocat/Hello-World
++ git -c protocol.file.allow=never fetch --depth 1 origin -- master
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# drone, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:47Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git fetch --depth=50 origin +refs/heads/master:
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# gitlab-runner-native-clone, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:45Z
++ git -c http.userAgent=gitlab-runner clone --no-checkout https://github.com/octocat/Hello-World $T/w --template $T/tpl --depth 20 --revision 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+Cloning into '$T/w'...
+fatal: Remote revision 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d not found in upstream origin
+rc=128
+
+# gitlab-runner, arm config, target github, git version 2.98.0, 2026-12-24T12:56:34Z
++ git config -f $T/tpl/config init.defaultBranch none
++ git init $T/w --template $T/tpl
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git -c http.userAgent=gitlab-runner fetch origin --no-recurse-submodules +7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/pipelines/1 +refs/heads/master:refs/remotes/origin/master --depth 20 --prune --quiet
++ git -c submodule.recurse=false checkout -f -q 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# gitlab-runner, arm env, target github, git version 2.98.0, 2026-12-24T12:56:33Z
++ git config -f $T/tpl/config init.defaultBranch none
++ git init $T/w --template $T/tpl
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git -c http.userAgent=gitlab-runner fetch origin --no-recurse-submodules +7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/pipelines/1 +refs/heads/master:refs/remotes/origin/master --depth 20 --prune --quiet
++ git -c submodule.recurse=false checkout -f -q 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# gitlab-runner, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:33Z
++ git config -f $T/tpl/config init.defaultBranch none
++ git init $T/w --template $T/tpl
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git -c http.userAgent=gitlab-runner fetch origin --no-recurse-submodules +7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:refs/pipelines/1 +refs/heads/master:refs/remotes/origin/master --depth 20 --prune --quiet
+fatal: couldn't find remote ref 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+rc=128
+
+# go-getter-update, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:48Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin -- https://github.com/octocat/Hello-World
++ git fetch --tags
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# homebrew-install, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:48Z
++ git -c init.defaultBranch=main init --quiet
++ git config remote.origin.url https://github.com/octocat/Hello-World
++ git config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git config --bool fetch.prune true
++ git config --bool core.autocrlf false
++ git config --bool core.symlinks true
++ git fetch --quiet --progress --force origin
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# homebrew-update, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:49Z
++ git -c core.hooksPath=/dev/null init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git -c core.hooksPath=/dev/null config remote.origin.url https://github.com/octocat/Hello-World
++ git -c core.hooksPath=/dev/null config remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git -c core.hooksPath=/dev/null config fetch.prune true
++ git -c core.hooksPath=/dev/null fetch --force --tags origin
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# jenkins, arm config, target github, git version 2.98.0, 2026-12-24T12:56:36Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch --tags --force --progress -- https://github.com/octocat/Hello-World +refs/heads/*:refs/remotes/origin/*
+remote: Enumerating objects: 13, done.        
+remote: Total 13 (delta 0), reused 0 (delta 0), pack-reused 13 (from 1)        
+From https://github.com/octocat/Hello-World
+ * [new branch]      master          -> origin/master
+ * [new branch]      octocat-patch-1 -> origin/octocat-patch-1
+ * [new branch]      test            -> origin/test
++ git config remote.origin.url https://github.com/octocat/Hello-World
++ git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git checkout -f 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+Note: switching to '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 7fd1a60 Merge pull request #6 from Spaceghost/patch-1
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# jenkins, arm env, target github, git version 2.98.0, 2026-12-24T12:56:35Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch --tags --force --progress -- https://github.com/octocat/Hello-World +refs/heads/*:refs/remotes/origin/*
+remote: Enumerating objects: 13, done.        
+remote: Total 13 (delta 0), reused 0 (delta 0), pack-reused 13 (from 1)        
+From https://github.com/octocat/Hello-World
+ * [new branch]      master          -> origin/master
+ * [new branch]      octocat-patch-1 -> origin/octocat-patch-1
+ * [new branch]      test            -> origin/test
++ git config remote.origin.url https://github.com/octocat/Hello-World
++ git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
++ git checkout -f 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+Note: switching to '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 7fd1a60 Merge pull request #6 from Spaceghost/patch-1
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# jenkins, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:34Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch --tags --force --progress -- https://github.com/octocat/Hello-World +refs/heads/*:refs/remotes/origin/*
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# kustomize, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:50Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git fetch --depth=1 https://github.com/octocat/Hello-World HEAD
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# meson, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:49Z
++ git -c init.defaultBranch=meson-dummy-branch init w
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git fetch --depth 1 origin 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+fatal: couldn't find remote ref 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+rc=128
+
+# nix-prefetch-git, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:46Z
++ git init --initial-branch=master
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git fetch --no-tags --depth=1 origin 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+fatal: couldn't find remote ref 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
++ git fetch --tags origin
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# prow, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:51Z
++ git init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch https://github.com/octocat/Hello-World --tags --prune
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# renovate, arm plain, target github, git version 2.98.0, 2026-12-24T12:57:02Z
++ git clone -b master --filter=blob:none https://github.com/octocat/Hello-World .
+Cloning into '.'...
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# swiftpm, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:58Z
++ git clone -c core.symlinks=true -c core.fsmonitor=false -c core.longpaths=true --mirror https://github.com/octocat/Hello-World $T/w.git
+Cloning into bare repository '$T/w.git'...
+-- check
++ git --git-dir $T/w.git rev-parse --show-object-format
+sha1
++ git --git-dir $T/w.git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# tekton, arm config, target github, git version 2.98.0, 2026-12-24T12:56:41Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git config --add --global safe.directory $T/w
++ git remote add origin https://github.com/octocat/Hello-World
++ git config http.sslVerify true
++ git config --unset remote.origin.fetch
++ git fetch --recurse-submodules=yes --depth=1 origin --update-head-ok --force -- master
+From https://github.com/octocat/Hello-World
+ * branch            master     -> FETCH_HEAD
++ git show -q --pretty=format:%H FETCH_HEAD --
+7fd1a60b01f91b314f59955a4e4d4e80d8edf11d+ git checkout -f FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 7fd1a60 Merge pull request #6 from Spaceghost/patch-1
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# tekton, arm env, target github, git version 2.98.0, 2026-12-24T12:56:40Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git config --add --global safe.directory $T/w
++ git remote add origin https://github.com/octocat/Hello-World
++ git config http.sslVerify true
++ git config --unset remote.origin.fetch
++ git fetch --recurse-submodules=yes --depth=1 origin --update-head-ok --force -- master
+From https://github.com/octocat/Hello-World
+ * branch            master     -> FETCH_HEAD
++ git show -q --pretty=format:%H FETCH_HEAD --
+7fd1a60b01f91b314f59955a4e4d4e80d8edf11d+ git checkout -f FETCH_HEAD
+Note: switching to 'FETCH_HEAD'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 7fd1a60 Merge pull request #6 from Spaceghost/patch-1
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# tekton, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:40Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git config --add --global safe.directory $T/w
++ git remote add origin https://github.com/octocat/Hello-World
++ git config http.sslVerify true
++ git config --unset remote.origin.fetch
++ git fetch --recurse-submodules=yes --depth=1 origin --update-head-ok --force -- master
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# terraform, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:57Z
++ git ls-remote --symref -- https://github.com/octocat/Hello-World HEAD
+ref: refs/heads/master	HEAD
+7fd1a60b01f91b314f59955a4e4d4e80d8edf11d	HEAD
++ git clone -- https://github.com/octocat/Hello-World $T/w
+Cloning into '$T/w'...
++ git checkout 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+Note: switching to '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 7fd1a60 Merge pull request #6 from Spaceghost/patch-1
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0
+
+# vcpkg-registry, arm plain, target github, git version 2.98.0, 2026-12-24T13:02:16Z
++ git --git-dir=$T/w/.git --work-tree=$T/w init
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git --git-dir=$T/w/.git --work-tree=$T/w fetch --no-tags --update-shallow -- https://github.com/octocat/Hello-World +HEAD:refs/vcpkg/x
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# vcpkg, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:51Z
++ git init $T/w
+hint: Using 'main' as the name for the initial branch since Git 3.0.
+hint: If you expected Git to create 'master', the just-created
+hint: branch can be renamed via this command:
+hint:
+hint: 	git branch -m master
+hint:
+hint: Disable this message with "git config set --global advice.defaultBranchName false"
+Initialized empty Git repository in $T/w/.git/
++ git fetch https://github.com/octocat/Hello-World 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d --depth 1 -n
+fatal: couldn't find remote ref 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+rc=128
+
+# west, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:52Z
++ git init --initial-branch=init_placeholder $T/w
+Initialized empty Git repository in $T/w/.git/
++ git remote add -- origin https://github.com/octocat/Hello-World
++ git fetch -f --tags -- https://github.com/octocat/Hello-World refs/heads/*:refs/west/*
+fatal: mismatched algorithms: client sha256; server sha1
+rc=128
+
+# woodpecker, arm plain, target github, git version 2.98.0, 2026-12-24T12:56:56Z
++ git init --object-format sha1 -b master
+Initialized empty Git repository in $T/w/.git/
++ git remote add origin https://github.com/octocat/Hello-World
++ git fetch --no-tags --depth=1 --filter=tree:0 origin +7fd1a60b01f91b314f59955a4e4d4e80d8edf11d:
+From https://github.com/octocat/Hello-World
+ * branch            7fd1a60b01f91b314f59955a4e4d4e80d8edf11d -> FETCH_HEAD
++ git reset --hard -q 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+-- check
++ git rev-parse --show-object-format
+sha1
++ git cat-file -t 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d
+commit
+rc=0

@@ -1,0 +1,17 @@
+# git version 2.98.0; git version 2.98.0 with the 3.0 defaults
+# today: sha1 files 
+today	git 2.34.1	works	
+today	git 2.43.0	works	
+today	jj	works	
+today	gitoxide	works	
+today	gitui	works	
+today	Git LFS	works	
+today	starship	works	
+# by3: sha1 reftable 
+by3	git 2.34.1	fails	unknown repository extension found: refstorage
+by3	git 2.43.0	fails	unknown repository extension found: refstorage
+by3	jj	fails	unsupported storage backend, such as reftable
+by3	gitoxide	fails	unsupported storage backend, such as reftable, at gix-ref/src/store/file/loose/reference/decode.rs:27
+by3	gitui	fails	unsupported extension name extensions.refstorage; class=Repository (6)
+by3	Git LFS	works	
+by3	starship	works	

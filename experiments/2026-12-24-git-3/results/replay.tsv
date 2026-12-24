@@ -1,0 +1,194 @@
+sequence	arm	target	outcome	first error
+checkout	today	local	WORKS	
+checkout	plain	local	FAILS	fatal: couldn't find remote ref <commit>
+checkout	env	local	WORKS	
+checkout	config	local	WORKS	
+checkout-full	today	local	WORKS	
+checkout-full	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+checkout-full	env	local	WORKS	
+checkout-full	config	local	WORKS	
+gitlab-runner	today	local	WORKS	
+gitlab-runner	plain	local	FAILS	fatal: couldn't find remote ref <commit>
+gitlab-runner	env	local	WORKS	
+gitlab-runner	config	local	WORKS	
+gitlab-runner-native-clone	today	local	WORKS	
+gitlab-runner-native-clone	plain	local	FAILS	fatal: Remote revision <commit> not found in upstream origin
+gitlab-runner-native-clone	env	local	WORKS	
+gitlab-runner-native-clone	config	local	WORKS	
+jenkins	today	local	WORKS	
+jenkins	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+jenkins	env	local	WORKS	
+jenkins	config	local	WORKS	
+buildkit	today	local	WORKS	
+buildkit	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+buildkit	env	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+buildkit	config	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+buildkit	fix	local	WORKS	
+buildkit	shim	local	WORKS	
+docker-classic	today	local	WORKS	
+docker-classic	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+docker-classic	env	local	WORKS	
+docker-classic	config	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+bazel-9.3.3	today	local	WORKS	
+bazel-9.3.3	plain	local	FAILS	fatal: couldn't find remote ref <commit>
+bazel-9.3.3	env	local	WORKS	
+bazel-9.3.3	config	local	WORKS	
+bazel-9.4.0	today	local	WORKS	
+bazel-9.4.0	plain	local	WORKS	
+bazel-9.4.0	env	local	WORKS	
+bazel-9.4.0	config	local	WORKS	
+cmake-4.5.2	today	local	WORKS	
+cmake-4.5.2	plain	local	WORKS	
+cmake-4.5.2	env	local	WORKS	
+cmake-4.5.2	config	local	WORKS	
+cmake-master	today	local	WORKS	
+cmake-master	plain	local	WORKS	
+cmake-master	env	local	WORKS	
+cmake-master	config	local	WORKS	
+nix-prefetch-git	today	local	WORKS	
+nix-prefetch-git	plain	local	FAILS	fatal: couldn't find remote ref <commit>
+nix-prefetch-git	env	local	WORKS	
+nix-prefetch-git	config	local	FAILS	fatal: couldn't find remote ref <commit>
+buildkite	today	local	WORKS	
+buildkite	plain	local	WORKS	
+buildkite	env	local	WORKS	
+buildkite	config	local	WORKS	
+azure-pipelines	today	local	WORKS	
+azure-pipelines	plain	local	FAILS	fatal: couldn't find remote ref <commit>
+azure-pipelines	env	local	WORKS	
+azure-pipelines	config	local	WORKS	
+drone	today	local	WORKS	
+drone	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+drone	env	local	WORKS	
+drone	config	local	WORKS	
+woodpecker	today	local	WORKS	
+woodpecker	plain	local	WORKS	
+woodpecker	env	local	WORKS	
+woodpecker	config	local	WORKS	
+tekton	today	local	WORKS	
+tekton	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+tekton	env	local	WORKS	
+tekton	config	local	WORKS	
+argocd-head	today	local	WORKS	
+argocd-head	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+argocd-head	env	local	WORKS	
+argocd-head	config	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+go-getter-update	today	local	WORKS	
+go-getter-update	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+go-getter-update	env	local	WORKS	
+go-getter-update	config	local	WORKS	
+terraform	today	local	WORKS	
+terraform	plain	local	WORKS	
+terraform	env	local	WORKS	
+terraform	config	local	WORKS	
+homebrew-install	today	local	WORKS	
+homebrew-install	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+homebrew-install	env	local	WORKS	
+homebrew-install	config	local	WORKS	
+homebrew-update	today	local	WORKS	
+homebrew-update	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+homebrew-update	env	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+homebrew-update	config	local	WORKS	
+meson	today	local	WORKS	
+meson	plain	local	FAILS	fatal: couldn't find remote ref <commit>
+meson	env	local	WORKS	
+meson	config	local	WORKS	
+swiftpm	today	local	WORKS	
+swiftpm	plain	local	WORKS	
+swiftpm	env	local	WORKS	
+swiftpm	config	local	WORKS	
+cocoapods	today	local	WORKS	
+cocoapods	plain	local	WORKS	
+cocoapods	env	local	WORKS	
+cocoapods	config	local	WORKS	
+dagger	today	local	WORKS	
+dagger	plain	local	FAILS	fatal: couldn't find remote ref <commit>
+dagger	env	local	FAILS	fatal: couldn't find remote ref <commit>
+dagger	config	local	FAILS	fatal: couldn't find remote ref <commit>
+dagger	fix	local	WORKS	
+dagger	shim	local	WORKS	
+renovate	today	local	WORKS	
+renovate	plain	local	WORKS	
+renovate	env	local	WORKS	
+renovate	config	local	WORKS	
+dependabot	today	local	WORKS	
+dependabot	plain	local	WORKS	
+dependabot	env	local	WORKS	
+dependabot	config	local	WORKS	
+kustomize	today	local	WORKS	
+kustomize	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+kustomize	env	local	WORKS	
+kustomize	config	local	WORKS	
+prow	today	local	WORKS	
+prow	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+prow	env	local	WORKS	
+prow	config	local	WORKS	
+buildah	today	local	WORKS	
+buildah	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+buildah	env	local	WORKS	
+buildah	config	local	WORKS	
+vcpkg	today	local	WORKS	
+vcpkg	plain	local	FAILS	fatal: couldn't find remote ref <commit>
+vcpkg	env	local	WORKS	
+vcpkg	config	local	WORKS	
+vcpkg-registry	today	local	WORKS	
+vcpkg-registry	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+vcpkg-registry	env	local	WORKS	
+vcpkg-registry	config	local	WORKS	
+conan	today	local	WORKS	
+conan	plain	local	FAILS	fatal: couldn't find remote ref <commit>
+conan	env	local	WORKS	
+conan	config	local	WORKS	
+west	today	local	WORKS	
+west	plain	local	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+west	env	local	WORKS	
+west	config	local	WORKS	
+checkout	plain	github	FAILS	fatal: couldn't find remote ref <commit>
+checkout	env	github	WORKS	
+checkout	config	github	WORKS	
+gitlab-runner	plain	github	FAILS	fatal: couldn't find remote ref <commit>
+gitlab-runner	env	github	WORKS	
+gitlab-runner	config	github	WORKS	
+jenkins	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+jenkins	env	github	WORKS	
+jenkins	config	github	WORKS	
+buildkit	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+buildkit	env	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+buildkit	config	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+azure-pipelines	plain	github	FAILS	fatal: couldn't find remote ref <commit>
+azure-pipelines	env	github	WORKS	
+azure-pipelines	config	github	WORKS	
+tekton	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+tekton	env	github	WORKS	
+tekton	config	github	WORKS	
+buildkit	fix	github	WORKS	
+bazel-9.3.3	plain	github	FAILS	fatal: couldn't find remote ref <commit>
+bazel-9.3.3	env	github	WORKS	
+checkout-full	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+gitlab-runner-native-clone	plain	github	FAILS	fatal: Remote revision <commit> not found in upstream origin
+docker-classic	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+nix-prefetch-git	plain	github	FAILS	fatal: couldn't find remote ref <commit>
+drone	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+argocd-head	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+go-getter-update	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+homebrew-install	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+homebrew-update	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+meson	plain	github	FAILS	fatal: couldn't find remote ref <commit>
+dagger	plain	github	FAILS	fatal: couldn't find remote ref <commit>
+kustomize	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+prow	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+buildah	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+vcpkg	plain	github	FAILS	fatal: couldn't find remote ref <commit>
+conan	plain	github	FAILS	fatal: couldn't find remote ref <commit>
+west	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
+bazel-9.4.0	plain	github	WORKS	
+cmake-4.5.2	plain	github	WORKS	
+cmake-master	plain	github	WORKS	
+buildkite	plain	github	WORKS	
+woodpecker	plain	github	WORKS	
+terraform	plain	github	WORKS	
+swiftpm	plain	github	WORKS	
+cocoapods	plain	github	WORKS	
+renovate	plain	github	WORKS	
+dependabot	plain	github	WORKS	
+vcpkg-registry	plain	github	FAILS	fatal: mismatched algorithms: client sha256; server sha1
