@@ -10,4 +10,5 @@ if [ -n "$force" ]; then
 elif [ -n "$default" ] && [ -z "${GIT_DEFAULT_HASH:-}" ] && [ -z "$($real config --get init.defaultObjectFormat 2>/dev/null)" ]; then
   export GIT_DEFAULT_HASH="$default"
 fi
+case ${0##*/} in git-*) set -- "${0##*/git-}" "$@";; esac   # git-upload-pack and others can be links to git
 exec $real "$@"
