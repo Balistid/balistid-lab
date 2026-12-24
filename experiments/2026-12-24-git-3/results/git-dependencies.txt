@@ -1,0 +1,105 @@
+# npm and pnpm with a git dependency, what the jobs printed on GitHub, 24 December 2026. In run 51596717022 the "older commit" was a tag by mistake. ERROR lines: what npm showed, taken from the log of the same job
+## run 51596717022
+ERROR npm, 1 times | npm error git@github.com: Permission denied (publickey).
+VERSIONS git-dependencies | git version 2.56.1 | node v24.24.0 | npm 12.2.3 | pnpm 12.30.1 and 11.29.1
+RESULT pnpm12 | public, a commit | unchanged | exit 0 | installed: yes |
+GIT pnpm12 | public, a commit | unchanged |
+RESULT pnpm12 | public, a commit | variable-sha256 | exit 0 | installed: yes |
+GIT pnpm12 | public, a commit | variable-sha256 |
+RESULT pnpm12 | public, a commit | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT pnpm12 | public, a commit | new-default-variable-sha1 |
+RESULT pnpm11 | public, a commit | unchanged | exit 0 | installed: yes |
+GIT pnpm11 | public, a commit | unchanged |
+RESULT pnpm11 | public, a commit | variable-sha256 | exit 0 | installed: yes |
+GIT pnpm11 | public, a commit | variable-sha256 |
+RESULT pnpm11 | public, a commit | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT pnpm11 | public, a commit | new-default-variable-sha1 |
+RESULT npm | public, a pull request | unchanged | exit 0 | installed: yes |
+GIT npm | public, a pull request | unchanged | git ls-remote https://github.com/npm/ini.git;git init;git fetch origin refs/pull/332/head --depth=1;
+RESULT npm | public, a pull request | variable-sha256 | exit 128 | installed: no | fatal: Could not read from remote repository.
+GIT npm | public, a pull request | variable-sha256 | git ls-remote https://github.com/npm/ini.git;git init;git fetch origin refs/pull/332/head --depth=1;git ls-remote ssh://git@github.com/npm/ini.git;
+RESULT npm | public, a pull request | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT npm | public, a pull request | new-default-variable-sha1 | git ls-remote https://github.com/npm/ini.git;git init;git fetch origin refs/pull/332/head --depth=1;
+CHECK the tool sees 404 and 404, git sees 1d4a671a1a33
+RESULT pnpm12 | private, a commit | unchanged | exit 0 | installed: yes |
+GIT pnpm12 | private, a commit | unchanged | git init;git fetch --depth 1 origin 1d4a671a1a33c516a5677078c64a1ce602bba24c;
+RESULT pnpm12 | private, a commit | variable-sha256 | exit 1 | installed: no | fatal: couldn't find remote ref 1d4a671a1a33c516a5677078c64a1ce602bba24c
+GIT pnpm12 | private, a commit | variable-sha256 | git init;git fetch --depth 1 origin 1d4a671a1a33c516a5677078c64a1ce602bba24c;
+RESULT pnpm12 | private, a commit | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT pnpm12 | private, a commit | new-default-variable-sha1 | git init;git fetch --depth 1 origin 1d4a671a1a33c516a5677078c64a1ce602bba24c;
+RESULT pnpm11 | private, a commit | unchanged | exit 0 | installed: yes |
+GIT pnpm11 | private, a commit | unchanged | git ls-remote --exit-code https://github.com/npm/ini.git HEAD;git init;git fetch --depth 1 origin 1d4a671a1a33c516a5677078c64a1ce602bba24c;
+RESULT pnpm11 | private, a commit | variable-sha256 | exit 1 | installed: no | fatal: couldn't find remote ref 1d4a671a1a33c516a5677078c64a1ce602bba24c
+GIT pnpm11 | private, a commit | variable-sha256 | git ls-remote --exit-code https://github.com/npm/ini.git HEAD;git init;git fetch --depth 1 origin 1d4a671a1a33c516a5677078c64a1ce602bba24c;
+RESULT pnpm11 | private, a commit | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT pnpm11 | private, a commit | new-default-variable-sha1 | git ls-remote --exit-code https://github.com/npm/ini.git HEAD;git init;git fetch --depth 1 origin 1d4a671a1a33c516a5677078c64a1ce602bba24c;
+RESULT npm | private, a pull request | unchanged | exit 0 | installed: yes |
+GIT npm | private, a pull request | unchanged | git ls-remote https://github.com/npm/ini.git;git init;git fetch origin refs/pull/332/head --depth=1;git init;git fetch origin refs/pull/332/head --depth=1;
+RESULT npm | private, a pull request | variable-sha256 | exit 128 | installed: no | fatal: Could not read from remote repository.
+GIT npm | private, a pull request | variable-sha256 | git ls-remote https://github.com/npm/ini.git;git init;git fetch origin refs/pull/332/head --depth=1;git ls-remote ssh://git@github.com/npm/ini.git;
+RESULT npm | private, a pull request | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT npm | private, a pull request | new-default-variable-sha1 | git ls-remote https://github.com/npm/ini.git;git init;git fetch origin refs/pull/332/head --depth=1;git init;git fetch origin refs/pull/332/head --depth=1;
+RESULT npm | private, a branch | unchanged | exit 0 | installed: yes |
+GIT npm | private, a branch | unchanged | git ls-remote https://github.com/npm/ini.git;git clone https://github.com/npm/ini.git <tmp> --recurse-submodules --depth=1;
+RESULT npm | private, a branch | variable-sha256 | exit 0 | installed: yes |
+GIT npm | private, a branch | variable-sha256 | git ls-remote https://github.com/npm/ini.git;git clone https://github.com/npm/ini.git <tmp> --recurse-submodules --depth=1;
+RESULT npm | private, a branch | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT npm | private, a branch | new-default-variable-sha1 | git ls-remote https://github.com/npm/ini.git;git clone https://github.com/npm/ini.git <tmp> --recurse-submodules --depth=1;
+RESULT npm | private, an older commit | unchanged | exit 0 | installed: yes |
+GIT npm | private, an older commit | unchanged | git ls-remote https://github.com/npm/ini.git;git clone -b v7.0.0 https://github.com/npm/ini.git <tmp> --recurse-submodules --depth=1;
+RESULT npm | private, an older commit | variable-sha256 | exit 0 | installed: yes |
+GIT npm | private, an older commit | variable-sha256 | git ls-remote https://github.com/npm/ini.git;git clone -b v7.0.0 https://github.com/npm/ini.git <tmp> --recurse-submodules --depth=1;
+RESULT npm | private, an older commit | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT npm | private, an older commit | new-default-variable-sha1 | git ls-remote https://github.com/npm/ini.git;git clone -b v7.0.0 https://github.com/npm/ini.git <tmp> --recurse-submodules --depth=1;
+## run 51597103900
+ERROR npm, 1 times | npm error git@github.com: Permission denied (publickey).
+VERSIONS git-dependencies | git version 2.56.1 | node v24.24.0 | npm 12.2.3 | pnpm 12.30.1 and 11.29.1
+RESULT pnpm12 | public, a commit | unchanged | exit 0 | installed: yes |
+GIT pnpm12 | public, a commit | unchanged |
+RESULT pnpm12 | public, a commit | variable-sha256 | exit 0 | installed: yes |
+GIT pnpm12 | public, a commit | variable-sha256 |
+RESULT pnpm12 | public, a commit | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT pnpm12 | public, a commit | new-default-variable-sha1 |
+RESULT pnpm11 | public, a commit | unchanged | exit 0 | installed: yes |
+GIT pnpm11 | public, a commit | unchanged |
+RESULT pnpm11 | public, a commit | variable-sha256 | exit 0 | installed: yes |
+GIT pnpm11 | public, a commit | variable-sha256 |
+RESULT pnpm11 | public, a commit | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT pnpm11 | public, a commit | new-default-variable-sha1 |
+RESULT npm | public, a pull request | unchanged | exit 0 | installed: yes |
+GIT npm | public, a pull request | unchanged | git ls-remote https://github.com/npm/ini.git;git init;git fetch origin refs/pull/332/head --depth=1;
+RESULT npm | public, a pull request | variable-sha256 | exit 128 | installed: no | fatal: Could not read from remote repository.
+GIT npm | public, a pull request | variable-sha256 | git ls-remote https://github.com/npm/ini.git;git init;git fetch origin refs/pull/332/head --depth=1;git ls-remote ssh://git@github.com/npm/ini.git;
+RESULT npm | public, a pull request | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT npm | public, a pull request | new-default-variable-sha1 | git ls-remote https://github.com/npm/ini.git;git init;git fetch origin refs/pull/332/head --depth=1;
+CHECK the tool sees 404 and 404, git sees 1d4a671a1a33
+RESULT pnpm12 | private, a commit | unchanged | exit 0 | installed: yes |
+GIT pnpm12 | private, a commit | unchanged | git init;git fetch --depth 1 origin 1d4a671a1a33c516a5677078c64a1ce602bba24c;
+RESULT pnpm12 | private, a commit | variable-sha256 | exit 1 | installed: no | fatal: couldn't find remote ref 1d4a671a1a33c516a5677078c64a1ce602bba24c
+GIT pnpm12 | private, a commit | variable-sha256 | git init;git fetch --depth 1 origin 1d4a671a1a33c516a5677078c64a1ce602bba24c;
+RESULT pnpm12 | private, a commit | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT pnpm12 | private, a commit | new-default-variable-sha1 | git init;git fetch --depth 1 origin 1d4a671a1a33c516a5677078c64a1ce602bba24c;
+RESULT pnpm11 | private, a commit | unchanged | exit 0 | installed: yes |
+GIT pnpm11 | private, a commit | unchanged | git ls-remote --exit-code https://github.com/npm/ini.git HEAD;git init;git fetch --depth 1 origin 1d4a671a1a33c516a5677078c64a1ce602bba24c;
+RESULT pnpm11 | private, a commit | variable-sha256 | exit 1 | installed: no | fatal: couldn't find remote ref 1d4a671a1a33c516a5677078c64a1ce602bba24c
+GIT pnpm11 | private, a commit | variable-sha256 | git ls-remote --exit-code https://github.com/npm/ini.git HEAD;git init;git fetch --depth 1 origin 1d4a671a1a33c516a5677078c64a1ce602bba24c;
+RESULT pnpm11 | private, a commit | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT pnpm11 | private, a commit | new-default-variable-sha1 | git ls-remote --exit-code https://github.com/npm/ini.git HEAD;git init;git fetch --depth 1 origin 1d4a671a1a33c516a5677078c64a1ce602bba24c;
+RESULT npm | private, a pull request | unchanged | exit 0 | installed: yes |
+GIT npm | private, a pull request | unchanged | git ls-remote https://github.com/npm/ini.git;git init;git fetch origin refs/pull/332/head --depth=1;git init;git fetch origin refs/pull/332/head --depth=1;
+RESULT npm | private, a pull request | variable-sha256 | exit 128 | installed: no | fatal: Could not read from remote repository.
+GIT npm | private, a pull request | variable-sha256 | git ls-remote https://github.com/npm/ini.git;git init;git fetch origin refs/pull/332/head --depth=1;git ls-remote ssh://git@github.com/npm/ini.git;
+RESULT npm | private, a pull request | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT npm | private, a pull request | new-default-variable-sha1 | git ls-remote https://github.com/npm/ini.git;git init;git fetch origin refs/pull/332/head --depth=1;git init;git fetch origin refs/pull/332/head --depth=1;
+RESULT npm | private, a branch | unchanged | exit 0 | installed: yes |
+GIT npm | private, a branch | unchanged | git ls-remote https://github.com/npm/ini.git;git clone https://github.com/npm/ini.git <tmp> --recurse-submodules --depth=1;
+RESULT npm | private, a branch | variable-sha256 | exit 0 | installed: yes |
+GIT npm | private, a branch | variable-sha256 | git ls-remote https://github.com/npm/ini.git;git clone https://github.com/npm/ini.git <tmp> --recurse-submodules --depth=1;
+RESULT npm | private, a branch | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT npm | private, a branch | new-default-variable-sha1 | git ls-remote https://github.com/npm/ini.git;git clone https://github.com/npm/ini.git <tmp> --recurse-submodules --depth=1;
+RESULT npm | private, an older commit, no branch or tag | unchanged | exit 0 | installed: yes |
+GIT npm | private, an older commit, no branch or tag | unchanged | git ls-remote https://github.com/npm/ini.git;git clone --mirror -q https://github.com/npm/ini.git <tmp>;git init;git clone --mirror -q https://github.com/npm/ini.git <tmp>;git init;
+RESULT npm | private, an older commit, no branch or tag | variable-sha256 | exit 0 | installed: yes |
+GIT npm | private, an older commit, no branch or tag | variable-sha256 | git ls-remote https://github.com/npm/ini.git;git clone --mirror -q https://github.com/npm/ini.git <tmp>;git init;git clone --mirror -q https://github.com/npm/ini.git <tmp>;git init;
+RESULT npm | private, an older commit, no branch or tag | new-default-variable-sha1 | exit 0 | installed: yes |
+GIT npm | private, an older commit, no branch or tag | new-default-variable-sha1 | git ls-remote https://github.com/npm/ini.git;git clone --mirror -q https://github.com/npm/ini.git <tmp>;git init;git clone --mirror -q https://github.com/npm/ini.git <tmp>;git init;
