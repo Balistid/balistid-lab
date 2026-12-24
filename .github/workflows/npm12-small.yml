@@ -5,28 +5,25 @@ on:
 permissions:
   contents: read
 jobs:
-  shapes:
+  gyp:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        npm: ["11.21.3", "12.2.3"]
     steps:
       - uses: actions/setup-node@v6
         with:
           node-version: "26"
-      - run: npm install -g npm@${{ matrix.npm }}
-      - name: measure
+      - run: npm install -g npm@12.2.3
+      - name: does the variable reach node-gyp
         shell: bash {0}
         run: |
-          V=$(npm -v); echo "RESULT $V | node $(node -v)"
-          mkdir -p "$RUNNER_TEMP/p" && cd "$RUNNER_TEMP/p"; echo '{"name":"x","version":"1.0.0"}' > package.json
-          G='Unknown cli config|Expanding --|not a valid single-hyphen cli flag'
-          shape() { npm "$@" 2>/dev/null > o; r=$?; echo "RESULT $V | npm $* | rc $r | $(jq -c 'if type=="array" then "list of \(length)" else type end' o 2>/dev/null || echo "not JSON: $(head -c 40 o)")"; }
-          shape view is-odd version --json; shape view is-odd dist-tags --json; shape view is-odd --json; shape pack --dry-run --json; shape pkg get version; shape pkg get version --json
-          echo "RESULT $V | plain: $(npm view is-odd version) | jq view: $(npm view is-odd version --json | jq -r '[.] | flatten | last') | jq pack: $(npm pack --dry-run --json 2>/dev/null | jq -r 'if type == "array" then .[0] else to_entries[0].value end | .filename')"
-          flag() { npm ls "$@" > o 2>&1; r=$?; echo "RESULT $V | npm ls $* | rc $r | old grep $(grep -c 'will stop working in the next major version' o) | new grep $(grep -cE "$G" o) | $(grep -m1 -iE 'unknown|expanding|hyphen|EUNK' o | cut -c1-120)"; }
-          for f in --unsafe-perm --arch=x64 --python=python3 --threads=1 --no-git-checks --prod --production --only=prod --omit=dev -prod; do flag "$f"; done
-          echo 'shamefully-hoist=true' > .npmrc; echo "RESULT $V | next line: unknown key in .npmrc"; flag --all; rm .npmrc
-          export npm_config_python=python3; echo "RESULT $V | next line: npm_config_python in the environment"; flag --all
+          mkdir -p "$RUNNER_TEMP/p" && cd "$RUNNER_TEMP/p"
+          echo '{"name":"x","version":"1.0.0","gypfile":true}' > package.json
+          echo '{"targets":[{"target_name":"a","sources":["a.c"]}]}' > binding.gyp
+          printf '#include <node_api.h>\nNAPI_MODULE_INIT() { return exports; }\n' > a.c
+          printf '#!/bin/sh\necho used >> "%s/marker"\nexec python3 "$@"\n' "$RUNNER_TEMP" > "$RUNNER_TEMP/mypython"; chmod +x "$RUNNER_TEMP/mypython"
+          try() { rm -rf build "$RUNNER_TEMP/marker"; "$@" > o 2>&1; r=$?; echo "RESULT npm $(npm -v) | $NAME | rc $r | built: $([ -f build/Release/a.node ] && file -b build/Release/a.node | cut -d, -f2 || echo no) | my python used: $([ -f "$RUNNER_TEMP/marker" ] && echo yes || echo no) | $(grep -m1 -E 'npm warn Unknown|EUNKNOWN' o | cut -c1-110)"; }
+          NAME="nothing set" try npm install
+          NAME="npm install --python" try npm install --python="$RUNNER_TEMP/mypython"
+          NAME="npm_config_python" try env npm_config_python="$RUNNER_TEMP/mypython" npm install
+          NAME="npm_package_config_node_gyp_python" try env npm_package_config_node_gyp_python="$RUNNER_TEMP/mypython" npm install
+          NAME="npm_package_config_node_gyp_arch=arm64" try env npm_package_config_node_gyp_arch=arm64 npm install; tail -4 o
