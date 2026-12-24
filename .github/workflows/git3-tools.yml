@@ -1,0 +1,24 @@
+# Temporary, only on this branch: whole BuildKit and whole Jenkins with sha256 as the default object format
+name: git3-tools
+
+on:
+  push:
+    branches: [exp/git3-checkout]
+    paths: ["experiments/2026-12-24-git-3/whole-tools/**", ".github/workflows/git3-tools.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  whole:
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [buildkit, jenkins]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: experiments/2026-12-24-git-3/whole-tools/${{ matrix.tool }}.sh

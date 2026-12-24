@@ -137,3 +137,53 @@ jobs:
         run: |
           echo "RESULT env-v6 v6.1.0 outcome=$OUTCOME format=$(git rev-parse --show-object-format 2>&1 | head -1) commit=$(git rev-parse --verify -q HEAD || echo none)"
           git --version
+  leftover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: first
+        continue-on-error: true
+        env:
+          GIT_DEFAULT_HASH: sha256
+      - run: echo "BETWEEN leftover format=$(git rev-parse --show-object-format 2>&1 | head -1)"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: second
+        continue-on-error: true
+        env:
+          GIT_DEFAULT_HASH: sha1
+      - name: What happened
+        if: always()
+        env:
+          FIRST: ${{ steps.first.outcome }}
+          SECOND: ${{ steps.second.outcome }}
+        run: |
+          echo "RESULT leftover v7.0.1 first=$FIRST second=$SECOND format=$(git rev-parse --show-object-format 2>&1 | head -1) commit=$(git rev-parse --verify -q HEAD || echo none)"
+          git --version
+  leftover-no-clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: first
+        continue-on-error: true
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          clean: false
+      - run: echo "BETWEEN leftover-no-clean format=$(git rev-parse --show-object-format 2>&1 | head -1)"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: second
+        continue-on-error: true
+        env:
+          GIT_DEFAULT_HASH: sha1
+        with:
+          clean: false
+      - name: What happened
+        if: always()
+        env:
+          FIRST: ${{ steps.first.outcome }}
+          SECOND: ${{ steps.second.outcome }}
+        run: |
+          echo "RESULT leftover-no-clean v7.0.1 first=$FIRST second=$SECOND format=$(git rev-parse --show-object-format 2>&1 | head -1) commit=$(git rev-parse --verify -q HEAD || echo none)"
+          git --version
