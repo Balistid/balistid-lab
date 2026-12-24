@@ -5,9 +5,9 @@ on:
 permissions:
   contents: read
 jobs:
-  tools:
+  shapes:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -16,27 +16,17 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: "26"
-      - name: tools, installed with npm 11, then switch npm
+      - run: npm install -g npm@${{ matrix.npm }}
+      - name: measure
+        shell: bash {0}
         run: |
-          mkdir -p "$RUNNER_TEMP/t" && cd "$RUNNER_TEMP/t" && npm init -y >/dev/null
-          npm install --ignore-scripts --no-audit --no-fund release-it@21.3.0 @directus/extensions-sdk@18.1.3
-          npm install -g npm@${{ matrix.npm }}
-          echo "VERSIONS npm $(npm -v) | node $(node -v)"
-      - name: release-it, a pre-release without a name, dry run
-        run: |
-          for run in 1 2; do
-            d=$(mktemp -d); cd "$d"; git init -q; git config user.email a@example.org; git config user.name x
-            echo '{"name":"typescript","version":"98.0.0","repository":"https://example.org/x/y.git"}' > package.json
-            git add -A; git commit -qm one; rc=0
-            "$RUNNER_TEMP/t/node_modules/.bin/release-it" 99.0.0-0 --ci --dry-run --npm.skipChecks --no-git.requireUpstream --no-git.push > out.txt 2>&1 || rc=$?
-            echo "RESULT release-it | npm $(npm -v) | run $run | exit $rc | $(grep -oE 'npm publish .*' out.txt | head -1)"
-            if [ "$run" = 1 ]; then cat out.txt; fi
-          done
-      - name: directus-extension create, TypeScript
-        run: |
-          for run in 1 2; do
-            d=$(mktemp -d); cd "$d"; rc=0
-            "$RUNNER_TEMP/t/node_modules/.bin/directus-extension" create interface x --language typescript --no-install > out.txt 2>&1 || rc=$?
-            echo "RESULT directus | npm $(npm -v) | run $run | exit $rc | package.json there: $([ -f x/package.json ] && echo yes || echo no) | $(grep -m1 -oE '(TypeError|Cannot read).*' out.txt)"
-            if [ "$run" = 1 ]; then cat out.txt; fi
-          done
+          V=$(npm -v); echo "RESULT $V | node $(node -v)"
+          mkdir -p "$RUNNER_TEMP/p" && cd "$RUNNER_TEMP/p"; echo '{"name":"x","version":"1.0.0"}' > package.json
+          G='Unknown cli config|Expanding --|not a valid single-hyphen cli flag'
+          shape() { npm "$@" 2>/dev/null > o; r=$?; echo "RESULT $V | npm $* | rc $r | $(jq -c 'if type=="array" then "list of \(length)" else type end' o 2>/dev/null || echo "not JSON: $(head -c 40 o)")"; }
+          shape view is-odd version --json; shape view is-odd dist-tags --json; shape view is-odd --json; shape pack --dry-run --json; shape pkg get version; shape pkg get version --json
+          echo "RESULT $V | plain: $(npm view is-odd version) | jq view: $(npm view is-odd version --json | jq -r '[.] | flatten | last') | jq pack: $(npm pack --dry-run --json 2>/dev/null | jq -r 'if type == "array" then .[0] else to_entries[0].value end | .filename')"
+          flag() { npm ls "$@" > o 2>&1; r=$?; echo "RESULT $V | npm ls $* | rc $r | old grep $(grep -c 'will stop working in the next major version' o) | new grep $(grep -cE "$G" o) | $(grep -m1 -iE 'unknown|expanding|hyphen|EUNK' o | cut -c1-120)"; }
+          for f in --unsafe-perm --arch=x64 --python=python3 --threads=1 --no-git-checks --prod --production --only=prod --omit=dev -prod; do flag "$f"; done
+          echo 'shamefully-hoist=true' > .npmrc; echo "RESULT $V | next line: unknown key in .npmrc"; flag --all; rm .npmrc
+          export npm_config_python=python3; echo "RESULT $V | next line: npm_config_python in the environment"; flag --all
