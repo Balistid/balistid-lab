@@ -186,7 +186,8 @@ hushout: 0 reached, 8 could not test, 1 kept. wardenv: 4 reached, 4 could not te
 Kanaries' [Rule Tester](https://docs.kanaries.net/tools/claude-code-permissions-generator) shows in the browser which rule would match a call, without Claude Code.
 
 ## A similar tool
-[agent-secrets](https://github.com/fullstack-school/agent-secrets) (MIT) was there before envcheck, and I had missed it: an earlier version of this page said that there was no such tool. It also runs the real
+[agent-secrets](https://github.com/fullstack-school/agent-secrets) (MIT) was there before envcheck. An earlier version of this page said that there was no such tool.
+That was wrong: a link to its authors' article was in the Lab's notes since the evening before envcheck came out. It also runs the real
 Claude Code with a scripted model and a made-up `.env`, and needs no API key. Its authors [measured](https://fullstack.school/claude-code-read-env/) twelve ways on Claude Code 2.1.337 without prompts:
 9 got through with the deny rule, none with the rule and a working sandbox. For the ways that both tools try, that agrees with the results here. I read its code and did not run it.
 

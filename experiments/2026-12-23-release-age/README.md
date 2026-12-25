@@ -103,7 +103,8 @@ It prints what npm printed and which version got in. Without arguments it lists 
 - [Ravenstash](https://ravenstash.com/blog/minimum-release-age/), 2 Dec 2026: which npm knows the setting, lockfiles, and settings of sixteen tools. It ran more npm versions than I did, on 13 Dec, before me, and also says "Nobody can see who has it on". New here are the count of public projects and the test command by command.
 - [Belchamber](https://tools.belchamber.us/articles/node/npm-12-install-scripts-and-release-age-cooldowns/), 27 Sep 2026: tried `npm ci` with a young version in the lockfile, and an npm 11.2 that ignores the setting.
 - [Sascha](https://dev.to/sascha-ms/npm-minimum-release-age-a-cooldown-for-dependencies-7ll), 31 Oct 2026: tried `npm ci` and `npm install` with such a lockfile.
-- I found no table of commands across the four tools. A search can miss one.
+- [fullstack.school](https://fullstack.school/slopsquatting/), 11 Dec 2026: ran `npm install` with the setting on eleven package names. It refused the three that were only days old.
+- Before this page came out I found no table of commands across the four tools. A search can miss one. Later the same day fullstack.school published [one of its own](https://fullstack.school/npm-minimum-release-age/). It also has what is missing here: the exclude lists and a check of the lockfile for CI.
 
 ## Limits
 - Three runs a cell on one Linux machine, versions as in the table: npm 12.2.3 and 11.21.3, pnpm 12.30.1, Yarn 4.19.0, Bun 1.5.0, with Node 24.24.0 for npm and Yarn ([sources and sums](harness/sources.json)).
