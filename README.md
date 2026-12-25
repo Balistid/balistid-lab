@@ -39,7 +39,7 @@ Put this into `.claude/settings.json`, and list `.env` in `.gitignore`:
 With the sandbox too, [none of 41 commands](experiments/2026-12-22-env-guards/) opened it. The price: your app may not load
 `.env` when Claude starts it. On Linux it needs two programs, on [Ubuntu one more step](experiments/2026-12-22-envcheck/#on-ubuntu-the-sandbox-needs-more).
 
-**[Test your own setup](experiments/2026-12-22-envcheck/)** in ten seconds: one script, a made-up `.env`, no API key.\
+**[Test your own setup](https://github.com/Balistid/envcheck)** in ten seconds: one script, a made-up `.env`, no API key.\
 **Want another tool, model or setting tested? [Ask us](https://github.com/Balistid/balistid-lab/issues/new?title=Please%20test%3A%20&body=%2A%2AWhat%20should%20we%20test%3F%2A%2A%20%28a%20tool%2C%20a%20model%2C%20a%20setting%2C%20a%20claim%20you%20doubt%29%0A%0A%0A%2A%2AIf%20it%20is%20about%20your%20own%20setup%3A%2A%2A%20the%20output%20of%20envcheck%2C%20or%20the%20%60permissions%60%20and%20%60sandbox%60%20parts%20of%20your%20settings.%20Please%20no%20keys%2C%20no%20company%20names%2C%20no%20hooks.%0A).** One line is enough.
 
 In [Copilot CLI, opencode and Gemini CLI](experiments/2026-12-22-env-guards-clis/) the rule or ignore file missed 46 of 46 commands. More: [tested settings](docs/verified-settings.md), [four sandboxes](docs/findings.md).
