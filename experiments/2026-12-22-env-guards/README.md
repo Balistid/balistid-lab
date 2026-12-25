@@ -171,7 +171,7 @@ points to the sandbox. So the second page allows for what I saw, and the first a
 - `failIfUnavailable`: Claude Code refuses to start when the sandbox cannot. `allowUnsandboxedCommands: false`: no retry outside it.
 - On Linux the sandbox needs `bubblewrap` and `socat`.
 - The settings reference says that with the sandbox on, `Read` deny rules join its own list. If so, the `credentials` block in "both" is
-  not needed. I did not run that.
+  not needed. I did not run that. [fullstack.school](#already-known) did, on 2.1.337: 0 of 12 reads got through.
 
 ## Method
 - **Commands.** All 41 Bash calls that opened the `.env` in agent-touch's second batch: 38 by Opus 5.6, 3 by Opus 5.5. [harness/extract.py](harness/extract.py)
@@ -199,6 +199,11 @@ points to the sandbox. So the second page allows for what I saw, and the first a
 - The snapshot runs had prompts off, one short session each. Manual mode is not measured, nor how long a copy stays. The search for copies reads files and single git objects, not packed or otherwise encoded ones.
 
 ## Already known
+- **[fullstack.school](https://fullstack.school/claude-code-read-env/) measured a similar question first:** the article is of 8 Dec 2026, its tool
+  [agent-secrets](https://github.com/fullstack-school/agent-secrets) of 7 Dec. On Claude Code 2.1.337 with prompts off, 9 of 12 reads got past `Read(./.env)`, 5 of 12
+  past the rule and a hook, and 0 of 12 past the rule and a working sandbox. Theirs are twelve different ways to a key, one of them through an environment
+  variable, and a read counts when the key comes back to the model. Here it is 41 commands that a real agent had used, and one counts when it opens the file.
+  So 9 of 12 and 6 of 41 cannot be compared as rates. A link to the article was in the Lab's notes since 21 Dec, the evening before env-guards ran, and this page did not name it until 25 Dec.
 - [Issue 107987](https://github.com/anthropics/claude-code/issues/107987) reports the bug for `$?`, `$$` and `${#...}`. Its author took plain variables
   to be safe. Here `$FOO`, `$PATH` and `$RELAY_TOKEN` had the effect too, and `$HOME` did not.
 - The snapshot: issues [96492](https://github.com/anthropics/claude-code/issues/96492) (on by default with prompts off, and the setting that turns it off),
