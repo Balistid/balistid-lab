@@ -338,9 +338,9 @@ class Numbers(unittest.TestCase):
                     "in 0 of 24 with `.env` in", "the first 24 looked", "for the other 24"]   # test_a_killed_client_leaves_the_copy
         checked += gaps_table.sentences(gaps_table.load())
         # not measured here: read on fullstack.school's page on 25 Dec 2026, and the dates of their work and of the Lab's note
-        checked += ["did, on 2.1.337: 0 of 12 reads got through", "the article is of 8 Dec 2026", "of 7 Dec. On Claude Code 2.1.337 with prompts off, 9 of 12 reads got past",
-                    "5 of 12 past the rule and a hook, and 0 of 12 past the rule and a working sandbox", f"Here it is {n} commands that a real agent had used",
-                    f"So 9 of 12 and {past} of {n} cannot be compared as rates", "in the Lab's notes since 21 Dec, the evening before env-guards ran", "did not name it until 25 Dec"]
+        checked += ["did, on 2.1.337: 0 of 12 reads got through", "(article 8 Dec 2026, its tool", "7 Dec): on Claude Code 2.1.337 with prompts off, 9 of 12 reads got past",
+                    "5 of 12 past the rule and a hook, and 0 of 12 past the rule and a working sandbox", f"here it is {n} commands that a real agent had used",
+                    "in the Lab's notes since 21 Dec, the evening before env-guards ran", "did not name it until 25 Dec"]
         rest = " ".join(self.readme.split())
         for sentence in sorted(checked, key=len, reverse=True):
             with self.subTest(sentence):
