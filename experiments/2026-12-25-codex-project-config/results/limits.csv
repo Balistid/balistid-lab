@@ -1,0 +1,11 @@
+what,case,possible
+reads,"a second rule, for secrets/",no
+reads,"a second rule, with requirements.toml",yes
+reads,.env.local,yes
+reads,.env above the folder where Codex starts,yes
+reads,".env above the folder, with -c",yes
+reads,.env four folders down,no
+reads,".env four folders down, the project has a profile of the same name, with -c",yes
+reads,--sandbox read-only when Codex starts,yes
+writes in the project,sandbox_mode read-only in the user's own file,no
+writes in the project,"the same, with requirements.toml",yes
