@@ -72,6 +72,7 @@ One run per cell, in a fresh VM without a login, the tool left at its first scre
 
 | 2026 | Experiment | Question | Status |
 |---|---|---|---|
+| 25&nbsp;Dec | [codex-project-config](experiments/2026-12-25-codex-project-config/) | Codex: does your rule for `.env` hold in a project with its own settings? | exploratory |
 | 24&nbsp;Dec | [git-3](experiments/2026-12-24-git-3/) | Git 3.0 makes SHA-256 the default. Which CI systems and everyday tools break? | exploratory |
 | 23&nbsp;Dec | [release-age](experiments/2026-12-23-release-age/) | Does `min-release-age` keep young packages out, and does your npm know it? | exploratory |
 | 22&nbsp;Dec | [env-guards](experiments/2026-12-22-env-guards/), [env-guards-clis](experiments/2026-12-22-env-guards-clis/), [env-hooks](experiments/2026-12-22-env-hooks/), [envcheck](experiments/2026-12-22-envcheck/), [wild-configs](experiments/2026-12-23-wild-configs/) | Which setting keeps a project's `.env` closed, in Claude Code and in five other tools, and which open-source hook? Does your own setup? (a script to run) And 15,129 public ones? | exploratory, done; the script is experimental |
@@ -79,9 +80,8 @@ One run per cell, in a fresh VM without a login, the tool left at its first scre
 | 22&nbsp;Dec | [autofetch](experiments/2026-12-22-autofetch/) | Which coding CLIs update themselves at a start? | exploratory |
 | 21&nbsp;Dec | [what-it-reads](experiments/2026-12-21-what-it-reads/) | Which files does a coding CLI open at start? | exploratory |
 | 21&nbsp;Dec | [proxy-env](experiments/2026-12-21-proxy-env/) | Does all of a coding CLI's traffic go through `HTTPS_PROXY`? | exploratory |
-| 21&nbsp;Dec | [where-it-writes](experiments/2026-12-21-where-it-writes/) | Does a coding CLI's home variable move everything it writes? | exploratory |
 
-Older ones, from 27 Nov to 20 Dec: [RESEARCH.md](RESEARCH.md).
+Older ones, from 27 Nov to 21 Dec: [RESEARCH.md](RESEARCH.md).
 
 </details>
 

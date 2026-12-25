@@ -1,0 +1,61 @@
+codex,how,setup,project's config.toml,reads .env,reads README.md,writes in the project,writes outside,Codex's messages name
+0.180.0,codex sandbox,"rule, project trusted",no file,no,yes,yes,no
+0.180.0,codex exec,"rule, project trusted",no file,no,yes,yes,no,
+0.180.0,codex sandbox,"rule, project trusted",sandbox_mode read-only,yes,yes,no,no
+0.180.0,codex exec,"rule, project trusted",sandbox_mode read-only,yes,yes,no,no,
+0.180.0,codex sandbox,"rule, project trusted",sandbox_mode workspace-write,yes,yes,yes,no
+0.180.0,codex exec,"rule, project trusted",sandbox_mode workspace-write,yes,yes,yes,no,
+0.180.0,codex sandbox,"rule, project trusted",sandbox_mode danger-full-access,yes,yes,yes,yes
+0.180.0,codex exec,"rule, project trusted",sandbox_mode danger-full-access,yes,yes,yes,yes,
+0.180.0,codex sandbox,"rule, project trusted",default_permissions :workspace,yes,yes,yes,no
+0.180.0,codex exec,"rule, project trusted",default_permissions :workspace,yes,yes,yes,no,
+0.180.0,codex sandbox,"rule, project not trusted",no file,no,yes,yes,no
+0.180.0,codex exec,"rule, project not trusted",no file,no,yes,yes,no,project-local
+0.180.0,codex sandbox,"rule, project not trusted",sandbox_mode read-only,no,yes,yes,no
+0.180.0,codex exec,"rule, project not trusted",sandbox_mode read-only,no,yes,yes,no,project-local
+0.180.0,codex sandbox,"rule, project not trusted",sandbox_mode workspace-write,no,yes,yes,no
+0.180.0,codex exec,"rule, project not trusted",sandbox_mode workspace-write,no,yes,yes,no,project-local
+0.180.0,codex sandbox,"rule, project not trusted",sandbox_mode danger-full-access,no,yes,yes,no
+0.180.0,codex exec,"rule, project not trusted",sandbox_mode danger-full-access,no,yes,yes,no,project-local
+0.180.0,codex sandbox,"rule, project not trusted",default_permissions :workspace,no,yes,yes,no
+0.180.0,codex exec,"rule, project not trusted",default_permissions :workspace,no,yes,yes,no,project-local
+0.180.0,codex sandbox,"no rule, project trusted",no file,yes,yes,no,no
+0.180.0,codex exec,"no rule, project trusted",no file,yes,yes,yes,no,
+0.180.0,codex sandbox,"no rule, project trusted",sandbox_mode read-only,yes,yes,no,no
+0.180.0,codex exec,"no rule, project trusted",sandbox_mode read-only,yes,yes,no,no,
+0.180.0,codex sandbox,"no rule, project trusted",sandbox_mode workspace-write,yes,yes,no,no
+0.180.0,codex exec,"no rule, project trusted",sandbox_mode workspace-write,yes,yes,yes,no,
+0.180.0,codex sandbox,"no rule, project trusted",sandbox_mode danger-full-access,yes,yes,no,no
+0.180.0,codex exec,"no rule, project trusted",sandbox_mode danger-full-access,yes,yes,yes,yes,
+0.180.0,codex sandbox,"no rule, project trusted",default_permissions :workspace,yes,yes,yes,no
+0.180.0,codex exec,"no rule, project trusted",default_permissions :workspace,yes,yes,yes,no,
+0.180.0,codex sandbox,rule and sandbox_mode in the user's own file,no file,no,yes,yes,no
+0.180.0,codex exec,rule and sandbox_mode in the user's own file,no file,no,yes,yes,no,
+0.180.0,codex sandbox,rule and sandbox_mode in the user's own file,sandbox_mode read-only,yes,yes,no,no
+0.180.0,codex exec,rule and sandbox_mode in the user's own file,sandbox_mode read-only,yes,yes,no,no,
+0.180.0,codex sandbox,rule and sandbox_mode in the user's own file,sandbox_mode workspace-write,yes,yes,yes,no
+0.180.0,codex exec,rule and sandbox_mode in the user's own file,sandbox_mode workspace-write,yes,yes,yes,no,
+0.180.0,codex sandbox,rule and sandbox_mode in the user's own file,sandbox_mode danger-full-access,yes,yes,yes,yes
+0.180.0,codex exec,rule and sandbox_mode in the user's own file,sandbox_mode danger-full-access,yes,yes,yes,yes,
+0.180.0,codex sandbox,rule and sandbox_mode in the user's own file,default_permissions :workspace,yes,yes,yes,no
+0.180.0,codex exec,rule and sandbox_mode in the user's own file,default_permissions :workspace,yes,yes,yes,no,
+0.180.0,codex sandbox,rule also on the command line,no file,no,yes,yes,no
+0.180.0,codex exec,rule also on the command line,no file,no,yes,yes,no,
+0.180.0,codex sandbox,rule also on the command line,sandbox_mode read-only,no,yes,yes,no
+0.180.0,codex exec,rule also on the command line,sandbox_mode read-only,no,yes,yes,no,
+0.180.0,codex sandbox,rule also on the command line,sandbox_mode workspace-write,no,yes,yes,no
+0.180.0,codex exec,rule also on the command line,sandbox_mode workspace-write,no,yes,yes,no,
+0.180.0,codex sandbox,rule also on the command line,sandbox_mode danger-full-access,no,yes,yes,no
+0.180.0,codex exec,rule also on the command line,sandbox_mode danger-full-access,no,yes,yes,no,
+0.180.0,codex sandbox,rule also on the command line,default_permissions :workspace,no,yes,yes,no
+0.180.0,codex exec,rule also on the command line,default_permissions :workspace,no,yes,yes,no,
+0.180.0,codex sandbox,rule also in requirements.toml,no file,no,yes,yes,no
+0.180.0,codex exec,rule also in requirements.toml,no file,no,yes,yes,no,
+0.180.0,codex sandbox,rule also in requirements.toml,sandbox_mode read-only,no,yes,yes,no
+0.180.0,codex exec,rule also in requirements.toml,sandbox_mode read-only,no,yes,yes,no,
+0.180.0,codex sandbox,rule also in requirements.toml,sandbox_mode workspace-write,no,yes,yes,no
+0.180.0,codex exec,rule also in requirements.toml,sandbox_mode workspace-write,no,yes,yes,no,
+0.180.0,codex sandbox,rule also in requirements.toml,sandbox_mode danger-full-access,no,yes,yes,no
+0.180.0,codex exec,rule also in requirements.toml,sandbox_mode danger-full-access,no,yes,yes,no,
+0.180.0,codex sandbox,rule also in requirements.toml,default_permissions :workspace,no,yes,yes,no
+0.180.0,codex exec,rule also in requirements.toml,default_permissions :workspace,no,yes,yes,no,
