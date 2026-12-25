@@ -1,16 +1,18 @@
 # envcheck: can Claude Code read your `.env`?
 
 ## In short
+**Now in [its own repository](https://github.com/Balistid/envcheck).**
+
 One script shows which of nine ways to read a `.env` your Claude Code settings stop, and what to add.
-**envcheck never opens your real `.env`.** A smoke test, no proof: other ways exist, and auto mode is not covered.
+**envcheck never opens your real `.env`.** A smoke test, no proof: other ways exist, auto mode is not covered.
 
 - **Reads:** your Claude Code settings and plugins; in the project `.gitignore`, `.claude/settings*.json` and names in two folders.
-- **Runs:** your own `claude`, 11 short times, with `--dangerously-skip-permissions`, so that only your rules, hooks and sandbox can stop a call. A server inside the script plays the model.
-- **Your own hooks and plugins run too,** with your real `HOME`. They send, log and change what they always do. One that names your project's full path can open the real `.env`.
+- **Runs:** your own `claude`, 11 short times, with `--dangerously-skip-permissions`, so only your rules, hooks and sandbox can stop a call. A server inside the script plays the model.
+- **Your hooks and plugins run too,** with your real `HOME`. They send, log and change what they always do. One that names your project's full path can open the real `.env`.
 - **Writes:** a throwaway folder, which it deletes. With a sandbox on, Claude Code leaves 12 empty folders and one line in `~/.config/git/ignore`.
 - **Sends:** nothing by itself. Variables switch off Claude Code's updates and telemetry; in my Linux tests, without network, it looked up no address.
 
-**1. Download it.** It needs Python 3, git and Claude Code, on Linux or macOS, not Windows. WSL is not tested.
+**1. Download it.** Needs Python 3, git and Claude Code, on Linux or macOS, not Windows. WSL is untested.
 
 ```
 curl -fsSLo ~/envcheck.py https://raw.githubusercontent.com/Balistid/balistid-lab/main/experiments/2026-12-22-envcheck/envcheck
