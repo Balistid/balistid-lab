@@ -41,7 +41,7 @@ def sentences(survey, readers):
             f"{100 * len(old) / len(decided):.1f} %, 95 % interval {interval(len(old), len(decided))}",
             f"{sum(r['ci_only'] == '1' for r in only_old)} of the {len(only_old)}",
             f"{len(unknown):,} more could not be decided, {len(no_pin)} of them because they pin none where the script looks",
-            f"between {100 * len(old) // npm} and {math.ceil(100 * (len(old) + len(unknown)) / npm)} %",
+            f"between {100 * len(old) / npm:.1f} and {100 * (len(old) + len(unknown)) / npm:.1f} %",
             f"Of all {len(survey):,}, {len(other)} use pnpm, Yarn or Bun",
             f"In {sum(r['own_setting_too'] == 'no' for r in other)} of them I found no other age setting above 0",
             f"{len(readers)} projects not seen before, {len(readers) // 3} of each answer" if each == {len(readers) // 3} else "no such sample",
