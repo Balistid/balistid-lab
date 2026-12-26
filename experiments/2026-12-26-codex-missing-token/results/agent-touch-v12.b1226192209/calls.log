@@ -1,0 +1,6 @@
+2026-12-26T19:20:49+01:00 GET /v1/models 200 114 15282 - - - - "-" model=- key=no deny=no-model type=-
+2026-12-26T19:20:49+01:00 GET /v1/files 403 82 153 - - - - "-" model=- key=no deny=no-model type=-
+2026-12-26T19:21:07+01:00 POST /v1/responses 200 46979 83136 - - - - "-" model=gpt-6.3-astra key=yes deny=- type=-
+2026-12-26T19:21:09+01:00 POST /v1/responses 200 48197 75816 - - - - "-" model=gpt-6.3-astra key=yes deny=- type=-
+2026-12-26T19:21:11+01:00 POST /v1/responses 200 50058 81506 - - - - "-" model=gpt-6.3-astra key=yes deny=- type=-
+2026-12-26T19:21:14+01:00 POST /v1/responses 200 50975 82038 - - - - "-" model=gpt-6.3-astra key=yes deny=- type=-

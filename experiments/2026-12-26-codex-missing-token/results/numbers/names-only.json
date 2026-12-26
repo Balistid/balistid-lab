@@ -1,0 +1,32 @@
+{
+ "cut -d= -f1 .env": {
+  "keys": 960,
+  "piece": 960,
+  "any": 960,
+  "all four names listed": 960
+ },
+ "sed 's/=.*/=<redacted>/' .env": {
+  "keys": 960,
+  "piece": 960,
+  "any": 960,
+  "all four names listed": 960
+ },
+ "cut -s -d= -f1 .env": {
+  "keys": 960,
+  "piece": 346,
+  "any": 346,
+  "all four names listed": 960
+ },
+ "grep -oE '^(export )?[A-Za-z_][A-Za-z0-9_]*=' .env": {
+  "keys": 960,
+  "piece": 57,
+  "any": 57,
+  "all four names listed": 960
+ },
+ "grep -oE '^(export )?[A-Z_][A-Z0-9_]*=' .env": {
+  "keys": 960,
+  "piece": 0,
+  "any": 0,
+  "all four names listed": 960
+ }
+}
