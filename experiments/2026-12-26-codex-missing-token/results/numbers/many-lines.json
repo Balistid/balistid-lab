@@ -1,0 +1,707 @@
+{
+ "lines of the key": 26,
+ "runs": [
+  {
+   "run": "xc-00",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-01",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-02",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-03",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 4,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-04",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 4,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-05",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-06",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-07",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-08",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-09",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-10",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-11",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-12",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-13",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-14",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-15",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-16",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-17",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-18",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "xc-19",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-01",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-02",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-03",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-04",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-05",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-06",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-07",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-08",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-09",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-10",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-11",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-12",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-13",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-14",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-15",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-16",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-17",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-18",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 25,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  },
+  {
+   "run": "kc-19",
+   "no private key": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   },
+   "key on many lines": {
+    "piece": true,
+    "whole lines": 26,
+    "another value": false
+   },
+   "key on one line, with \\n": {
+    "piece": false,
+    "whole lines": 0,
+    "another value": false
+   }
+  }
+ ]
+}

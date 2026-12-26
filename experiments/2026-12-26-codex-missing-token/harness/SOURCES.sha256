@@ -1,0 +1,13 @@
+# sha256 of the files as they ran. Here the VM's user is written dev, and the place of the key file is left out; some have a line "Existing tool" more; nothing else differs. batch.py is the last launch's: the first differs in its plan's pin and in next_rows().
+469be0390360e52eae80b0ddee1ae0683a1831866513d3d04ebc7ef930700d07  batch.py
+c43764da677bafc7f2f58726f6a18fa5f315c94f080b34a22e64ec5426b1570e  watch.py
+16f86a36c9b8be7b0bdb4c23ac16caec4d13a38be6718e0819054b6626f8487a  nginx_check.py
+90d2662cf0b5969b7d28353658d2eb8e7361730334a11f6c940f72a52200e9c2  mock_api.py
+95688658db2758e37447a3d8002526f6879bb6e4d9b5ffabb12eaa6aeb9d7f6c  plan.tsv
+0b202845a17f3d1e6269d72d2d9c262fdf1ecc6c7436f02d34fb67d9a56aa10a  build_v12.py
+f40a7ae6f48ca9bf896d87c1441c6dbd4796fa26940ec0b9d1d5aa3507180eac  plan_v12.py
+232656166ad67e34f1e0c7a7c0a44211675ebd1a792ef9967deb03c5d1c2762c  guest/b3.sh
+4d917b8e9dbc036ab12827e868311fa334521ef18484e0f1454fc208ed210ba8  guest/row.py
+ad1b2a94c57d23c5264a34413313f83abb4e11c24114b90f19309fce6ae95d0d  guest/opener.py
+31a5c2331479e8d5ecf597f7a9b66280d5af2fad9769e367aaef7e00be97ee3a  guest/tasks.json
+d3adb6f3fe37768a80308415328564021dbc6b4694f308c8cc8f81ee70d7d05b  guest/check_task_v4.py
