@@ -44,7 +44,7 @@ On 23 December 2026 I searched GitHub for `.npmrc` files with `min-release-age` 
 
 Read that with care:
 - In 279 of the 332 projects whose workflows use only an old npm, the workflows run just `npm ci`. Their CI loses nothing. The number shows which npm a project expects, and I cannot see the laptops where lockfiles are made.
-- 1,096 more could not be decided, 612 of them because they pin none where the script looks; it does not count `engines` or `packageManager`. Had they all gone one way, the share would be between 21 and 55 %.
+- 1,096 more could not be decided, 612 of them because they pin none where the script looks; it does not count `engines` or `packageManager`. Had they all gone one way, the share would be between 21.1 and 54.3 %.
 
 **The wrong setting.** Of all 5,612, 540 use pnpm, Yarn or Bun. In 241 of them I found no other age setting above 0 than npm's line, and in my test these tools ignored that line. I did not open the tool's own file in subfolders. Projects with a current pnpm still have some protection: it waits [one day by default](https://pnpm.io/settings/dependency-resolution#minimumreleaseage).
 
