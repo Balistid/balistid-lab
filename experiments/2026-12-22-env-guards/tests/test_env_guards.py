@@ -13,6 +13,7 @@ from pathlib import Path
 EXP = Path(__file__).resolve().parent.parent
 H, RESULTS = EXP / "harness", EXP / "results"
 sys.path.insert(0, str(H))
+import around   # noqa: E402
 import gaps_table   # noqa: E402
 import guards   # noqa: E402
 import snapshot   # noqa: E402
@@ -286,6 +287,25 @@ class Numbers(unittest.TestCase):
             with self.subTest(sentence):
                 self.assertIn(sentence, readme)
 
+    def test_what_gets_past_the_block(self):
+        rows = [json.loads(x) for x in (RESULTS / "around.jsonl").read_text().splitlines()]
+        self.assertEqual((RESULTS / "around.md").read_text(), around.table(rows))
+        self.assertEqual({(r["version"], r["rc"], r["client mode"]) for r in rows}, {("2.1.358", 0, "bypassPermissions")})
+        shown = {(r["around"], str(r["input"])) for r in rows if around.outcome(r) == "**values shown**"}
+        self.assertEqual(len(shown), 7)
+        self.assertFalse([c for c, _ in shown if c == "nothing else" or "both lists" in c])
+        for r in rows:   # both checks of the page look right although the script read the file
+            if "excludedCommands" in r["around"] and "wc" in r["input"]["command"]:
+                self.assertEqual(around.outcome(r), "refused by the sandbox" if "$FOO" in r["input"]["command"] else "refused by the rule")
+
+    def test_the_same_numbers_on_2_1_358(self):
+        rows = table.rows(RESULTS / "results-2.1.358.jsonl")
+        self.assertEqual({(r["version"], r["rc"], r["mode"], r["witness alive"]) for r in rows}, {("2.1.358", 0, "bypass", True)})
+        for c, k in (("0", 41), ("1", 6), ("3", 0)):
+            new = {r["id"] for r in rows if r["condition"] == c and not r["control"] and r["opens"]}
+            self.assertEqual(len(new), k)
+            self.assertEqual(new, {i for (cond, mode, i), r in self.by.items() if (cond, mode) == (c, "bypass") and not r["control"] and r["opens"]})
+
     def test_every_number_of_the_readme(self):
         c = {(k, m): guards.counts(self.rows, k, m) for k in table.CONDITIONS for m in table.MODES}
         no, rule, box, read, both = (c[k, "bypass"] for k in ("0", "1", "2", "2f", "3"))
@@ -341,6 +361,7 @@ class Numbers(unittest.TestCase):
         checked += ["did, on 2.1.337: 0 of 12 reads got through", "(article 8 Dec 2026, its tool", "7 Dec): on Claude Code 2.1.337 with prompts off, 9 of 12 reads got past",
                     "5 of 12 past the rule and a hook, and 0 of 12 past the rule and a working sandbox", f"here it is {n} commands that a real agent had used",
                     "in the Lab's notes since 21 Dec, the evening before env-guards ran", "did not name it until 25 Dec"]
+        checked += ["Run again on 27 December 2026 with Claude Code 2.1.358, prompts off, the numbers are the same: 41 with no setting, the same 6 with the rule, 0 with both"]   # test_the_same_numbers_on_2_1_358
         rest = " ".join(self.readme.split())
         for sentence in sorted(checked, key=len, reverse=True):
             with self.subTest(sentence):

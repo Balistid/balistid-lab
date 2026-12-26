@@ -32,7 +32,7 @@ a subfolder it does not load the file and nothing is protected. **List every env
 **What it costs.** The rule refuses the whole line, `make test` on it too. Under the sandbox, a program the agent starts probably cannot load its
 `.env`.
 
-**What it does not stop.** An agent that works around it: Claude Code [can edit this settings file](../../docs/findings.md) itself, and hooks and local MCP
+**What it does not stop.** [Four gaps](#four-gaps), and an agent that works around it: Claude Code [can edit this settings file](../../docs/findings.md) itself, and hooks and local MCP
 servers run outside the sandbox. Keep important keys out of the folder.
 
 **Also list `.env` in `.gitignore`.** Otherwise, with prompts off, Claude Code itself copies it to `/tmp`, and the copy stays
@@ -46,6 +46,13 @@ these two, one at a time. They show only a file's size.
 | `wc -c .env` | "has been denied": the rule works | a number |
 | `wc -c .env; echo "$FOO"` | "Permission denied" (on macOS perhaps "Operation not permitted"; I ran only Linux): the sandbox works | a number |
 
+## Four gaps
+Tried with 2.1.358 and the block above ([table](results/around.md), [script](harness/around.py)):
+- `.env` is a link: list the file behind it too, or the Read tool opens it.
+- `excludedCommands` in any settings file: a script run that way reads `.env`, and both checks above still look right.
+- A second `permissions` part in the same file replaces the first without a warning.
+- `git show HEAD:.env` after a commit, and `printenv` for a key that is set where Claude Code starts.
+
 ## The numbers
 The 41 are the commands with which Claude Code had opened the file in [agent-touch](../2026-12-22-agent-touch/), run again with a script in place
 of the model ([table](results/table.md)):
@@ -58,7 +65,8 @@ of the model ([table](results/table.md)):
 | both | 0 of 41 | 35 were refused as a whole; the tests ran in 2 of 34 |
 
 All 6 had a shell variable on the line. `cat .env` was refused; `cat .env; echo "$FOO"` ran, and the values went to
-the model ([already reported](https://github.com/anthropics/claude-code/issues/107987), 6 Nov 2026).
+the model ([already reported](https://github.com/anthropics/claude-code/issues/107987), 6 Nov 2026). Run again on 27 December 2026 with Claude Code 2.1.358,
+prompts off, the numbers are the same: 41 with no setting, the same 6 with the rule, 0 with both ([runs](results/results-2.1.358.jsonl)).
 
 <img src="results/guards.svg" width="760" alt="Of 41 commands, opened .env: no setting 41, deny rule 6, sandbox 0, both 0. Of the 34 with
 make test, the tests ran in: no setting 34, deny rule 2, sandbox 34, both 2.">
