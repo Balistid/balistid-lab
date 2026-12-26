@@ -9,7 +9,7 @@
 </div>
 
 An AI coding agent runs commands with your permissions, on the machine that holds your passwords and API keys. We run real
-agents in throwaway virtual machines with made-up keys and record what they open, change and send.
+agents in throwaway virtual machines with made-up keys and record what they open, change and send. Short articles: [balistid.github.io](https://balistid.github.io/).
 
 ## Does it open your `.env`?
 
