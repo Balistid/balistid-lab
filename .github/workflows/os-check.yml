@@ -1,0 +1,46 @@
+name: os-check
+on:
+  push:
+    branches: [exp/os-check]
+permissions:
+  contents: read
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ["22", "24"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        continue-on-error: true
+        with:
+          node-version: ${{ matrix.node }}
+      - name: bash
+        continue-on-error: true
+        shell: bash {0}
+        run: |
+          here=$PWD; bash "$here/.github/os-check/make.sh" "$RUNNER_TEMP/a"; bash "$here/.github/os-check/try.sh" "$RUNNER_TEMP/a"
+      - name: PowerShell 7
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          & "C:\Program Files\Git\bin\bash.exe" .github/os-check/make.sh ./b1; .github/os-check/try.ps1 ./b1; exit 0
+      - name: PowerShell 5.1
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        shell: powershell
+        run: |
+          & "C:\Program Files\Git\bin\bash.exe" .github/os-check/make.sh ./b2; .github/os-check/try.ps1 ./b2; exit 0
+      - name: the newest npm
+        continue-on-error: true
+        shell: bash {0}
+        run: |
+          npm install -g npm@latest; echo "RESULT after npm install -g npm@latest | $(npm -v)"; exit 0
