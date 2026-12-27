@@ -20,7 +20,7 @@ proxy ([table](results/telemetry-table.md)).
    `models.opencode.ai` and its own update check.
 
 One run per cell, one day, no login: this says what happened, not how often.
-Full method, limits and raw data below.
+Full method, limits and raw data below. Newer tests, as short articles: [balistid.github.io](https://balistid.github.io/).
 
 <img src="results/telemetry.svg" width="720" alt="For each of five coding CLIs, bytes sent up in the session by host
 name, default against telemetry off; the idle hour was silent in every finished run.">
