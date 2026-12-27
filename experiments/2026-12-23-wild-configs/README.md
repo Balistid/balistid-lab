@@ -17,7 +17,7 @@ I ran 291 random files without hooks or plugins, unchanged, in Manual mode or th
 **With the sandbox on, 140 of 145 fully tested files stopped all nine reads, prompts off.** Without hooks or plugins: 61 of 63, against 0 of 288 random files, sandbox off. Different files, and nine reads are no guarantee.
 233 more let nothing through, with up to six calls untested: Claude Code may rerun them outside the sandbox unasked, unless `allowUnsandboxedCommands` is `false`.
 
-**What to do:** keep the rule, list `.env` in `.gitignore`, turn the sandbox on ([settings](../2026-12-22-env-guards/)), [test your own](../2026-12-22-envcheck/).
+**What to do:** keep the rule, list `.env` in `.gitignore`, turn the sandbox on ([settings](../2026-12-22-env-guards/)), [test your own](https://github.com/Balistid/envcheck).
 
 ## What got through
 | settings | repositories | what got through |

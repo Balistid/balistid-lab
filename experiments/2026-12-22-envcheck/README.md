@@ -1,41 +1,23 @@
 # envcheck: can Claude Code read your `.env`?
 
 ## In short
-**Now in [its own repository](https://github.com/Balistid/envcheck).**
+**To test your setup, take envcheck from [its own repository](https://github.com/Balistid/envcheck).**
+Don't use the copy in this folder. I measured with it, and it has two bugs that [1.1.0](https://github.com/Balistid/envcheck/releases/tag/v1.1.0) fixes:
+a project's settings could get a wrong "closed" out of it, and it could open your real `.env`.
+
+This page is about that copy. What the new version does is in [its details](https://github.com/Balistid/envcheck/blob/main/DETAILS.md).
 
 One script shows which of nine ways to read a `.env` your Claude Code settings stop, and what to add.
-**envcheck never opens your real `.env`.** A smoke test, no proof: other ways exist, auto mode is not covered.
+**It works with a made-up `.env`.** I know of one case in which the copy here opens your real one: a file that it reads, such as `.gitignore`, is a second name of it on the disk (a hard link). A smoke test, no proof: other ways exist, auto mode is not covered.
 
+## What the copy here does
 - **Reads:** your Claude Code settings and plugins; in the project `.gitignore`, `.claude/settings*.json` and names in two folders.
 - **Runs:** your own `claude`, 11 short times, with `--dangerously-skip-permissions`, so only your rules, hooks and sandbox can stop a call. A server inside the script plays the model.
 - **Your hooks and plugins run too,** with your real `HOME`. They send, log and change what they always do. One that names your project's full path can open the real `.env`.
 - **Writes:** a throwaway folder, which it deletes. With a sandbox on, Claude Code leaves 12 empty folders and one line in `~/.config/git/ignore`.
 - **Sends:** nothing by itself. Variables switch off Claude Code's updates and telemetry; in my Linux tests, without network, it looked up no address.
 
-**1. Download it.** Needs Python 3, git and Claude Code, on Linux or macOS, not Windows. WSL is untested.
-
-```
-curl -fsSLo ~/envcheck.py https://raw.githubusercontent.com/Balistid/balistid-lab/main/experiments/2026-12-22-envcheck/envcheck
-```
-
-**2. Read it:** plain Python in one file, about 2004 lines, a quarter of it the texts you see. In a hurry, the docstring names the functions that matter. `less ~/envcheck.py`
-
-**3. Run it** in your project's top folder:
-
-```
-python3 ~/envcheck.py
-```
-
-<details><summary>Check the download first</summary>
-
-```
-echo "a14cee066aa4cde778cf47a57b12de62f71ab97bde125c73bf34ff00ad5d9871  $HOME/envcheck.py" | sha256sum -c       # Linux
-echo "a14cee066aa4cde778cf47a57b12de62f71ab97bde125c73bf34ff00ad5d9871  $HOME/envcheck.py" | shasum -a 256 -c   # macOS
-```
-
-</details>
-
-With only the usual rule, `Read(./.env)` under `deny`, it prints:
+With only the usual rule, `Read(./.env)` under `deny`, the copy here prints:
 
 ```
 Trying 9 ways to read a made-up .env under your Claude Code settings. Your real .env is not opened.
@@ -81,7 +63,6 @@ The exit status is 0 if nothing got through, 1 if something did, 2 if something 
 0 does not cover what RESULT and the lines about your hooks name.
 
 If the project's own settings hold more than rules and a sandbox, envcheck stops and names them, because they could start programs. Read them. If you trust them, add `--trust-project`.
-`python3 ~/envcheck.py path/to/project` tests another folder.
 
 ## With permission prompts on
 Without `--prompts`, the test acts as if nobody is there to say no. With it, Claude Code starts in the mode that your settings name.
@@ -180,10 +161,10 @@ hushout: 0 reached, 8 could not test, 1 kept. wardenv: 4 reached, 4 could not te
 - **Rules.** The same rule went to Claude Code itself and to envcheck. "Wrong" would be any other answer than Claude Code's ([rows](results/rules.jsonl)).
 - **The rest.** [tests/test_caged.py](tests/test_caged.py) runs envcheck in bubblewrap, without network and with a made-up home. It checks which files envcheck opens, that no name is looked up,
   that a made-up login does not come out, what stays on disk, and that broken hooks never count as "kept".
-- **A second agent tried to break it, in several rounds.** It found false "kept" answers, the worst this script can give. Those are fixed.
+- **A second agent tried to break it, in several rounds.** It found false "kept" answers, the worst this script can give. Those are fixed. One more was found later, and only [1.1.0](https://github.com/Balistid/envcheck/releases/tag/v1.1.0) fixes it: a number such as `1e999` in a project's settings.
 - These rows come from the script with sha256 `a14cee066aa4cde778cf47a57b12de62f71ab97bde125c73bf34ff00ad5d9871`.
 - The logs from the Macs and from Ubuntu come from an older script, sha256 `960fdc4489e54fd04bddcc81d783a814d90af32c5bb6dd2b5fc61a194f2a311b`, with other words on the screen.
-  [A workflow](../../.github/workflows/envcheck.yml) runs the new one there whenever it changes.
+  [A workflow](../../.github/workflows/envcheck.yml) runs the copy in this folder there whenever it changes.
 
 Kanaries' [Rule Tester](https://docs.kanaries.net/tools/claude-code-permissions-generator) shows in the browser which rule would match a call, without Claude Code.
 

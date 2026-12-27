@@ -8,7 +8,6 @@ import importlib.util
 import io
 import json
 import os
-import re
 import socket
 import subprocess
 import sys
@@ -630,20 +629,15 @@ class Readme(unittest.TestCase):
                 page.print_row(c)
         self.assertIn(out.getvalue().partition("10 seconds.\n")[2], GOLD)
 
-    def test_the_numbers_of_the_script(self):
-        script = (EXP / "envcheck").read_text()
-        self.assertIn(f"{len(script.splitlines())} lines", README)
-        self.assertEqual(README.count(hashlib.sha256(script.encode()).hexdigest()), 3)   # two checks and "How it was tested"
-
     def test_the_tables(self):
         for line in (T.table() + "\n" + T.prompts()).splitlines():
             self.assertIn(line, README)
 
-    def test_the_address_is_this_script(self):
-        paths = re.findall(r"https://raw\.githubusercontent\.com/Balistid/balistid-lab/main/([\w./-]+)", README)
-        self.assertTrue(paths)
-        for path in paths:
-            self.assertEqual((EXP.parent.parent / path).resolve(), EXP / "envcheck")
+    def test_nobody_is_sent_to_the_old_copy(self):
+        """it has two bugs that 1.1.0 in its own repository fixes"""
+        self.assertNotIn("raw.githubusercontent.com", README)
+        self.assertNotIn("curl ", README)
+        self.assertIn("https://github.com/Balistid/envcheck/releases/tag/v1.1.0", README)
 
 
 if __name__ == "__main__":
