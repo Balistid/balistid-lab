@@ -43,7 +43,7 @@ these two, one at a time. They show only a file's size.
 
 | command | protected | not protected |
 |---|---|---|
-| `wc -c .env` | "has been denied": the rule works | a number |
+| `wc -c .env` | "has been denied": the rule works | a number, or "Permission denied": the rule does not work, so the Read tool opens the file |
 | `wc -c .env; echo "$FOO"` | "Permission denied" (on macOS perhaps "Operation not permitted"; I ran only Linux): the sandbox works | a number |
 
 ## Four gaps
