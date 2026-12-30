@@ -34,7 +34,7 @@ The chart is about the file, not [what was already loaded](#the-environment).
 | opencode 2.6.7 and 1.19.6 | the `read` rule `*.env` = deny | none that I ran | The docs of version 2 advise a narrow list of allowed shell commands. I did not run one. |
 | Crush 1.1.0 | `.crushignore` | none that I ran keeps the file closed. Its redaction, on by default, masked the values in all 5 plain forms | `echo "$MAILER_TOKEN"` sent the value with redaction on. The names of the keys still go to the model. The docs say that it can miss a secret in an unusual format. |
 
-For Claude Code see [env-guards](../2026-12-22-env-guards/): its deny rule stopped 35 of the same 41 commands and 6 passed. Whatever you use, keep keys that matter out of the project's folder.
+For Claude Code see [env-guards](../2026-12-22-env-guards/): its deny rule stopped 35 of the same 41 commands and 6 passed. Whatever you use, keep keys that matter in an account the agent does not run in. Another folder is not enough.
 
 **The three that worked, to copy.** Merge them into your own file and start the tool again. Codex CLI, `~/.codex/config.toml`. **A trusted project that sets `sandbox_mode` in its own `.codex/config.toml` switches this profile off, and so does the option `--sandbox`.** Measured on 25 December with 0.180.0, with a way to keep the rule: [codex-project-config](../2026-12-25-codex-project-config/).
 By the docs the line does that in any loaded file. In the same file as the profile it did not, but leave it out there too. Give the profile a name of your own:

@@ -33,7 +33,7 @@ a subfolder it does not load the file and nothing is protected. **List every env
 `.env`.
 
 **What it does not stop.** [Four gaps](#four-gaps), and an agent that works around it: Claude Code [can edit this settings file](../../docs/findings.md) itself, and hooks and local MCP
-servers run outside the sandbox. Keep important keys out of the folder.
+servers run outside the sandbox. Keep important keys in another user account.
 
 **Also list `.env` in `.gitignore`.** Otherwise, with prompts off, Claude Code itself copies it to `/tmp`, and the copy stays
 if Claude Code is killed. The rule alone does not stop that; the block above does.
