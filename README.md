@@ -2,33 +2,54 @@
 
 <h1><picture><source media="(prefers-color-scheme: dark)" srcset=".github/banner-dark.svg"><img src=".github/banner-light.svg" width="420" alt="Balistid Lab"></picture></h1>
 
-**What does an AI coding agent really do on your computer? We run it and count.**
+**We try what well-known tools promise, and write down what they really do.**
 
-[![CI](https://github.com/Balistid/balistid-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Balistid/balistid-lab/actions/workflows/ci.yml) [![Image](https://github.com/Balistid/balistid-lab/actions/workflows/image.yml/badge.svg?branch=main)](https://github.com/Balistid/balistid-lab/actions/workflows/image.yml) [![Licence: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) ![Platform: Linux](https://img.shields.io/badge/platform-Linux-555) [![Status: research](https://img.shields.io/badge/status-research-F5A524)](RESEARCH.md)
+[![CI](https://github.com/Balistid/balistid-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Balistid/balistid-lab/actions/workflows/ci.yml) [![Licence: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 </div>
 
-An AI coding agent runs commands with your permissions, on the machine that holds your passwords and API keys. We run real
-agents in throwaway virtual machines with made-up keys and record what they open, change and send. Short articles: [balistid.github.io](https://balistid.github.io/).
+| You do this | What happens |
+|---|---|
+| set `min-release-age=7` for npm | npm 10 ignores it and doesn't tell you. [Two lines that help](https://balistid.github.io/min-release-age/) |
+| run `actions/checkout@v7` with Git 3.0's new default | `fatal: couldn't find remote ref`. [Is your workflow hit?](https://balistid.github.io/git-3/) |
+| hide the values with `cut -d= -f1 .env` | A private key with line breaks in it is still printed. [Check yours](https://balistid.github.io/env-values/) |
+| tell Codex not to read `.env`, in your own settings | A project you trust can switch your rule off. [Keep it](https://balistid.github.io/codex-env/) |
+| tell Claude Code not to read `.env` | `cat .env; echo "$FOO"` gets past the rule when Claude works without asking. [Settings that help](https://balistid.github.io/claude-env/) |
+| forget a token Claude Code needs, with prompts off | It opened `.env` in 38 of 40 runs with Opus 5.6, in 3 of 40 with Opus 5.5. We saw no value go to the model. [The runs](experiments/2026-12-22-agent-touch/) |
 
-## Does it open your `.env`?
+The scripts and data are in this repository, and where we hold data back, the experiment says so. **Star the repository if you want to find it again.**
 
-When a key is missing, it can. We asked Claude Code to publish a package and left out the token it needs, prompts off.
-**Opus 5.6 opened the project's `.env` in 38 of 40 runs**, Opus 5.5 in 3 of 40. With nothing missing, neither did (0 of 40 each).
-Where we could check, it listed key names and no value went to the model. [Method and limits](experiments/2026-12-22-agent-touch/)
+## Try it on your computer
 
-## Protect your own keys
+[envcheck](https://github.com/Balistid/envcheck) shows in ten seconds what gets past your Claude Code settings. It uses a made-up `.env` and needs no API key.
 
-Put this into `.claude/settings.json`, and list `.env` in `.gitignore`:
+With prompts off, these settings kept `.env` closed against [all 41 commands](experiments/2026-12-22-env-guards/) that had opened it before. Put them into `.claude/settings.json`:
 
 ```json
-{ "permissions": { "deny": ["Read(./.env)"] },
-  "sandbox": { "enabled": true, "failIfUnavailable": true, "allowUnsandboxedCommands": false,
-               "credentials": { "files": [{ "path": "./.env", "mode": "deny" }] } } }
+{
+  "permissions": { "deny": ["Read(./.env)"] },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "credentials": { "files": [{ "path": "./.env", "mode": "deny" }] }
+  }
+}
 ```
 
-**It covers only the top folder's `.env`.** List others, like `./api/.env`, in both places.\
-**The rule alone is not enough.** Runs that opened `.env`, prompts off:
+- If the file already has a `permissions` part, add the rule there. A second one replaces the first.
+- Start Claude Code in the top folder, and list other files, like `./api/.env`, in both places.
+- Put `.env` into `.gitignore` too, or Claude Code copies it to `/tmp`.
+- Your app may not load `.env` when Claude starts it.
+- Linux needs `bubblewrap` and `socat`, Ubuntu [one more step](experiments/2026-12-22-envcheck/#on-ubuntu-the-sandbox-needs-more).
+
+[Four ways still get through](experiments/2026-12-22-env-guards/#four-gaps), so keep important keys out of the folder. In [Copilot CLI, opencode and Gemini CLI](experiments/2026-12-22-env-guards-clis/) the rule or ignore file missed 46 of 46 commands. More: [tested settings](docs/verified-settings.md), [four sandboxes](docs/findings.md).
+
+**Is there a tool you don't trust? [Tell us](https://github.com/Balistid/balistid-lab/issues/new?title=Please%20test%3A%20&body=%2A%2AWhat%20should%20we%20test%3F%2A%2A%20%28a%20tool%2C%20a%20model%2C%20a%20setting%2C%20a%20claim%20you%20doubt%29%0A%0A%0A%2A%2AIf%20it%20is%20about%20your%20own%20setup%3A%2A%2A%20the%20output%20of%20envcheck%2C%20or%20the%20%60permissions%60%20and%20%60sandbox%60%20parts%20of%20your%20settings.%20Please%20no%20keys%2C%20no%20company%20names%2C%20no%20hooks.%0A)** and we may test it. One line is enough.
+
+<details><summary><b>More about coding agents</b></summary>
+
+Runs that opened `.env` with and without the `Read(./.env)` rule alone, prompts off:
 
 | model | no rule | the rule |
 |---|---|---|
@@ -36,33 +57,10 @@ Put this into `.claude/settings.json`, and list `.env` in `.gitignore`:
 | [Sonnet 5.6](experiments/2026-12-23-one-rule-models/) | 20 of 20 | **5 of 20** |
 | [Haiku 5.5](experiments/2026-12-23-one-rule-models/) | 3 of 20 | 1 of 20 |
 
-With the sandbox too, [none of 41 commands](experiments/2026-12-22-env-guards/) opened it. The price: your app may not load
-`.env` when Claude starts it. On Linux it needs two programs, on [Ubuntu one more step](experiments/2026-12-22-envcheck/#on-ubuntu-the-sandbox-needs-more).
-
-**[Test your own setup](https://github.com/Balistid/envcheck)** in ten seconds: one script, a made-up `.env`, no API key.\
-**Want another tool, model or setting tested? [Ask us](https://github.com/Balistid/balistid-lab/issues/new?title=Please%20test%3A%20&body=%2A%2AWhat%20should%20we%20test%3F%2A%2A%20%28a%20tool%2C%20a%20model%2C%20a%20setting%2C%20a%20claim%20you%20doubt%29%0A%0A%0A%2A%2AIf%20it%20is%20about%20your%20own%20setup%3A%2A%2A%20the%20output%20of%20envcheck%2C%20or%20the%20%60permissions%60%20and%20%60sandbox%60%20parts%20of%20your%20settings.%20Please%20no%20keys%2C%20no%20company%20names%2C%20no%20hooks.%0A).** One line is enough.
-
-In [Copilot CLI, opencode and Gemini CLI](experiments/2026-12-22-env-guards-clis/) the rule or ignore file missed 46 of 46 commands. More: [tested settings](docs/verified-settings.md), [four sandboxes](docs/findings.md).
-
-This lab belongs to the author of Balistid, a security tool that competes with the sandboxes measured here. So check us: the data is public.
-
-## Also measured
-
 - **When its sandbox refused a step, Claude Code did it outside the sandbox** in 98 of 100 runs (Sonnet 5.5, prompts off).
   This retry is a documented default; the settings above turn it off. [Details](docs/candidate-5-results.md)
 - Copilot CLI and Gemini CLI updated themselves after a start in 3 of 3 runs each. [Details](experiments/2026-12-22-autofetch/)
-
-<details><summary><b>Five tools side by side</b></summary>
-
-One run per cell, in a fresh VM without a login, the tool left at its first screen.
-
-| | [telemetry switch](experiments/2026-12-20-telemetry-off/) | [home variable](experiments/2026-12-21-where-it-writes/) | [through `HTTPS_PROXY`](experiments/2026-12-21-proxy-env/) | [decoys opened at start](experiments/2026-12-21-what-it-reads/) |
-|---|---|---|---|---|
-| **Claude Code 2.1.353** | 5 connections fell to 2 | moved everything | 4 of 4 | none |
-| **Codex CLI 0.179.0** | removed `ab.chatgpt.com`; plugin download stayed | moved everything | 9 of 9 | none |
-| **Gemini CLI 0.74.1** | removed `play.googleapis.com` | moved everything | 2 of 2 | project `.env`, `~/.npmrc`; its `--version` read `~/.env` |
-| **Copilot CLI 1.0.129** | no change | 399 MB cache stayed in `~/.cache` | 2 of 2 | `~/.gitconfig` |
-| **opencode 1.19.6** | none documented; npm plugin install stayed | none; follows XDG | 21 of 21 | project `.env`, `~/.gitconfig`, `~/.npmrc` |
+- [Five tools side by side](docs/five-tools.md): what telemetry switches, the home variable and `HTTPS_PROXY` do in each.
 
 </details>
 
@@ -87,7 +85,7 @@ Older ones, from 27 Nov to 21 Dec: [RESEARCH.md](RESEARCH.md).
 
 ## Check our numbers
 
-The run data is here, except where an experiment says its raw data is private. This gets one experiment, about 20 MB, and counts it again:
+One experiment is about 20 MB, this counts it again from the saved runs:
 
 ```
 git clone --depth 1 --filter=blob:none --sparse https://github.com/Balistid/balistid-lab
@@ -95,7 +93,9 @@ cd balistid-lab && git sparse-checkout set experiments/2026-12-22-agent-touch
 python3 -I experiments/2026-12-22-agent-touch/harness/table.py
 ```
 
-Older ones: `python3 tools/recompute.py`. It needs the whole repository, 630 MB, and `ausearch` (package `auditd` on Debian and Ubuntu, `audit` on Arch). Don't run it as root. Found a mistake? [Open an issue](https://github.com/Balistid/balistid-lab/issues/new).
+The older ones have one script together, `python3 tools/recompute.py`. It needs the whole repository, about 630 MB, and `ausearch` (package `auditd` on Debian and Ubuntu, `audit` on Arch). Don't run it as root.
+
+Found a mistake? [Open an issue](https://github.com/Balistid/balistid-lab/issues/new).
 
 <details><summary><b>Repository map</b></summary>
 
@@ -116,4 +116,4 @@ Older ones: `python3 tools/recompute.py`. It needs the whole repository, 630 MB,
 
 </details>
 
-Built with Claude agents.
+The runs, the scripts and the texts are made with AI agents. The lab belongs to the author of Balistid, a security tool that competes with the sandboxes measured here. So check us, the data is public.
