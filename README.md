@@ -87,16 +87,15 @@ Older ones, from 27 Nov to 21 Dec: [RESEARCH.md](RESEARCH.md).
 
 ## Check our numbers
 
-The run data is in this repository, except where an experiment says its raw data is private. `python3 tools/recompute.py`
-recomputes the stored results. It needs `ausearch` (package `auditd` on Debian and Ubuntu, `audit` on Arch); do not run it as
-root. A full checkout takes about 630 MB on disk; one experiment needs 8 MB:
+The run data is here, except where an experiment says its raw data is private. This gets one experiment, about 20 MB, and counts it again:
 
 ```
 git clone --depth 1 --filter=blob:none --sparse https://github.com/Balistid/balistid-lab
 cd balistid-lab && git sparse-checkout set experiments/2026-12-22-agent-touch
+python3 -I experiments/2026-12-22-agent-touch/harness/table.py
 ```
 
-Found a mistake? [Open an issue](https://github.com/Balistid/balistid-lab/issues/new).
+Older ones: `python3 tools/recompute.py`. It needs the whole repository, 630 MB, and `ausearch` (package `auditd` on Debian and Ubuntu, `audit` on Arch). Don't run it as root. Found a mistake? [Open an issue](https://github.com/Balistid/balistid-lab/issues/new).
 
 <details><summary><b>Repository map</b></summary>
 
