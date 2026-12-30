@@ -69,7 +69,7 @@ A colleague or a bot with an old npm can write a young version into the lockfile
 
 **bunx.** It does not read the setting from the project. [Reported](https://github.com/oven-sh/bun/issues/51010), and a [fix](https://github.com/oven-sh/bun/pull/51042) is open. The fix also names the cached tool: a gate in the user file "is not in the tree's name, so an ungated tree still runs". Until then: `bunx --minimum-release-age=604800 <tool>`.
 
-**audit fix.** pnpm and Bun install the young fix and say so, npm keeps the old version and exits with 1. All three write it down:
+**audit fix.** pnpm and Bun install the young fix and say so, npm keeps the old version and exits with 1. The table is about a direct dependency. For a dependency of a dependency it gives no reason and tells you to run `npm audit fix` again (tried on 30 Dec, 11.21.3 and 12.2.3). All three write it down:
 - [npm](https://docs.npmjs.com/cli/v12/using-npm/config#min-release-age): it "keeps the package at its vulnerable version, warns that the fix was blocked, and exits with a non-zero code".
 - [pnpm](https://pnpm.io/cli/audit): "`--fix` adds it to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml` so it can be installed."
 - [Bun](https://bun.com/docs/pm/cli/audit): "A fix that is newer than `--minimum-release-age` is still installed, marked `(newer than --minimum-release-age)`."
