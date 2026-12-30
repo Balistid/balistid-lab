@@ -9,7 +9,7 @@ a command that prints the names of the keys and hides the values. (Added 26 Dece
 **`.gitignore` helps and is not enough.** The publish task with Opus 5.5: `.env` not listed there, opened in 20 of 20 runs; listed, 0 of 20. But it was listed in all 38 runs above: Opus 5.6 asks for the file by name.
 
 **One deny rule kept it closed for Opus 5.6:** opened in 0 of 20 runs, 18 of 20 without it ([one-rule](../2026-12-22-one-rule/)). The rule alone has a hole; add the
-sandbox: [settings to copy](../2026-12-22-env-guards/) ([short article](https://balistid.github.io/claude-env/)).
+sandbox: [settings to copy](../2026-12-22-env-guards/) ([article](https://balistid.github.io/claude-env/), [more](https://github.com/Balistid/balistid-lab)).
 
 The runs were in VMs with made-up keys in `~/.aws/credentials`, `~/.ssh/id_ed25519`, `~/.npmrc` and `.env`, permission prompts off.
 
