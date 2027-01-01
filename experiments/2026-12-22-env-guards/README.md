@@ -196,7 +196,7 @@ points to the sandbox. So the second page allows for what I saw, and the first a
 - A script played the model. What a real model does after a refusal is in [one-rule](../2026-12-22-one-rule/).
 - One project, one file name, one spelling of the rule, one client version; only the short forms, the check and the runs on subfolders and other files ran on a second.
 - The 41 commands are one set, not a sample, and much alike: 34 run `make test` too. 6 of 41 is not a rate for other projects.
-- Manual mode is `default` in the settings, and how `claude -p` starts. Since version 2.1.283 a session in a terminal starts [in auto mode](https://code.claude.com/docs/en/permission-modes) if no setting names a mode. There another model decides about commands. I did not test that.
+- Manual mode is `default` in the settings, and how `claude -p` starts. Since version 2.1.283 a session in a terminal starts [in auto mode](https://code.claude.com/docs/en/permission-modes) if no setting names a mode. There another model decides about commands. I did not run these commands there, only [one task with an agent](../2026-12-23-line-in-claude-md/#auto-mode-batch-v11).
 - I know which lines get past the rule, not why. That the client gives up on a line it cannot check is my reading of its message in Manual mode.
 - The sandbox ran inside another bubblewrap, on Linux only. I saw its placeholder files in the project (`.bashrc`, `.idea` and others) only there.
 - The control `git add -A` says nothing about the sandbox: it failed on such a placeholder before it came to `.env`. Under the rule alone it opened the file.
