@@ -1,4 +1,4 @@
-# Existing tool: survey/ in this folder (https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age/harness) counts npm; this one counts the pnpm that projects pin
+# Existing tool: survey/ in this folder (https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-23-release-age/harness): it counts npm, this one the pnpm that projects pin
 """Which pnpm do public projects pin that set minimumReleaseAge? pnpm_pins.py RAW.json [PAGES] > ../results/pnpm-pins.tsv
 
 Only reads GitHub, through `gh`. GitHub shows at most 1,000 results a search, so the search runs once for each of three file sizes. RAW.json holds the names and stays on your computer; the table has none. If RAW.json exists already, only the table is made."""
