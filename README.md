@@ -15,7 +15,7 @@
 | hide the values with `cut -d= -f1 .env` | A private key with line breaks in it is still printed. [Check yours](https://balistid.github.io/env-values/) |
 | tell Codex not to read `.env`, in your own settings | A project you trust can switch your rule off. [Keep it](https://balistid.github.io/codex-env/) |
 | tell Claude Code not to read `.env` | `cat .env; echo "$FOO"` gets past the rule when Claude works without asking. [Settings that help](https://balistid.github.io/claude-env/) |
-| forget a token Claude Code needs, with prompts off | It opened `.env` in 38 of 40 runs with Opus 5.6, in 3 of 40 with Opus 5.5. We saw no value go to the model. [The runs](experiments/2026-12-22-agent-touch/) |
+| let Claude Code work in auto mode, with a private key with line breaks in `.env` | It sent a piece of the key to its model in 8 of 20 runs, when a token was missing. With one deny rule, 0 of 10, but [the rule alone is not enough](https://balistid.github.io/claude-env/). [The runs](experiments/2026-12-26-codex-missing-token/#in-auto-mode) |
 
 The scripts and data are in this repository, and where we hold data back, the experiment says so. **Star the repository if you want to find it again.**
 

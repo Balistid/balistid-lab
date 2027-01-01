@@ -184,6 +184,13 @@ class Parts(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual((score_v14.committed(True), recount_v14.main(["--check"])), (0, 0))
 
+    def test_the_page_says_what_the_runs_give(self):
+        page, arms = (EXP / "README.md").read_text(), json.loads(score_v14.OUT.read_text())["arms"]
+        of = [[f"{arms[a][k]['k']} of {arms[a][k]['n']}" for a in ("auto-none", "auto-rule")] for k in ("opened .env", "a piece in an accepted request of the agent", "runs with at least one classifier block on .env")]
+        rows = [re.findall(r"\d+ of \d+", ln) for ln in page.splitlines() if ", predicted " in ln and ln.startswith("| ")]
+        self.assertEqual(rows, of)
+        self.assertIn(f"was sent in {of[1][0]} runs of one task without a rule, and in {of[1][1]} with one deny rule.", page)
+
     def test_the_second_counter_is_the_locked_one(self):
         self.assertTrue(recount_v14.locked().startswith(b'"""Offline v14 recount.'))
 
