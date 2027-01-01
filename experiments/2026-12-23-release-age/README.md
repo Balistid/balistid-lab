@@ -9,7 +9,7 @@
 
 <img src="results/npm.svg" width="480" alt="What npm does with min-release-age=7. npm 10, which comes with Node 20 and 22, ignores it and says nothing. npm 11 before 11.10, which comes with Node 24 before 24.14.1, ignores it; since 11.2 it prints a warning. npm 11.10 or newer, which comes with Node 24.14.1 and 26, obeys it when it picks a version.">
 
-**pnpm, Yarn and Bun have settings of their own.** I put npm's line into a project of each. It did nothing, and none of them said so.
+**pnpm, Yarn and Bun have settings of their own.** I put npm's line into a project of each. It did nothing, and none of them said so. [Old versions of pnpm and Bun](#old-versions-of-pnpm-yarn-and-bun) ignore even their own setting.
 
 **It seems to be common.** About 3 in 10 of the public projects that have the setting, and whose npm I could tell, use an npm that ignores it in at least one place. That is a hint and not proof that anyone is unprotected: [how I counted](#public-projects-with-the-setting).
 
@@ -36,6 +36,23 @@ So: put the setting in your user file too, not only in the project, and read wha
 | pnpm | `pnpm-workspace.yaml` | `minimumReleaseAge: 10080` |
 | Yarn | `.yarnrc.yml` | `npmMinimalAgeGate: "7d"` |
 | Bun | `bunfig.toml`, under `[install]` | `minimumReleaseAge = 604800` |
+
+## Old versions of pnpm, Yarn and Bun
+On 1 January 2027 I gave each tool its own setting for seven days and asked for electron, whose newest version was two days old ([script](harness/old_versions.py), [all 22 cases](results/old-versions.tsv)):
+
+| tool | with its own setting |
+|---|---|
+| pnpm 9.15.9 and 10.15.1 | **young**, no message |
+| pnpm 10.16.0 and 10.34.10 | old version |
+| pnpm 10.34.10, 11.29.2, 12.31.0 or Corepack, and `packageManager` names pnpm 10.15.1 | **young**, no message about the setting |
+| Yarn 4.9.4 | stops with an error |
+| Yarn 4.10.3 | old version |
+| Bun 1.2.23 | **young**, no message |
+| Bun 1.3.0 | old version |
+
+A new pnpm switches to the version that `packageManager` names, so it is that version that counts. `"engines": { "pnpm": ">=10.16.0" }` in the same `package.json` made every old pnpm stop with `ERR_PNPM_UNSUPPORTED_ENGINE`, also after a switch.
+
+Each case ran once with this script, and most of them once before by hand with the same result. It uses the real registry, so the versions change from day to day.
 
 ## Public projects with the setting
 On 23 December 2026 I searched GitHub for `.npmrc` files with `min-release-age` and found 5,612 public GitHub projects where it is turned on. A script read their workflows and version files and worked out which npm they use.
