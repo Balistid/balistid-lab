@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1><picture><source media="(prefers-color-scheme: dark)" srcset=".github/banner-dark.svg"><img src=".github/banner-light.svg" width="420" alt="Balistid Lab"></picture></h1>
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset=".github/card-dark.svg"><img src=".github/card-light.svg" width="840" alt="Balistid Lab. What you write, and what happens: min-release-age=7 in .npmrc, npm 10 ignores it and doesn't tell you. Four more findings follow, all in the table below."></picture></h1>
 
 **We try what well-known tools promise, and write down what they really do.**
 
