@@ -164,6 +164,14 @@ class Survey(unittest.TestCase):
 
 
 class OldVersions(unittest.TestCase):
+    def test_the_pins_are_the_ones_in_the_table(self):
+        pins = dict(line.split("\t") for line in (HERE / "results/pnpm-pins.tsv").read_text().splitlines()[1:])
+        loose = int(pins.pop("not pinned"))
+        exact = sum(map(int, pins.values()))
+        old = sum(int(n) for v, n in pins.items() if tuple(map(int, v.split(".")[:2])) < (10, 16))
+        for text in (f"{exact + loose} have it turned on", f"{exact} of them pin", f"{old} of these, {old / exact:.1%}".replace("%", " %"), f"other {loose} I"):
+            self.assertIn(text, README)
+
     def test_the_section_says_what_the_runs_gave(self):
         rows = [line.split("\t") for line in (HERE / "results/old-versions.tsv").read_text().splitlines()[1:]]
         self.assertIn(f"all {len(rows)} cases", README)
