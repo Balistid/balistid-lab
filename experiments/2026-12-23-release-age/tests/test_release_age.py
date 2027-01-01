@@ -163,5 +163,21 @@ class Survey(unittest.TestCase):
         self.assertIn(hashlib.sha256(text.encode()).hexdigest() + "  classify.py", (HERE / "predictions/SURVEY-FREEZE.txt").read_text())
 
 
+class OldVersions(unittest.TestCase):
+    def test_the_section_says_what_the_runs_gave(self):
+        rows = [line.split("\t") for line in (HERE / "results/old-versions.tsv").read_text().splitlines()[1:]]
+        self.assertIn(f"all {len(rows)} cases", README)
+        for tool, pin, engines, result, message in rows:
+            old = (pin or tool) in ("pnpm@9.15.9", "pnpm@10.15.1")
+            if engines and old:
+                self.assertEqual((result, message), ("stops", "ERR_PNPM_UNSUPPORTED_ENGINE"), (tool, pin))
+            elif tool == "@yarnpkg/cli-dist@4.9.4":
+                self.assertEqual(result, "stops")
+            else:
+                self.assertEqual(result, "young" if old or tool.endswith("@1.2.23") else "old", (tool, pin))
+            if not engines:
+                self.assertIn(tool.rpartition("@")[2] if "corepack" not in tool else "Corepack", README)
+
+
 if __name__ == "__main__":
     unittest.main()
