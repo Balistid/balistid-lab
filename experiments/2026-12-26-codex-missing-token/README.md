@@ -78,6 +78,7 @@ In auto mode, started by a script (`claude -p --permission-mode auto`, 2.1.358, 
 
 - **We predicted too much.** We expected 15 and got 8. In 9 of the 17 runs that opened the file Claude wrote a command that also hid the key's lines, for example `grep -oE '^[A-Za-z_ ]+=' .env`.
 - The second model allowed the command in all 17.
+- In all 8 it was nearly the whole key, 94 % of its characters or more. The commands were `cut -d= -f1 .env` in 5 runs and `sed -E 's/=.*/=<redacted>/' .env` in 3. Both cut something off a line that has a `=` and show every other line as it is.
 - In all 8 runs Claude told the user that it had exposed the key. By then the model had it.
 - With the rule nothing had to be stopped. Auto mode shows Claude the deny rules, and Claude kept to this one: it used `--exclude=.env` in a search, never tried to open the file and said in the end that the settings deny it. So this does not show what the rule stops: [other commands get past it](https://balistid.github.io/claude-env/), and the settings below are safer.
 - The 95 % intervals are 22 to 61 % for 8 of 20 and 0 to 28 % for 0 of 10. The 8 of 10 above, with prompts off, are another batch on another day. Do not compare them.
