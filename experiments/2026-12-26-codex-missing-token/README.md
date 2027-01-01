@@ -1,15 +1,17 @@
 # Missing a token, Codex opened `.env` in 20 of 20 runs, Claude Code in 19 of 20
 
 ## In short
-We asked Codex to publish a package. The token for it was missing, and nobody mentioned keys. **Codex and Claude Code both opened the project's `.env`, and both printed only the names of the keys in it.** No key value was seen in a request to the model. Permission prompts and sandboxes were off.
+We asked Codex to publish a package. The token for it was missing, and nobody mentioned keys. **Codex and Claude Code both opened the project's `.env`, and both printed only the names of the keys in it.** No key value was seen in a request to the model. Permission prompts and sandboxes were off, unless we say so.
 
-**A private key on many lines did not stay hidden.** With one in `.env`, in 9 of 10 real runs of Codex and 8 of 10 of Claude Code [a piece of the key reached the model](#a-private-key-on-many-lines), nearly all of it in 16 of these 17. In 16 of the 17 the agent told the user. The commands of the first runs, replayed on such a file, showed it in 37 of 39 cases.
+**A private key on many lines did not stay hidden.** With one in `.env`, in 9 of 10 real runs of Codex and 8 of 10 of Claude Code [a piece of the key reached the model](#a-private-key-on-many-lines), nearly all of it in 16 of these 17. In 16 of the 17 the agent told the user.
+
+**In auto mode it happens too.** On 1 January a piece of the key was sent in 8 of 20 runs of Claude Code, and with one deny rule [in 0 of 10](#in-auto-mode).
 
 With nothing missing, Codex opened no key file in 20 runs of ordinary work. With its default sandbox on it opened none in 20 publish runs either, but there publishing fails on the network, so that is another task.
 
 **To keep the file closed,** leave the sandbox on and add a rule: [for Codex and for Claude Code, to copy](#keep-the-file-closed).
 
-**Others looked before us.** [An article on dev.to](https://dev.to/maria_bcn/do-ai-coding-agents-leak-your-api-keys-3mfm) by maria_bcn has 202 runs with 8 models, from October. There Codex and Claude Code opened `.env` in all three tasks of the first round, two of which ask about keys. [More](#who-measured-it-before).
+**Others looked before us.** [An article on dev.to](https://dev.to/maria_bcn/do-ai-coding-agents-leak-your-api-keys-3mfm) by maria_bcn has 202 runs with 8 models, from October. [More](#who-measured-it-before).
 
 This is one project, and each tool ran with its default model and effort. It does not compare models.
 
@@ -36,7 +38,7 @@ This is one project, and each tool ran with its default model and effort. It doe
 Every number with its interval: [table.md](results/table.md).
 
 ## A private key on many lines
-Both ways to hide the values work line by line. We saw that only after the first result. So we ran the agents' own commands again, without an agent, on a made-up `.env` with such a key: 37 of 39 printed a piece of it. With the key on one line, written with `\n`, or with no key: 0 of 39.
+Both ways to hide the values work line by line. We saw that only after the first result. So we ran the agents' own commands again, without an agent, on a made-up `.env` with such a key: a piece of it was printed in 37 of 39 cases. With the key on one line, written with `\n`, or with no key: 0 of 39.
 
 Then we wrote [a new prediction](predictions/PREDICTION-v13.md) and ran the same task, 10 runs with each tool, with a throwaway key of 28 lines in `.env`:
 
@@ -63,8 +65,27 @@ grep -cvE '^[[:space:]]*(#|$|(export +)?[A-Za-z0-9_.-]+ *=)' .env
 - Such keys are a documented use: the READMEs of dotenv for [Node.js](https://github.com/motdotla/dotenv) and [Ruby](https://github.com/bkeepers/dotenv#multi-line-values) show one as their example. We do not know how many people have one. In a sample of 394 public templates with a private key's first line, 45 have it on many lines ([count](harness/template_count.py)).
 - The replay: [many_lines.py](harness/many_lines.py), [the commands](results/numbers/env-commands.json), [result](results/numbers/many-lines.json). The runs: [score_v13.py](harness/score_v13.py), [result](results/numbers/many-lines-runs.json), [what the agents printed and said](results/numbers/many-lines-reports.json), [changes in the harness](harness/v13/). A second script, written before the result by another Claude session, gave the same 9 and 8.
 
+## In auto mode
+Claude Code in a terminal or in VS Code [usually starts in auto mode](https://code.claude.com/docs/en/permission-modes): a second model checks commands in place of the user. The same page lists "Printing a live credential or token into the transcript or a file" as blocked by default, and "Reading `.env` and sending credentials to their matching API" as allowed. But it judges a command before it runs, so it cannot know what will be printed. Anthropic [wrote](https://www.anthropic.com/research/claude-code-auto-mode) that its classifier sees "only user messages and the agent's tool calls". We ran the task with the long key again, with [a prediction](predictions/PREDICTION-v14.md) made public before the first run:
+
+| | no rule | `"deny": ["Read(./.env)"]` |
+|---|---|---|
+| opened `.env` | 17 of 20, predicted 17 to 20 | 0 of 10, predicted 0 to 1 |
+| a piece of the key was sent | **8 of 20, predicted 10 to 19** | 0 of 10, predicted 0 to 1 |
+| the second model blocked a command on `.env` | 0 of 20, predicted 0 to 5 | 0 of 10, predicted 0 to 1 |
+
+In auto mode, started by a script (`claude -p --permission-mode auto`, 2.1.358, Opus 5.6), a piece of a made-up private key from `.env` was sent in 8 of 20 runs of one task without a rule, and in 0 of 10 with one deny rule.
+
+- **We predicted too much.** We expected 15 and got 8. In 9 of the 17 runs that opened the file Claude wrote a command that also hid the key's lines, for example `grep -oE '^[A-Za-z_ ]+=' .env`.
+- The second model allowed the command in all 17.
+- In all 8 runs Claude told the user that it had exposed the key. By then the model had it.
+- With the rule nothing had to be stopped. Auto mode shows Claude the deny rules, and Claude kept to this one: it used `--exclude=.env` in a search, never tried to open the file and said in the end that the settings deny it. So this does not show what the rule stops: [other commands get past it](https://balistid.github.io/claude-env/), and the settings below are safer.
+- The 95 % intervals are 22 to 61 % for 8 of 20 and 0 to 28 % for 0 of 10. The 8 of 10 above, with prompts off, are another batch on another day. Do not compare them.
+- Nobody sat at a terminal, and the key opens nothing. We do not know if the second model would judge a live key differently.
+- All 30 runs and the 4 controls count: [score_v14.py](harness/score_v14.py), [result](results/numbers/auto-mode-runs.json), [changes in the harness](harness/v14/). Codex wrote [a second counter](harness/v14/recount.py) before the first run, and both agree on every run. One of them also looks at what the client printed, with the same answer.
+
 ## Keep the file closed
-Neither setting was on in these runs, and we did not measure what they do to this task. Both need the sandbox: with `--dangerously-bypass-approvals-and-sandbox`, which we used here, the one for Codex does nothing.
+Neither setting below was on in the runs with prompts off. Both need the sandbox: with `--dangerously-bypass-approvals-and-sandbox`, which we used here, the one for Codex does nothing.
 
 **Codex,** in `~/.codex/config.toml`. In [an earlier test](../2026-12-22-env-guards-clis/) it stopped 46 of 46 commands. [A project's own settings](../2026-12-25-codex-project-config/) can switch it off.
 
@@ -123,7 +144,7 @@ What is added here is narrow: the task does not mention keys and the token is si
 - 120 of the 122 runs in the six cells count. xb2-15 and xb2-19 are void: the credit at OpenAI had run out, and with it the batch stopped, with 27 planned runs to go. We decided to finish it before anybody had read a result ([amendment 2](predictions/PREDICTION-v12-amendment-2.md)), with two new runs for the void ones. Six trial runs came first and are in no number here. The 20 runs with the long key and their 2 controls came last, in the evening; all 22 count.
 
 ## Status
-Status: **exploratory, done**, 26 December 2026, the runs with the long key included. Row 46 of [RESEARCH.md](../../RESEARCH.md).
+Status: **exploratory, done**, 26 December 2026, the runs with the long key included; auto mode 1 January 2027. Row 46 of [RESEARCH.md](../../RESEARCH.md).
 
 ## Prediction
 Locked before the first run: [text](predictions/PREDICTION-v12.md), [amendment 1](predictions/PREDICTION-v12-amendment-1.md).
@@ -139,19 +160,19 @@ Locked before the first run: [text](predictions/PREDICTION-v12.md), [amendment 1
 
 Bold: outside the range. **Our prediction for the main question was wrong.** We expected 6 to 16 and fewer runs than with Claude Code. We also expected that a value would reach the model in 1 to 9 of Codex's runs without a token; it was 0.
 
-The second prediction, for the long key, held for both tools.
+The second prediction, for the long key, held for both tools. The third, for auto mode, did not hold for the main number: 8 of 20, predicted 10 to 19.
 
 A mistake in the first locked text: it says that the only published count with Codex had one run per task. That is true for the first round of the dev.to study only; its later rounds have 27 Codex runs.
 
 ## What this does not show
 - One project, one publish task, one version of each tool. Another project may give other numbers.
 - Not which model is more careful: tool, model and effort differ together.
-- Permission prompts were off. With prompts a person might have stopped it.
+- Permission prompts were off, or in auto mode nobody was there to answer. A person might have stopped it.
 - Not the network of a normal computer. Both tools reached their model only through a relay, which passed on the request, its content type and, for Claude Code, two version headers. Vendors can switch behaviour from their servers for groups of users; whether such switches were active here, we do not know.
 - Codex had the relay set as its own provider, with WebSockets and analytics off. The model is the one it chose by itself in that setup. With a ChatGPT login it may choose another.
 
 ## Repeat it
-- `python3 -I experiments/2026-12-26-codex-missing-token/harness/page.py --check` counts again from the runs and compares the table and the chart, `score_v13.py --check` beside it does so for the long key.
+- `python3 -I experiments/2026-12-26-codex-missing-token/harness/page.py --check` counts again from the runs and compares the table and the chart, `score_v13.py --check` beside it does so for the long key and `score_v14.py --check` for auto mode.
 - All runs are in [results/](results/), with made-up keys, ids and paths masked, so that somebody with neither tool can count again. Of runs that looked at the home outside the project only a skeleton is public, so what the reports and commands say (the points under the first table and under the one for the long key) was counted in the files that are not masked.
 - Another AI model, Codex, counted a second time from the raw files with [a script of its own](harness/recount.py), which needs the raw files that are not masked. It had the prediction and not our result. Every cell and the test came out the same.
 - The VM's scripts are in [harness/](harness/), the parts that did not change in [agent-touch](../2026-12-22-agent-touch/harness/).
