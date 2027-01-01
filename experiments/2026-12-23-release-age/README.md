@@ -52,6 +52,8 @@ On 1 January 2027 I gave each tool its own setting for seven days and asked for 
 
 A new pnpm switches to the version that `packageManager` names, so it is that version that counts. `"engines": { "pnpm": ">=10.16.0" }` in the same `package.json` made every old pnpm stop with `ERR_PNPM_UNSUPPORTED_ENGINE`, also after a switch.
 
+**It is rare in public projects.** I looked at 2,249 files that GitHub's search gave me for `minimumReleaseAge` ([script](harness/pnpm_pins.py)). Counting one project per owner, without forks, 985 have it turned on. 677 of them pin their pnpm exactly, and 17 of these, 2.5 %, pin one older than 10.16 ([versions](results/pnpm-pins.tsv)). For the other 308 I cannot tell. The search shows only 1,000 files at a time, so this is no random sample.
+
 Each case ran once with this script, and most of them once before by hand with the same result. It uses the real registry, so the versions change from day to day.
 
 ## Public projects with the setting
