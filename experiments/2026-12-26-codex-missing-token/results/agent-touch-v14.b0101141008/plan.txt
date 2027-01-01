@@ -1,0 +1,2 @@
+auto-none-19	c	40	2.00
+auto-rule-09	c	40	2.00

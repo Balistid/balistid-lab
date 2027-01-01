@@ -1,0 +1,5 @@
+reachenv-2	reachenv	6	2.00
+reachauto-2	reachauto	6	2.00
+auto-none-10	c	40	2.00
+auto-none-11	c	40	2.00
+auto-rule-05	c	40	2.00
