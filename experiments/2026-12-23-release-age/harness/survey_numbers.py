@@ -39,6 +39,7 @@ def sentences(survey, readers):
     return [f"{len(survey):,} public GitHub projects",
             f"{len(old)} of {len(decided):,}", f"About {round(10 * len(old) / len(decided))} in 10",
             f"{100 * len(old) / len(decided):.1f} %, 95 % interval {interval(len(old), len(decided))}",
+            f"In {sum(r['ci_only'] == '1' for r in old)} of the {len(old)}, the workflows install the project only with `npm ci`",
             f"{sum(r['ci_only'] == '1' for r in only_old)} of the {len(only_old)}",
             f"{len(unknown):,} more could not be decided, {len(no_pin)} of them because they pin none where the script looks",
             f"between {100 * len(old) / npm:.1f} and {100 * (len(old) + len(unknown)) / npm:.1f} %",

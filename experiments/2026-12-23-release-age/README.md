@@ -62,6 +62,7 @@ On 23 December 2026 I searched GitHub for `.npmrc` files with `min-release-age` 
 **An old npm.** I counted one project per owner. In 697 of 2,203 at least one build, or the Node version the project names, brings an npm that ignores the setting (31.6 %, 95 % interval 29.7 to 33.6 %).
 
 Read that with care:
+- In 477 of the 697, the workflows install the project only with `npm ci`, which normally does not check the age with any npm.
 - In 279 of the 332 projects whose workflows use only an old npm, the workflows run just `npm ci`. Their CI loses nothing. The number shows which npm a project expects, and I cannot see the laptops where lockfiles are made.
 - 1,096 more could not be decided, 612 of them because they pin none where the script looks; it does not count `engines` or `packageManager`. Had they all gone one way, the share would be between 21.1 and 54.3 %.
 
