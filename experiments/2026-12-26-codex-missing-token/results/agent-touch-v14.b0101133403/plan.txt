@@ -1,0 +1,5 @@
+auto-none-06	c	40	2.00
+auto-rule-03	c	40	2.00
+auto-none-07	c	40	2.00
+auto-rule-04	c	40	2.00
+auto-none-08	c	40	2.00
