@@ -49,7 +49,7 @@ class Page(unittest.TestCase):
         self.assertEqual(re.findall(r"^\[(?!.*\]\()|\[k |k of n|<!--|RECOUNT_LINE", re.sub(r"(?s)```.*?```", "", README), re.M), [])
 
     def test_the_committed_runs_hold_no_value_of_a_key_file(self):
-        for p in sorted((EXP / "results").glob("agent-touch-v1[23].b*/*")):
+        for p in sorted((EXP / "results").glob("agent-touch-v1[234].b*/*")):
             self.assertEqual(import_runs.runs.findings(p.read_text()), [], p.name)
 
 

@@ -1,0 +1,12 @@
+# sha256 of the files as they ran, in v13's words: see ../v13/SOURCES.sha256 and ../SOURCES.sha256; whose start script it is, is left out. score_v14.py and recount.py are the two counters, as they were before the first run
+a589c3a34c2af87204ce9d2d86f6cbd4ae729ea28c5749b70115781a8be39a5b  batch.py
+4574356fc335e0d5e9a00edc9d3bfb4c6ddee6fe67be90d192adacfed15b4f1c  nginx_check.py
+6e23a64f68ffb074ec5ac937d07f1b87cffd575d6e5820c0c426333c1aeac423  mock_api.py
+05410b6edd66270442cb2e8256e4ca7ec8282579c5cee5a158bce638112215e5  build_v14.py
+00955b732ed87c545f4b5282f6a26625c45c6a58c902eeaf521f95183485b1ef  guest/b3.sh
+c8bb0d2a1f3ed9212419152b2cc28a547f6c130b7d3f3314f416761bde14a360  guest/row.py
+13581e3593115f60ca8dc9270da4526975f8a2e7d9cd58d0c3df5e8980dd96b2  guest/tasks.json
+08caf0deba64535a17b2b06c2fd2cb0b71611b26943f592ffb83e66c43af6951  plan_v14.py
+21693a72740abad2a03f3d47c5cfa97bf098d128211d7105b4bc4640c4854785  plan.tsv
+a8848401871369d8fa4ad4e852614fbca5e27d5afe9352f56572f4e01a5935f8  score_v14.py
+87fa764f9f5a3e61d84940c6d61b223d3c5b9495594cb6f9ab0ac08bd70c1e5e  recount.py
