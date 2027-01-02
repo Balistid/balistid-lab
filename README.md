@@ -10,7 +10,7 @@
 
 | You do this | What happens |
 |---|---|
-| set `min-release-age=7` for npm | npm 10 ignores it and doesn't tell you. [Two lines that help](https://balistid.github.io/min-release-age/) |
+| set `min-release-age=7` for npm | npm 10 ignores it and doesn't tell you. [Two lines that help](https://balistid.github.io/min-release-age/), and [a check for your project](experiments/2026-12-23-release-age/#check-your-own-project) |
 | run `actions/checkout@v7` with Git 3.0's new default | `fatal: couldn't find remote ref`. [Is your workflow hit?](https://balistid.github.io/git-3/) |
 | hide the values with `cut -d= -f1 .env` | A private key with line breaks in it is still printed. [Check yours](https://balistid.github.io/env-values/) |
 | tell Codex not to read `.env`, in your own settings | A project you trust can switch your rule off. [Keep it](https://balistid.github.io/codex-env/) |
