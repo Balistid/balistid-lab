@@ -15,6 +15,25 @@
 
 A new npm has gaps too: [which commands still install a young version](#which-commands-let-a-young-version-in).
 
+## Check your own project
+```
+git clone --depth 1 --filter=blob:none --sparse https://github.com/Balistid/balistid-lab
+git -C balistid-lab sparse-checkout set experiments/2026-12-23-release-age
+pip install pyyaml
+python3 balistid-lab/experiments/2026-12-23-release-age/check.py path/to/your/project
+```
+
+It reads GitHub workflows, Dockerfiles and version files, and lists where an npm older than 11.10 would ignore the setting. It changes nothing, runs nothing from your project and needs no network. What it prints looks like this:
+
+```
+OFF  `npm install some-package` with an npm older than 11.10: picks a version now, and nothing checks its age.
+       release.yml (mac)
+note `npm ci` with an npm older than 11.10: takes the lockfile as it is, and no npm checks the age here. What counts is the npm that writes the lockfile.
+       test.yml (build)
+```
+
+**No line is no proof.** It finds old npm, it cannot show that the setting works. It does not see laptops, other CI systems, or installs inside a script or somebody else's action, and it does not check which folder's `.npmrc` an install reads. A fresh reader, an AI agent, tried to fool the first version with 50 made-up projects and often could, so this one no longer says "ok". It is built on the script that [counted public projects](#public-projects-with-the-setting).
+
 ## Which commands let a young version in
 I set a gate of seven days and asked for a made-up package whose newest version was three days old. Each command ran three times:
 
